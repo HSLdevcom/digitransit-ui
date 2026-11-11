@@ -101,6 +101,8 @@ yarn static
 
 yarn sprites
 
+yarn itinerary-fields
+
 # Build the digitransit-* packages once, synchronously, before
 # starting webpack-dev-server and the package watchers below. On a fresh
 # clone (or after `lib/` is removed/out of date) the packages' `lib/*.cjs`
@@ -111,6 +113,9 @@ yarn sprites
 yarn packages-build
 
 yarn relay-watch &
+pids+=("$!")
+
+node --watch --watch-preserve-output --watch-path=app --watch-path=packages/private/schema scripts/build/generateItineraryFields.js &
 pids+=("$!")
 
 # digitransit-search-util-query-utils has its own relay-compiler config

@@ -70,6 +70,17 @@ each file's name becomes its symbol id. A malformed icon file fails the build. `
 `dev.sh`) rebuilds on every change under `src/client/assets/icons/` and only logs errors, so a
 half-saved file doesn't stop `yarn dev`. See [`docs/Webpack.md`](/docs/Webpack.md).
 
+## Using `build/generateItineraryFields.js`
+
+`yarn itinerary-fields` generates `utils/client/generated/itineraryFields.json`
+from `ItineraryDetailsFragment`, its fragment spreads and the checked-in OTP schema.
+It runs before `yarn relay` and at development startup; `yarn dev` also watches
+app and schema changes. Unknown custom scalars fail generation until their JSON
+primitive representation is mapped in the generator.
+
+The generator tests use the app suite's default jsdom environment because its
+shared setup requires browser globals.
+
 ## Using `theme/add-theme.js`
 
 Scaffolds a new theme: creates `src/styles/themes/<name>`, a config file at
@@ -151,4 +162,3 @@ local OTP clone:
 ```
 SCHEMA_SRC=~/OpenTripPlanner/application/src/main/resources/org/opentripplanner/apis/gtfs/schema.graphqls node scripts/generate-schema.js
 ```
-
