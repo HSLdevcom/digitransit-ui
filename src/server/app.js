@@ -7,12 +7,13 @@ import helmet from 'helmet';
 import proxy from 'express-http-proxy';
 import { getConfiguration } from './configs/config.js';
 import setUpOIDC from './passport-openid-connect/openidConnect.js';
+import createRedisClient from './services/redisClient.js';
 import legacyUrlMiddleware from './middleware/legacyUrlMiddleware.js';
 import shell from './middleware/shell.js';
 import { SERVICE_WORKER_REMOVAL_SCRIPT } from './html/serviceWorkerRemoval.js';
 import { LEGACY_LOCALE_PATHS } from '../shared/utils/constants.js';
 
-function setUpOpenId(app) {
+function setUpOpenId(app, redisClient) {
   const config = getConfiguration();
   const { PORT, indexPath, hostnames } = config;
 
@@ -22,7 +23,7 @@ function setUpOpenId(app) {
   app.use(express.json());
   app.use(express.urlencoded({ extended: false }));
   app.use(helmet({ contentSecurityPolicy: false, referrerPolicy: false, expectCt: false }));
-  return setUpOIDC(app, PORT, indexPath, hostnames);
+  setUpOIDC(app, PORT, indexPath, hostnames, redisClient);
 }
 
 // The page's icon links are only added client-side (react-helmet, from
@@ -130,7 +131,11 @@ export default function createApp() {
   // Registered first: both the OIDC routes (/login, /logout) and the
   // legacy-URL/shell middleware read req.cookies.
   app.use(cookieParser());
-  const redisClient = process.env.OIDC_CLIENT_ID ? setUpOpenId(app) : undefined;
+  let redisClient;
+  if (process.env.OIDC_CLIENT_ID) {
+    redisClient = createRedisClient();
+    setUpOpenId(app, redisClient);
+  }
   setUpStaticFolders(app);
   setUpMiddleware(app);
   setUpRoutes(app);

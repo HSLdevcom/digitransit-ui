@@ -2,6 +2,9 @@ import request from 'supertest';
 import fs from 'fs';
 import path from 'path';
 import createApp, { onError } from '../../../src/server/app';
+import createRedisClient from '../../../src/server/services/redisClient';
+import setUpOIDC from '../../../src/server/passport-openid-connect/openidConnect';
+import { getConfiguration } from '../../../src/server/configs/config';
 
 // src/server/app.js's import chain reaches src/server/html/assetManifest.js, which
 // reads manifest.json from disk at *module load time* when
@@ -18,10 +21,13 @@ vi.hoisted(() => vi.stubEnv('NODE_ENV', 'development'));
 // provider): registers a route that, like the real /login and /logout,
 // reads req.cookies.
 vi.mock('../../../src/server/passport-openid-connect/openidConnect', () => ({
-  default: app => {
+  default: vi.fn(app => {
     app.get('/login', (req, res) => res.send(req.cookies.lang));
-    return undefined;
-  },
+  }),
+}));
+
+vi.mock('../../../server/services/redisClient', () => ({
+  default: vi.fn(() => ({ quit: vi.fn() })),
 }));
 
 afterAll(() => {
@@ -131,6 +137,33 @@ describe('server app', () => {
 describe('OIDC routes', () => {
   afterEach(() => {
     vi.stubEnv('OIDC_CLIENT_ID', undefined);
+  });
+
+  it('does not initialize Redis or OIDC when OIDC is disabled', () => {
+    vi.stubEnv('OIDC_CLIENT_ID', undefined);
+
+    const { redisClient } = createApp();
+
+    expect(redisClient).toBeUndefined();
+    expect(createRedisClient).not.toHaveBeenCalled();
+    expect(setUpOIDC).not.toHaveBeenCalled();
+  });
+
+  it('passes the app-owned Redis client to OIDC and returns it for shutdown', () => {
+    vi.stubEnv('OIDC_CLIENT_ID', 'test-client');
+    const { PORT, indexPath, hostnames } = getConfiguration();
+
+    const { app, redisClient } = createApp();
+
+    expect(createRedisClient).toHaveBeenCalledTimes(1);
+    expect(redisClient).toBe(createRedisClient.mock.results[0].value);
+    expect(setUpOIDC).toHaveBeenCalledExactlyOnceWith(
+      app,
+      PORT,
+      indexPath,
+      hostnames,
+      redisClient,
+    );
   });
 
   it('can read cookies, since cookie parsing is registered before them', async () => {

@@ -75,6 +75,16 @@ Links:
 * https://relay.dev/
 * https://graphql.org/
 
+# Server resources
+
+[app.js](../server/app.js) creates Redis clients through
+[services/redisClient.js](../server/services/redisClient.js) and injects them
+into OpenID Connect setup. The service owns `REDIS_HOST`, `REDIS_PORT` and
+`REDIS_KEY` configuration; OIDC only consumes the client for sessions.
+Redis is still initialized only when `OIDC_CLIENT_ID` is set.
+`createApp()` returns the client alongside the Express app so
+[server.js](../server/server.js) can close it during graceful shutdown.
+
 # CSS (or styles in general)
 See [Styles](Styles.md) for the current setup. The direction:
   - CSS Modules for new components
