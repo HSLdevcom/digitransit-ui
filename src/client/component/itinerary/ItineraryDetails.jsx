@@ -46,6 +46,9 @@ import TicketInformation from './TicketInformation';
 import VehicleRentalDurationInfo from './VehicleRentalDurationInfo';
 import { ItineraryDetailsFragment } from './queries/ItineraryDetailsFragment';
 import { useConfigContext } from '../../hooks/ConfigContext';
+import DebugShareButton from './DebugShareButton';
+
+const noop = () => {};
 
 function getExtraProps(itinerary, intl) {
   const compressedItinerary = { ...itinerary, legs: compressLegs(itinerary.legs) };
@@ -75,12 +78,13 @@ export default function ItineraryDetails({
   tabIndex,
   hideTitle = false,
   carEmissions,
-  changeHash = () => {},
+  changeHash = noop,
   openSettings,
   startNavigation,
   bikePublicItineraryCount = 0,
   carPublicItineraryCount = 0,
   relayEnvironment,
+  plan,
   recommended = false,
   feedback,
   giveFeedback,
@@ -255,6 +259,13 @@ export default function ItineraryDetails({
 
   return (
     <div className="itinerary-tab">
+      {process.env.NODE_ENV === 'development' && relayEnvironment && (
+        <DebugShareButton
+          itineraryRef={itineraryRef}
+          relayEnvironment={relayEnvironment}
+          plan={plan}
+        />
+      )}
       <h2 className="sr-only">
         <FormattedMessage id="summary-page.row-label" values={{ number: itineraryIndex }} />
         <FormattedMessage id="leaves">
@@ -393,6 +404,7 @@ ItineraryDetails.propTypes = {
   bikePublicItineraryCount: PropTypes.number,
   carPublicItineraryCount: PropTypes.number,
   relayEnvironment: relayShape,
+  plan: PropTypes.shape({ searchDateTime: PropTypes.string }),
   recommended: PropTypes.bool,
   feedback: PropTypes.bool,
   giveFeedback: PropTypes.func,
