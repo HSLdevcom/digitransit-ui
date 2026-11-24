@@ -1,0 +1,182 @@
+import {
+  createOperationDescriptor,
+  Environment,
+  getRequest,
+  getSelector,
+  Network,
+  RecordSource,
+  Store,
+} from 'relay-runtime';
+import readSharedItinerary from '../../../../../src/client/component/itinerary/readSharedItinerary';
+import { planConnection } from '../../../../../src/client/component/itinerary/queries/PlanConnection';
+import { SharedItineraryFragment } from '../../../../../src/client/component/itinerary/queries/SharedItineraryFragment';
+import { projectSharedItinerary } from '../../../../../src/shared/utils/sharedItinerary';
+import itineraryFields from '../../../../../src/shared/utils/__generated__/itineraryFields.json' with {
+  type: 'json',
+};
+
+const dateTime = '2026-01-01T10:00:00+02:00';
+const planningInputs = {
+  from: { lat: 60.17, lon: 24.94 },
+  to: { lat: 60.18, lon: 24.95 },
+  via: [{ lat: 60.175, lon: 24.945, gtfsId: 'HSL:1234' }],
+  dateTime,
+  arriveBy: false,
+  timeZone: 'Europe/Helsinki',
+};
+
+function fieldValue(descriptor) {
+  if (descriptor.nullable) return null;
+  if (descriptor.type === 'object') {
+    const typename = descriptor.possibleTypes?.[0];
+    return Object.fromEntries(
+      Object.entries(descriptor.fields)
+        .filter(([, field]) => !field.types || field.types.includes(typename))
+        .map(([key, field]) => [
+          key,
+          key === '__typename' ? typename : fieldValue(field),
+        ]),
+    );
+  }
+  if (descriptor.type === 'array') return [];
+  if (descriptor.type === 'string') return 'value';
+  if (descriptor.type === 'number') return 0;
+  return false;
+}
+
+function populatedObject(descriptor) {
+  return fieldValue({ ...descriptor, nullable: false });
+}
+
+function itinerary(id, agencyName) {
+  const legFields = itineraryFields.fields.legs.items;
+  const from = populatedObject(legFields.fields.from);
+  const to = populatedObject(legFields.fields.to);
+  return {
+    ...populatedObject(itineraryFields),
+    duration: 600,
+    start: dateTime,
+    end: '2026-01-01T10:10:00+02:00',
+    walkDistance: 0,
+    legs: [
+      {
+        ...populatedObject(legFields),
+        id,
+        legId: id,
+        alerts: null,
+        mode: 'BUS',
+        transitLeg: true,
+        start: { scheduledTime: dateTime, estimated: null },
+        end: { scheduledTime: '2026-01-01T10:10:00+02:00', estimated: null },
+        from: { ...from, lat: 60.17, lon: 24.94 },
+        to: { ...to, lat: 60.18, lon: 24.95 },
+        agency: {
+          id: `agency-${id}`,
+          name: agencyName,
+          url: 'https://example.com',
+          fareUrl: null,
+        },
+        route: {
+          ...populatedObject(legFields.fields.route),
+          id: `route-${id}`,
+          mode: 'BUS',
+          shortName: id,
+        },
+        stopCalls: [
+          {
+            schedule: {
+              time: { __typename: 'ArrivalDepartureTime', arrival: dateTime },
+            },
+            realTime: null,
+            stopLocation: {
+              __typename: 'Stop',
+              id: `stop-${id}`,
+              gtfsId: `HSL:${id}`,
+              lat: 60.175,
+              lon: 24.945,
+              name: 'Intermediate stop',
+              code: null,
+              platformCode: null,
+              zoneId: 'A',
+              parentStation: null,
+            },
+          },
+        ],
+        legGeometry: { points: '??' },
+      },
+    ],
+  };
+}
+
+async function createRelayData(itineraries) {
+  const payload = {
+    plan: {
+      searchDateTime: dateTime,
+      routingErrors: [],
+      pageInfo: { startCursor: null, endCursor: null },
+      edges: itineraries.map(node => ({ node })),
+    },
+  };
+  const environment = new Environment({
+    network: Network.create(() => ({ data: payload })),
+    store: new Store(new RecordSource()),
+  });
+  const operation = createOperationDescriptor(getRequest(planConnection), {
+    fromPlace: {},
+    toPlace: {},
+    modes: {},
+    datetime: {},
+    bookingTime: dateTime,
+  });
+  await environment.execute({ operation }).toPromise();
+  return { environment, edges: environment.lookup(operation.fragment).data.plan.edges };
+}
+
+describe('readSharedItinerary', () => {
+  it('reads the selected itinerary and nested fragment fields from a real Relay store', async () => {
+    const { environment, edges } = await createRelayData([
+      itinerary('first', 'First agency'),
+      itinerary('second', 'Selected agency'),
+    ]);
+
+    const relaySnapshot = environment.lookup(getSelector(SharedItineraryFragment, edges[1].node));
+    expect(relaySnapshot.isMissingData).toBe(false);
+    expect(projectSharedItinerary(relaySnapshot.data).ok).toBe(true);
+
+    const result = readSharedItinerary(environment, edges[1].node, planningInputs);
+
+    expect(result.ok).toBe(true);
+    expect(result.value.itinerary.legs[0].agency.name).toBe('Selected agency');
+    expect(result.value.itinerary.legs[0].route.mode).toBe('BUS');
+    expect(result.value.itinerary.legs[0].stopCalls[0]).toMatchObject({
+      schedule: { time: { __typename: 'ArrivalDepartureTime', arrival: dateTime } },
+      stopLocation: { __typename: 'Stop', gtfsId: 'HSL:second', name: 'Intermediate stop' },
+    });
+    expect(result.value.via[0].gtfsId).toBe('HSL:1234');
+    expect(JSON.parse(JSON.stringify(result.value))).toEqual(result.value);
+    expect(result.value.itinerary.legs[0]).not.toHaveProperty('__fragments');
+  });
+
+  it('rejects a missing fragment reference', async () => {
+    const { environment } = await createRelayData([itinerary('first', 'Agency')]);
+
+    expect(readSharedItinerary(environment, null, planningInputs)).toEqual({
+      ok: false,
+      error: 'invalid_snapshot',
+    });
+  });
+
+  it('rejects a fragment whose nested data is missing from the Relay store', async () => {
+    const { environment, edges } = await createRelayData([itinerary('first', 'Agency')]);
+    const selector = getSelector(SharedItineraryFragment, edges[0].node);
+    environment.commitUpdate(store => {
+      const leg = store.get(selector.dataID).getLinkedRecords('legs')[0];
+      leg.getLinkedRecord('agency').setValue(undefined, 'name');
+    });
+
+    expect(readSharedItinerary(environment, edges[0].node, planningInputs)).toEqual({
+      ok: false,
+      error: 'invalid_snapshot',
+    });
+  });
+});

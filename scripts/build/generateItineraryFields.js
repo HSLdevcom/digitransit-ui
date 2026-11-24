@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parseSync, traverse } from '@babel/core';
 import {
   buildSchema,
+  extendSchema,
   isAbstractType,
   isCompositeType,
   isEnumType,
@@ -19,7 +20,7 @@ import {
 const root = path.resolve(import.meta.dirname, '../..');
 const output = path.join(
   root,
-  'utils/client/__generated__/itineraryFields.json',
+  'src/shared/utils/__generated__/itineraryFields.json',
 );
 const scalarTypes = {
   Boolean: 'boolean',
@@ -40,30 +41,31 @@ function mergeFields(left, right) {
   if (left === undefined) {
     return right;
   }
-  if (Array.isArray(left) && Array.isArray(right)) {
-    return [mergeFields(left[0], right[0])];
-  }
-  if (
-    left !== null &&
-    right !== null &&
-    typeof left === 'object' &&
-    typeof right === 'object' &&
-    !Array.isArray(left) &&
-    !Array.isArray(right)
-  ) {
-    const merged = { ...left };
-    Object.entries(right).forEach(([key, value]) => {
-      merged[key] = mergeFields(merged[key], value);
-    });
-    return merged;
-  }
-  if (left !== right) {
+  if (left.type !== right.type || left.nullable !== right.nullable) {
     throw new Error('Conflicting shared itinerary field definitions');
   }
-  return left;
+  const types =
+    left.types && right.types ? [...new Set([...left.types, ...right.types])].sort() : undefined;
+  const merged = { ...left };
+  if (types) {
+    merged.types = types;
+  } else {
+    delete merged.types;
+  }
+  if (left.type === 'object') {
+    const fields = { ...left.fields };
+    Object.entries(right.fields).forEach(([key, value]) => {
+      fields[key] = mergeFields(fields[key], value);
+    });
+    return { ...merged, fields };
+  }
+  if (left.type === 'array') {
+    return { ...merged, items: mergeFields(left.items, right.items) };
+  }
+  return merged;
 }
 
-/** Compile a fragment into nullable primitive, list and object descriptors. */
+/** Compile a fragment into a descriptor retaining GraphQL nullability. */
 export function compileSharedItineraryFields(schema, document, fragmentName) {
   const fragments = new Map(
     document.definitions
@@ -92,8 +94,14 @@ export function compileSharedItineraryFields(schema, document, fragmentName) {
     visitSelections(fragment.selectionSet);
   }
   collect(fragmentName);
+  const validationSchema = schema.getDirective('relay')
+    ? schema
+    : extendSchema(
+        schema,
+        parse('directive @relay(mask: Boolean, plural: Boolean) on FRAGMENT_DEFINITION | FRAGMENT_SPREAD'),
+      );
   const errors = validate(
-    schema,
+    validationSchema,
     {
       kind: Kind.DOCUMENT,
       definitions: [...selectedFragments.values()],
@@ -106,17 +114,19 @@ export function compileSharedItineraryFields(schema, document, fragmentName) {
 
   function compileSelections(type, selectionSet) {
     // Relay exposes this discriminator for abstract selections.
-    let fields = isAbstractType(type) ? { __typename: 'string' } : {};
+    let fields = isAbstractType(type)
+      ? { __typename: { type: 'string', nullable: false } }
+      : {};
     selectionSet.selections.forEach(selection => {
       if (selection.kind === Kind.FIELD) {
         const name = selection.name.value;
         const key = selection.alias?.value || name;
         const descriptor =
           name === '__typename'
-            ? 'string'
+            ? { type: 'string', nullable: false }
             : // eslint-disable-next-line no-use-before-define
               compileType(type.getFields()[name].type, selection.selectionSet);
-        fields = mergeFields(fields, { [key]: descriptor });
+        fields[key] = mergeFields(fields[key], descriptor);
       } else {
         const fragment =
           selection.kind === Kind.FRAGMENT_SPREAD
@@ -125,33 +135,60 @@ export function compileSharedItineraryFields(schema, document, fragmentName) {
         const fragmentType = fragment.typeCondition
           ? schema.getType(fragment.typeCondition.name.value)
           : type;
-        fields = mergeFields(
-          fields,
-          compileSelections(fragmentType, fragment.selectionSet),
-        );
+        const fragmentFields = compileSelections(fragmentType, fragment.selectionSet);
+        const applicableTypes =
+          isAbstractType(type) && fragmentType !== type
+            ? (isAbstractType(fragmentType)
+                ? schema.getPossibleTypes(fragmentType)
+                : [fragmentType]
+              )
+                .filter(possibleType => schema.isSubType(type, possibleType))
+                .map(possibleType => possibleType.name)
+            : null;
+        Object.entries(fragmentFields.fields).forEach(([key, descriptor]) => {
+          const conditionalDescriptor = applicableTypes
+            ? {
+                ...descriptor,
+                types: descriptor.types
+                  ? descriptor.types.filter(name => applicableTypes.includes(name))
+                  : applicableTypes,
+              }
+            : descriptor;
+          fields[key] = mergeFields(fields[key], conditionalDescriptor);
+        });
       }
     });
-    return fields;
+    return {
+      type: 'object',
+      nullable: false,
+      fields,
+      ...(isAbstractType(type)
+        ? { possibleTypes: schema.getPossibleTypes(type).map(possibleType => possibleType.name) }
+        : {}),
+    };
   }
 
   function compileType(type, selectionSet) {
-    if (isNonNullType(type)) {
-      return compileType(type.ofType, selectionSet);
+    const nullable = !isNonNullType(type);
+    const unwrapped = nullable ? type : type.ofType;
+    if (isListType(unwrapped)) {
+      return {
+        type: 'array',
+        nullable,
+        items: compileType(unwrapped.ofType, selectionSet),
+      };
     }
-    if (isListType(type)) {
-      return [compileType(type.ofType, selectionSet)];
+    if (isCompositeType(unwrapped)) {
+      return { ...compileSelections(unwrapped, selectionSet), nullable };
     }
-    if (isCompositeType(type)) {
-      return compileSelections(type, selectionSet);
+    if (isEnumType(unwrapped)) {
+      return { type: 'string', nullable };
     }
-    if (isEnumType(type)) {
-      return 'string';
-    }
-    const scalar = scalarTypes[type.name];
+    const scalar = scalarTypes[unwrapped.name];
     if (!scalar) {
-      throw new Error(`Unsupported shared itinerary scalar: ${type.name}`);
+      throw new Error(`Unsupported shared itinerary scalar: ${unwrapped.name}`);
     }
-    return scalar;
+    return { type: scalar, nullable };
   }
 
   const fragment = fragments.get(fragmentName);
@@ -164,7 +201,7 @@ export function compileSharedItineraryFields(schema, document, fragmentName) {
 function readFragments() {
   const definitions = [];
   const names = new Set();
-  const files = [...fs.globSync('app/**/*.{js,jsx}', { cwd: root })].sort();
+  const files = [...fs.globSync('src/client/**/*.{js,jsx}', { cwd: root })].sort();
   files.forEach(file => {
     if (file.includes('/__generated__/')) {
       return;
@@ -205,21 +242,25 @@ function readFragments() {
   return { kind: Kind.DOCUMENT, definitions };
 }
 
-if (
-  process.argv[1] &&
-  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-) {
+export function getSharedItineraryFields() {
   const schema = buildSchema(
     fs.readFileSync(
       path.join(root, 'packages/private/schema/schema.graphql'),
       'utf8',
     ),
   );
-  const fields = compileSharedItineraryFields(
+  return compileSharedItineraryFields(
     schema,
     readFragments(),
-    'ItineraryDetailsFragment',
+    'SharedItineraryFragment',
   );
+}
+
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  const fields = getSharedItineraryFields();
   const serialized = `${JSON.stringify(fields, null, 2)}\n`;
   fs.mkdirSync(path.dirname(output), { recursive: true });
   if (

@@ -1,5 +1,11 @@
 import { buildSchema, parse } from 'graphql';
-import { compileSharedItineraryFields } from '../../../scripts/build/generateItineraryFields';
+import generatedFields from '../../../src/shared/utils/__generated__/itineraryFields.json' with {
+  type: 'json',
+};
+import {
+  compileSharedItineraryFields,
+  getSharedItineraryFields,
+} from '../../../scripts/build/generateItineraryFields';
 
 const schema = buildSchema(`
   scalar OffsetDateTime
@@ -25,6 +31,10 @@ function compile(source) {
 }
 
 describe('shared itinerary field generation', () => {
+  it('covers the fields selected by the shared itinerary fragments', () => {
+    expect(generatedFields).toEqual(getSharedItineraryFields());
+  });
+
   it('resolves spreads, aliases, lists, enums and inline fragments', () => {
     expect(
       compile(`
@@ -48,22 +58,37 @@ describe('shared itinerary field generation', () => {
         }
       `),
     ).toEqual({
-      time: 'string',
-      duration: 'number',
-      legs: [
-        {
-          mode: 'string',
-          realTime: 'boolean',
-          departure: 'string',
-          time: 'number',
-          from: {
-            __typename: 'string',
-            code: 'string',
-            lat: 'number',
-            name: 'string',
+      type: 'object',
+      nullable: false,
+      fields: {
+        time: { type: 'string', nullable: true },
+        duration: { type: 'number', nullable: true },
+        legs: {
+          type: 'array',
+          nullable: false,
+          items: {
+            type: 'object',
+            nullable: false,
+            fields: {
+              mode: { type: 'string', nullable: false },
+              realTime: { type: 'boolean', nullable: true },
+              departure: { type: 'string', nullable: true },
+              time: { type: 'number', nullable: true },
+              from: {
+                type: 'object',
+                nullable: true,
+                fields: {
+                  __typename: { type: 'string', nullable: false },
+                  code: { type: 'string', nullable: true, types: ['Stop'] },
+                  lat: { type: 'number', nullable: true, types: ['Coordinate'] },
+                  name: { type: 'string', nullable: true },
+                },
+                possibleTypes: ['Stop', 'Coordinate'],
+              },
+            },
           },
         },
-      ],
+      },
     });
   });
 
@@ -73,7 +98,11 @@ describe('shared itinerary field generation', () => {
         fragment Shared on Itinerary { duration }
         fragment Unrelated on Leg { unsupported }
       `),
-    ).toEqual({ duration: 'number' });
+    ).toEqual({
+      type: 'object',
+      nullable: false,
+      fields: { duration: { type: 'number', nullable: true } },
+    });
   });
 
   it.each([

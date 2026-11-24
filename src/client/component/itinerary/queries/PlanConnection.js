@@ -61,6 +61,7 @@ export const planConnection = graphql`
         ...ItineraryListContainerPlanEdges
         node {
           ...ItineraryDetailsFragment
+          ...SharedItineraryFragment
           duration
           walkDistance
           emissionsPerPerson {

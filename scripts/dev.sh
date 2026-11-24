@@ -115,7 +115,7 @@ yarn packages-build
 yarn relay-watch &
 pids+=("$!")
 
-node --watch --watch-preserve-output --watch-path=app --watch-path=packages/private/schema scripts/build/generateItineraryFields.js &
+node --watch --watch-preserve-output --watch-path=src/client --watch-path=packages/private/schema scripts/build/generateItineraryFields.js &
 pids+=("$!")
 
 # digitransit-search-util-query-utils has its own relay-compiler config
