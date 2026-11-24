@@ -2,6 +2,7 @@ import serialize from 'serialize-javascript';
 import getMetadata from '../../shared/utils/metaUtils.js';
 import { getConfiguration } from '../configs/config.js';
 import { getAnalyticsInitCode } from '../../shared/utils/analyticsUtils.js';
+import { isSharedItineraryPath } from '../../shared/utils/path.js';
 import {
   getMainAssets,
   getManifestScript,
@@ -9,12 +10,12 @@ import {
   readStaticFile,
 } from '../html/assetManifest.js';
 
-export function resolveLocale(config, req, res) {
+export function resolveLocale(config, req, res, persist = true) {
   let locale = req.cookies.lang || config.defaultLanguage;
   if (!config.availableLanguages.includes(locale)) {
     locale = config.defaultLanguage;
   }
-  if (req.cookies.lang !== locale) {
+  if (persist && req.cookies.lang !== locale) {
     res.cookie('lang', locale);
   }
   return locale;
@@ -124,7 +125,8 @@ function buildBody(config) {
 export default async function shell(req, res, next) {
   try {
     const sharedConfig = getConfiguration(req);
-    const locale = resolveLocale(sharedConfig, req, res);
+    const isSharedItinerary = isSharedItineraryPath(req.path);
+    const locale = resolveLocale(sharedConfig, req, res, !isSharedItinerary);
     // getConfiguration() returns a cached object shared by all requests, so
     // the request's language goes on a copy: a language stamped onto the
     // shared object would leak into concurrent requests.
@@ -143,6 +145,11 @@ export default async function shell(req, res, next) {
       '</html>\n',
     ];
 
+    if (isSharedItinerary) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Referrer-Policy', 'no-referrer');
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
     res.setHeader('content-type', 'text/html; charset=utf-8');
     return res.send(html.join(''));
   } catch (err) {

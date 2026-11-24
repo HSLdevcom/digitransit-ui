@@ -41,4 +41,42 @@ describe('getMetadata', () => {
     expect(meta.some(m => m.name === 'theme-color')).toBe(true);
     expect(link.some(l => l.rel === 'apple-touch-icon')).toBe(true);
   });
+
+  it('omits the share identifier and enforces private metadata on share pages', () => {
+    const config = createMockConfig({
+      metaData: {
+        meta: [
+          { name: 'referrer', content: 'origin' },
+          { name: 'robots', content: 'index' },
+        ],
+        link: [],
+      },
+    });
+    const { meta } = getMetadata(
+      'fi',
+      'example.com',
+      'https://example.com/share/?journey=secret#fragment',
+      config,
+    );
+
+    expect(meta.filter(m => m.property === 'og:url')).toEqual([
+      { property: 'og:url', content: 'https://example.com/share' },
+    ]);
+    expect(meta.filter(m => m.name === 'referrer')).toEqual([
+      { name: 'referrer', content: 'no-referrer' },
+    ]);
+    expect(meta.filter(m => m.name === 'robots')).toEqual([
+      { name: 'robots', content: 'noindex,nofollow' },
+    ]);
+    expect(JSON.stringify(meta)).not.toContain('secret');
+  });
+
+  it('retains the URL and referrer policy for other pages', () => {
+    const url = 'https://example.com/share/other?journey=secret';
+    const { meta } = getMetadata('fi', 'example.com', url, createMockConfig());
+
+    expect(meta.find(m => m.property === 'og:url').content).toBe(url);
+    expect(meta.find(m => m.name === 'referrer').content).toBe('origin');
+    expect(meta.some(m => m.name === 'robots')).toBe(false);
+  });
 });

@@ -4,12 +4,12 @@ import fetchTicketPrices from './services/ticketPrices.js';
 import collectGeoJsonZones from './services/geoJsonZones.js';
 import fetchCitybikeConfigurations from './services/citybikeSeasons.js';
 
-const state = { httpServer: undefined, redisClient: undefined };
+const state = { httpServer: undefined, redisClients: [] };
 
 // Stop accepting new connections and let in-flight requests finish (up to a
 // grace period, kept under `docker stop`'s default 10s so our own clean
 // exit(1) below wins the race instead of being cut off by a SIGKILL) before
-// closing the Redis connection (if OIDC/sessions are configured) and
+// closing the Redis connections (if Redis-backed features are configured) and
 // exiting. Running as PID 1 in a container means the kernel skips the
 // default terminate-on-signal action entirely unless a handler is
 // registered (SIGTERM/SIGINT would otherwise just be silently discarded).
@@ -22,8 +22,22 @@ function gracefulShutdown(signal) {
   }, 8_000);
   forceExitTimer.unref();
 
-  const closeRedisAndExit = () =>
-    state.redisClient ? state.redisClient.quit(() => process.exit(0)) : process.exit(0);
+  const closeRedisAndExit = () => {
+    if (!state.redisClients.length) {
+      process.exit(0);
+      return;
+    }
+
+    let remainingClients = state.redisClients.length;
+    state.redisClients.forEach(client => {
+      client.quit(() => {
+        remainingClients -= 1;
+        if (remainingClients === 0) {
+          process.exit(0);
+        }
+      });
+    });
+  };
 
   if (state.httpServer) {
     state.httpServer.close(closeRedisAndExit);
@@ -44,8 +58,8 @@ process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
 const config = getConfiguration();
-const { app, redisClient } = createApp();
-state.redisClient = redisClient;
+const { app, redisClients } = createApp();
+state.redisClients = redisClients;
 
 await Promise.all([
   fetchTicketPrices(config),

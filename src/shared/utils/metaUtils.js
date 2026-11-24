@@ -1,4 +1,9 @@
+import { isSharedItineraryPath, SHARED_ITINERARY_PATH } from './path.js';
+
 export default function getMetadata(lang, host, url, config) {
+  const parsedUrl = new URL(url);
+  const isSharedItinerary = isSharedItineraryPath(parsedUrl.pathname);
+  const metadataUrl = isSharedItinerary ? `${parsedUrl.origin}${SHARED_ITINERARY_PATH}` : url;
   const root = config.URL.ASSET_URL || '';
   const path = config.iconPath || 'icons';
   const iconPath = `${root}/${path}`;
@@ -16,8 +21,8 @@ export default function getMetadata(lang, host, url, config) {
         content:
           'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1 user-scalable=no, minimal-ui',
       },
-      { name: 'referrer', content: 'origin' },
-      { property: 'og:url', content: url },
+      { name: 'referrer', content: isSharedItinerary ? 'no-referrer' : 'origin' },
+      { property: 'og:url', content: metadataUrl },
       { property: 'og:type', content: 'website' },
       { property: 'og:title', content: config.socialMedia.title },
       { property: 'og:site_name', content: config.socialMedia.title },
@@ -35,9 +40,17 @@ export default function getMetadata(lang, host, url, config) {
     link: [{ rel: 'yandex-tableau-widget', href: `${iconPath}yandex-browser-manifest.json` }],
   };
 
+  if (isSharedItinerary) {
+    baseData.meta.push({ name: 'robots', content: 'noindex,nofollow' });
+  }
+
   if (config.metaData) {
     return {
-      meta: baseData.meta.concat(config.metaData.meta),
+      meta: baseData.meta.concat(
+        isSharedItinerary
+          ? config.metaData.meta.filter(item => item.name !== 'referrer' && item.name !== 'robots')
+          : config.metaData.meta,
+      ),
       link: baseData.link.concat(config.metaData.link),
       title: config.title,
     };

@@ -46,6 +46,7 @@ Set these with `-e NAME=value` when running the image.
 | `CONFIG` | Config to serve. Empty: chosen by host name. |
 | `BASE_CONFIG` | Config to merge the served config onto, instead of `default`. Also served when `CONFIG` is empty and no host matches. |
 | `RUN_ENV` | `development` makes the server use development backends. Anything else, or empty, means production. |
+| `ITINERARY_SHARING` | `true` enables the sharing API and its Redis client. Before enabling it in a deployment, configure and verify the Cloudflare rules below. |
 | `PORT` | Port the server listens on, default `8080`. |
 | `API_URL` | Base URL of the Digitransit APIs, default `https://dev-api.digitransit.fi`. |
 | `OTP_URL` | OpenTripPlanner URL, default derived from `API_URL` and the config. |
@@ -58,6 +59,21 @@ Set these with `-e NAME=value` when running the image.
 | `NODE_OPTS` | Node.js command-line options, default `--title=digitransit-ui`. |
 
 `src/server/configs/` reads more variables for specific features. Search it for `process.env`.
+
+### Itinerary sharing
+
+The app does not enforce per-IP sharing limits. Before setting `ITINERARY_SHARING=true`,
+configure and verify Cloudflare rules for every sharing hostname:
+
+- Limit `POST /api/shared-itineraries` to 50 requests per client IP per hour.
+- Limit `GET` and `HEAD /api/shared-itineraries/:id` to 10 requests per client IP per minute.
+
+Cover equivalent path casing and trailing slashes, and ensure the rules apply regardless of
+query parameters. Verify the limits and blocked responses in the deployed environment.
+The deployment must prevent direct access that bypasses Cloudflare. Do not cache API responses.
+The app separately caps active shares across all deployments using the same Redis instance:
+100 when `RUN_ENV=development`, otherwise 2,000. Cloudflare rule configuration is external to
+the application and is not checked by the feature flag.
 
 ## CI
 

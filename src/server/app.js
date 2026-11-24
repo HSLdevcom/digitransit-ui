@@ -8,17 +8,25 @@ import proxy from 'express-http-proxy';
 import { getConfiguration } from './configs/config.js';
 import setUpOIDC from './passport-openid-connect/openidConnect.js';
 import createRedisClient from './services/redisClient.js';
+import createSharedItineraryStore from './itinerary-sharing/store.js';
+import createSharedItineraryRouter from './itinerary-sharing/router.js';
 import legacyUrlMiddleware from './middleware/legacyUrlMiddleware.js';
 import shell from './middleware/shell.js';
 import { SERVICE_WORKER_REMOVAL_SCRIPT } from './html/serviceWorkerRemoval.js';
 import { LEGACY_LOCALE_PATHS } from '../shared/utils/constants.js';
+import { isSharedItineraryPath } from '../shared/utils/path.js';
 
 function setUpOpenId(app, redisClient) {
   const config = getConfiguration();
   const { PORT, indexPath, hostnames } = config;
 
   if (process.env.DEBUGLOGGING) {
-    app.use(logger('dev'));
+    app.use(
+      logger('dev', {
+        skip: req =>
+          isSharedItineraryPath(req.path) || req.path.startsWith('/api/shared-itineraries'),
+      }),
+    );
   }
   app.use(express.json());
   app.use(express.urlencoded({ extended: false }));
@@ -132,8 +140,24 @@ export default function createApp() {
   // legacy-URL/shell middleware read req.cookies.
   app.use(cookieParser());
   let redisClient;
-  if (process.env.OIDC_CLIENT_ID) {
+  let sharingRedisClient;
+  const redisClients = [];
+  const isOidcEnabled = Boolean(process.env.OIDC_CLIENT_ID);
+  const isItinerarySharingEnabled = process.env.ITINERARY_SHARING === 'true';
+  if (isOidcEnabled) {
     redisClient = createRedisClient();
+    redisClients.push(redisClient);
+  }
+  if (isItinerarySharingEnabled) {
+    sharingRedisClient = createRedisClient({ enable_offline_queue: false });
+    redisClients.push(sharingRedisClient);
+    redisClient ||= sharingRedisClient;
+    app.use(
+      '/api/shared-itineraries',
+      createSharedItineraryRouter({ store: createSharedItineraryStore(sharingRedisClient) }),
+    );
+  }
+  if (isOidcEnabled) {
     setUpOpenId(app, redisClient);
   }
   setUpStaticFolders(app);
@@ -141,5 +165,5 @@ export default function createApp() {
   setUpRoutes(app);
   app.use(onError);
 
-  return { app, redisClient };
+  return { app, redisClient, sharingRedisClient, redisClients };
 }

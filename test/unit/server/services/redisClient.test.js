@@ -1,5 +1,5 @@
 import redis from 'redis';
-import createRedisClient from '../../../../server/services/redisClient';
+import createRedisClient from '../../../../src/server/services/redisClient';
 
 vi.mock('redis', () => ({
   default: {
@@ -12,10 +12,11 @@ describe('createRedisClient', () => {
     vi.stubEnv('REDIS_HOST', undefined);
     vi.stubEnv('REDIS_PORT', undefined);
     vi.stubEnv('REDIS_KEY', undefined);
-    redis.createClient.mockReturnValue({ quit: vi.fn() });
+    redis.createClient.mockReturnValue({ on: vi.fn(), quit: vi.fn() });
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllEnvs();
   });
 
@@ -29,6 +30,16 @@ describe('createRedisClient', () => {
     expect(client).toBe(redis.createClient.mock.results[0].value);
   });
 
+  it('logs Redis connection errors without exposing error messages', () => {
+    const client = createRedisClient();
+    const errorHandler = client.on.mock.calls[0][1];
+    const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    errorHandler({ code: 'ECONNRESET', message: 'sensitive details' });
+
+    expect(logError).toHaveBeenCalledWith('Redis client error: ECONNRESET');
+  });
+
   it('uses the configured host and port without enabling TLS when no key is set', () => {
     vi.stubEnv('REDIS_HOST', 'redis.example.com');
     vi.stubEnv('REDIS_PORT', '6380');
@@ -39,6 +50,14 @@ describe('createRedisClient', () => {
       '6380',
       'redis.example.com',
     );
+  });
+
+  it('passes client options to Redis when no authentication key is set', () => {
+    const options = { enable_offline_queue: false };
+
+    createRedisClient(options);
+
+    expect(redis.createClient).toHaveBeenCalledExactlyOnceWith(6379, 'localhost', options);
   });
 
   it('enables authentication and TLS when a key is configured', () => {

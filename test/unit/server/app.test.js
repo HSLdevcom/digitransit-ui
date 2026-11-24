@@ -26,7 +26,7 @@ vi.mock('../../../src/server/passport-openid-connect/openidConnect', () => ({
   }),
 }));
 
-vi.mock('../../../server/services/redisClient', () => ({
+vi.mock('../../../src/server/services/redisClient', () => ({
   default: vi.fn(() => ({ quit: vi.fn() })),
 }));
 
@@ -115,6 +115,28 @@ describe('server app', () => {
       expect(response.text).toContain('window.config=');
       expect(response.text).toContain('<div id="app"');
     });
+
+    it('sets privacy headers and omits the identifier from share page metadata', async () => {
+      const id = '123e4567-e89b-42d3-a456-426614174000';
+      const response = await request(app).get(`/share?journey=${id}`);
+
+      expect(response.status).toBe(200);
+      expect(response.headers['cache-control']).toBe('no-store');
+      expect(response.headers['referrer-policy']).toBe('no-referrer');
+      expect(response.headers['x-robots-tag']).toBe('noindex, nofollow');
+      expect(response.headers['set-cookie']).toBeUndefined();
+      expect(response.text).not.toContain(id);
+      expect(response.text).toContain('name="referrer" content="no-referrer"');
+      expect(response.text).toContain('name="robots" content="noindex,nofollow"');
+    });
+
+    it('does not apply share page headers to ordinary pages', async () => {
+      const response = await request(app).get('/');
+
+      expect(response.headers['referrer-policy']).toBeUndefined();
+      expect(response.headers['x-robots-tag']).toBeUndefined();
+      expect(response.headers['set-cookie']).toBeDefined();
+    });
   });
 
   describe('the page language', () => {
@@ -135,17 +157,36 @@ describe('server app', () => {
 });
 
 describe('OIDC routes', () => {
-  afterEach(() => {
+  beforeEach(() => {
+    vi.clearAllMocks();
     vi.stubEnv('OIDC_CLIENT_ID', undefined);
+    vi.stubEnv('ITINERARY_SHARING', undefined);
   });
 
-  it('does not initialize Redis or OIDC when OIDC is disabled', () => {
+  afterEach(() => {
     vi.stubEnv('OIDC_CLIENT_ID', undefined);
+    vi.stubEnv('ITINERARY_SHARING', undefined);
+  });
 
-    const { redisClient } = createApp();
+  it('does not initialize Redis or OIDC when both features are disabled', () => {
+    const { redisClient, sharingRedisClient, redisClients } = createApp();
 
     expect(redisClient).toBeUndefined();
+    expect(sharingRedisClient).toBeUndefined();
+    expect(redisClients).toEqual([]);
     expect(createRedisClient).not.toHaveBeenCalled();
+    expect(setUpOIDC).not.toHaveBeenCalled();
+  });
+
+  it('initializes Redis for itinerary sharing without enabling OIDC', () => {
+    vi.stubEnv('ITINERARY_SHARING', 'true');
+
+    const { redisClient, sharingRedisClient, redisClients } = createApp();
+
+    expect(createRedisClient).toHaveBeenCalledTimes(1);
+    expect(createRedisClient).toHaveBeenCalledWith({ enable_offline_queue: false });
+    expect(redisClient).toBe(sharingRedisClient);
+    expect(redisClients).toEqual([sharingRedisClient]);
     expect(setUpOIDC).not.toHaveBeenCalled();
   });
 
@@ -165,6 +206,50 @@ describe('OIDC routes', () => {
       redisClient,
     );
   });
+
+  it('uses separate Redis clients for OIDC and itinerary sharing', () => {
+    vi.stubEnv('OIDC_CLIENT_ID', 'test-client');
+    vi.stubEnv('ITINERARY_SHARING', 'true');
+    const { PORT, indexPath, hostnames } = getConfiguration();
+
+    const { app, redisClient, sharingRedisClient, redisClients } = createApp();
+
+    expect(createRedisClient).toHaveBeenCalledTimes(2);
+    expect(createRedisClient).toHaveBeenNthCalledWith(1);
+    expect(createRedisClient).toHaveBeenNthCalledWith(2, {
+      enable_offline_queue: false,
+    });
+    expect(redisClients).toEqual([redisClient, sharingRedisClient]);
+    expect(setUpOIDC).toHaveBeenCalledExactlyOnceWith(
+      app,
+      PORT,
+      indexPath,
+      hostnames,
+      redisClient,
+    );
+  });
+
+  it.each([undefined, 'test-client'])(
+    'mounts the sharing API before body parsers with OIDC client %s',
+    async oidcClientId => {
+      vi.stubEnv('OIDC_CLIENT_ID', oidcClientId);
+      vi.stubEnv('ITINERARY_SHARING', 'true');
+      const { app } = createApp();
+
+      const invalid = await request(app)
+        .post('/api/shared-itineraries')
+        .send({ version: 1, snapshot: {} });
+      const oversized = await request(app)
+        .post('/api/shared-itineraries')
+        .send({ version: 1, snapshot: 'x'.repeat(96 * 1024) });
+
+      expect(invalid.status).toBe(400);
+      expect(invalid.body.error.code).toBe('invalid_snapshot');
+      expect(oversized.status).toBe(413);
+      expect(oversized.body.error.code).toBe('payload_too_large');
+      expect(oversized.headers['cache-control']).toBe('no-store');
+    },
+  );
 
   it('can read cookies, since cookie parsing is registered before them', async () => {
     vi.stubEnv('OIDC_CLIENT_ID', 'test-client');

@@ -1,0 +1,133 @@
+import redis from 'redis';
+import createSharedItineraryStore from '../../../../src/server/itinerary-sharing/store';
+import createSnapshot from '../../helpers/sharedItineraryFixture';
+
+const port = process.env.SHARED_ITINERARY_REDIS_TEST_PORT;
+const capacityKey = 'shared-itinerary:v1:active';
+const fingerprintKey = 'shared-itinerary:v1:fingerprints';
+const options = { deployment: 'hsl', timeZone: 'Europe/Helsinki' };
+const retentionSeconds = 30 * 24 * 60 * 60;
+
+describe.skipIf(!port)('shared itinerary store with isolated Redis', () => {
+  let client;
+  let connectionError;
+  const ownedKeys = [];
+
+  function command(name, ...args) {
+    return new Promise((resolve, reject) => {
+      client[name](...args, (error, result) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve(result);
+        }
+      });
+    });
+  }
+
+  beforeAll(async () => {
+    if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
+      throw new Error('SHARED_ITINERARY_REDIS_TEST_PORT must be a valid port.');
+    }
+    client = redis.createClient(Number(port), '127.0.0.1', {
+      enable_offline_queue: false,
+    });
+    client.on('error', error => {
+      connectionError = error;
+    });
+    await new Promise((resolve, reject) => {
+      client.once('ready', resolve);
+      client.once('error', reject);
+    });
+    if ((await command('dbsize')) !== 0) {
+      throw new Error('Redis integration tests require an empty, isolated database.');
+    }
+  });
+
+  afterAll(async () => {
+    if (!client) return;
+    try {
+      if (ownedKeys.length) {
+        await command('del', ...ownedKeys);
+        await command('srem', capacityKey, ...ownedKeys);
+        await command('del', fingerprintKey);
+      }
+    } finally {
+      if (client.ready) {
+        await command('quit');
+      } else {
+        client.end(true);
+      }
+    }
+    if (connectionError) {
+      throw connectionError;
+    }
+  });
+
+  it('enforces capacity atomically, preserves TTL on reads and reclaims expired shares', async () => {
+    vi.stubEnv('RUN_ENV', 'development');
+    const store = createSharedItineraryStore(client);
+    vi.unstubAllEnvs();
+    const attempts = await Promise.allSettled(
+      Array.from({ length: 101 }, async (_, index) => {
+        const snapshot = createSnapshot();
+        snapshot.from.name = `Origin ${index}`;
+        const envelope = await store.create(snapshot, options);
+        ownedKeys.push(`shared-itinerary:v1:hsl:${envelope.id}`);
+        return envelope;
+      }),
+    );
+    const created = attempts.filter(result => result.status === 'fulfilled').map(result => result.value);
+    const rejected = attempts.filter(result => result.status === 'rejected');
+
+    expect(created).toHaveLength(100);
+    expect(rejected).toHaveLength(1);
+    expect(rejected[0].reason.code).toBe('capacity_exceeded');
+    const firstKey = `shared-itinerary:v1:hsl:${created[0].id}`;
+    expect(await command('ttl', firstKey)).toBeGreaterThan(retentionSeconds - 10);
+    expect(await command('ttl', capacityKey)).toBe(-1);
+    expect(await command('ttl', fingerprintKey)).toBe(-1);
+
+    const snapshot = created[0].snapshot;
+    const reordered = Object.fromEntries(Object.entries(snapshot).reverse());
+    const later = created[0].createdAt + 60000;
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(later);
+    let duplicates;
+    try {
+      duplicates = await Promise.all(
+        Array.from({ length: 5 }, () => store.create(reordered, options)),
+      );
+    } finally {
+      clock.mockRestore();
+    }
+    expect(duplicates.every(envelope => envelope.id === created[0].id)).toBe(true);
+    expect(duplicates.every(envelope => envelope.createdAt === created[0].createdAt)).toBe(true);
+    expect(duplicates.every(envelope => envelope.expiresAt === later + retentionSeconds * 1000)).toBe(
+      true,
+    );
+    expect(await command('scard', capacityKey)).toBe(100);
+    expect((await store.get(created[0].id, options)).expiresAt).toBe(
+      later + retentionSeconds * 1000,
+    );
+
+    await command('expire', firstKey, 1);
+    expect((await store.get(created[0].id, options)).id).toBe(created[0].id);
+    expect(await command('ttl', firstKey)).toBeLessThanOrEqual(1);
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    await expect(store.get(created[0].id, options)).rejects.toMatchObject({ code: 'not_found' });
+
+    const [replacement, duplicateReplacement] = await Promise.all([
+      store.create(createSnapshot(), options),
+      store.create(createSnapshot(), options),
+    ]);
+    ownedKeys.push(`shared-itinerary:v1:hsl:${replacement.id}`);
+    expect(duplicateReplacement.id).toBe(replacement.id);
+    expect((await store.get(replacement.id, options)).id).toBe(replacement.id);
+
+    await command('del', `shared-itinerary:v1:hsl:${created[1].id}`);
+    const other = await store.create(snapshot, { ...options, deployment: 'tampere' });
+    ownedKeys.push(`shared-itinerary:v1:tampere:${other.id}`);
+    expect(other.id).not.toBe(created[0].id);
+  });
+
+});
