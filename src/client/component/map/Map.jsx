@@ -67,6 +67,7 @@ export default function Map({
   breakpoint,
   locationPopup,
   onSelectLocation,
+  showPositionMarker = true,
   ...rest
 }) {
   const config = useConfigContext();
@@ -265,7 +266,7 @@ export default function Map({
             />
           )}
           {leafletObjNew}
-          <PositionMarker key="position" />
+          {showPositionMarker && <PositionMarker key="position" />}
         </LeafletMap>
       </div>
     </div>
@@ -292,4 +293,5 @@ Map.propTypes = {
   breakpoint: PropTypes.string,
   locationPopup: PropTypes.string,
   onSelectLocation: PropTypes.func,
+  showPositionMarker: PropTypes.bool,
 };

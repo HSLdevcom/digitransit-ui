@@ -133,7 +133,7 @@ export default function TransitLegMarkers({ transitLegs, realtimeTransfers = fal
   function getLegMarkerPixelPosition(leg) {
     const p1 = map.latLngToLayerPoint(leg.from);
     const p2 = map.latLngToLayerPoint(leg.to);
-    const middle = getMiddleOf(polyUtil.decode(leg.legGeometry.points));
+    const middle = getMiddleOf(leg.snapshotGeometry || polyUtil.decode(leg.legGeometry.points));
     const leafletPixelPosition = {
       ...map.latLngToLayerPoint({ lat: middle.lat, lon: middle.lon }),
       width: 45,
