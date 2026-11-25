@@ -2,7 +2,7 @@
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import { useRouter } from 'found';
-import { fareShape, itineraryShape, relayShape } from '../../utils/shapes';
+import { fareShape, itineraryShape, locationShape } from '../../utils/shapes';
 import TransitLeg from './TransitLeg';
 import WalkLeg from './WalkLeg';
 import WaitLeg from './WaitLeg';
@@ -45,7 +45,8 @@ export default function Legs({
   showBikeBoardingInformation,
   showCarBoardingInformation,
   usingOwnCarWholeTrip,
-  relayEnvironment,
+  snapshot = false,
+  viaPoints,
 }) {
   const config = useConfigContext();
   const { match } = useRouter();
@@ -63,7 +64,7 @@ export default function Legs({
 
   const { waitThreshold } = config.itinerary;
   const { location } = match;
-  const intermediatePlaces = getIntermediatePlaces(location.query);
+  const intermediatePlaces = viaPoints || getIntermediatePlaces(location.query);
   const itineraryLegs = markViaPoints(itinerary.legs, intermediatePlaces);
 
   const compressedLegs = compressLegs(itineraryLegs, true).map(leg => ({
@@ -115,6 +116,7 @@ export default function Legs({
       changeHash,
       tabIndex,
       usingOwnCarWholeTrip,
+      snapshot,
     };
 
     let waitLeg;
@@ -225,7 +227,7 @@ export default function Legs({
           bicycleWalkLeg={bicycleWalkLeg}
           openSettings={openSettings}
           nextLegMode={nextLeg?.mode}
-          relayEnvironment={relayEnvironment}
+          snapshot={snapshot}
         />,
       );
     } else if (leg.mode === 'CAR') {
@@ -268,6 +270,7 @@ export default function Legs({
       endTime={itinerary.end}
       focusAction={focus(lastLeg.to)}
       to={lastLeg.to}
+      snapshot={snapshot}
     />,
   );
 
@@ -300,5 +303,6 @@ Legs.propTypes = {
   showBikeBoardingInformation: PropTypes.bool,
   showCarBoardingInformation: PropTypes.bool,
   usingOwnCarWholeTrip: PropTypes.bool,
-  relayEnvironment: relayShape,
+  snapshot: PropTypes.bool,
+  viaPoints: PropTypes.arrayOf(locationShape),
 };

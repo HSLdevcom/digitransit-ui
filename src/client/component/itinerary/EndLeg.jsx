@@ -12,7 +12,7 @@ import { getValidatedLegName } from '../../utils/legUtils';
 export default function EndLeg(props) {
   const match = useMatch();
   const intl = useIntl();
-  const parsedAddress = parseLocation(match.params.to).address;
+  const parsedAddress = props.snapshot ? undefined : parseLocation(match.params.to).address;
   const [address, place] = getValidatedLegName(props.to.name, intl, false).split(/, (.+)/);
   // Below check is needed for unit tests
   const [addressFromUrl, placeFromUrl] = !parsedAddress
@@ -63,4 +63,5 @@ EndLeg.propTypes = {
   to: stopShape.isRequired,
   index: PropTypes.number.isRequired,
   focusAction: PropTypes.func.isRequired,
+  snapshot: PropTypes.bool,
 };

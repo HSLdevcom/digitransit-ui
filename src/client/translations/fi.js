@@ -283,6 +283,10 @@ export default {
     'itinerary-page.show-details': 'Näytä reittiohje',
     'itinerary-page.show-details-label': 'Näytä reittiohje {number}',
     'itinerary-page.title': 'Reittiohje',
+    'itinerary-snapshot-current-info-unavailable':
+      'Ajantasaisia tietoja tästä matkasta ei ole saatavilla. Reitti perustuu tallennettuihin aikatauluihin.',
+    'itinerary-snapshot-map-geometry-unavailable':
+      'Karttareitti ei ole saatavilla kaikille tämän tallennetun matkan osuuksille.',
     'itinerary-summary-page.description': 'Reittiehdotukset',
     'itinerary-summary-row.call-agency-description': 'Kutsuliikennettä, lisätiedot reittiohjeessa.',
     'itinerary-summary-row.clickable-area-description': 'Näytä kartalla',

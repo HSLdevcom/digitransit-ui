@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import Link from 'found/Link';
 import { Text } from '@hsl-fi/layout-primitives';
-import LegAgencyInfo from './LegAgencyInfo';
+import LegAgencyInfo, { LegAgencyInfoContent } from './LegAgencyInfo';
 import Icon from '../Icon';
 import IntermediateLeg from './IntermediateLeg';
 import ItineraryCircleLine from './ItineraryCircleLine';
@@ -54,6 +54,7 @@ import { splitGtfsId } from '../../../shared/utils/gtfs';
 import useCanceledStopIds from './useCanceledStopIds';
 
 const stopCode = code => code && <StopCode code={code} />;
+const NO_LEGS = [];
 
 /**
  * Some next legs might be for example 24h in the future which seems confusing.
@@ -78,6 +79,7 @@ export default function TransitLeg({
   tabIndex,
   usingOwnCarWholeTrip,
   mobile,
+  snapshot = false,
 }) {
   const intl = useIntl();
   const config = useConfigContext();
@@ -90,7 +92,10 @@ export default function TransitLeg({
     return leg.intermediatePlaces.length < 2;
   });
 
-  const canceledStopIds = useCanceledStopIds([leg, ...interliningLegs], showIntermediateStops);
+  const canceledStopIds = useCanceledStopIds(
+    snapshot ? NO_LEGS : [leg, ...interliningLegs],
+    !snapshot && showIntermediateStops,
+  );
 
   const [showAlternativeLegs, setShowAlternativeLegs] = useState(false);
 
@@ -99,6 +104,7 @@ export default function TransitLeg({
   const isCallAgency = mode === 'call';
 
   const displayAlternativeLegs =
+    !snapshot &&
     config.showAlternativeLegs &&
     !isCallAgency &&
     filterNextLegs(leg).length > 0 &&
@@ -540,7 +546,8 @@ export default function TransitLeg({
             isTransitLeg
           />
 
-          {showAlternativeLegs &&
+          {!snapshot &&
+            showAlternativeLegs &&
             !isRouteConstantOperation &&
             leg.nextLegs.map(l => (
               <LegInfo
@@ -607,7 +614,7 @@ export default function TransitLeg({
 
           {routeNotifications}
 
-          <LegAgencyInfo leg={leg} />
+          {snapshot ? <LegAgencyInfoContent leg={leg} /> : <LegAgencyInfo leg={leg} />}
           {children}
           {intermediateStopCount > 1 && (
             <div className="intermediate-stops-button-container">
@@ -650,4 +657,5 @@ TransitLeg.propTypes = {
   tabIndex: PropTypes.number,
   usingOwnCarWholeTrip: PropTypes.bool,
   mobile: PropTypes.bool,
+  snapshot: PropTypes.bool,
 };

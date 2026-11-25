@@ -1,10 +1,10 @@
 import PropTypes from 'prop-types';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import cx from 'classnames';
 import Link from 'found/Link';
-import { fetchQuery } from 'react-relay';
-import { legShape, relayShape } from '../../utils/shapes';
+import { fetchQuery, ReactRelayContext } from 'react-relay';
+import { legShape } from '../../utils/shapes';
 import { legTimeStr, legDestination, getValidatedLegName } from '../../utils/legUtils';
 import Icon from '../Icon';
 import ItineraryMapAction from './ItineraryMapAction';
@@ -35,10 +35,11 @@ export default function BicycleLeg({
   bicycleWalkLeg,
   openSettings,
   nextLegMode,
-  relayEnvironment,
+  snapshot = false,
 }) {
   const config = useConfigContext();
   const intl = useIntl();
+  const relayEnvironment = useContext(ReactRelayContext)?.environment;
   let stopsDescription;
   let circleLine;
   const distance = displayDistance(parseInt(leg.distance, 10), config, intl.formatNumber);
@@ -204,7 +205,12 @@ export default function BicycleLeg({
     }
   }
 
-  if (isScooter && nearestScooterState.loading === LOADSTATE.UNSET) {
+  if (
+    isScooter &&
+    !snapshot &&
+    relayEnvironment &&
+    nearestScooterState.loading === LOADSTATE.UNSET
+  ) {
     makeNearestScooterQuery(leg.from);
   }
   return (
@@ -293,6 +299,7 @@ export default function BicycleLeg({
               isScooter={isScooter}
               vehicleRentalStation={leg.from.vehicleRentalStation}
               rentalVehicle={leg.from.rentalVehicle}
+              snapshot={snapshot}
               nearestScooters={nearestScooterState.nearest}
             />
           </div>
@@ -331,7 +338,7 @@ export default function BicycleLeg({
             <ItineraryMapAction target={leg.from.name || ''} focusAction={focusAction} />
           </div>
         )}
-        {isScooter && !scooterSettingsOn && (
+        {isScooter && !scooterSettingsOn && !snapshot && (
           <div>
             <div className={cx('itinerary-leg-action', 'scooter', 'itinerary-leg-action-content')}>
               <FormattedMessage
@@ -414,6 +421,7 @@ export default function BicycleLeg({
             returnBike
             rentalVehicle={leg.from.rentalVehicle}
             nextLegMode={nextLegMode}
+            snapshot={snapshot}
           />
         )}
       </div>
@@ -429,5 +437,5 @@ BicycleLeg.propTypes = {
   focusToLeg: PropTypes.func.isRequired,
   openSettings: PropTypes.func.isRequired,
   nextLegMode: PropTypes.string,
-  relayEnvironment: relayShape,
+  snapshot: PropTypes.bool,
 };

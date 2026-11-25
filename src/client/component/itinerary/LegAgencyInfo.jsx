@@ -5,9 +5,8 @@ import AgencyInfo from '../AgencyInfo';
 import { LegAgencyInfoFragment } from './queries/LegAgencyInfoFragment';
 import { useConfigContext } from '../../hooks/ConfigContext';
 
-export default function LegAgencyInfo({ leg: legRef }) {
+export function LegAgencyInfoContent({ leg }) {
   const config = useConfigContext();
-  const leg = useFragment(LegAgencyInfoFragment, legRef);
   const agencyName = get(leg, 'agency.name');
   const url = get(leg, 'agency.fareUrl') || get(leg, 'agency.url');
   const show = get(config, 'agency.show', false);
@@ -19,6 +18,13 @@ export default function LegAgencyInfo({ leg: legRef }) {
     );
   }
   return null;
+}
+
+LegAgencyInfoContent.propTypes = { leg: legShape.isRequired };
+
+export default function LegAgencyInfo({ leg: legRef }) {
+  const leg = useFragment(LegAgencyInfoFragment, legRef);
+  return <LegAgencyInfoContent leg={leg} />;
 }
 
 LegAgencyInfo.propTypes = { leg: legShape.isRequired };

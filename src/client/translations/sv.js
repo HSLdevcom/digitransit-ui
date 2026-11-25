@@ -291,6 +291,10 @@ export default {
     'itinerary-page.show-details': 'Visa ruttbeskrivningen',
     'itinerary-page.show-details-label': 'Visa ruttbeskrivningen {number}',
     'itinerary-page.title': 'Ruttinformation',
+    'itinerary-snapshot-current-info-unavailable':
+      'Aktuell information om resan är inte tillgänglig. Resan visas enligt den sparade tidtabellen.',
+    'itinerary-snapshot-map-geometry-unavailable':
+      'Kartans ruttgeometri saknas för delar av den sparade resan.',
     'itinerary-summary-page.description': 'Ruttförslag',
     'itinerary-summary-row.call-agency-description':
       'Anropsstyrd trafik, mer information i ruttbeskrivningen.',

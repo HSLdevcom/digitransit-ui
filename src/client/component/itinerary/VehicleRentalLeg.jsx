@@ -31,6 +31,7 @@ export default function VehicleRentalLeg({
   rentalVehicle,
   nextLegMode,
   nearestScooters = [],
+  snapshot = false,
 }) {
   const breakpoint = useBreakpoint();
   const intl = useIntl();
@@ -60,12 +61,14 @@ export default function VehicleRentalLeg({
   const networkConfig = getRentalNetworkConfig(network, config);
   const vehicleIcon = getRentalNetworkIcon(networkConfig);
 
-  const availabilityIndicatorColor = vehicleRentalStation
-    ? getVehicleAvailabilityIndicatorColor(vehicleRentalStation.availableVehicles.total, config)
+  const availableVehicles = snapshot ? undefined : vehicleRentalStation?.availableVehicles?.total;
+  const hasVehicleAvailability = typeof availableVehicles === 'number';
+  const availabilityIndicatorColor = hasVehicleAvailability
+    ? getVehicleAvailabilityIndicatorColor(availableVehicles, config)
     : null;
 
-  const availabilityTextColor = vehicleRentalStation
-    ? getVehicleAvailabilityTextColor(vehicleRentalStation.availableVehicles.total, config)
+  const availabilityTextColor = hasVehicleAvailability
+    ? getVehicleAvailabilityTextColor(availableVehicles, config)
     : null;
 
   const mobileReturn = breakpoint === 'small' && returnBike;
@@ -102,8 +105,8 @@ export default function VehicleRentalLeg({
                 foreground={
                   <IconBadge
                     badgeText={
-                      vehicleRentalStation && vehicleCapacity !== BIKEAVL_UNKNOWN && !returnBike
-                        ? vehicleRentalStation?.availableVehicles.total
+                      hasVehicleAvailability && vehicleCapacity !== BIKEAVL_UNKNOWN && !returnBike
+                        ? availableVehicles
                         : ''
                     }
                     badgeFill={returnBike ? null : availabilityIndicatorColor}
@@ -142,7 +145,7 @@ export default function VehicleRentalLeg({
         </div>
       )}
 
-      {rentalVehicle && !returnBike && isScooter && (
+      {rentalVehicle && !returnBike && isScooter && !snapshot && (
         <ScooterLinkContainer
           rentalVehicle={rentalVehicle}
           language={language}
@@ -173,4 +176,5 @@ VehicleRentalLeg.propTypes = {
   rentalVehicle: rentalVehicleShape,
   nextLegMode: PropTypes.string,
   nearestScooters: PropTypes.arrayOf(rentalVehicleShape),
+  snapshot: PropTypes.bool,
 };

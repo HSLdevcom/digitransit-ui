@@ -292,6 +292,10 @@ export default {
     'itinerary-page.show-details': 'Show itinerary details',
     'itinerary-page.show-details-label': 'Show itinerary {number} details',
     'itinerary-page.title': 'Itinerary',
+    'itinerary-snapshot-current-info-unavailable':
+      'Current information for this journey is unavailable. This itinerary shows the saved schedule.',
+    'itinerary-snapshot-map-geometry-unavailable':
+      'Map route geometry is unavailable for some parts of this saved journey.',
     'itinerary-summary-page.description': 'Route suggestions',
     'itinerary-summary-row.call-agency-description':
       'Dial-a-ride service; see the itinerary for details.',

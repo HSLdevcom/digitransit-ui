@@ -8,7 +8,7 @@ import { useBreakpoint } from '../../hooks/BreakpointContext';
 import { isLocalCallAgency } from '../../utils/legUtils';
 import { useConfigContext } from '../../hooks/ConfigContext';
 
-export default function CallAgencyLeg({ leg, ...props }) {
+export default function CallAgencyLeg({ leg, snapshot = false, ...props }) {
   const intl = useIntl();
   const config = useConfigContext();
   const breakpoint = useBreakpoint();
@@ -35,7 +35,14 @@ export default function CallAgencyLeg({ leg, ...props }) {
     />
   );
   return (
-    <TransitLeg mode={modeClassName} leg={leg} mobile={mobile} omitDivider {...props}>
+    <TransitLeg
+      mode={modeClassName}
+      leg={leg}
+      mobile={mobile}
+      omitDivider
+      snapshot={snapshot}
+      {...props}
+    >
       <CallAgencyDisclaimer
         key={key}
         text={notification.content}
@@ -45,7 +52,7 @@ export default function CallAgencyLeg({ leg, ...props }) {
         route={route}
         mobile={mobile}
         header={intl.formatMessage({ id: 'on-demand-service' })}
-        href={leg.pickupBookingInfo?.contactInfo?.bookingUrl}
+        href={snapshot ? undefined : leg.pickupBookingInfo?.contactInfo?.bookingUrl}
         linkText={intl.formatMessage({ id: 'open-app' })}
       />
     </TransitLeg>
@@ -56,4 +63,5 @@ CallAgencyLeg.propTypes = {
   leg: legShape.isRequired,
   index: PropTypes.number.isRequired,
   showRouteDescNotification: PropTypes.bool,
+  snapshot: PropTypes.bool,
 };
