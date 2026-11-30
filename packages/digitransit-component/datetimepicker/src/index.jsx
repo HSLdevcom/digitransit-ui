@@ -73,18 +73,14 @@ export default function DatetimepickerStateContainer({
   // true indicates arrival, false indicates departure
   const [isArriveBy, setIsArriveBy] = useState(!!initialArriveBy);
 
-  // Update state if the timestamp prop changes.
   useEffect(() => {
-    const bothNull = timestamp === null && initialTimestamp === undefined;
-    const oneNull = timestamp === null || initialTimestamp === undefined;
-    const sameTime = Math.round(timestamp / 1000) === initialTimestamp;
-    const timestampChanged = !bothNull && (oneNull || !sameTime);
-    if (timestampChanged) {
-      if (initialTimestamp === undefined) {
-        setTimestamp(null);
-      } else {
-        setTimestamp(initialTimestamp * 1000);
-      }
+    const nextTimestamp = initialTimestamp === undefined ? null : initialTimestamp * 1000;
+    const timestampMatches =
+      initialTimestamp === undefined
+        ? timestamp === null
+        : timestamp !== null && Math.round(timestamp / 1000) === initialTimestamp;
+    if (!timestampMatches) {
+      setTimestamp(nextTimestamp);
     }
   }, [initialTimestamp]);
 
