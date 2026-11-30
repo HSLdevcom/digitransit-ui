@@ -234,8 +234,8 @@
 
     // the pale background alone is not enough contrast
     &--highlighted {
-      outline: 2px solid $theme-primary-color;
-      outline-offset: -2px;
+      outline: 1px solid $theme-primary-color;
+      outline-offset: -1px;
       border-radius: 4px;
     }
 
