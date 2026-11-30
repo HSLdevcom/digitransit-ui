@@ -1428,6 +1428,15 @@ function ItineraryPageContent(props) {
     }
   }, [location.state?.itinerarySettingsOpen]);
 
+  // Return focus to the settings button once the settings panel has closed.
+  const settingsWereOpen = useRef(false);
+  useEffect(() => {
+    if (settingsWereOpen.current && !settingsState.settingsOpen) {
+      document.querySelector('.open-advanced-settings-window-button')?.focus();
+    }
+    settingsWereOpen.current = settingsState.settingsOpen;
+  }, [settingsState.settingsOpen]);
+
   const focusToHeader = () => {
     setTimeout(() => {
       if (headerRef.current) {
