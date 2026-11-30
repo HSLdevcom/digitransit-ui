@@ -10,6 +10,8 @@ import { isMobile } from './mobileDetection';
 import dateTimeInputIsSupported from './dateTimeInputIsSupported';
 import MobilePickerModal from './MobilePickerModal';
 import { getDateDisplay, getTimeDisplay } from './utils';
+import DepartureOrArrivalSelector from './DepartureOrArrivalSelector';
+import DepartureNowButton from './DepartureNowButton';
 
 /**
  * This component renders combobox style inputs for selecting date and time. This is a controlled component, timestamp is the current value of both inputs.
@@ -77,7 +79,6 @@ export default function Datetimepicker({
   const [useMobileInputs] = useState(isMobile() && dateTimeInputIsSupported());
   const openPickerRef = useRef();
   const closePickerRef = useRef();
-  const inputRef = useRef();
   const alertRef = useRef();
   // Control to focus after the next open/close render
   const pendingFocusRef = useRef(null);
@@ -226,57 +227,13 @@ export default function Datetimepicker({
                 <span className={styles['sr-only']}>{t('accessible-close')}</span>
               </button>
             </span>
-            <span className={styles['departure-or-arrival-container']}>
-              <label
-                htmlFor={`${htmlId}-departure`}
-                className={`${styles['radio-textbutton-label']}
-                ${styles[departureOrArrival === 'departure' ? 'active' : undefined]}`}
-              >
-                {t('departure')}
-                <input
-                  id={`${htmlId}-departure`}
-                  name={`${htmlId}-departureOrArrival`}
-                  type="radio"
-                  value="departure"
-                  className={styles['radio-textbutton']}
-                  onChange={() => {
-                    onDepartureClick();
-                  }}
-                  checked={departureOrArrival === 'departure'}
-                />
-              </label>
-              <label
-                htmlFor={`${htmlId}-arrival`}
-                className={`${styles['radio-textbutton-label']}
-                ${styles[departureOrArrival === 'arrival' ? 'active' : undefined]}`}
-              >
-                {t('arrival')}
-                <input
-                  id={`${htmlId}-arrival`}
-                  name={`${htmlId}-departureOrArrival`}
-                  type="radio"
-                  value="arrival"
-                  className={styles['radio-textbutton']}
-                  onChange={() => {
-                    onArrivalClick();
-                  }}
-                  checked={departureOrArrival === 'arrival'}
-                />
-              </label>
-            </span>
-            <button
-              id={`${htmlId}-now`}
-              type="button"
-              className={styles['departure-now-button']}
-              onClick={handleNowClick}
-              ref={inputRef}
-              aria-describedby={`${htmlId}-now-description`}
-            >
-              {t('departure-now')}
-            </button>
-            <span id={`${htmlId}-now-description`} className={styles['sr-only']}>
-              {t('accessible-departure-now')}
-            </span>
+            <DepartureOrArrivalSelector
+              value={departureOrArrival}
+              onChange={mode => (mode === 'departure' ? onDepartureClick() : onArrivalClick())}
+              htmlId={htmlId}
+              lang={lang}
+            />
+            <DepartureNowButton onClick={handleNowClick} htmlId={htmlId} lang={lang} />
           </div>
           <DesktopPickerInputs
             timestamp={timestamp}

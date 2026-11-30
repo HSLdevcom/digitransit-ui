@@ -7,6 +7,8 @@ import Modal from 'react-modal';
 import Icon from '@digitransit-component/digitransit-component-icon';
 import MobileDatepicker from './MobileDatepicker';
 import MobileTimepicker from './MobileTimepicker';
+import DepartureOrArrivalSelector from './DepartureOrArrivalSelector';
+import DepartureNowButton from './DepartureNowButton';
 import styles from './styles.scss';
 
 /**
@@ -38,14 +40,6 @@ export default function MobilePickerModal({
 
   const [departureOrArrivalCurrent, changeDepartureOrArrival] = useState(departureOrArrival);
 
-  function onArrivalClick() {
-    changeDepartureOrArrival('arrival');
-  }
-
-  function onDepartureClick() {
-    changeDepartureOrArrival('departure');
-  }
-
   // for input labels
   const [htmlId] = useState(uniqueId('datetimepicker-'));
   const dateSelectStartTime = DateTime.now()
@@ -70,56 +64,15 @@ export default function MobilePickerModal({
           <h3 id={`${htmlId}-title`} className={styles['modal-title']}>
             {t('choose-time')}
           </h3>
-          <button
-            type="button"
-            className={styles['departure-now-button']}
-            onClick={onNowClick}
-            aria-describedby={`${htmlId}-now-description`}
-          >
-            {t('departure-now')}
-          </button>
-          <span id={`${htmlId}-now-description`} className={styles['sr-only']}>
-            {t('accessible-departure-now')}
-          </span>
+          <DepartureNowButton onClick={onNowClick} htmlId={htmlId} lang={lang} />
         </div>
-        <div className={styles['tab-row']}>
-          <label
-            htmlFor={`${htmlId}-modal-departure`}
-            className={`${styles['radio-tab-label']}
-                ${styles[departureOrArrivalCurrent === 'departure' ? 'active' : undefined]}`}
-          >
-            {t('departure')}
-            <input
-              id={`${htmlId}-modal-departure`}
-              name={`${htmlId}-departureOrArrival`}
-              type="radio"
-              value="departure"
-              className={styles['radio-textbutton']}
-              onChange={() => {
-                onDepartureClick();
-              }}
-              checked={departureOrArrivalCurrent === 'departure'}
-            />
-          </label>
-          <label
-            htmlFor={`${htmlId}-modal-arrival`}
-            className={`${styles['radio-tab-label']}
-                ${styles[departureOrArrivalCurrent === 'arrival' ? 'active' : undefined]}`}
-          >
-            {t('arrival')}
-            <input
-              id={`${htmlId}-modal-arrival`}
-              name={`${htmlId}-departureOrArrival`}
-              type="radio"
-              value="arrival"
-              className={styles['radio-textbutton']}
-              onChange={() => {
-                onArrivalClick();
-              }}
-              checked={departureOrArrivalCurrent === 'arrival'}
-            />
-          </label>
-        </div>
+        <DepartureOrArrivalSelector
+          value={departureOrArrivalCurrent}
+          onChange={changeDepartureOrArrival}
+          htmlId={htmlId}
+          lang={lang}
+          mobile
+        />
         <div className={styles['input-row']}>
           <MobileDatepicker
             value={displayTimestamp}
