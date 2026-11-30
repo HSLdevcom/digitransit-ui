@@ -368,8 +368,8 @@ $zindex:
             background: #f2f5f7;
 
             // the pale background alone is not enough contrast
-            outline: 2px solid var(--color);
-            outline-offset: -2px;
+            outline: 1px solid var(--color);
+            outline-offset: -1px;
             border-radius: 4px;
           }
 
