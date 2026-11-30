@@ -20,7 +20,7 @@ import DepartureNowButton from './DepartureNowButton';
  * @param {Number} props.timestamp      Currently selected time as a unix timestamp in milliseconds. Set to null to signify that "now" is selected. Displayed time is updated in realtime when set to null
  * @param {function} props.onTimeChange       Called with new timestamp when time input changes
  * @param {function} props.onDateChange       Called with new timestamp when date input changes
- * @param {'arrival'|'departure'} props.departureOrArrival   Determine if input is set to choose departure or arrival time
+ * @param {boolean} props.isArriveBy   Whether the picker selects an arrival time
  * @param {function} props.onNowClick         Called when "depart now" button is clicked
  * @param {function} props.onDepartureClick   Called when "departure" button is clicked
  * @param {function} props.onArrivalClick     Called when "arrival" button is clicked
@@ -39,7 +39,7 @@ import DepartureNowButton from './DepartureNowButton';
  *   timestamp={1590133823000}
  *   onTimeChange={(newTimestamp) => update(newTimestamp)}
  *   onDateChange={(newTimestamp) => update(newTimestamp)}
- *   departureOrArrival={'departure'}
+ *   isArriveBy={false}
  *   onNowClick={() => setTimestampToNull()}
  *   onDepartureClick={() => departureClicked()}
  *   onArrivalClick={() => arrivalClicked()}
@@ -52,10 +52,9 @@ export default function Datetimepicker({
   timestamp = null,
   onTimeChange,
   onDateChange,
-  departureOrArrival,
+  isArriveBy,
   onNowClick,
-  onDepartureClick,
-  onArrivalClick,
+  onModeChange,
   embedWhenClosed,
   embedWhenOpen,
   lang,
@@ -174,12 +173,12 @@ export default function Datetimepicker({
       return (
         isOpen && (
           <MobilePickerModal
-            departureOrArrival={departureOrArrival}
+            isArriveBy={isArriveBy}
             onNowClick={handleNowClick}
             lang={lang}
             color={color}
-            onSubmit={(newTimestamp, newDepartureOrArrival) => {
-              onModalSubmit(newTimestamp, newDepartureOrArrival);
+            onSubmit={(newTimestamp, newIsArrival) => {
+              onModalSubmit(newTimestamp, newIsArrival);
               changeOpen(false);
               showScreenreaderCloseAlert();
             }}
@@ -228,8 +227,8 @@ export default function Datetimepicker({
               </button>
             </span>
             <DepartureOrArrivalSelector
-              value={departureOrArrival}
-              onChange={mode => (mode === 'departure' ? onDepartureClick() : onArrivalClick())}
+              isArriveBy={isArriveBy}
+              onChange={onModeChange}
               htmlId={htmlId}
               lang={lang}
             />
@@ -253,12 +252,12 @@ export default function Datetimepicker({
   }
 
   const getSummaryText = () => {
-    if (nowSelected && departureOrArrival === 'departure') {
+    if (nowSelected && !isArriveBy) {
       return t('departure-now');
     }
     const dateDisplay = getDateDisplay(displayTimestamp, t);
     const timeDisplay = getTimeDisplay(displayTimestamp);
-    const summary = t(departureOrArrival === 'departure' ? 'departure' : 'arrival');
+    const summary = t(isArriveBy ? 'arrival' : 'departure');
     const isToday = DateTime.now().hasSame(DateTime.fromMillis(displayTimestamp), 'day');
     const isTomorrow = DateTime.now()
       .plus({ days: 1 })
@@ -332,10 +331,9 @@ Datetimepicker.propTypes = {
   timestamp: PropTypes.number,
   onTimeChange: PropTypes.func.isRequired,
   onDateChange: PropTypes.func.isRequired,
-  departureOrArrival: PropTypes.oneOf(['departure', 'arrival']).isRequired,
+  isArriveBy: PropTypes.bool.isRequired,
   onNowClick: PropTypes.func.isRequired,
-  onDepartureClick: PropTypes.func.isRequired,
-  onArrivalClick: PropTypes.func.isRequired,
+  onModeChange: PropTypes.func.isRequired,
   embedWhenClosed: PropTypes.node,
   embedWhenOpen: PropTypes.node,
   lang: PropTypes.string.isRequired,

@@ -13,7 +13,7 @@ import styles from './styles.scss';
 
 /**
  * @param {object} props
- * @param {'arrival'|'departure'} props.departureOrArrival Whether the picker is for arrival or departure time
+ * @param {boolean} props.isArriveBy Whether the picker is for arrival time
  * @param {function} props.onNowClick Called when the "Now" button is clicked
  * @param {string} props.lang Language code for translations
  * @param {string} props.color Color for the component, used in styles
@@ -24,7 +24,7 @@ import styles from './styles.scss';
  * @returns {JSX.Element}
  */
 export default function MobilePickerModal({
-  departureOrArrival,
+  isArriveBy,
   onNowClick,
   lang,
   color = '#007ac9',
@@ -38,7 +38,7 @@ export default function MobilePickerModal({
 
   const [displayTimestamp, changeTimestamp] = useState(timestamp);
 
-  const [departureOrArrivalCurrent, changeDepartureOrArrival] = useState(departureOrArrival);
+  const [isArriveByCurrent, setIsArriveByCurrent] = useState(isArriveBy);
 
   // for input labels
   const [htmlId] = useState(uniqueId('datetimepicker-'));
@@ -67,8 +67,8 @@ export default function MobilePickerModal({
           <DepartureNowButton onClick={onNowClick} htmlId={htmlId} lang={lang} />
         </div>
         <DepartureOrArrivalSelector
-          value={departureOrArrivalCurrent}
-          onChange={changeDepartureOrArrival}
+          isArriveBy={isArriveByCurrent}
+          onChange={() => setIsArriveByCurrent(current => !current)}
           htmlId={htmlId}
           lang={lang}
           mobile
@@ -104,7 +104,7 @@ export default function MobilePickerModal({
           <button
             type="button"
             className={styles['ready-button']}
-            onClick={() => onSubmit(displayTimestamp, departureOrArrivalCurrent)}
+            onClick={() => onSubmit(displayTimestamp, isArriveByCurrent)}
           >
             {t('ready')}
           </button>
@@ -118,7 +118,7 @@ export default function MobilePickerModal({
 }
 
 MobilePickerModal.propTypes = {
-  departureOrArrival: PropTypes.oneOf(['departure', 'arrival']).isRequired,
+  isArriveBy: PropTypes.bool.isRequired,
   onNowClick: PropTypes.func.isRequired,
   lang: PropTypes.string.isRequired,
   color: PropTypes.string,

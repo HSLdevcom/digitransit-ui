@@ -6,7 +6,7 @@ import styles from './styles.scss';
  * Radio controls for selecting departure or arrival time.
  */
 export default function DepartureOrArrivalSelector({
-  value,
+  isArriveBy,
   onChange,
   htmlId,
   lang,
@@ -17,25 +17,26 @@ export default function DepartureOrArrivalSelector({
   const labelClass = mobile ? styles['radio-tab-label'] : styles['radio-textbutton-label'];
   const idPrefix = mobile ? `${htmlId}-modal` : htmlId;
   const Container = mobile ? 'div' : 'span';
+  const selectedValue = isArriveBy ? 'arrival' : 'departure';
 
   return (
     <Container className={containerClass}>
-      {['departure', 'arrival'].map(mode => (
+      {['departure', 'arrival'].map(value => (
         <label
-          key={mode}
-          htmlFor={`${idPrefix}-${mode}`}
+          key={value}
+          htmlFor={`${idPrefix}-${value}`}
           className={`${labelClass}
-            ${styles[value === mode ? 'active' : undefined]}`}
+            ${styles[selectedValue === value ? 'active' : undefined]}`}
         >
-          {t(mode)}
+          {t(value)}
           <input
-            id={`${idPrefix}-${mode}`}
+            id={`${idPrefix}-${value}`}
             name={`${htmlId}-departureOrArrival`}
             type="radio"
-            value={mode}
+            value={value}
             className={styles['radio-textbutton']}
-            onChange={() => onChange(mode)}
-            checked={value === mode}
+            onChange={onChange}
+            checked={selectedValue === value}
           />
         </label>
       ))}
@@ -44,7 +45,7 @@ export default function DepartureOrArrivalSelector({
 }
 
 DepartureOrArrivalSelector.propTypes = {
-  value: PropTypes.oneOf(['departure', 'arrival']).isRequired,
+  isArriveBy: PropTypes.bool.isRequired,
   onChange: PropTypes.func.isRequired,
   htmlId: PropTypes.string.isRequired,
   lang: PropTypes.string.isRequired,
