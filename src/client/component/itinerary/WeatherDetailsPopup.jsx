@@ -12,8 +12,7 @@ export default function WeatherDetailsPopup({ weatherData, onClose }) {
   const weatherIdForDescription = weatherData.iconId % 100;
   const title = (
     <span style={{ display: 'block', maxWidth: 250, margin: '0 auto', textAlign: 'center' }}>
-      {intl.formatMessage({ id: 'weather-detail-title' })}
-      {weatherData.time}
+      {`${intl.formatMessage({ id: 'weather-detail-title' })}${weatherData.time}`}
     </span>
   );
   return (
