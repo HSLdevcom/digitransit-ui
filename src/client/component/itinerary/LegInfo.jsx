@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import cx from 'classnames';
 import Link from 'found/Link';
 import PropTypes from 'prop-types';
@@ -32,6 +32,7 @@ export default function LegInfo({
   const hasNoShortName = shortName && /^([^0-9]*)$/.test(shortName) && shortName.length > 3;
   const config = useConfigContext();
   const [capacityModalOpen, setCapacityModalOpen] = useState(false);
+  const capacityButtonRef = useRef(null);
   const { constantOperationRoutes } = config;
   const shouldLinkToTrip = !constantOperationRoutes || !constantOperationRoutes[leg.route.gtfsId];
   const mode = isCallAgency
@@ -129,6 +130,7 @@ export default function LegInfo({
       )}
       {capacity && (
         <button
+          ref={capacityButtonRef}
           type="button"
           className="capacity-icon-container"
           onClick={() => setCapacityModalOpen(true)}
@@ -154,6 +156,8 @@ export default function LegInfo({
         <CapacityModal
           onClose={() => {
             setCapacityModalOpen(false);
+            // The dialog focuses its heading on open, so it can't restore focus itself.
+            requestAnimationFrame(() => capacityButtonRef.current?.focus());
             if (changeHash) {
               setTimeout(() => {
                 changeHash(tabIndex);
