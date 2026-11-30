@@ -1,6 +1,6 @@
 import cx from 'classnames';
 import PropTypes from 'prop-types';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 import Icon from '../Icon';
 import WeatherDetailsPopup from './WeatherDetailsPopup';
@@ -9,6 +9,14 @@ const EMPTY_WEATHER_DATA = {};
 
 export default function StreetModeSelectorWeather({ weatherData = EMPTY_WEATHER_DATA }) {
   const [popupOpen, changeOpen] = useState(false);
+  const buttonRef = useRef(null);
+
+  // The dialog focuses its heading on open, so it can't restore focus to the button itself.
+  const closePopup = () => {
+    changeOpen(false);
+    requestAnimationFrame(() => buttonRef.current?.focus());
+  };
+
   if (typeof weatherData.temperature === 'number') {
     const { temperature, iconId } = weatherData;
     const iconMsgId = iconId % 100;
@@ -16,6 +24,7 @@ export default function StreetModeSelectorWeather({ weatherData = EMPTY_WEATHER_
     return (
       <>
         <button
+          ref={buttonRef}
           type="button"
           className={cx('street-mode-selector-weather-container')}
           onClick={() => changeOpen(true)}
@@ -31,9 +40,7 @@ export default function StreetModeSelectorWeather({ weatherData = EMPTY_WEATHER_
             </div>
           </div>
         </button>
-        {popupOpen && (
-          <WeatherDetailsPopup weatherData={weatherData} onClose={() => changeOpen(false)} />
-        )}
+        {popupOpen && <WeatherDetailsPopup weatherData={weatherData} onClose={closePopup} />}
       </>
     );
   }
