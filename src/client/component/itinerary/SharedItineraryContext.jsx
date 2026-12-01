@@ -16,13 +16,7 @@ import {
 } from '../../hooks/ItineraryLocationContext';
 import useSharedItinerary from './useSharedItinerary';
 
-const inactiveState = {
-  isViewerMode: false,
-  status: 'idle',
-  snapshot: null,
-  journeyParameters: null,
-  error: null,
-};
+const inactiveState = { status: 'idle', snapshot: null, error: null };
 
 const SharedItineraryContext = createContext(inactiveState);
 
@@ -78,26 +72,7 @@ export function SharedItineraryProvider({ children = null, search, deployment, t
   const { status, id, error, code } = result;
   const createdAt = status === 'ready' ? result.envelope.createdAt : null;
   const value = useMemo(
-    () => ({
-      isViewerMode: true,
-      status,
-      id,
-      reloadKey,
-      snapshot,
-      createdAt,
-      journeyParameters: snapshot
-        ? {
-            from: snapshot.from,
-            to: snapshot.to,
-            via: snapshot.via,
-            dateTime: snapshot.dateTime,
-            arriveBy: snapshot.arriveBy,
-          }
-        : null,
-      error,
-      code,
-      retry,
-    }),
+    () => ({ status, id, reloadKey, snapshot, createdAt, error, code, retry }),
     [status, id, reloadKey, snapshot, createdAt, error, code, retry],
   );
 
