@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
-import { FormattedMessage } from 'react-intl';
 import DesktopView from '../DesktopView';
 import MobileView from '../MobileView';
+import ErrorBoundary from '../ErrorBoundary';
 import ItineraryMapPresentation from '../map/ItineraryMapPresentation';
 import { BreakpointContext } from '../../hooks/BreakpointContext';
 import ItineraryDetailsPresentation from './ItineraryDetailsPresentation';
@@ -22,9 +22,12 @@ export default function SharedItineraryPresentation({
   focusToPoint,
   focusToLeg,
   mapRef,
+  header,
+  renderError,
   feedback,
   giveFeedback,
   recommended = false,
+  onMobileViewReady,
 }) {
   const viaPoints = snapshot.via;
   const content = (
@@ -60,23 +63,25 @@ export default function SharedItineraryPresentation({
       mapRef={mapRef}
     />
   );
+  const safeContent = renderError ? (
+    <ErrorBoundary fallback={renderError}>{content}</ErrorBoundary>
+  ) : (
+    content
+  );
+  const safeMap = renderError ? <ErrorBoundary fallback={renderError}>{map}</ErrorBoundary> : map;
 
   return (
     <BreakpointContext.Provider value={breakpoint}>
       {breakpoint === 'large' ? (
         <DesktopView
-          header={
-            <h1 className="desktop-title h1">
-              <FormattedMessage id="itinerary-page.title" defaultMessage="Itinerary suggestions" />
-            </h1>
-          }
-          content={content}
-          map={map}
+          header={header}
+          content={safeContent}
+          map={safeMap}
           scrollable
           bckBtnVisible={false}
         />
       ) : (
-        <MobileView content={content} map={map} />
+        <MobileView ref={onMobileViewReady} header={header} content={safeContent} map={safeMap} />
       )}
     </BreakpointContext.Provider>
   );
@@ -95,7 +100,10 @@ SharedItineraryPresentation.propTypes = {
   focusToPoint: PropTypes.func.isRequired,
   focusToLeg: PropTypes.func.isRequired,
   mapRef: PropTypes.func,
+  header: PropTypes.node,
+  renderError: PropTypes.node,
   feedback: PropTypes.bool,
   giveFeedback: PropTypes.func,
   recommended: PropTypes.bool,
+  onMobileViewReady: PropTypes.func,
 };

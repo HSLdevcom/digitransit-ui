@@ -690,6 +690,19 @@ export default {
     'settings-taxi':
       'Voit valita haluamasi taksi- ja kyytipalvelut, jolloin ne ovat osana reititystä',
     'settings-taxi-routes': 'Taksi- ja kyytipalvelut osaksi reittejäsi!',
+    'shared-itinerary-created-snapshot':
+      'Reittitiedot tallennettu {time}. Reaaliaikaiset tiedot eivät ole ajantasaisia.',
+    'shared-itinerary-error': 'Jaetun reitin lataaminen epäonnistui. Yritä myöhemmin uudelleen.',
+    'shared-itinerary-loaded': 'Jaettu reitti ladattu',
+    'shared-itinerary-network-error': 'Verkkovirhe esti reitin lataamisen.',
+    'shared-itinerary-plan-this-journey': 'Suunnittele tämä matka',
+    'shared-itinerary-rate-limited': 'Liikaa pyyntöjä. Odota hetki ja yritä uudelleen.',
+    'shared-itinerary-render-error': 'Tallennettua reittiä ei voitu näyttää.',
+    'shared-itinerary-retry': 'Yritä uudelleen',
+    'shared-itinerary-store-unavailable':
+      'Jaettujen reittien palvelu ei ole tilapäisesti käytettävissä.',
+    'shared-itinerary-title': 'Jaettu reitti',
+    'shared-itinerary-unavailable': 'Jaettu reitti ei ole saatavilla.',
     'show-all': 'Näytä kaikki',
     'show-departures': 'Näytä lähdöt',
     'show-more': 'Näytä lisää',

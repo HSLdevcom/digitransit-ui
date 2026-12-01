@@ -8,6 +8,7 @@ import some from 'lodash/some';
 import { matchShape } from '../utils/shapes';
 import {
   getHomeUrl,
+  isSharedItineraryPath,
   PREFIX_STOPS,
   PREFIX_ROUTES,
   PREFIX_TERMINALS,
@@ -23,6 +24,7 @@ import { addAnalyticsEvent, handleUserAnalytics } from '../../shared/utils/analy
 import { useOrigin } from '../hooks/ItineraryLocationContext';
 import { useConfigContext } from '../hooks/ConfigContext';
 import getMetadata from '../../shared/utils/metaUtils';
+import { PositionProvider } from '../hooks/PositionContext';
 
 export default function TopLevel({ children, header, map, content, title, meta, match }) {
   const origin = useOrigin();
@@ -113,7 +115,7 @@ export default function TopLevel({ children, header, map, content, title, meta, 
     );
   }
 
-  return (
+  const contentTree = (
     <Fragment>
       <Helmet
         defer={false}
@@ -148,6 +150,12 @@ export default function TopLevel({ children, header, map, content, title, meta, 
         )}
       </section>
     </Fragment>
+  );
+
+  return isSharedItineraryPath(match.location.pathname, config) ? (
+    contentTree
+  ) : (
+    <PositionProvider>{contentTree}</PositionProvider>
   );
 }
 

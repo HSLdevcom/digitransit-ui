@@ -17,6 +17,7 @@ import {
   TAB_NEARBY,
   TAB_FAVOURITES,
   EMBEDDED_SEARCH_PATH,
+  SHARED_ITINERARY_PATH,
   TRAFFICNOW,
 } from '../../shared/utils/path';
 import {
@@ -133,6 +134,10 @@ export default config => {
 
   return (
     <Route Component={TopLevel}>
+      <Route
+        path={SHARED_ITINERARY_PATH}
+        getComponent={() => import('../component/itinerary/SharedItineraryPage').then(getDefault)}
+      />
       {getStopRoutes()}
       {getStopRoutes(true) /* terminals */}
       {routeRoutes(config)}

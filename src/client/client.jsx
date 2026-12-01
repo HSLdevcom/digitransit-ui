@@ -35,7 +35,6 @@ import { initHslfiLocale } from './utils/hslfiLocale';
 import { ConfigProvider } from './hooks/ConfigContext';
 import { FavouriteProvider } from './hooks/FavouriteContext';
 import { MapLayerProvider } from './hooks/MapLayerContext';
-import { PositionProvider } from './hooks/PositionContext';
 import { MessageProvider } from './hooks/MessageContext';
 import { TimeProvider } from './hooks/TimeContext';
 import { RealTimeInformationProvider } from './hooks/RealTimeInformationContext';
@@ -58,7 +57,6 @@ const AppProviders = props => {
     [MessageProvider],
     [FavouriteProvider],
     [MapLayerProvider],
-    [PositionProvider],
     [TimeProvider],
     [RealTimeInformationProvider],
     [ItineraryLocationProvider],

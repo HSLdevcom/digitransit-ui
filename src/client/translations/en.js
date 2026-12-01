@@ -705,6 +705,18 @@ export default {
     'settings-taxi':
       'You can choose your preferred taxi and ride‑hailing services to include them in route planning.',
     'settings-taxi-routes': 'Include taxi and ride‑hailing services in your routes!',
+    'shared-itinerary-created-snapshot': 'Snapshot from {time}. Delays and alerts are not current.',
+    'shared-itinerary-error': 'Could not load the shared itinerary. Please try again later.',
+    'shared-itinerary-loaded': 'Shared itinerary loaded',
+    'shared-itinerary-network-error': 'A network error prevented loading this itinerary.',
+    'shared-itinerary-plan-this-journey': 'Plan this journey',
+    'shared-itinerary-rate-limited': 'Too many requests. Please wait a moment and try again.',
+    'shared-itinerary-render-error': 'This saved itinerary could not be displayed.',
+    'shared-itinerary-retry': 'Try again',
+    'shared-itinerary-store-unavailable':
+      'The shared itinerary service is temporarily unavailable.',
+    'shared-itinerary-title': 'Shared itinerary',
+    'shared-itinerary-unavailable': 'This shared itinerary is unavailable.',
     'show-all': 'Show all',
     'show-departures': 'Show departures',
     'show-more': 'Show more',
