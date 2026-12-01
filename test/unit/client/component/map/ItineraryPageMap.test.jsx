@@ -1,8 +1,10 @@
 /* eslint-disable react/prop-types */
 import Leaflet from 'leaflet';
 import LeafletMap from 'react-leaflet/es/Map';
-import * as MapModule from '../../../../../src/client/component/map/Map';
-import ItineraryMapPresentation from '../../../../../src/client/component/map/ItineraryMapPresentation';
+import * as MapModule from '../../../../../src/client/component/map/MapWithTracking';
+import * as VehicleMarkerModule from '../../../../../src/client/component/map/non-tile-layer/VehicleMarker';
+import ItineraryPageMap from '../../../../../src/client/component/map/ItineraryPageMap';
+import { ItineraryLocationProvider } from '../../../../../src/client/hooks/ItineraryLocationContext';
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import createSnapshot from '../../../helpers/sharedItineraryFixture';
 
@@ -20,7 +22,7 @@ const MapWithoutTiles = ({ leafletObjs }) => {
   );
 };
 
-describe('<ItineraryMapPresentation snapshot />', () => {
+describe('<ItineraryPageMap snapshot />', () => {
   let mapSpy;
   let boundsSpy;
 
@@ -42,13 +44,19 @@ describe('<ItineraryMapPresentation snapshot />', () => {
 
   const renderMap = snapshot =>
     renderWithProviders(
-      <ItineraryMapPresentation
-        itinerary={snapshot.itinerary}
-        from={snapshot.from}
-        to={snapshot.to}
-        viaPoints={snapshot.via}
-        breakpoint="large"
-      />,
+      <ItineraryLocationProvider>
+        <ItineraryPageMap
+          planEdges={[{ node: snapshot.itinerary }]}
+          active={0}
+          showActiveOnly
+          snapshot
+          from={snapshot.from}
+          to={snapshot.to}
+          viaPoints={snapshot.via}
+          breakpoint="large"
+          showViaPointPopups={false}
+        />
+      </ItineraryLocationProvider>,
     );
 
   beforeEach(() => {
@@ -91,16 +99,37 @@ describe('<ItineraryMapPresentation snapshot />', () => {
     expect(container.querySelectorAll('.leaflet-marker-icon.via')).toHaveLength(1);
   });
 
-  it('keeps endpoint markers and reports missing geometry without drawing a transit line', () => {
+  it('keeps endpoint markers without drawing a transit line when geometry is missing', () => {
     const snapshot = createSnapshot();
     snapshot.itinerary.legs = [transitLeg(snapshot.itinerary.legs[0], '10', null)];
 
-    const { container, getByRole } = renderMap(snapshot);
+    const { container } = renderMap(snapshot);
 
-    expect(getByRole('status')).not.toBeNull();
     expect(container.querySelectorAll('.leaflet-overlay-pane path.map-line')).toHaveLength(0);
     expect(container.querySelectorAll('.leaflet-marker-icon.legmarker')).toHaveLength(0);
     expect(container.querySelectorAll('.leaflet-marker-icon.from')).toHaveLength(1);
     expect(container.querySelectorAll('.leaflet-marker-icon.to')).toHaveLength(1);
+  });
+
+  it('shows rental markers without live availability', () => {
+    const snapshot = createSnapshot();
+    snapshot.itinerary.legs[0] = {
+      ...snapshot.itinerary.legs[0],
+      mode: 'BICYCLE',
+      from: {
+        ...snapshot.itinerary.legs[0].from,
+        vehicleRentalStation: {
+          stationId: 'station',
+          rentalNetwork: { networkId: 'network' },
+          availableVehicles: { total: 3 },
+        },
+      },
+    };
+    const MarkerStub = vi.fn(() => null);
+    const marker = vi.spyOn(VehicleMarkerModule, 'default', 'get').mockReturnValue(MarkerStub);
+    renderMap(snapshot);
+    expect(MarkerStub.mock.calls[0][0].showBikeAvailability).toBe(false);
+    expect(MarkerStub.mock.calls[0][0].rental.availableVehicles).toBeUndefined();
+    marker.mockRestore();
   });
 });

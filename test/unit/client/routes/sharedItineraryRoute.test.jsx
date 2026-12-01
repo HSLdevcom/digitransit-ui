@@ -3,10 +3,15 @@ import { RouterContext } from 'found';
 import Matcher from 'found/Matcher';
 import makeRouteConfig from 'found/makeRouteConfig';
 import { IntlProvider } from 'react-intl';
-import * as MapModule from '../../../../src/client/component/map/Map';
+import * as MapModule from '../../../../src/client/component/map/MapWithTracking';
 import routes from '../../../../src/client/routes/routes';
 import * as sharedItineraryApi from '../../../../src/client/data/sharedItineraryApi';
 import * as positionService from '../../../../src/client/data/PositionService';
+import * as analyticsUtils from '../../../../src/shared/utils/analyticsUtils';
+import {
+  getLatestNavigatorItinerary,
+  setLatestNavigatorItinerary,
+} from '../../../../src/client/utils/localStorage';
 import TopLevel from '../../../../src/client/component/TopLevel';
 import { ConfigProvider } from '../../../../src/client/hooks/ConfigContext';
 import { ItineraryLocationProvider } from '../../../../src/client/hooks/ItineraryLocationContext';
@@ -162,7 +167,19 @@ describe('shared itinerary route', () => {
     expect(secondSignal.aborted).toBe(true);
   });
 
+  it('does not replace the recipient navigator itinerary', async () => {
+    const savedItinerary = { params: { from: 'origin', to: 'destination' } };
+    setLatestNavigatorItinerary(savedItinerary);
+    getShare.mockResolvedValue(envelope);
+    const Component = await getRoute('/share').props.getComponent();
+    render(withLocation(Component, `?journey=${firstId}`));
+
+    await screen.findByText('Shared itinerary loaded');
+    expect(getLatestNavigatorItinerary()).toEqual(savedItinerary);
+  });
+
   it('updates privacy metadata when entering and leaving a share in the app', () => {
+    const analytics = vi.spyOn(analyticsUtils, 'addAnalyticsEvent');
     const router = {
       ...mockContext.router,
       createHref: location => `${location.pathname}${location.search || ''}`,
@@ -189,6 +206,8 @@ describe('shared itinerary route', () => {
     expect(document.querySelector('meta[name="referrer"]').content).toBe('no-referrer');
     expect(document.querySelector('meta[name="robots"]').content).toBe('noindex,nofollow');
     expect(document.querySelector('meta[property="og:url"]').content).not.toContain(firstId);
+    expect(analytics).toHaveBeenCalledWith({ event: 'Pageview', url: '/share' });
+    expect(JSON.stringify(analytics.mock.calls)).not.toContain(firstId);
 
     rerender(page('/'));
     expect(document.querySelector('meta[name="referrer"]').content).toBe('origin');

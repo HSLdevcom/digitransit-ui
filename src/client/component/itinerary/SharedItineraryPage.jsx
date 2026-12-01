@@ -6,10 +6,9 @@ import { useBreakpoint } from '../../hooks/BreakpointContext';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import SharedItineraryPresentation from './SharedItineraryPresentation';
 import { SharedItineraryProvider, useSharedItineraryState } from './SharedItineraryContext';
-import { getLegGeometryPoints } from '../../utils/itineraryGeometry';
-import { boundWithMinimumArea } from '../../../shared/utils/geo-utils';
 import { getItineraryPagePath } from '../../../shared/utils/path';
 import { locationToUri } from '../../../shared/utils/otpStrings';
+import useItineraryMapFocus from './useItineraryMapFocus';
 
 function getRetrievalErrorMessage(result) {
   if (result.code === 'invalid_id' || result.error?.status === 404) {
@@ -57,26 +56,8 @@ function SharedItineraryContent() {
   const result = useSharedItineraryState();
   const { timeZone, showDisclaimer } = useConfigContext();
   const breakpoint = useBreakpoint();
-  const mapRef = useRef(null);
   const mobileViewRef = useRef(null);
-
-  const focusToPoint = useCallback((lat, lon) => {
-    mobileViewRef.current?.setBottomSheet('bottom');
-    mapRef.current?.leafletElement?.setView([lat, lon], 18);
-  }, []);
-  const focusToLeg = useCallback(leg => {
-    const points = [
-      [leg.from.lat, leg.from.lon],
-      [leg.to.lat, leg.to.lon],
-      ...getLegGeometryPoints(leg).map(point =>
-        Array.isArray(point) ? point : [point.lat, point.lon],
-      ),
-    ].filter(([lat, lon]) => Number.isFinite(lat) && Number.isFinite(lon));
-    if (points.length) {
-      mobileViewRef.current?.setBottomSheet('bottom');
-      mapRef.current?.leafletElement?.fitBounds(boundWithMinimumArea(points));
-    }
-  }, []);
+  const { mapState, focusToPoint, focusToLeg, setMWTRef } = useItineraryMapFocus(mobileViewRef);
   const planThisJourney = useCallback(() => {
     const { snapshot } = result;
     const toPlannerLocation = ({ lat, lon }) => locationToUri({ lat: lat || '0', lon });
@@ -151,9 +132,8 @@ function SharedItineraryContent() {
             </button>
           </div>
         }
-        mapRef={element => {
-          mapRef.current = element;
-        }}
+        mapState={mapState}
+        setMWTRef={setMWTRef}
         onMobileViewReady={element => {
           mobileViewRef.current = element;
         }}

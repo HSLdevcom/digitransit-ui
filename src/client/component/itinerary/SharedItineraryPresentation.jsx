@@ -1,18 +1,25 @@
 import PropTypes from 'prop-types';
+import { FormattedMessage } from 'react-intl';
 import DesktopView from '../DesktopView';
 import MobileView from '../MobileView';
 import ErrorBoundary from '../ErrorBoundary';
-import ItineraryMapPresentation from '../map/ItineraryMapPresentation';
+import ItineraryPageMap from '../map/ItineraryPageMap';
 import { BreakpointContext } from '../../hooks/BreakpointContext';
+import { useConfigContext } from '../../hooks/ConfigContext';
+import { useMapLayers } from '../../hooks/MapLayerContext';
 import ItineraryDetailsPresentation from './ItineraryDetailsPresentation';
 import { itineraryShape, locationShape } from '../../utils/shapes';
+import { getLegGeometryPoints } from '../../utils/itineraryGeometry';
+import { hasTaxiLegs } from '../../utils/legUtils';
+import { DEFAULT_ITINERARY_MAP_LAYER_OPTIONS, getItineraryMapProps } from './ItineraryPageUtils';
 
 const noop = () => {};
+const EMPTY_MAP_STATE = {};
 
 /**
  * Renders one validated snapshot. The caller supplies config, intl, map-layer and realtime
  * contexts and Found RouterContext. Via points are supplied explicitly, so planner query values
- * are not used. This component uses no Relay or position context.
+ * are not used.
  */
 export default function SharedItineraryPresentation({
   snapshot,
@@ -21,7 +28,8 @@ export default function SharedItineraryPresentation({
   shouldShowDisclaimer = true,
   focusToPoint,
   focusToLeg,
-  mapRef,
+  mapState = EMPTY_MAP_STATE,
+  setMWTRef,
   header,
   renderError,
   feedback,
@@ -29,7 +37,21 @@ export default function SharedItineraryPresentation({
   recommended = false,
   onMobileViewReady,
 }) {
+  const config = useConfigContext();
+  const { mapLayers } = useMapLayers({ notThese: ['stop', 'citybike', 'vehicles', 'scooter'] });
   const viaPoints = snapshot.via;
+  const planEdges = [{ node: snapshot.itinerary }];
+  const mapProps = getItineraryMapProps({
+    planEdges,
+    activeIndex: 0,
+    from: snapshot.from,
+    to: snapshot.to,
+    viaPoints,
+    mapState,
+    mapLayers,
+    defaultMapLayerOptions: DEFAULT_ITINERARY_MAP_LAYER_OPTIONS,
+    config,
+  });
   const content = (
     <div className="itinerary-tab">
       <ItineraryDetailsPresentation
@@ -54,14 +76,32 @@ export default function SharedItineraryPresentation({
     </div>
   );
   const map = (
-    <ItineraryMapPresentation
-      itinerary={snapshot.itinerary}
-      from={snapshot.from}
-      to={snapshot.to}
-      viaPoints={viaPoints}
-      breakpoint={breakpoint}
-      mapRef={mapRef}
-    />
+    <>
+      {snapshot.itinerary.legs.some(leg => getLegGeometryPoints(leg).length === 0) && (
+        <div className="itinerary-disclaimer" role="status">
+          <FormattedMessage id="itinerary-snapshot-map-geometry-unavailable" />
+        </div>
+      )}
+      <ItineraryPageMap
+        {...mapProps}
+        planEdges={planEdges}
+        active={0}
+        showActiveOnly
+        snapshot
+        from={snapshot.from}
+        to={snapshot.to}
+        viaPoints={viaPoints}
+        breakpoint={breakpoint}
+        setMWTRef={setMWTRef}
+        showVehicles={false}
+        showBackButton={false}
+        isLocationPopupEnabled={false}
+        showViaPointPopups={false}
+        showDurationBubble={
+          snapshot.itinerary.legs.length === 1 && !hasTaxiLegs(snapshot.itinerary)
+        }
+      />
+    </>
   );
   const safeContent = renderError ? (
     <ErrorBoundary fallback={renderError}>{content}</ErrorBoundary>
@@ -99,7 +139,12 @@ SharedItineraryPresentation.propTypes = {
   shouldShowDisclaimer: PropTypes.bool,
   focusToPoint: PropTypes.func.isRequired,
   focusToLeg: PropTypes.func.isRequired,
-  mapRef: PropTypes.func,
+  mapState: PropTypes.shape({
+    bounds: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.number)),
+    center: locationShape,
+    zoom: PropTypes.number,
+  }),
+  setMWTRef: PropTypes.func,
   header: PropTypes.node,
   renderError: PropTypes.node,
   feedback: PropTypes.bool,

@@ -34,7 +34,9 @@ export default function ItineraryPageMap({
   itinerary,
   showBackButton = true,
   isLocationPopupEnabled = false,
+  showViaPointPopups = true,
   realtimeTransfers = false,
+  snapshot = false,
   ...rest
 }) {
   const { match, router } = useRouter();
@@ -59,6 +61,7 @@ export default function ItineraryPageMap({
         showIntermediateStops
         showDurationBubble={showDurationBubble}
         realtimeTransfers={realtimeTransfers}
+        snapshot={snapshot}
       />,
     );
   } else {
@@ -66,7 +69,13 @@ export default function ItineraryPageMap({
       planEdges.forEach((edge, i) => {
         if (i !== active) {
           leafletObjs.push(
-            <ItineraryLine key={`line_${i}`} hash={i} legs={edge.node.legs} passive />,
+            <ItineraryLine
+              key={`line_${i}`}
+              hash={i}
+              legs={edge.node.legs}
+              snapshot={snapshot}
+              passive
+            />,
           );
         }
       });
@@ -81,9 +90,13 @@ export default function ItineraryPageMap({
           showIntermediateStops
           showDurationBubble={showDurationBubble}
           realtimeTransfers={realtimeTransfers}
+          snapshot={snapshot}
         />,
       );
       planEdges[active].node.legs.filter(isBikeParkLeg).forEach(leg => {
+        if (!leg.to?.vehicleParking?.vehicleParkingId) {
+          return;
+        }
         leafletObjs.push(
           <ParkingAreaMarker
             key={`parking-${leg.to.lat + leg.to.lon}`}
@@ -95,6 +108,9 @@ export default function ItineraryPageMap({
       });
 
       planEdges[active].node.legs.filter(isCarParkLeg).forEach(leg => {
+        if (!leg.to?.vehicleParking?.vehicleParkingId) {
+          return;
+        }
         leafletObjs.push(
           <ParkingAreaMarker
             key={`parking-${leg.to.lat + leg.to.lon}`}
@@ -107,14 +123,16 @@ export default function ItineraryPageMap({
     }
   }
 
-  if (from.lat && from.lon) {
+  if (Number.isFinite(from.lat) && Number.isFinite(from.lon)) {
     leafletObjs.push(<LocationMarker key="fromMarker" position={from} type="from" />);
   }
-  if (to.lat && to.lon) {
+  if (Number.isFinite(to.lat) && Number.isFinite(to.lon)) {
     leafletObjs.push(<LocationMarker key="toMarker" position={to} type="to" />);
   }
   viaPoints.forEach((via, i) => {
-    leafletObjs.push(<LocationMarker key={`via_${i}`} position={via} />);
+    leafletObjs.push(
+      <LocationMarker key={`via_${i}`} position={via} showPopup={showViaPointPopups} />,
+    );
   });
 
   let locationPopup = 'none';
@@ -160,5 +178,7 @@ ItineraryPageMap.propTypes = {
   itinerary: itineraryShape,
   showBackButton: PropTypes.bool,
   isLocationPopupEnabled: PropTypes.bool,
+  showViaPointPopups: PropTypes.bool,
   realtimeTransfers: PropTypes.bool,
+  snapshot: PropTypes.bool,
 };

@@ -324,8 +324,8 @@ export default function ItineraryLine({
 
     const rentalId = leg.from.vehicleRentalStation?.stationId || leg.from.rentalVehicle?.vehicleId;
     const rentalNetwork =
-      leg.from.vehicleRentalStation?.rentalNetwork.networkId ||
-      leg.from.rentalVehicle?.rentalNetwork.networkId;
+      leg.from.vehicleRentalStation?.rentalNetwork?.networkId ||
+      leg.from.rentalVehicle?.rentalNetwork?.networkId;
 
     const appendClass = isLocalCallAgency(leg, config) ? 'call-local' : '';
 
@@ -356,23 +356,23 @@ export default function ItineraryLine({
 
     if (!passive) {
       if (rentalId) {
-        if (!snapshot) {
-          objs.push(
-            <VehicleMarker
-              key={`${leg.from.lat}:${leg.from.lon}`}
-              showBikeAvailability={leg.mode === 'BICYCLE'}
-              rental={{
-                id: rentalId,
-                lat: leg.from.lat,
-                lon: leg.from.lon,
-                network: rentalNetwork,
-                availableVehicles: leg.from.vehicleRentalStation?.availableVehicles,
-              }}
-              mode={leg.mode}
-              transit
-            />,
-          );
-        }
+        objs.push(
+          <VehicleMarker
+            key={`${leg.from.lat}:${leg.from.lon}`}
+            showBikeAvailability={!snapshot && leg.mode === 'BICYCLE'}
+            rental={{
+              id: rentalId,
+              lat: leg.from.lat,
+              lon: leg.from.lon,
+              network: rentalNetwork,
+              availableVehicles: snapshot
+                ? undefined
+                : leg.from.vehicleRentalStation?.availableVehicles,
+            }}
+            mode={leg.mode}
+            transit
+          />,
+        );
       } else if (
         leg.transitLeg &&
         !isTaxiLeg(leg) &&

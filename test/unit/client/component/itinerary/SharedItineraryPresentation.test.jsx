@@ -1,17 +1,17 @@
 /* eslint-disable react/prop-types */
 import { ReactRelayContext } from 'react-relay';
-import * as MapModule from '../../../../../src/client/component/map/Map';
+import * as MapModule from '../../../../../src/client/component/map/MapWithTracking';
 import SharedItineraryPresentation from '../../../../../src/client/component/itinerary/SharedItineraryPresentation';
+import { ItineraryLocationProvider } from '../../../../../src/client/hooks/ItineraryLocationContext';
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import createSnapshot from '../../../helpers/sharedItineraryFixture';
 import { validateSharedItinerarySnapshot } from '../../../../../src/shared/utils/sharedItinerary';
 
-const MapStub = ({ bottomPadding, mapLayers, showPositionMarker }) => (
+const MapStub = ({ mapLayers, locationPopup }) => (
   <div
     data-testid="map"
-    data-bottom-padding={bottomPadding}
     data-vehicles={String(mapLayers.vehicles)}
-    data-position-marker={String(showPositionMarker)}
+    data-location-popup={locationPopup}
   />
 );
 
@@ -31,15 +31,17 @@ describe('<SharedItineraryPresentation />', () => {
     breakpoint => {
       const snapshot = JSON.parse(JSON.stringify(createSnapshot()));
       const { container, getByTestId } = renderWithProviders(
-        <ReactRelayContext.Provider value={null}>
-          <SharedItineraryPresentation
-            snapshot={snapshot}
-            breakpoint={breakpoint}
-            itineraryIndex={3}
-            focusToPoint={() => {}}
-            focusToLeg={() => {}}
-          />
-        </ReactRelayContext.Provider>,
+        <ItineraryLocationProvider>
+          <ReactRelayContext.Provider value={null}>
+            <SharedItineraryPresentation
+              snapshot={snapshot}
+              breakpoint={breakpoint}
+              itineraryIndex={3}
+              focusToPoint={() => {}}
+              focusToLeg={() => {}}
+            />
+          </ReactRelayContext.Provider>
+        </ItineraryLocationProvider>,
         { breakpoint },
       );
 
@@ -51,7 +53,7 @@ describe('<SharedItineraryPresentation />', () => {
       expect(container.textContent).toContain('Origin');
       expect(container.textContent).toContain('Destination');
       expect(getByTestId('map').getAttribute('data-vehicles')).toBe('false');
-      expect(getByTestId('map').getAttribute('data-position-marker')).toBe('false');
+      expect(getByTestId('map').getAttribute('data-location-popup')).toBe('none');
     },
   );
 
@@ -83,15 +85,17 @@ describe('<SharedItineraryPresentation />', () => {
     );
 
     const { container } = renderWithProviders(
-      <ReactRelayContext.Provider value={null}>
-        <SharedItineraryPresentation
-          snapshot={snapshot}
-          breakpoint="large"
-          itineraryIndex={1}
-          focusToPoint={() => {}}
-          focusToLeg={() => {}}
-        />
-      </ReactRelayContext.Provider>,
+      <ItineraryLocationProvider>
+        <ReactRelayContext.Provider value={null}>
+          <SharedItineraryPresentation
+            snapshot={snapshot}
+            breakpoint="large"
+            itineraryIndex={1}
+            focusToPoint={() => {}}
+            focusToLeg={() => {}}
+          />
+        </ReactRelayContext.Provider>
+      </ItineraryLocationProvider>,
       { breakpoint: 'large' },
     );
 
