@@ -34,13 +34,7 @@ function safeLocalReturnTo(value, fallback) {
   return returnTo;
 }
 
-export default function setUpOIDC(
-  app,
-  port,
-  indexPath,
-  hostnames,
-  redisClient,
-) {
+export default function setUpOIDC(app, port, indexPath, hostnames, redisClient) {
   /* ********* Setup OpenID Connect ********* */
   const callbackPath = '/oid_callback'; // connect callback path
   const logoutCallbackPath = '/logout/callback';
@@ -135,10 +129,7 @@ export default function setUpOIDC(
   app.use(
     session({
       secret: process.env.SESSION_SECRET || 'reittiopas_secret',
-      store: new RedisStore({
-        client: redisClient,
-        ttl: 60 * 60 * 24 * 60,
-      }),
+      store: new RedisStore({ client: redisClient, ttl: 60 * 60 * 24 * 60 }),
       resave: false,
       saveUninitialized: false,
       cookie: {
