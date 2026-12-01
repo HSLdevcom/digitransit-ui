@@ -1440,6 +1440,20 @@ function ItineraryPageContent(props) {
     settingsWereOpen.current = settingsState.settingsOpen;
   }, [settingsState.settingsOpen]);
 
+  // Return focus to the start navigation button when the navigator is left.
+  const naviWasOn = useRef(false);
+  useEffect(() => {
+    if (naviWasOn.current && !naviMode) {
+      // Every itinerary tab has its own button, so pick the one in view.
+      const inView = button => {
+        const { left, right } = button.getBoundingClientRect();
+        return right > 0 && left < window.innerWidth;
+      };
+      Array.from(document.querySelectorAll('.navi-start-container button')).find(inView)?.focus();
+    }
+    naviWasOn.current = naviMode;
+  }, [naviMode]);
+
   const focusToHeader = () => {
     setTimeout(() => {
       if (headerRef.current) {
