@@ -1,6 +1,9 @@
 /* eslint-disable react/no-unstable-nested-components */
 import PropTypes from 'prop-types';
 import { Fragment, useEffect, useRef } from 'react';
+import { useRouter } from 'found';
+import { Helmet } from 'react-helmet';
+import { useIntl } from 'react-intl';
 import some from 'lodash/some';
 import { matchShape } from '../utils/shapes';
 import {
@@ -19,10 +22,13 @@ import { DesktopOrMobile } from '../hooks/BreakpointContext';
 import { addAnalyticsEvent, handleUserAnalytics } from '../../shared/utils/analyticsUtils';
 import { useOrigin } from '../hooks/ItineraryLocationContext';
 import { useConfigContext } from '../hooks/ConfigContext';
+import getMetadata from '../../shared/utils/metaUtils';
 
 export default function TopLevel({ children, header, map, content, title, meta, match }) {
   const origin = useOrigin();
   const config = useConfigContext();
+  const { router } = useRouter();
+  const { locale } = useIntl();
   const prevMatchRef = useRef(match);
 
   useEffect(() => {
@@ -109,6 +115,15 @@ export default function TopLevel({ children, header, map, content, title, meta, 
 
   return (
     <Fragment>
+      <Helmet
+        defer={false}
+        {...getMetadata(
+          locale,
+          window.location.host,
+          new URL(router.createHref(match.location), window.location.origin).href,
+          config,
+        )}
+      />
       {!topBarOptions.hidden && (
         <AppBarContainer
           {...topBarOptions}

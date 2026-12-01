@@ -86,7 +86,11 @@ export async function getSharedItinerary(id, { deployment, timeZone, signal } = 
   if (!isSharedItineraryId(id)) {
     throw new SharedItineraryApiError('invalid_id');
   }
-  const body = await request(`${API_PATH}/${id}`, { method: 'GET', cache: 'no-store', signal }, 200);
+  const body = await request(
+    `${API_PATH}/${id}`,
+    { method: 'GET', cache: 'no-store', referrerPolicy: 'no-referrer', signal },
+    200,
+  );
   if (!isValidSharedItineraryEnvelope(body, { id, deployment, timeZone })) {
     throw new SharedItineraryApiError('invalid_response');
   }

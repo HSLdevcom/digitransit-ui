@@ -2,6 +2,7 @@ import get from 'lodash/get.js';
 import trimEnd from 'lodash/trimEnd.js';
 import trimStart from 'lodash/trimStart.js';
 import toPairs from 'lodash/toPairs.js';
+import { LEGACY_LOCALES } from './constants.js';
 import { otpToLocation, locationToOTP, locationToUri } from './otpStrings.js';
 
 export const TAB_NEARBY = 'lahellasi';
@@ -21,8 +22,14 @@ export const SHARED_ITINERARY_PATH = '/share';
 export const PREFIX_RENTALVEHICLES = 'skuutit';
 export const TRAFFICNOW = 'liikenne';
 
-export const isSharedItineraryPath = pathname =>
-  pathname === SHARED_ITINERARY_PATH || pathname === `${SHARED_ITINERARY_PATH}/`;
+export const isSharedItineraryPath = (pathname, config) => {
+  const [language] = pathname.slice(1).split('/');
+  const path =
+    config?.availableLanguages?.includes(language) || LEGACY_LOCALES.includes(language)
+      ? pathname.slice(language.length + 1)
+      : pathname;
+  return path === SHARED_ITINERARY_PATH || path === `${SHARED_ITINERARY_PATH}/`;
+};
 
 /**
  * Join argument with slash separator.

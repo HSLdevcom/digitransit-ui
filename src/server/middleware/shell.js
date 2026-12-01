@@ -11,7 +11,10 @@ import {
 } from '../html/assetManifest.js';
 
 export function resolveLocale(config, req, res, persist = true) {
-  let locale = req.cookies.lang || config.defaultLanguage;
+  let locale =
+    (!persist && config.availableLanguages.includes(req.query?.locale) && req.query.locale) ||
+    req.cookies.lang ||
+    config.defaultLanguage;
   if (!config.availableLanguages.includes(locale)) {
     locale = config.defaultLanguage;
   }
@@ -125,7 +128,7 @@ function buildBody(config) {
 export default async function shell(req, res, next) {
   try {
     const sharedConfig = getConfiguration(req);
-    const isSharedItinerary = isSharedItineraryPath(req.path);
+    const isSharedItinerary = isSharedItineraryPath(req.path, sharedConfig);
     const locale = resolveLocale(sharedConfig, req, res, !isSharedItinerary);
     // getConfiguration() returns a cached object shared by all requests, so
     // the request's language goes on a copy: a language stamped onto the

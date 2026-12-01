@@ -79,4 +79,18 @@ describe('getMetadata', () => {
     expect(meta.find(m => m.name === 'referrer').content).toBe('origin');
     expect(meta.some(m => m.name === 'robots')).toBe(false);
   });
+
+  it('protects language-prefixed share URLs', () => {
+    const config = createMockConfig({ availableLanguages: ['fi', 'en', 'sv'] });
+    const { meta } = getMetadata(
+      'en',
+      'example.com',
+      'https://example.com/en/share?journey=secret',
+      config,
+    );
+
+    expect(meta.find(m => m.property === 'og:url').content).toBe('https://example.com/share');
+    expect(meta.find(m => m.name === 'referrer').content).toBe('no-referrer');
+    expect(meta.find(m => m.name === 'robots').content).toBe('noindex,nofollow');
+  });
 });

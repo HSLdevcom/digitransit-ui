@@ -137,6 +137,29 @@ describe('server app', () => {
       expect(response.headers['x-robots-tag']).toBeUndefined();
       expect(response.headers['set-cookie']).toBeDefined();
     });
+
+    it('protects a localized share redirect and preserves its language without cookies', async () => {
+      const id = '123e4567-e89b-42d3-a456-426614174000';
+      const redirect = await request(app)
+        .get(`/en/share?journey=${id}`)
+        .set('Cookie', 'lang=sv');
+
+      expect(redirect.status).toBe(302);
+      expect(redirect.headers.location).toBe(`/share?journey=${id}&locale=en`);
+      expect(redirect.headers['cache-control']).toBe('no-store');
+      expect(redirect.headers['referrer-policy']).toBe('no-referrer');
+      expect(redirect.headers['x-robots-tag']).toBe('noindex, nofollow');
+      expect(redirect.headers['set-cookie']).toBeUndefined();
+
+      const response = await request(app)
+        .get(redirect.headers.location)
+        .set('Cookie', 'lang=sv');
+      expect(response.status).toBe(200);
+      expect(response.headers['set-cookie']).toBeUndefined();
+      expect(response.text).toContain('<html lang="en">');
+      expect(response.text).not.toContain(id);
+      expect(response.headers['referrer-policy']).toBe('no-referrer');
+    });
   });
 
   describe('the page language', () => {

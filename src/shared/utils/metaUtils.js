@@ -2,7 +2,7 @@ import { isSharedItineraryPath, SHARED_ITINERARY_PATH } from './path.js';
 
 export default function getMetadata(lang, host, url, config) {
   const parsedUrl = new URL(url);
-  const isSharedItinerary = isSharedItineraryPath(parsedUrl.pathname);
+  const isSharedItinerary = isSharedItineraryPath(parsedUrl.pathname, config);
   const metadataUrl = isSharedItinerary ? `${parsedUrl.origin}${SHARED_ITINERARY_PATH}` : url;
   const root = config.URL.ASSET_URL || '';
   const path = config.iconPath || 'icons';

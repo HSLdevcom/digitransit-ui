@@ -57,7 +57,7 @@ describe('shared itinerary API', () => {
     await expect(getSharedItinerary(id, options)).resolves.toEqual(envelope);
     expect(fetchMock).toHaveBeenCalledWith(
       `/api/shared-itineraries/${id}`,
-      expect.objectContaining({ method: 'GET' }),
+      expect.objectContaining({ method: 'GET', referrerPolicy: 'no-referrer' }),
     );
   });
 

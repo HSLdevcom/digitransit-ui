@@ -1,5 +1,6 @@
 import legacyParamParser from '../../shared/utils/legacyParamParser.js';
 import { LEGACY_LOCALES } from '../../shared/utils/constants.js';
+import { isSharedItineraryPath, SHARED_ITINERARY_PATH } from '../../shared/utils/path.js';
 import { getConfiguration } from '../configs/config.js';
 
 const PATH_SEPARATORS = /[\\/]+/;
@@ -56,9 +57,25 @@ const fixLocaleParamAndRedirect = (req, res, lang) => {
 
 export default function legacyUrlMiddleware(req, res, next) {
   const config = getConfiguration(req);
+  const isSharedItinerary = isSharedItineraryPath(req.path, config);
+  if (isSharedItinerary) {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  }
   const newUrl = validateParams(req, config);
   if (newUrl) {
     res.redirect(newUrl);
+  } else if (isSharedItinerary) {
+    const [language] = req.path.slice(1).split('/');
+    if (language !== 'share') {
+      const params = new URL(req.originalUrl, 'http://localhost').searchParams;
+      params.set('locale', language === 'slangi' ? 'fi' : language);
+      const suffix = req.path.endsWith('/') ? '/' : '';
+      res.redirect(`${SHARED_ITINERARY_PATH}${suffix}?${params}`);
+    } else {
+      next();
+    }
   } else if (config.redirectReittiopasParams) {
     const parts = req.path.split('/');
     const lang = parts[1];

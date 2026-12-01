@@ -24,7 +24,8 @@ function setUpOpenId(app, redisClient) {
     app.use(
       logger('dev', {
         skip: req =>
-          isSharedItineraryPath(req.path) || req.path.startsWith('/api/shared-itineraries'),
+          isSharedItineraryPath(req.path, getConfiguration(req)) ||
+          req.path.startsWith('/api/shared-itineraries'),
       }),
     );
   }
