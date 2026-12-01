@@ -3,17 +3,17 @@ import PropTypes from 'prop-types';
 import { useFragment } from 'react-relay';
 import { streetHash } from '../../../shared/utils/path';
 import { getIntermediatePlaces } from '../../../shared/utils/otpStrings';
-import { itineraryShape, locationShape, relayShape } from '../../utils/shapes';
+import { itineraryShape, locationShape } from '../../utils/shapes';
 import { useConfigContext } from '../../hooks/ConfigContext';
-import DebugShareButton from './DebugShareButton';
+import ShareItineraryButton from './ShareItineraryButton';
 import ItineraryDetailsPresentation from './ItineraryDetailsPresentation';
 import { ItineraryDetailsFragment } from './queries/ItineraryDetailsFragment';
 
 export default function ItineraryDetails({
   itinerary: itineraryRef,
-  relayEnvironment,
   plan,
   viaPoints,
+  isSelected = true,
   ...presentationProps
 }) {
   const itinerary = useFragment(ItineraryDetailsFragment, itineraryRef);
@@ -35,12 +35,8 @@ export default function ItineraryDetails({
 
   return (
     <div className="itinerary-tab">
-      {process.env.NODE_ENV === 'development' && relayEnvironment && (
-        <DebugShareButton
-          itineraryRef={itineraryRef}
-          relayEnvironment={relayEnvironment}
-          plan={plan}
-        />
+      {config.itinerarySharingEnabled && isSelected && (
+        <ShareItineraryButton itineraryRef={itineraryRef} plan={plan} />
       )}
       <ItineraryDetailsPresentation
         {...presentationProps}
@@ -59,9 +55,9 @@ export default function ItineraryDetails({
 
 ItineraryDetails.propTypes = {
   itinerary: itineraryShape.isRequired,
-  relayEnvironment: relayShape,
   plan: PropTypes.shape({ searchDateTime: PropTypes.string }),
   viaPoints: PropTypes.arrayOf(locationShape),
+  isSelected: PropTypes.bool,
   focusToPoint: PropTypes.func.isRequired,
   focusToLeg: PropTypes.func.isRequired,
   isMobile: PropTypes.bool.isRequired,

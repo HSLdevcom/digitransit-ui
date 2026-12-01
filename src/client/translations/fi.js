@@ -690,11 +690,21 @@ export default {
     'settings-taxi':
       'Voit valita haluamasi taksi- ja kyytipalvelut, jolloin ne ovat osana reititystä',
     'settings-taxi-routes': 'Taksi- ja kyytipalvelut osaksi reittejäsi!',
+    'shared-itinerary-copy-failed':
+      'Linkin kopiointi epäonnistui. Valitse ja kopioi alla oleva linkki.',
+    'shared-itinerary-copy-link': 'Kopioi linkki',
+    'shared-itinerary-create-failed': 'Linkin luominen epäonnistui. Yritä uudelleen.',
+    'shared-itinerary-create-link': 'Luo jakolinkki',
     'shared-itinerary-created-snapshot':
       'Reittitiedot tallennettu {time}. Reaaliaikaiset tiedot eivät ole ajantasaisia.',
+    'shared-itinerary-creating': 'Luodaan jakolinkkiä...',
     'shared-itinerary-error': 'Jaetun reitin lataaminen epäonnistui. Yritä myöhemmin uudelleen.',
+    'shared-itinerary-invalid-snapshot': 'Tätä reittiä ei voi jakaa.',
+    'shared-itinerary-link-copied': 'Linkki kopioitu.',
+    'shared-itinerary-link-label': 'Jaetun reitin linkki',
     'shared-itinerary-loaded': 'Jaettu reitti ladattu',
     'shared-itinerary-network-error': 'Verkkovirhe esti reitin lataamisen.',
+    'shared-itinerary-payload-too-large': 'Reitti on liian suuri jaettavaksi.',
     'shared-itinerary-plan-this-journey': 'Suunnittele tämä matka',
     'shared-itinerary-rate-limited': 'Liikaa pyyntöjä. Odota hetki ja yritä uudelleen.',
     'shared-itinerary-render-error': 'Tallennettua reittiä ei voitu näyttää.',

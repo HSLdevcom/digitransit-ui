@@ -1675,7 +1675,6 @@ function ItineraryPageContent(props) {
           bikePublicItineraryCount={bikePublicPlan.bikePublicItineraryCount}
           carPublicItineraryCount={carPublicPlan.carPublicItineraryCount}
           openSettings={showSettingsPanel}
-          relayEnvironment={relayEnvironment}
           startNavigation={navigateHook}
         />
       );

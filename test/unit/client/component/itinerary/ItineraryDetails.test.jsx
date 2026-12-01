@@ -49,6 +49,19 @@ describe('<ItineraryDetails />', () => {
     expect(container.querySelector('.itinerary-tab')).not.toBeNull();
   });
 
+  it.each([
+    [false, true, false],
+    [true, false, false],
+    [true, true, true],
+  ])('shows sharing only for an enabled, selected itinerary', (enabled, selected, visible) => {
+    const config = createTestConfig({ itinerarySharingEnabled: enabled });
+    const { queryByRole } = renderWithProviders(
+      <ItineraryDetails {...props} isSelected={selected} />,
+      { config },
+    );
+    expect(queryByRole('button', { name: 'Create share link' }) !== null).toBe(visible);
+  });
+
   it('keeps feedback and linked agency information in the ordinary planner', () => {
     const config = createTestConfig({
       personalization: true,

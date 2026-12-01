@@ -27,6 +27,7 @@ export default function ItineraryTabs({
           changeHash={isMobile ? changeHash : undefined}
           isMobile={isMobile}
           tabIndex={i}
+          isSelected={tabIndex === i}
           recommended={i === recommendedIndex}
           feedback={feedback[i]}
           giveFeedback={giveFeedback ? like => giveFeedback(i, edge.node, like) : undefined}

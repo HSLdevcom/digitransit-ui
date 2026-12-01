@@ -46,7 +46,7 @@ Set these with `-e NAME=value` when running the image.
 | `CONFIG` | Config to serve. Empty: chosen by host name. |
 | `BASE_CONFIG` | Config to merge the served config onto, instead of `default`. Also served when `CONFIG` is empty and no host matches. |
 | `RUN_ENV` | `development` makes the server use development backends. Anything else, or empty, means production. |
-| `ITINERARY_SHARING` | `true` enables the sharing API and its Redis client. Before enabling it in a deployment, configure and verify the Cloudflare rules below. |
+| `ITINERARY_SHARING` | `true` enables itinerary sharing controls, the sharing API and its Redis client. Before enabling it in a deployment, configure and verify the Cloudflare rules below. |
 | `PORT` | Port the server listens on, default `8080`. |
 | `API_URL` | Base URL of the Digitransit APIs, default `https://dev-api.digitransit.fi`. |
 | `OTP_URL` | OpenTripPlanner URL, default derived from `API_URL` and the config. |
