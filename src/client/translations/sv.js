@@ -307,6 +307,10 @@ export default {
     'itinerary-list-row.no-transit-legs': 'Avgå när det passar för dig',
     'itinerary-list-row.transfers': 'Byte {vehicle} vid hållplats {stopName}',
     'itinerary-list-row.transfers-to-rental': 'Byte {vehicle}',
+    'itinerary-page.itineraries-added-bottom':
+      '{count, plural, one {Laddade 1 ytterligare ruttförslag i slutet av listan} other {Laddade {count} ytterligare ruttförslag i slutet av listan}}',
+    'itinerary-page.itineraries-added-top':
+      '{count, plural, one {Laddade 1 ytterligare ruttförslag i början av listan} other {Laddade {count} ytterligare ruttförslag i början av listan}}',
     'itinerary-page.itineraries-loaded': 'Ruttbeskrivningen laddade',
     'itinerary-page.loading-itineraries': 'Laddar ruttbeskrivningar',
     'itinerary-page.show-details': 'Visa ruttbeskrivningen',

@@ -308,6 +308,10 @@ export default {
     'itinerary-list-row.no-transit-legs': 'Leave when it suits you',
     'itinerary-list-row.transfers': 'Transfer to {vehicle} on stop {stopName}',
     'itinerary-list-row.transfers-to-rental': 'Transfer to {vehicle}',
+    'itinerary-page.itineraries-added-bottom':
+      '{count, plural, one {Loaded 1 more itinerary at the bottom of the list} other {Loaded {count} more itineraries at the bottom of the list}}',
+    'itinerary-page.itineraries-added-top':
+      '{count, plural, one {Loaded 1 more itinerary at the top of the list} other {Loaded {count} more itineraries at the top of the list}}',
     'itinerary-page.itineraries-loaded': 'Search results downloaded',
     'itinerary-page.loading-itineraries': 'Downloading search results',
     'itinerary-page.show-details': 'Show itinerary details',

@@ -166,6 +166,7 @@ function ItineraryPageContent(props) {
   const mwtRef = useRef();
   const mobileRef = useRef();
   const ariaRef = useRef('summary-page.title');
+  const ariaValuesRef = useRef(undefined);
   const mapLayerRef = useRef();
   const { savePersonalizationPreferences } = useFavouriteActions();
   const { startLocationWatch } = usePositionActions();
@@ -748,7 +749,8 @@ function ItineraryPageContent(props) {
       setMainState({ ...mainStateRef.current, ...newState, loadingMore: undefined });
       return;
     }
-    ariaRef.current = 'itinerary-page.itineraries-loaded';
+    ariaRef.current = `itinerary-page.itineraries-added-${arriveBy ? 'top' : 'bottom'}`;
+    ariaValuesRef.current = { count: edges.length };
 
     const newState = {
       ...mainStateRef.current,
@@ -838,7 +840,8 @@ function ItineraryPageContent(props) {
       setMainState({ ...mainStateRef.current, ...newState, loadingMore: undefined });
       return;
     }
-    ariaRef.current = 'itinerary-page.itineraries-loaded';
+    ariaRef.current = `itinerary-page.itineraries-added-${arriveBy ? 'bottom' : 'top'}`;
+    ariaValuesRef.current = { count: edges.length };
     const newState = {
       ...mainStateRef.current,
       loadingMore: undefined,
@@ -1769,7 +1772,7 @@ function ItineraryPageContent(props) {
   const header = !detailView && !panelHidden && (
     <>
       <div role="status" className="sr-only" id="status" aria-live="polite">
-        <FormattedMessage id={ariaRef.current} />
+        <FormattedMessage id={ariaRef.current} values={ariaValuesRef.current} />
       </div>
       <ItineraryPageControls params={params} toggleSettings={toggleSettings} />
       {alternativeItineraryBar}

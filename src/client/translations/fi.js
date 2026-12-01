@@ -298,6 +298,10 @@ export default {
     'itinerary-list-row.no-transit-legs': 'Lähde, kun sinulle sopii',
     'itinerary-list-row.transfers': 'Vaihto {vehicle} pysäkillä {stopName}',
     'itinerary-list-row.transfers-to-rental': 'Vaihto {vehicle}',
+    'itinerary-page.itineraries-added-bottom':
+      '{count, plural, one {Ladattu 1 reittiehdotus lisää listan loppuun} other {Ladattu {count} reittiehdotusta lisää listan loppuun}}',
+    'itinerary-page.itineraries-added-top':
+      '{count, plural, one {Ladattu 1 reittiehdotus lisää listan alkuun} other {Ladattu {count} reittiehdotusta lisää listan alkuun}}',
     'itinerary-page.itineraries-loaded': 'Hakutulokset ladattu',
     'itinerary-page.loading-itineraries': 'Ladataan hakutuloksia',
     'itinerary-page.show-details': 'Näytä reittiohje',
