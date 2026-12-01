@@ -10,6 +10,7 @@ import * as positionService from '../../../../src/client/data/PositionService';
 import TopLevel from '../../../../src/client/component/TopLevel';
 import { ConfigProvider } from '../../../../src/client/hooks/ConfigContext';
 import { ItineraryLocationProvider } from '../../../../src/client/hooks/ItineraryLocationContext';
+import { usePosition } from '../../../../src/client/hooks/PositionContext';
 import translations from '../../../../src/client/translations/en';
 import { createTestConfig, mockContext } from '../../helpers/mock-context';
 import TestProviders from '../../helpers/mock-providers';
@@ -19,6 +20,7 @@ const firstId = '123e4567-e89b-42d3-a456-426614174000';
 const secondId = '123e4567-e89b-42d3-a456-426614174001';
 const config = createTestConfig({ CONFIG: 'hsl', timeZone: 'Europe/Helsinki', indexPath: '' });
 const MapStub = () => <div data-testid="shared-map" />;
+const PositionProbe = () => <span>{usePosition().status}</span>;
 const snapshot = createSnapshot();
 const envelope = { id: firstId, createdAt: Date.parse('2026-01-01T08:00:00Z'), snapshot };
 
@@ -56,6 +58,10 @@ describe('shared itinerary route', () => {
   beforeEach(() => {
     getShare = vi.spyOn(sharedItineraryApi, 'getSharedItinerary');
     vi.spyOn(MapModule, 'default', 'get').mockReturnValue(MapStub);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it('reserves /share before the normal planner routes without replacing them', () => {
@@ -189,8 +195,13 @@ describe('shared itinerary route', () => {
     expect(document.querySelector('meta[name="robots"]')).toBeNull();
   });
 
-  it('does not activate position services on the shared route', () => {
+  it('provides position context without requesting geolocation on the shared route', () => {
     const createPositionService = vi.spyOn(positionService, 'createPositionService');
+    const getCurrentPosition = vi.fn();
+    const watchPosition = vi.fn();
+    vi.stubGlobal('navigator', {
+      geolocation: { getCurrentPosition, watchPosition, clearWatch: vi.fn() },
+    });
     const match = {
       ...mockContext.match,
       routes: [{ topBarOptions: { hidden: true } }],
@@ -200,11 +211,16 @@ describe('shared itinerary route', () => {
       <IntlProvider locale="en" messages={translations.en}>
         <ConfigProvider value={config}>
           <RouterContext.Provider value={{ match, router: mockContext.router }}>
-            <TopLevel match={match}>Shared page</TopLevel>
+            <TopLevel match={match}>
+              <PositionProbe />
+            </TopLevel>
           </RouterContext.Provider>
         </ConfigProvider>
       </IntlProvider>,
     );
-    expect(createPositionService).not.toHaveBeenCalled();
+    expect(screen.getByText('no-location')).not.toBeNull();
+    expect(createPositionService).toHaveBeenCalledTimes(1);
+    expect(getCurrentPosition).not.toHaveBeenCalled();
+    expect(watchPosition).not.toHaveBeenCalled();
   });
 });

@@ -12,6 +12,15 @@ requests, and pending results are ignored when the itinerary page unmounts.
 Unmounting the itinerary page always stops its MQTT client, including subscriptions
 started by the navigator, regardless of whether itinerary vehicles are displayed.
 
+## Shared itinerary viewer
+
+`/share?journey=<uuid>` loads a server-stored snapshot in a read-only viewer
+without mounting the planner or saving the recipient's preferences. The position
+provider is available but does not request geolocation until the user acts.
+The optional `locale` query parameter selects the link language without changing
+the recipient's language cookie. Share pages use `noindex` and `no-referrer`
+because the UUID grants access to the snapshot.
+
 ## Application view hierarchy
 
 ![Hierarchy](https://raw.githubusercontent.com/HSLdevcom/digitransit-ui/master/docs/images/hierarchy.png)

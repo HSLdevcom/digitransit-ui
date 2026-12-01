@@ -8,7 +8,6 @@ import some from 'lodash/some';
 import { matchShape } from '../utils/shapes';
 import {
   getHomeUrl,
-  isSharedItineraryPath,
   PREFIX_STOPS,
   PREFIX_ROUTES,
   PREFIX_TERMINALS,
@@ -152,11 +151,7 @@ export default function TopLevel({ children, header, map, content, title, meta, 
     </Fragment>
   );
 
-  return isSharedItineraryPath(match.location.pathname, config) ? (
-    contentTree
-  ) : (
-    <PositionProvider>{contentTree}</PositionProvider>
-  );
+  return <PositionProvider>{contentTree}</PositionProvider>;
 }
 
 TopLevel.propTypes = {

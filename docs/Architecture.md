@@ -48,7 +48,8 @@ this data, so it has no Context/hook layer.
 
 Search services are exposed through the framework-agnostic singleton in
 `src/client/data/SearchServices.js`, initialized before rendering and connected to
-`PositionProvider` for current position access. Autosuggest adapters import
+`PositionProvider` for current position access. The provider also wraps the shared
+itinerary route; mounting it does not request geolocation. Autosuggest adapters import
 the singleton directly and pass it through the existing `searchContext` package prop;
 it is not part of the React search context value. Each `SearchAutosuggest` or
 `SearchAutosuggestPanel` adapter mounts its own `SearchProvider` from
