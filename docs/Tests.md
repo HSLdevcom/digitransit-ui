@@ -44,6 +44,11 @@ yarn test-unit-client
 yarn test-unit-server
 ```
 
+The shared-itinerary Redis integration test is skipped unless
+`SHARED_ITINERARY_REDIS_TEST_PORT` is set. It requires a dedicated, isolated
+Redis database on localhost that is empty before the test starts. Never use a
+shared or production instance.
+
 Run a single test file (any part of its path) or tests by describe/it name. Use
 `test-unit-server` instead for server tests.
 

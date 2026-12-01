@@ -60,6 +60,10 @@ keeping its provider mounted. Do not mount a global search provider:
 different search instances have independent callbacks and embedded behavior.
 Journey endpoints remain in `ItineraryLocationContext`.
 
+Shared itineraries store scheduled data without live information. The viewer
+uses the ordinary itinerary details and map with snapshot-specific guards for
+live queries, fares and actions.
+
 Responsive layout state is owned by `BreakpointProvider` in
 `src/client/hooks/BreakpointContext.jsx`, mounted in `src/client/client.jsx`.
 Functional consumers use `useBreakpoint()` from that module. Breakpoints are
@@ -78,13 +82,14 @@ Links:
 
 # Server resources
 
-[app.js](../server/app.js) creates Redis clients through
-[services/redisClient.js](../server/services/redisClient.js) and injects them
-into OpenID Connect setup. The service owns `REDIS_HOST`, `REDIS_PORT` and
-`REDIS_KEY` configuration; OIDC only consumes the client for sessions.
-Redis is still initialized only when `OIDC_CLIENT_ID` is set.
-`createApp()` returns the client alongside the Express app so
-[server.js](../server/server.js) can close it during graceful shutdown.
+[app.js](../src/server/app.js) creates Redis clients through
+[services/redisClient.js](../src/server/services/redisClient.js), which owns
+`REDIS_HOST`, `REDIS_PORT` and `REDIS_KEY` configuration. OIDC uses a client
+for sessions. When `ITINERARY_SHARING=true`, sharing uses a separate client
+with its offline queue disabled and can run without OIDC. When both features
+are enabled, their connections share the same Redis capacity.
+`createApp()` returns the clients alongside the Express app so
+[server.js](../src/server/server.js) can close them during graceful shutdown.
 
 # CSS (or styles in general)
 See [Styles](Styles.md) for the current setup. The direction:
