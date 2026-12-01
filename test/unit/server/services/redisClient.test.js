@@ -1,11 +1,7 @@
 import redis from 'redis';
 import createRedisClient from '../../../../src/server/services/redisClient';
 
-vi.mock('redis', () => ({
-  default: {
-    createClient: vi.fn(),
-  },
-}));
+vi.mock('redis', () => ({ default: { createClient: vi.fn() } }));
 
 describe('createRedisClient', () => {
   beforeEach(() => {
@@ -23,10 +19,7 @@ describe('createRedisClient', () => {
   it('uses localhost and the default port without authentication', () => {
     const client = createRedisClient();
 
-    expect(redis.createClient).toHaveBeenCalledExactlyOnceWith(
-      6379,
-      'localhost',
-    );
+    expect(redis.createClient).toHaveBeenCalledExactlyOnceWith(6379, 'localhost');
     expect(client).toBe(redis.createClient.mock.results[0].value);
   });
 
@@ -46,10 +39,7 @@ describe('createRedisClient', () => {
 
     createRedisClient();
 
-    expect(redis.createClient).toHaveBeenCalledExactlyOnceWith(
-      '6380',
-      'redis.example.com',
-    );
+    expect(redis.createClient).toHaveBeenCalledExactlyOnceWith('6380', 'redis.example.com');
   });
 
   it('passes client options to Redis when no authentication key is set', () => {
@@ -67,14 +57,10 @@ describe('createRedisClient', () => {
 
     createRedisClient();
 
-    expect(redis.createClient).toHaveBeenCalledExactlyOnceWith(
-      '6380',
-      'redis.example.com',
-      {
-        auth_pass: 'test-key',
-        tls: { servername: 'redis.example.com' },
-      },
-    );
+    expect(redis.createClient).toHaveBeenCalledExactlyOnceWith('6380', 'redis.example.com', {
+      auth_pass: 'test-key',
+      tls: { servername: 'redis.example.com' },
+    });
   });
 
   it('propagates client creation errors', () => {

@@ -25,12 +25,7 @@ describe('<ItineraryMapPresentation snapshot />', () => {
   let boundsSpy;
 
   const transitLeg = (leg, shortName, points, interlineWithPreviousLeg = false) => {
-    const stop = (gtfsId, name) => ({
-      gtfsId,
-      name,
-      code: gtfsId,
-      zoneId: 'A',
-    });
+    const stop = (gtfsId, name) => ({ gtfsId, name, code: gtfsId, zoneId: 'A' });
     return {
       ...leg,
       mode: 'BUS',
@@ -38,16 +33,8 @@ describe('<ItineraryMapPresentation snapshot />', () => {
       interlineWithPreviousLeg,
       legGeometry: points == null ? null : { points },
       route: { gtfsId: `HSL:${shortName}`, mode: 'BUS', type: 3, shortName },
-      from: {
-        ...leg.from,
-        name: 'Boarding stop',
-        stop: stop('HSL:from', 'Boarding stop'),
-      },
-      to: {
-        ...leg.to,
-        name: 'Alighting stop',
-        stop: stop('HSL:to', 'Alighting stop'),
-      },
+      from: { ...leg.from, name: 'Boarding stop', stop: stop('HSL:from', 'Boarding stop') },
+      to: { ...leg.to, name: 'Alighting stop', stop: stop('HSL:to', 'Alighting stop') },
       trip: { gtfsId: `HSL:trip-${shortName}`, isReplacement: false },
       intermediatePlaces: [],
     };
@@ -65,17 +52,19 @@ describe('<ItineraryMapPresentation snapshot />', () => {
     );
 
   beforeEach(() => {
-    boundsSpy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
-      x: 0,
-      y: 0,
-      left: 0,
-      top: 0,
-      right: 640,
-      bottom: 480,
-      width: 640,
-      height: 480,
-      toJSON: () => ({}),
-    });
+    boundsSpy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({
+        x: 0,
+        y: 0,
+        left: 0,
+        top: 0,
+        right: 640,
+        bottom: 480,
+        width: 640,
+        height: 480,
+        toJSON: () => ({}),
+      });
     mapSpy = vi.spyOn(MapModule, 'default', 'get').mockReturnValue(MapWithoutTiles);
   });
 

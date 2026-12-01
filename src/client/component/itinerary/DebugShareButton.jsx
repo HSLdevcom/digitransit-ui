@@ -29,7 +29,7 @@ export default function DebugShareButton({ itineraryRef, relayEnvironment, plan 
     setResult(null);
     try {
       const { params, location } = match;
-      const query = location.query;
+      const { query } = location;
       const searchTime = query.time
         ? DateTime.fromSeconds(Number(query.time), { zone: timeZone })
         : DateTime.fromISO(plan?.searchDateTime || '', { setZone: true }).setZone(timeZone);

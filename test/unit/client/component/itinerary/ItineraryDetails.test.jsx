@@ -116,11 +116,7 @@ describe('<ItineraryDetails />', () => {
           type: 3,
           agency: { gtfsId: 'HSL:HSL', name: 'Test agency' },
         },
-        trip: {
-          gtfsId: 'HSL:trip',
-          tripHeadsign: 'Destination',
-          pattern: { code: 'pattern' },
-        },
+        trip: { gtfsId: 'HSL:trip', tripHeadsign: 'Destination', pattern: { code: 'pattern' } },
         agency: { name: 'Test agency', url: 'https://example.com' },
         intermediatePlaces: [],
         fareProducts: [],

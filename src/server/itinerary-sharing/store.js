@@ -80,7 +80,9 @@ return {1, ARGV[1]}
 `;
 
 function canonicalize(value) {
-  if (Array.isArray(value)) return value.map(canonicalize);
+  if (Array.isArray(value)) {
+    return value.map(canonicalize);
+  }
   if (value && typeof value === 'object') {
     return Object.fromEntries(
       Object.keys(value)
@@ -123,6 +125,8 @@ export default function createSharedItineraryStore(redisClient) {
         expiresAt,
         snapshot: validation.value,
       };
+      // Collisions must be resolved before attempting another write.
+      // eslint-disable-next-line no-await-in-loop
       const reply = await runRedisCommand(redisClient, 'eval', [
         CREATE_SCRIPT,
         3,
@@ -147,11 +151,7 @@ export default function createSharedItineraryStore(redisClient) {
           throw new SharedItineraryStoreError('store_unavailable', 'Redis returned invalid data.');
         }
         if (
-          !isValidSharedItineraryEnvelope(renewed, {
-            id: renewed?.id,
-            deployment,
-            timeZone,
-          }) ||
+          !isValidSharedItineraryEnvelope(renewed, { id: renewed?.id, deployment, timeZone }) ||
           fingerprintSnapshot(renewed.snapshot, deployment) !== fingerprint
         ) {
           throw new SharedItineraryStoreError('store_unavailable', 'Redis returned invalid data.');
@@ -166,7 +166,10 @@ export default function createSharedItineraryStore(redisClient) {
       }
     }
 
-    throw new SharedItineraryStoreError('store_unavailable', 'Could not allocate a share identifier.');
+    throw new SharedItineraryStoreError(
+      'store_unavailable',
+      'Could not allocate a share identifier.',
+    );
   }
 
   async function get(id, { deployment, timeZone }) {

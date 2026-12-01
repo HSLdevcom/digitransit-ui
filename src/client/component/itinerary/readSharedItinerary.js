@@ -16,8 +16,5 @@ export default function readSharedItinerary(environment, itineraryRef, planningI
     return { ok: false, error: 'invalid_snapshot' };
   }
 
-  return createSharedItinerarySnapshot({
-    ...planningInputs,
-    itinerary: snapshot.data,
-  });
+  return createSharedItinerarySnapshot({ ...planningInputs, itinerary: snapshot.data });
 }

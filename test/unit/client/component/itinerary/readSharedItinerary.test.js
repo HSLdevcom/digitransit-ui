@@ -11,9 +11,8 @@ import readSharedItinerary from '../../../../../src/client/component/itinerary/r
 import { planConnection } from '../../../../../src/client/component/itinerary/queries/PlanConnection';
 import { SharedItineraryFragment } from '../../../../../src/client/component/itinerary/queries/SharedItineraryFragment';
 import { projectSharedItinerary } from '../../../../../src/shared/utils/sharedItinerary';
-import itineraryFields from '../../../../../src/shared/utils/__generated__/itineraryFields.json' with {
-  type: 'json',
-};
+// eslint-disable-next-line import/extensions -- JSON import attributes require the extension.
+import itineraryFields from '../../../../../src/shared/utils/__generated__/itineraryFields.json' with { type: 'json' };
 
 const dateTime = '2026-01-01T10:00:00+02:00';
 const planningInputs = {
@@ -26,21 +25,26 @@ const planningInputs = {
 };
 
 function fieldValue(descriptor) {
-  if (descriptor.nullable) return null;
+  if (descriptor.nullable) {
+    return null;
+  }
   if (descriptor.type === 'object') {
     const typename = descriptor.possibleTypes?.[0];
     return Object.fromEntries(
       Object.entries(descriptor.fields)
         .filter(([, field]) => !field.types || field.types.includes(typename))
-        .map(([key, field]) => [
-          key,
-          key === '__typename' ? typename : fieldValue(field),
-        ]),
+        .map(([key, field]) => [key, key === '__typename' ? typename : fieldValue(field)]),
     );
   }
-  if (descriptor.type === 'array') return [];
-  if (descriptor.type === 'string') return 'value';
-  if (descriptor.type === 'number') return 0;
+  if (descriptor.type === 'array') {
+    return [];
+  }
+  if (descriptor.type === 'string') {
+    return 'value';
+  }
+  if (descriptor.type === 'number') {
+    return 0;
+  }
   return false;
 }
 
@@ -70,12 +74,7 @@ function itinerary(id, agencyName) {
         end: { scheduledTime: '2026-01-01T10:10:00+02:00', estimated: null },
         from: { ...from, lat: 60.17, lon: 24.94 },
         to: { ...to, lat: 60.18, lon: 24.95 },
-        agency: {
-          id: `agency-${id}`,
-          name: agencyName,
-          url: 'https://example.com',
-          fareUrl: null,
-        },
+        agency: { id: `agency-${id}`, name: agencyName, url: 'https://example.com', fareUrl: null },
         route: {
           ...populatedObject(legFields.fields.route),
           id: `route-${id}`,
@@ -84,9 +83,7 @@ function itinerary(id, agencyName) {
         },
         stopCalls: [
           {
-            schedule: {
-              time: { __typename: 'ArrivalDepartureTime', arrival: dateTime },
-            },
+            schedule: { time: { __typename: 'ArrivalDepartureTime', arrival: dateTime } },
             realTime: null,
             stopLocation: {
               __typename: 'Stop',

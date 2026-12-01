@@ -18,10 +18,7 @@ import {
 } from 'graphql';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const output = path.join(
-  root,
-  'src/shared/utils/__generated__/itineraryFields.json',
-);
+const output = path.join(root, 'src/shared/utils/__generated__/itineraryFields.json');
 const scalarTypes = {
   Boolean: 'boolean',
   Float: 'number',
@@ -98,14 +95,13 @@ export function compileSharedItineraryFields(schema, document, fragmentName) {
     ? schema
     : extendSchema(
         schema,
-        parse('directive @relay(mask: Boolean, plural: Boolean) on FRAGMENT_DEFINITION | FRAGMENT_SPREAD'),
+        parse(
+          'directive @relay(mask: Boolean, plural: Boolean) on FRAGMENT_DEFINITION | FRAGMENT_SPREAD',
+        ),
       );
   const errors = validate(
     validationSchema,
-    {
-      kind: Kind.DOCUMENT,
-      definitions: [...selectedFragments.values()],
-    },
+    { kind: Kind.DOCUMENT, definitions: [...selectedFragments.values()] },
     specifiedRules.filter(rule => rule !== NoUnusedFragmentsRule),
   );
   if (errors.length) {
@@ -114,9 +110,7 @@ export function compileSharedItineraryFields(schema, document, fragmentName) {
 
   function compileSelections(type, selectionSet) {
     // Relay exposes this discriminator for abstract selections.
-    let fields = isAbstractType(type)
-      ? { __typename: { type: 'string', nullable: false } }
-      : {};
+    const fields = isAbstractType(type) ? { __typename: { type: 'string', nullable: false } } : {};
     selectionSet.selections.forEach(selection => {
       if (selection.kind === Kind.FIELD) {
         const name = selection.name.value;
@@ -129,9 +123,7 @@ export function compileSharedItineraryFields(schema, document, fragmentName) {
         fields[key] = mergeFields(fields[key], descriptor);
       } else {
         const fragment =
-          selection.kind === Kind.FRAGMENT_SPREAD
-            ? fragments.get(selection.name.value)
-            : selection;
+          selection.kind === Kind.FRAGMENT_SPREAD ? fragments.get(selection.name.value) : selection;
         const fragmentType = fragment.typeCondition
           ? schema.getType(fragment.typeCondition.name.value)
           : type;
@@ -172,11 +164,7 @@ export function compileSharedItineraryFields(schema, document, fragmentName) {
     const nullable = !isNonNullType(type);
     const unwrapped = nullable ? type : type.ofType;
     if (isListType(unwrapped)) {
-      return {
-        type: 'array',
-        nullable,
-        items: compileType(unwrapped.ofType, selectionSet),
-      };
+      return { type: 'array', nullable, items: compileType(unwrapped.ofType, selectionSet) };
     }
     if (isCompositeType(unwrapped)) {
       return { ...compileSelections(unwrapped, selectionSet), nullable };
@@ -244,29 +232,16 @@ function readFragments() {
 
 export function getSharedItineraryFields() {
   const schema = buildSchema(
-    fs.readFileSync(
-      path.join(root, 'packages/private/schema/schema.graphql'),
-      'utf8',
-    ),
+    fs.readFileSync(path.join(root, 'packages/private/schema/schema.graphql'), 'utf8'),
   );
-  return compileSharedItineraryFields(
-    schema,
-    readFragments(),
-    'SharedItineraryFragment',
-  );
+  return compileSharedItineraryFields(schema, readFragments(), 'SharedItineraryFragment');
 }
 
-if (
-  process.argv[1] &&
-  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const fields = getSharedItineraryFields();
   const serialized = `${JSON.stringify(fields, null, 2)}\n`;
   fs.mkdirSync(path.dirname(output), { recursive: true });
-  if (
-    !fs.existsSync(output) ||
-    fs.readFileSync(output, 'utf8') !== serialized
-  ) {
+  if (!fs.existsSync(output) || fs.readFileSync(output, 'utf8') !== serialized) {
     fs.writeFileSync(output, serialized);
   }
 }

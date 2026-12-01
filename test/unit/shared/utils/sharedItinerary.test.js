@@ -1,6 +1,5 @@
-import itineraryFields from '../../../../src/shared/utils/__generated__/itineraryFields.json' with {
-  type: 'json',
-};
+// eslint-disable-next-line import/extensions -- JSON import attributes require the extension.
+import itineraryFields from '../../../../src/shared/utils/__generated__/itineraryFields.json' with { type: 'json' };
 import {
   createSharedItinerarySnapshot,
   projectSharedItinerary,
@@ -65,10 +64,7 @@ function createSnapshot(overrides = {}) {
 }
 
 function validate(snapshot, options = {}) {
-  return validateSharedItinerarySnapshot(snapshot, {
-    timeZone: 'Europe/Helsinki',
-    ...options,
-  });
+  return validateSharedItinerarySnapshot(snapshot, { timeZone: 'Europe/Helsinki', ...options });
 }
 
 function getNullableFieldCases(descriptor, path = [], typeSelections = new Map(), cases = []) {
@@ -145,12 +141,7 @@ describe('shared itinerary snapshots', () => {
   it('projects Relay metadata away while preserving selected GraphQL fields', () => {
     const itinerary = createItinerary({
       __id: 'relay-record-id',
-      legs: [
-        {
-          ...createItinerary().legs[0],
-          __fragmentOwner: {},
-        },
-      ],
+      legs: [{ ...createItinerary().legs[0], __fragmentOwner: {} }],
     });
     const result = projectSharedItinerary(itinerary);
     expect(result.ok).toBe(true);
@@ -159,30 +150,24 @@ describe('shared itinerary snapshots', () => {
   });
 
   it('rejects unknown itinerary fields and invalid coordinates', () => {
-    expect(
-      validate(createSnapshot({ itinerary: createItinerary({ relayRecord: true }) })).ok,
-    ).toBe(false);
-    expect(
-      validate(createSnapshot({ from: { lat: 91, lon: 24.94 } })).ok,
-    ).toBe(false);
+    expect(validate(createSnapshot({ itinerary: createItinerary({ relayRecord: true }) })).ok).toBe(
+      false,
+    );
+    expect(validate(createSnapshot({ from: { lat: 91, lon: 24.94 } })).ok).toBe(false);
   });
 
   it('accepts null optional fields but rejects null required fields', () => {
     expect(
       validate(
         createSnapshot({
-          itinerary: createItinerary({
-            legs: [{ ...createItinerary().legs[0], realTime: null }],
-          }),
+          itinerary: createItinerary({ legs: [{ ...createItinerary().legs[0], realTime: null }] }),
         }),
       ).ok,
     ).toBe(true);
     expect(
       validate(
         createSnapshot({
-          itinerary: createItinerary({
-            legs: [{ ...createItinerary().legs[0], mode: null }],
-          }),
+          itinerary: createItinerary({ legs: [{ ...createItinerary().legs[0], mode: null }] }),
         }),
       ).ok,
     ).toBe(false);
@@ -211,13 +196,9 @@ describe('shared itinerary snapshots', () => {
     expect(validate(entrance).ok).toBe(true);
     expect(projectSharedItinerary(entrance.itinerary).ok).toBe(true);
     expect(
-      validate(
-        snapshotWithFeature({ __typename: 'EscalatorUse', verticalDirection: 'UP' }),
-      ).ok,
+      validate(snapshotWithFeature({ __typename: 'EscalatorUse', verticalDirection: 'UP' })).ok,
     ).toBe(true);
-    expect(
-      validate(snapshotWithFeature({ __typename: 'EscalatorUse' })).ok,
-    ).toBe(false);
+    expect(validate(snapshotWithFeature({ __typename: 'EscalatorUse' })).ok).toBe(false);
     expect(
       validate(snapshotWithFeature({ __typename: 'Entrance', verticalDirection: 'UP' })).ok,
     ).toBe(false);
@@ -314,12 +295,7 @@ describe('shared itinerary snapshots', () => {
       validate(
         createSnapshot({
           itinerary: createItinerary({
-            legs: [
-              {
-                ...createItinerary().legs[0],
-                legGeometry: { points: validPoints },
-              },
-            ],
+            legs: [{ ...createItinerary().legs[0], legGeometry: { points: validPoints } }],
           }),
         }),
       ).ok,
@@ -328,8 +304,7 @@ describe('shared itinerary snapshots', () => {
     const tooManyPoints = '??'.repeat(10_001);
     const legs = Array.from({ length: 2 }, (_, index) => {
       const start = index === 0 ? dateTime : '2026-01-01T10:10:00+02:00';
-      const end =
-        index === 0 ? '2026-01-01T10:10:00+02:00' : '2026-01-01T10:20:00+02:00';
+      const end = index === 0 ? '2026-01-01T10:10:00+02:00' : '2026-01-01T10:20:00+02:00';
       return {
         ...createItinerary().legs[0],
         start: { scheduledTime: start },
@@ -339,40 +314,27 @@ describe('shared itinerary snapshots', () => {
     });
     expect(
       validate(
-        createSnapshot({
-          itinerary: createItinerary({
-            end: '2026-01-01T10:20:00+02:00',
-            legs,
-          }),
-        }),
+        createSnapshot({ itinerary: createItinerary({ end: '2026-01-01T10:20:00+02:00', legs }) }),
       ).ok,
     ).toBe(false);
     expect(
       validate(
         createSnapshot({
           itinerary: createItinerary({
-            legs: [
-              {
-                ...createItinerary().legs[0],
-                legGeometry: { points: 'not\nASCII' },
-              },
-            ],
+            legs: [{ ...createItinerary().legs[0], legGeometry: { points: 'not\nASCII' } }],
           }),
         }),
       ).ok,
     ).toBe(false);
   });
 
-  it.each(['?', '??_', '?? ', '_______?'])(
-    'rejects malformed encoded geometry: %s',
-    points => {
-      const itinerary = createItinerary({
-        legs: [{ ...createItinerary().legs[0], legGeometry: { points } }],
-      });
+  it.each(['?', '??_', '?? ', '_______?'])('rejects malformed encoded geometry: %s', points => {
+    const itinerary = createItinerary({
+      legs: [{ ...createItinerary().legs[0], legGeometry: { points } }],
+    });
 
-      expect(validate(createSnapshot({ itinerary })).ok).toBe(false);
-    },
-  );
+    expect(validate(createSnapshot({ itinerary })).ok).toBe(false);
+  });
 
   it('rejects snapshots exceeding the UTF-8 byte limit', () => {
     const step = requiredValue(itineraryFields.fields.legs.items.fields.steps.items);
@@ -380,10 +342,7 @@ describe('shared itinerary snapshots', () => {
       createSnapshot({
         itinerary: createItinerary({
           legs: [
-            {
-              ...createItinerary().legs[0],
-              steps: Array.from({ length: count }, () => step),
-            },
+            { ...createItinerary().legs[0], steps: Array.from({ length: count }, () => step) },
           ],
         }),
       });
@@ -407,10 +366,7 @@ describe('shared itinerary snapshots', () => {
     }
 
     expect(validate(snapshotWithSteps(min)).ok).toBe(true);
-    expect(validate(snapshotWithSteps(min + 1))).toEqual({
-      ok: false,
-      error: 'payload_too_large',
-    });
+    expect(validate(snapshotWithSteps(min + 1))).toEqual({ ok: false, error: 'payload_too_large' });
   });
 
   it('survives a JSON round trip with via points and Unicode labels', () => {
@@ -433,8 +389,7 @@ describe('shared itinerary snapshots', () => {
     expect(validate(snapshotWithId('x'.repeat(257))).ok).toBe(false);
     expect(validate(snapshotWithId(1234)).ok).toBe(false);
     expect(
-      validate(createSnapshot({ from: { lat: 60.17, lon: 24.94, gtfsId: 'HSL:1234' } }))
-        .ok,
+      validate(createSnapshot({ from: { lat: 60.17, lon: 24.94, gtfsId: 'HSL:1234' } })).ok,
     ).toBe(false);
   });
 

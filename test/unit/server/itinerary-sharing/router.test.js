@@ -27,9 +27,7 @@ describe('shared itinerary router', () => {
     app = express();
     app.use(
       '/api/shared-itineraries',
-      createSharedItineraryRouter({
-        store: createSharedItineraryStore(redisClient),
-      }),
+      createSharedItineraryRouter({ store: createSharedItineraryStore(redisClient) }),
     );
   });
 
@@ -47,11 +45,7 @@ describe('shared itinerary router', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers['cache-control']).toBe('no-store');
-    expect(response.body).toMatchObject({
-      ...created.body,
-      deployment: 'hsl',
-      snapshot,
-    });
+    expect(response.body).toMatchObject({ ...created.body, deployment: 'hsl', snapshot });
   });
 
   it('rejects invalid content types, JSON and request envelopes before storage', async () => {
@@ -105,12 +99,9 @@ describe('shared itinerary router', () => {
     expect([invalid.status, unavailable.status, corrupt.status, failure.status]).toEqual([
       400, 404, 404, 503,
     ]);
-    expect([invalid, unavailable, corrupt, failure].map(response => response.body.error.code)).toEqual([
-      'invalid_id',
-      'share_unavailable',
-      'share_unavailable',
-      'share_store_unavailable',
-    ]);
+    expect(
+      [invalid, unavailable, corrupt, failure].map(response => response.body.error.code),
+    ).toEqual(['invalid_id', 'share_unavailable', 'share_unavailable', 'share_store_unavailable']);
     expect(failure.text).not.toContain('private Redis detail');
   });
 

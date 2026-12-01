@@ -63,11 +63,7 @@ describe('<SharedItineraryPresentation />', () => {
         ...leg,
         mode: 'BUS',
         transitLeg: true,
-        from: {
-          ...leg.from,
-          name: 'Boarding stop',
-          stop: { gtfsId: 'HSL:1', zoneId: 'A' },
-        },
+        from: { ...leg.from, name: 'Boarding stop', stop: { gtfsId: 'HSL:1', zoneId: 'A' } },
         to: {
           ...leg.to,
           name: 'Alighting stop',
@@ -78,9 +74,9 @@ describe('<SharedItineraryPresentation />', () => {
         legGeometry: null,
       },
     ];
-    expect(
-      validateSharedItinerarySnapshot(snapshot, { timeZone: 'Europe/Helsinki' }).ok,
-    ).toBe(true);
+    expect(validateSharedItinerarySnapshot(snapshot, { timeZone: 'Europe/Helsinki' }).ok).toBe(
+      true,
+    );
 
     const { container } = renderWithProviders(
       <ReactRelayContext.Provider value={null}>

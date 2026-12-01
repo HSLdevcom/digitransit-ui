@@ -5,11 +5,7 @@ import createSnapshot from '../../helpers/sharedItineraryFixture';
 const storeOptions = { deployment: 'hsl', timeZone: 'Europe/Helsinki' };
 
 function createRedisClient() {
-  return {
-    ready: true,
-    get: vi.fn(),
-    eval: vi.fn(),
-  };
+  return { ready: true, get: vi.fn(), eval: vi.fn() };
 }
 
 describe('shared itinerary store', () => {
@@ -30,8 +26,20 @@ describe('shared itinerary store', () => {
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
     );
     expect(envelope.expiresAt - envelope.createdAt).toBe(30 * 24 * 60 * 60 * 1000);
-    const [script, keyCount, capacityKey, key, indexKey, serialized, ttl, maxShares, fingerprint, , , callback] =
-      redisClient.eval.mock.calls[0];
+    const [
+      script,
+      keyCount,
+      capacityKey,
+      key,
+      indexKey,
+      serialized,
+      ttl,
+      maxShares,
+      fingerprint,
+      ,
+      ,
+      callback,
+    ] = redisClient.eval.mock.calls[0];
     expect(script).toContain("'EX', ARGV[2], 'NX'");
     expect(keyCount).toBe(3);
     expect(capacityKey).toBe('shared-itinerary:v1:active');
@@ -115,18 +123,20 @@ describe('shared itinerary store', () => {
 
     const reordered = Object.fromEntries(Object.entries(snapshot).reverse());
     await expect(store.create(reordered, storeOptions)).resolves.toEqual(renewed);
-    await expect(
-      store.create({ ...snapshot, arriveBy: true }, storeOptions),
-    ).rejects.toMatchObject({ code: 'store_unavailable' });
+    await expect(store.create({ ...snapshot, arriveBy: true }, storeOptions)).rejects.toMatchObject(
+      { code: 'store_unavailable' },
+    );
   });
 
   it('retrieves and validates a stored envelope without extending its TTL', async () => {
     const redisClient = createRedisClient();
     const records = new Map();
-    redisClient.eval.mockImplementation((script, keyCount, capacityKey, key, indexKey, value, ...args) => {
-      records.set(key, value);
-      args.at(-1)(null, [1, value]);
-    });
+    redisClient.eval.mockImplementation(
+      (script, keyCount, capacityKey, key, indexKey, value, ...args) => {
+        records.set(key, value);
+        args.at(-1)(null, [1, value]);
+      },
+    );
     redisClient.get.mockImplementation((key, callback) => callback(null, records.get(key) || null));
     const store = createSharedItineraryStore(redisClient);
 
@@ -193,10 +203,7 @@ describe('shared itinerary store', () => {
 
     await expect(
       store.get('123e4567-e89b-42d3-a456-426614174000', storeOptions),
-    ).rejects.toMatchObject({
-      code: 'store_unavailable',
-      message: 'Redis operation failed.',
-    });
+    ).rejects.toMatchObject({ code: 'store_unavailable', message: 'Redis operation failed.' });
   });
 
   it('fails immediately when Redis is not ready and bounds a stalled operation', async () => {

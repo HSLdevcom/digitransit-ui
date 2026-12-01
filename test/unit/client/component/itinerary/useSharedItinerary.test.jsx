@@ -81,10 +81,9 @@ describe('useSharedItinerary', () => {
   it('clears a loaded share when leaving and reloads it when returning', async () => {
     const next = deferred();
     getShare.mockResolvedValueOnce({ id: firstId }).mockReturnValueOnce(next.promise);
-    const { result, rerender } = renderHook(
-      ({ search }) => useSharedItinerary(search, options),
-      { initialProps: { search: `?journey=${firstId}` } },
-    );
+    const { result, rerender } = renderHook(({ search }) => useSharedItinerary(search, options), {
+      initialProps: { search: `?journey=${firstId}` },
+    });
     await waitFor(() => expect(result.current.status).toBe('ready'));
 
     rerender({ search: '' });

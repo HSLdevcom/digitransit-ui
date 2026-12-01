@@ -1,6 +1,5 @@
-import itineraryFields from '../../../src/shared/utils/__generated__/itineraryFields.json' with {
-  type: 'json',
-};
+// eslint-disable-next-line import/extensions -- JSON import attributes require the extension.
+import itineraryFields from '../../../src/shared/utils/__generated__/itineraryFields.json' with { type: 'json' };
 
 function requiredValue(descriptor) {
   if (descriptor.type === 'object') {

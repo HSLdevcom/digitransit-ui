@@ -11,10 +11,7 @@ const relayEnvironment = { lookup: vi.fn() };
 const id = '123e4567-e89b-42d3-a456-426614174000';
 const match = {
   ...mockMatch,
-  params: {
-    from: 'Origin::60.17,24.94',
-    to: 'Destination::60.18,24.95',
-  },
+  params: { from: 'Origin::60.17,24.94', to: 'Destination::60.18,24.95' },
   location: {
     ...mockMatch.location,
     query: {
@@ -84,10 +81,7 @@ describe('debug itinerary sharing', () => {
 
   it('uses the plan search time when no explicit time is provided', () => {
     reader.mockReturnValue({ ok: false, error: 'invalid_snapshot' });
-    renderButton({
-      ...match,
-      location: { ...match.location, query: {} },
-    });
+    renderButton({ ...match, location: { ...match.location, query: {} } });
 
     fireEvent.click(screen.getByRole('button', { name: /save itinerary/i }));
 
@@ -115,7 +109,9 @@ describe('debug itinerary sharing', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /save itinerary/i }));
 
-    expect((await screen.findByRole('status')).textContent).toContain('Error: share_store_unavailable');
+    expect((await screen.findByRole('status')).textContent).toContain(
+      'Error: share_store_unavailable',
+    );
     expect(createShare).toHaveBeenCalledTimes(1);
   });
 });

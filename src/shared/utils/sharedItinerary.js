@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle -- __typename is a GraphQL field. */
 import { DateTime } from 'luxon';
 import polyline from 'polyline-encoded';
 import itineraryFields from './__generated__/itineraryFields.json' with { type: 'json' };
@@ -19,16 +20,14 @@ const ISO_DATE_TIME_WITH_NUMERIC_OFFSET =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?[+-]\d{2}:\d{2}$/;
 const ISO_DATE_TIME_WITH_ZONE =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
-const UUID_V4 =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 function isRecord(value) {
   return (
     value !== null &&
     typeof value === 'object' &&
     !Array.isArray(value) &&
-    (Object.getPrototypeOf(value) === Object.prototype ||
-      Object.getPrototypeOf(value) === null)
+    (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)
   );
 }
 
@@ -38,8 +37,7 @@ function isValidString(value, key) {
   }
   if (key === 'points') {
     return (
-      value.length <= SHARED_ITINERARY_LIMITS.geometryCharacters &&
-      /^[\x20-\x7e]*$/.test(value)
+      value.length <= SHARED_ITINERARY_LIMITS.geometryCharacters && /^[\x20-\x7e]*$/.test(value)
     );
   }
   return Array.from(value).length <= SHARED_ITINERARY_LIMITS.stringCodePoints;
@@ -104,7 +102,7 @@ function matchesItineraryFields(value, descriptor, key, ancestors, depth) {
           ancestors,
           depth + 1,
         ),
-  );
+    );
   ancestors.delete(value);
   return matches;
 }
@@ -200,9 +198,7 @@ function projectItineraryFields(value, descriptor, key, ancestors, depth) {
 }
 
 function parseDateTime(value, timeZone, requireNumericOffset = false) {
-  const format = requireNumericOffset
-    ? ISO_DATE_TIME_WITH_NUMERIC_OFFSET
-    : ISO_DATE_TIME_WITH_ZONE;
+  const format = requireNumericOffset ? ISO_DATE_TIME_WITH_NUMERIC_OFFSET : ISO_DATE_TIME_WITH_ZONE;
   if (typeof value !== 'string' || !format.test(value)) {
     return null;
   }
@@ -261,8 +257,7 @@ function getLegTime(time) {
     return null;
   }
   const scheduled = parseDateTime(time.scheduledTime);
-  const estimated =
-    time.estimated?.time == null ? null : parseDateTime(time.estimated.time);
+  const estimated = time.estimated?.time == null ? null : parseDateTime(time.estimated.time);
   if (scheduled === null || (time.estimated?.time != null && estimated === null)) {
     return null;
   }
@@ -427,13 +422,7 @@ export function projectSharedItinerary(itinerary) {
   if (!isRecord(itinerary)) {
     return invalid();
   }
-  const result = projectItineraryFields(
-    itinerary,
-    itineraryFields,
-    undefined,
-    new Set(),
-    0,
-  );
+  const result = projectItineraryFields(itinerary, itineraryFields, undefined, new Set(), 0);
   return result.ok ? result : invalid();
 }
 

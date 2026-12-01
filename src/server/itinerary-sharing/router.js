@@ -44,8 +44,7 @@ export default function createSharedItineraryRouter({ store }) {
   });
   router.post(
     '/',
-    (req, res, next) =>
-      req.is('application/json') ? next() : sendError(res, 'invalid_request'),
+    (req, res, next) => (req.is('application/json') ? next() : sendError(res, 'invalid_request')),
     express.json({ limit: 96 * 1024 }),
     async (req, res, next) => {
       if (!isValidRequest(req.body)) {

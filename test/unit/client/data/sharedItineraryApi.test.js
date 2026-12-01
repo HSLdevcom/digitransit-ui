@@ -43,10 +43,7 @@ describe('shared itinerary API', () => {
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/shared-itineraries',
-      expect.objectContaining({
-        method: 'POST',
-        body: JSON.stringify({ version: 1, snapshot }),
-      }),
+      expect.objectContaining({ method: 'POST', body: JSON.stringify({ version: 1, snapshot }) }),
     );
   });
 

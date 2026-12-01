@@ -22,7 +22,9 @@ export function runRedisCommand(client, method, args, timeoutMilliseconds = 5000
     timer.unref?.();
 
     const callback = (error, result) => {
-      if (settled) return;
+      if (settled) {
+        return;
+      }
       clearTimeout(timer);
       settled = true;
       if (error) {

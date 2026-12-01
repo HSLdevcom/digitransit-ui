@@ -1,11 +1,9 @@
 import { buildSchema, parse } from 'graphql';
-import generatedFields from '../../../src/shared/utils/__generated__/itineraryFields.json' with {
-  type: 'json',
-};
+import generatedFields from '../../../src/shared/utils/__generated__/itineraryFields.json' with { type: 'json' };
 import {
   compileSharedItineraryFields,
   getSharedItineraryFields,
-} from '../../../scripts/build/generateItineraryFields';
+} from '../../../scripts/build/generateItineraryFields.js';
 
 const schema = buildSchema(`
   scalar OffsetDateTime
@@ -107,16 +105,8 @@ describe('shared itinerary field generation', () => {
 
   it.each([
     ['unknown field', 'fragment Shared on Itinerary { missing }', /missing/],
-    [
-      'missing spread',
-      'fragment Shared on Itinerary { ...Missing }',
-      /Missing fragment: Missing/,
-    ],
-    [
-      'cyclic spread',
-      'fragment Shared on Itinerary { ...Shared }',
-      /Cannot spread fragment/,
-    ],
+    ['missing spread', 'fragment Shared on Itinerary { ...Missing }', /Missing fragment: Missing/],
+    ['cyclic spread', 'fragment Shared on Itinerary { ...Shared }', /Cannot spread fragment/],
     [
       'unmapped scalar',
       'fragment Shared on Itinerary { legs { unsupported } }',
