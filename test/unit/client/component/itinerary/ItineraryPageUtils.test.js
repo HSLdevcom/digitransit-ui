@@ -1,9 +1,60 @@
 import {
+  getItineraryMapProps,
   isStoredItineraryRelevant,
   removeDuplicateEdges,
 } from '../../../../../src/client/component/itinerary/ItineraryPageUtils';
+import { ExtendedRouteTypes } from '../../../../../src/shared/utils/constants';
 
 describe('itineraryPageUtils', () => {
+  describe('getItineraryMapProps', () => {
+    const from = { lat: 60, lon: 24 };
+    const to = { lat: 61, lon: 25 };
+    const defaultMapLayerOptions = { citybike: { isLocked: true, isSelected: false } };
+    const makeProps = leg => ({
+      planEdges: [{ node: { legs: [leg] } }],
+      activeIndex: 0,
+      from,
+      to,
+      viaPoints: [],
+      mapState: {},
+      mapLayers: { vehicles: false },
+      defaultMapLayerOptions,
+      config: { flex: { internal: { agencies: ['HSL:agency'] } } },
+    });
+
+    it('uses endpoint bounds when geometry is missing and respects explicit focus', () => {
+      const props = makeProps({ from, to, legGeometry: null });
+      expect(getItineraryMapProps(props).bounds).toEqual([
+        [60, 24],
+        [61, 25],
+      ]);
+      expect(
+        getItineraryMapProps({ ...props, mapState: { center: from, zoom: 18 } }),
+      ).toMatchObject({ lat: 60, lon: 24, zoom: 18 });
+    });
+
+    it('enables rental stations and hides the selected station', () => {
+      const result = getItineraryMapProps(
+        makeProps({ from: { ...from, vehicleRentalStation: { stationId: 'station' } }, to }),
+      );
+      expect(result.mapLayerOptions.citybike).toMatchObject({ isLocked: true, isSelected: true });
+      expect(result.objectsToHide.vehicleRentalStations).toEqual(['station']);
+    });
+
+    it('adds the selected flex agency without mutating map layers', () => {
+      const props = makeProps({
+        from,
+        to,
+        route: { type: ExtendedRouteTypes.CallAgency, gtfsId: 'HSL:route' },
+      });
+      expect(getItineraryMapProps(props).mapLayers).toEqual({
+        vehicles: false,
+        areaStop: { routeGtfsId: 'HSL' },
+      });
+      expect(props.mapLayers).toEqual({ vehicles: false });
+    });
+  });
+
   describe('isStoredItineraryRelevant', () => {
     const TIME = 12345;
     const ARRIVE_BY = false;

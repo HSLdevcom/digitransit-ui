@@ -1,7 +1,6 @@
 /* eslint-disable no-nested-ternary */
 import isEmpty from 'lodash/isEmpty';
 import isEqual from 'lodash/isEqual';
-import polyline from 'polyline-encoded';
 import PropTypes from 'prop-types';
 import { cloneElement, useEffect, useContext, useMemo, useRef, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
@@ -22,7 +21,7 @@ import {
 import { addAnalyticsEvent } from '../../../shared/utils/analyticsUtils';
 import { getWeatherData } from '../../utils/apiUtils';
 import { isIOS } from '../../../shared/utils/browser';
-import { boundWithMinimumArea, GeodeticToEcef } from '../../../shared/utils/geo-utils';
+import { GeodeticToEcef } from '../../../shared/utils/geo-utils';
 import {
   getIntermediatePlaces,
   otpToLocation,
@@ -31,7 +30,6 @@ import {
 import { getItineraryPagePath, streetHash } from '../../../shared/utils/path';
 import { getPlanParams, getSettings, planQueryNeeded, PLANTYPE } from '../../utils/planParamUtil';
 import { epochToTime } from '../../utils/timeUtils';
-import { getMapLayerOptions } from '../../utils/mapLayerUtils';
 import { getAllNetworksOfType } from '../../../shared/utils/vehicleRentalUtils';
 import { isPersonalizationEnabled } from '../../utils/modeUtils';
 import {
@@ -51,13 +49,11 @@ import { spinnerPosition } from './ItineraryList';
 import ItineraryListContainer from './ItineraryListContainer';
 import ItineraryPageControls from './ItineraryPageControls';
 import {
-  addBikeStationMapForRentalVehicleItineraries,
   checkDayNight,
   filterItinerariesByFeedId,
   filterItinerariesByRouteType,
   filterWalk,
-  getBounds,
-  getRentalStationsToHideOnMap,
+  getItineraryMapProps,
   getSelectedItineraryIndex,
   getSortedEdges,
   getTopics,
@@ -80,6 +76,7 @@ import {
   updateClient,
   rateItineraries,
   applyFeedback,
+  DEFAULT_ITINERARY_MAP_LAYER_OPTIONS,
 } from './ItineraryPageUtils';
 import ItineraryTabs from './ItineraryTabs';
 import { ItineraryContextProvider, useItineraryContext } from './context/ItineraryContext';
@@ -88,10 +85,11 @@ import NaviContainer from './navigator/NaviContainer';
 import NaviGeolocationInfoModal from './navigator/navigatorgeolocation/NaviGeolocationInfoModal';
 import NavigatorIntroModal from './navigator/navigatorintro/NavigatorIntroModal';
 import { planConnection } from './queries/PlanConnection';
-import { hasTaxiLegs, isCallAgencyLeg } from '../../utils/legUtils';
+import { hasTaxiLegs } from '../../utils/legUtils';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { useMapLayers } from '../../hooks/MapLayerContext';
 import { usePositionActions } from '../../hooks/PositionContext';
+import useItineraryMapFocus from './useItineraryMapFocus';
 
 const MAX_QUERY_COUNT = 4; // number of attempts to collect enough itineraries
 
@@ -135,11 +133,6 @@ const unset = { plan: {}, loading: LOADSTATE.UNSET };
 
 const noFocus = { center: undefined, zoom: undefined, bounds: undefined };
 
-const DEFAULT_LAYER_OPTIONS = getMapLayerOptions({
-  lockedMapLayers: ['vehicles', 'citybike', 'stop'],
-  selectedMapLayers: ['vehicles'],
-});
-
 function ItineraryPageContent(props) {
   const realTime = useRealTimeActions();
   const { match: routerMatch, router } = useRouter();
@@ -161,10 +154,10 @@ function ItineraryPageContent(props) {
   const config = useConfigContext();
   const { mapLayers } = useMapLayers({ notThese: ['stop', 'citybike', 'vehicles', 'scooter'] });
   const favouriteRoutes = getFavouriteRouteGtfsIds(useFavourites());
-  const defaultMapLayerOptions = DEFAULT_LAYER_OPTIONS;
   const headerRef = useRef(null);
-  const mwtRef = useRef();
   const mobileRef = useRef();
+  const { mapState, setMapState, focusToPoint, focusToLeg, navigateMap, setMWTRef, mwtRef } =
+    useItineraryMapFocus(mobileRef);
   const ariaRef = useRef('summary-page.title');
   const mapLayerRef = useRef();
   const { savePersonalizationPreferences } = useFavouriteActions();
@@ -223,7 +216,6 @@ function ItineraryPageContent(props) {
   const [settingsState, setSettingsState] = useState({ settingsOpen: false, settingsChanged: 0 });
   const [weatherState, setWeatherState] = useState({ loading: false });
   const [topicsState, setTopicsState] = useState(null);
-  const [mapState, setMapState] = useState({});
   const [naviMode, setNaviMode] = useState(false);
   const [feedback, setFeedback] = useState({}); // boolean map, key = itinerary index
 
@@ -872,18 +864,6 @@ function ItineraryPageContent(props) {
     }
   };
 
-  // make the map to obey external navigation
-  function navigateMap() {
-    // map sticks to user location if tracking is on, so set it off
-    if (mwtRef.current?.disableMapTracking) {
-      mwtRef.current.disableMapTracking();
-    }
-    // map will not react to location props unless they change or update is forced
-    if (mwtRef.current?.forceRefresh) {
-      mwtRef.current.forceRefresh();
-    }
-  }
-
   const getCombinedPlanEdges = () => {
     return [
       ...(mainState.earlierEdges || []),
@@ -1313,38 +1293,6 @@ function ItineraryPageContent(props) {
     }
   }, [combinedMainState, relaxMainState, combinedExternalRelaxState]);
 
-  const setMWTRef = ref => {
-    mwtRef.current = ref;
-  };
-
-  const focusToPoint = (lat, lon) => {
-    if (mobileRef.current) {
-      mobileRef.current.setBottomSheet('bottom');
-    }
-    navigateMap();
-    setMapState({ center: { lat, lon }, zoom: 18, bounds: null });
-  };
-
-  const focusToLeg = leg => {
-    if (mobileRef.current) {
-      mobileRef.current.setBottomSheet('bottom');
-    }
-    navigateMap();
-    const bounds = boundWithMinimumArea(
-      []
-        .concat(
-          [
-            [leg.from.lat, leg.from.lon],
-            [leg.to.lat, leg.to.lon],
-          ],
-          polyline.decode(leg.legGeometry.points),
-        )
-        .filter(a => a[0] && a[1]),
-    );
-    setMapState({ bounds, center: undefined, zoom: undefined });
-    setTimeout(() => mwtRef.current?.map?.updateZoom(), 1);
-  };
-
   const changeHash = index => {
     const subPath = altTransitHash.includes(hash) ? `/${hash}` : '';
 
@@ -1450,39 +1398,17 @@ function ItineraryPageContent(props) {
   };
 
   function renderMap(from, to, viaPoints, planEdges, activeIndex) {
-    const mwtProps = {};
-    if (mapState.bounds) {
-      mwtProps.bounds = mapState.bounds;
-    } else if (mapState.center) {
-      mwtProps.lat = mapState.center.lat;
-      mwtProps.lon = mapState.center.lon;
-      mwtProps.zoom = mapState.zoom;
-    } else {
-      mwtProps.bounds = getBounds(planEdges, from, to, viaPoints);
-    }
-
-    const itineraryContainsDepartureFromVehicleRentalStation = planEdges?.[
-      activeIndex
-    ]?.node.legs.some(leg => leg.from.vehicleRentalStation);
-
-    const mapLayerOptions = itineraryContainsDepartureFromVehicleRentalStation
-      ? addBikeStationMapForRentalVehicleItineraries(planEdges)
-      : defaultMapLayerOptions;
-
-    const flexLeg = planEdges?.[activeIndex]?.node.legs.find(leg => isCallAgencyLeg(leg));
-    const flexRouteGtfsId = flexLeg?.route?.gtfsId.split(':')[0];
-    const isFlexBus = config.flex.internal.agencies.find(
-      agency => agency.split(':')[0] === flexRouteGtfsId,
-    );
-    const updatedMapLayers = { ...mapLayers };
-    if (isFlexBus && flexRouteGtfsId) {
-      updatedMapLayers.areaStop = { routeGtfsId: flexRouteGtfsId };
-    }
-
-    const objectsToHide = getRentalStationsToHideOnMap(
-      itineraryContainsDepartureFromVehicleRentalStation,
-      planEdges?.[activeIndex]?.node,
-    );
+    const mapProps = getItineraryMapProps({
+      planEdges,
+      activeIndex,
+      from,
+      to,
+      viaPoints,
+      mapState,
+      mapLayers,
+      defaultMapLayerOptions: DEFAULT_ITINERARY_MAP_LAYER_OPTIONS,
+      config,
+    });
 
     const explicitItinerary =
       !!detailView && naviMode && !!itineraryContext.itinerary
@@ -1491,12 +1417,10 @@ function ItineraryPageContent(props) {
 
     return (
       <ItineraryPageMap
-        {...mwtProps}
+        {...mapProps}
         from={from}
         to={to}
         viaPoints={viaPoints}
-        mapLayers={updatedMapLayers}
-        mapLayerOptions={mapLayerOptions}
         setMWTRef={setMWTRef}
         mapLayerRef={mapLayerRef}
         breakpoint={breakpoint}
@@ -1508,7 +1432,6 @@ function ItineraryPageContent(props) {
         showDurationBubble={
           planEdges?.[0]?.node.legs?.length === 1 && !hasTaxiLegs(planEdges[0].node)
         }
-        objectsToHide={objectsToHide}
         itinerary={explicitItinerary}
         showBackButton={!naviMode}
         isLocationPopupEnabled={!naviMode}

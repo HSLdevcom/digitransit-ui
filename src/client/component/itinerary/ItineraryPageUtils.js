@@ -1,7 +1,6 @@
 import isEmpty from 'lodash/isEmpty';
 import isEqual from 'lodash/isEqual';
 import pick from 'lodash/pick';
-import polyline from 'polyline-encoded';
 import SunCalc from 'suncalc';
 import { PlannerMessageType, ExtendedRouteTypes } from '../../../shared/utils/constants';
 import { addAnalyticsEvent } from '../../../shared/utils/analyticsUtils';
@@ -9,12 +8,19 @@ import { boundWithMinimumArea } from '../../../shared/utils/geo-utils';
 import {
   compressLegs,
   getTotalBikingDistance,
+  isCallAgencyLeg,
   isDirectItineraryWithAllowedRouteTypes,
 } from '../../utils/legUtils';
+import { getLegGeometryPoints } from '../../utils/itineraryGeometry';
 import { getMapLayerOptions } from '../../utils/mapLayerUtils';
 import { getDefaultSettings, getSettings } from '../../utils/planParamUtil';
 import { getStartTimeWithColon } from '../../utils/timeUtils';
 import { splitGtfsId } from '../../../shared/utils/gtfs';
+
+export const DEFAULT_ITINERARY_MAP_LAYER_OPTIONS = getMapLayerOptions({
+  lockedMapLayers: ['vehicles', 'citybike', 'stop'],
+  selectedMapLayers: ['vehicles'],
+});
 
 /**
  * Returns the index of selected itinerary. Attempts to look for
@@ -108,12 +114,8 @@ export function getBounds(edges, from, to, viaPoints) {
   viaPoints.forEach(p => bounds.push([p.lat, p.lon]));
   return boundWithMinimumArea(
     bounds
-      .concat(
-        ...edges.map(e =>
-          [].concat(...e.node.legs.map(leg => polyline.decode(leg.legGeometry.points))),
-        ),
-      )
-      .filter(a => a[0] && a[1]),
+      .concat(...edges.map(e => [].concat(...e.node.legs.map(getLegGeometryPoints))))
+      .filter(([lat, lon]) => Number.isFinite(lat) && Number.isFinite(lon)),
   );
 }
 
@@ -302,6 +304,51 @@ export function getRentalStationsToHideOnMap(hasVehicleRentalStation, selectedIt
       .map(station => station.from?.vehicleRentalStation.stationId);
   }
   return objectsToHide;
+}
+
+/** Assemble map bounds and layers for an itinerary selection. */
+export function getItineraryMapProps({
+  planEdges,
+  activeIndex,
+  from,
+  to,
+  viaPoints,
+  mapState,
+  mapLayers,
+  defaultMapLayerOptions,
+  config,
+}) {
+  const view = {};
+  if (mapState.bounds) {
+    view.bounds = mapState.bounds;
+  } else if (mapState.center) {
+    view.lat = mapState.center.lat;
+    view.lon = mapState.center.lon;
+    view.zoom = mapState.zoom;
+  } else {
+    view.bounds = getBounds(planEdges, from, to, viaPoints);
+  }
+
+  const itinerary = planEdges?.[activeIndex]?.node;
+  const hasRentalStation = itinerary?.legs.some(leg => leg.from.vehicleRentalStation);
+  const flexLeg = itinerary?.legs.find(isCallAgencyLeg);
+  const flexRouteGtfsId = flexLeg?.route?.gtfsId?.split(':')[0];
+  const isFlexBus = config.flex.internal.agencies.find(
+    agency => agency.split(':')[0] === flexRouteGtfsId,
+  );
+  const updatedMapLayers = { ...mapLayers };
+  if (isFlexBus && flexRouteGtfsId) {
+    updatedMapLayers.areaStop = { routeGtfsId: flexRouteGtfsId };
+  }
+
+  return {
+    ...view,
+    mapLayers: updatedMapLayers,
+    mapLayerOptions: hasRentalStation
+      ? addBikeStationMapForRentalVehicleItineraries()
+      : defaultMapLayerOptions,
+    objectsToHide: getRentalStationsToHideOnMap(hasRentalStation, itinerary),
+  };
 }
 
 // These are icons that contains sun
