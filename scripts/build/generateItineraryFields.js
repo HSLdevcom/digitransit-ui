@@ -34,6 +34,26 @@ const scalarTypes = {
   Polyline: 'string',
 };
 
+const excludedFields = new Set([
+  'alerts',
+  'availableSpaces',
+  'availableVehicles',
+  'bookingUrl',
+  'estimated',
+  'fareProducts',
+  'fareUrl',
+  'infoUrl',
+  'link',
+  'nextLegs',
+  'occupancy',
+  'pickupBookingInfo',
+  'realTime',
+  'realtimeState',
+  'rentalUris',
+  'uri',
+  'url',
+]);
+
 function mergeFields(left, right) {
   if (left === undefined) {
     return right;
@@ -115,6 +135,9 @@ export function compileSharedItineraryFields(schema, document, fragmentName) {
       if (selection.kind === Kind.FIELD) {
         const name = selection.name.value;
         const key = selection.alias?.value || name;
+        if (excludedFields.has(name) || excludedFields.has(key)) {
+          return;
+        }
         const descriptor =
           name === '__typename'
             ? { type: 'string', nullable: false }

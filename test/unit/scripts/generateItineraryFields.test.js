@@ -69,7 +69,6 @@ describe('shared itinerary field generation', () => {
             nullable: false,
             fields: {
               mode: { type: 'string', nullable: false },
-              realTime: { type: 'boolean', nullable: true },
               departure: { type: 'string', nullable: true },
               time: { type: 'number', nullable: true },
               from: {
@@ -87,6 +86,17 @@ describe('shared itinerary field generation', () => {
           },
         },
       },
+    });
+  });
+
+  it('excludes live fields even when aliased', () => {
+    const descriptor = compile(`
+      fragment Shared on Itinerary {
+        legs { mode live: realTime realTime: time }
+      }
+    `);
+    expect(descriptor.fields.legs.items.fields).toEqual({
+      mode: { type: 'string', nullable: false },
     });
   });
 

@@ -253,15 +253,10 @@ function hasValidCoordinates(value, ancestors = new Set()) {
 }
 
 function getLegTime(time) {
-  if (!isRecord(time) || (!isRecord(time.estimated) && time.estimated != null)) {
+  if (!isRecord(time)) {
     return null;
   }
-  const scheduled = parseDateTime(time.scheduledTime);
-  const estimated = time.estimated?.time == null ? null : parseDateTime(time.estimated.time);
-  if (scheduled === null || (time.estimated?.time != null && estimated === null)) {
-    return null;
-  }
-  return estimated ?? scheduled;
+  return parseDateTime(time.scheduledTime);
 }
 
 function isValidPlace(place) {
@@ -354,7 +349,7 @@ function isValidItinerary(itinerary) {
     return false;
   }
 
-  let previousEnd = null;
+  let previousStart = null;
   const validLegs = itinerary.legs.every(leg => {
     const start = getLegTime(leg?.start);
     const end = getLegTime(leg?.end);
@@ -367,14 +362,20 @@ function isValidItinerary(itinerary) {
       start === null ||
       end === null ||
       start > end ||
-      (previousEnd !== null && previousEnd > start)
+      (previousStart !== null && previousStart > start)
     ) {
       return false;
     }
-    previousEnd = end;
+    previousStart = start;
     return true;
   });
   if (!validLegs) {
+    return false;
+  }
+  if (
+    typeof itinerary.legs[0].from.name !== 'string' ||
+    typeof itinerary.legs[itinerary.legs.length - 1].to.name !== 'string'
+  ) {
     return false;
   }
 
@@ -504,8 +505,34 @@ export function createSharedItinerarySnapshot({
   if (!projected.ok) {
     return projected;
   }
+  const { legs } = projected.value;
+  const normalizedItinerary = Array.isArray(legs)
+    ? {
+        ...projected.value,
+        legs: legs.map((leg, index) => ({
+          ...leg,
+          ...(leg?.from && leg.from.name == null
+            ? {
+                from: {
+                  ...leg.from,
+                  name: leg.from.stop?.name ?? (index === 0 ? from?.name : undefined) ?? '',
+                },
+              }
+            : {}),
+          ...(leg?.to && leg.to.name == null
+            ? {
+                to: {
+                  ...leg.to,
+                  name:
+                    leg.to.stop?.name ?? (index === legs.length - 1 ? to?.name : undefined) ?? '',
+                },
+              }
+            : {}),
+        })),
+      }
+    : projected.value;
   return validateSharedItinerarySnapshot(
-    { from, to, via, dateTime, arriveBy, itinerary: projected.value },
+    { from, to, via, dateTime, arriveBy, itinerary: normalizedItinerary },
     { timeZone },
   );
 }

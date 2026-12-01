@@ -43,8 +43,8 @@ function createItinerary(overrides = {}) {
         mode: 'WALK',
         start: { scheduledTime: dateTime },
         end: { scheduledTime: '2026-01-01T10:10:00+02:00' },
-        from: { ...leg.from, lat: 60.17, lon: 24.94 },
-        to: { ...leg.to, lat: 60.18, lon: 24.95 },
+        from: { ...leg.from, lat: 60.17, lon: 24.94, name: 'Origin' },
+        to: { ...leg.to, lat: 60.18, lon: 24.95, name: 'Destination' },
       },
     ],
     ...overrides,
@@ -149,6 +149,41 @@ describe('shared itinerary snapshots', () => {
     expect(result.value.legs[0]).not.toHaveProperty('__fragmentOwner');
   });
 
+  it('omits live fields before validating and storing a snapshot', () => {
+    const snapshot = createSnapshot();
+    const leg = snapshot.itinerary.legs[0];
+    leg.alerts = [{ alertDescriptionText: 'x'.repeat(257) }];
+    leg.realTime = true;
+    leg.start.estimated = { time: 'invalid' };
+    leg.fareProducts = [];
+    leg.nextLegs = [];
+
+    const result = createSharedItinerarySnapshot({ ...snapshot, timeZone: 'Europe/Helsinki' });
+    expect(result.ok).toBe(true);
+    expect(result.value.itinerary.legs[0]).not.toHaveProperty('alerts');
+    expect(result.value.itinerary.legs[0]).not.toHaveProperty('realTime');
+    expect(result.value.itinerary.legs[0]).not.toHaveProperty('fareProducts');
+    expect(result.value.itinerary.legs[0]).not.toHaveProperty('nextLegs');
+    expect(result.value.itinerary.legs[0].start).not.toHaveProperty('estimated');
+    expect(leg.alerts).toHaveLength(1);
+    expect(validate(snapshot).ok).toBe(false);
+  });
+
+  it('normalizes missing endpoint names without changing the source itinerary', () => {
+    const snapshot = createSnapshot();
+    const leg = snapshot.itinerary.legs[0];
+    leg.from.name = null;
+    leg.from.stop = { gtfsId: 'HSL:1', name: 'Stop name' };
+    leg.to.name = null;
+
+    const result = createSharedItinerarySnapshot({ ...snapshot, timeZone: 'Europe/Helsinki' });
+    expect(result.ok).toBe(true);
+    expect(result.value.itinerary.legs[0].from.name).toBe('Stop name');
+    expect(result.value.itinerary.legs[0].to.name).toBe('Destination');
+    expect(leg.from.name).toBeNull();
+    expect(validate(snapshot).ok).toBe(false);
+  });
+
   it('rejects unknown itinerary fields and invalid coordinates', () => {
     expect(validate(createSnapshot({ itinerary: createItinerary({ relayRecord: true }) })).ok).toBe(
       false,
@@ -160,7 +195,9 @@ describe('shared itinerary snapshots', () => {
     expect(
       validate(
         createSnapshot({
-          itinerary: createItinerary({ legs: [{ ...createItinerary().legs[0], realTime: null }] }),
+          itinerary: createItinerary({
+            legs: [{ ...createItinerary().legs[0], legGeometry: null }],
+          }),
         }),
       ).ok,
     ).toBe(true);
@@ -217,7 +254,7 @@ describe('shared itinerary snapshots', () => {
               createItinerary().legs[0],
               {
                 ...createItinerary().legs[0],
-                start: { scheduledTime: '2026-01-01T10:05:00+02:00' },
+                start: { scheduledTime: '2026-01-01T09:59:00+02:00' },
               },
             ],
           }),
@@ -226,7 +263,7 @@ describe('shared itinerary snapshots', () => {
     ).toBe(false);
   });
 
-  it('uses estimated times to check chronology between legs', () => {
+  it('allows overlapping scheduled legs but rejects reversed starts', () => {
     const leg = createItinerary().legs[0];
     const snapshot = createSnapshot({
       itinerary: createItinerary({
@@ -234,10 +271,7 @@ describe('shared itinerary snapshots', () => {
           leg,
           {
             ...leg,
-            start: {
-              scheduledTime: '2026-01-01T10:09:24+02:00',
-              estimated: { time: '2026-01-01T10:10:00+02:00' },
-            },
+            start: { scheduledTime: '2026-01-01T10:09:24+02:00' },
             end: { scheduledTime: '2026-01-01T10:20:00+02:00' },
           },
         ],
@@ -245,25 +279,16 @@ describe('shared itinerary snapshots', () => {
     });
 
     expect(validate(snapshot).ok).toBe(true);
-    snapshot.itinerary.legs[1].start = {
-      scheduledTime: '2026-01-01T10:10:00+02:00',
-      estimated: { time: '2026-01-01T10:09:24+02:00' },
-    };
+    snapshot.itinerary.legs[1].start.scheduledTime = '2026-01-01T09:59:00+02:00';
     expect(validate(snapshot).ok).toBe(false);
   });
 
-  it('checks estimated end times and still rejects malformed scheduled times', () => {
+  it('rejects malformed scheduled times', () => {
     const leg = createItinerary().legs[0];
     const snapshot = createSnapshot({
       itinerary: createItinerary({
         legs: [
-          {
-            ...leg,
-            end: {
-              scheduledTime: '2026-01-01T10:10:36+02:00',
-              estimated: { time: '2026-01-01T10:10:00+02:00' },
-            },
-          },
+          { ...leg, end: { scheduledTime: '2026-01-01T10:10:36+02:00' } },
           {
             ...leg,
             start: { scheduledTime: '2026-01-01T10:10:00+02:00' },

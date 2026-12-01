@@ -63,7 +63,11 @@ describe('<SharedItineraryPresentation />', () => {
         ...leg,
         mode: 'BUS',
         transitLeg: true,
-        from: { ...leg.from, name: 'Boarding stop', stop: { gtfsId: 'HSL:1', zoneId: 'A' } },
+        from: {
+          ...leg.from,
+          name: 'Boarding stop',
+          stop: { gtfsId: 'HSL:1', name: 'Boarding stop', zoneId: 'A' },
+        },
         to: {
           ...leg.to,
           name: 'Alighting stop',

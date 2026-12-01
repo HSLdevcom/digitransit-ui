@@ -29,9 +29,8 @@ describe('<Legs />', () => {
       lat: s.lat,
       lon: s.lon,
       name: s.name,
-      stop: { gtfsId: s.gtfsId, zoneId: s.zoneId },
+      stop: { gtfsId: s.gtfsId, name: s.name, zoneId: s.zoneId },
     });
-    const destinationPlace = s => ({ ...place(s), stop: { ...place(s).stop, name: s.name } });
     const call = (s, time) => ({
       stopLocation: s,
       schedule: { time: { __typename: 'ArrivalDepartureTime', arrival: time } },
@@ -39,7 +38,7 @@ describe('<Legs />', () => {
     const firstWalk = {
       ...walk,
       from: { ...walk.from, name: 'Origin' },
-      to: destinationPlace(boardingStop),
+      to: place(boardingStop),
       distance: 300,
       duration: 300,
       start: { scheduledTime: start },
@@ -51,7 +50,7 @@ describe('<Legs />', () => {
       mode: 'BUS',
       transitLeg: true,
       from: place(boardingStop),
-      to: destinationPlace(alightingStop),
+      to: place(alightingStop),
       start: { scheduledTime: board },
       end: { scheduledTime: alight },
       duration: 600,
@@ -65,7 +64,7 @@ describe('<Legs />', () => {
         pattern: { code: 'HSL:pattern' },
         tripHeadsign: 'Destination',
       },
-      agency: { name: 'Test agency', url: 'https://example.com' },
+      agency: { name: 'Test agency' },
       stopCalls: [call(boardingStop, board), call(middleStop, middle), call(alightingStop, alight)],
     };
     const lastWalk = {

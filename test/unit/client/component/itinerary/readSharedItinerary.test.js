@@ -68,6 +68,11 @@ function itinerary(id, agencyName) {
         id,
         legId: id,
         alerts: null,
+        realTime: null,
+        realtimeState: null,
+        nextLegs: null,
+        fareProducts: null,
+        pickupBookingInfo: null,
         mode: 'BUS',
         transitLeg: true,
         start: { scheduledTime: dateTime, estimated: null },
@@ -80,6 +85,8 @@ function itinerary(id, agencyName) {
           id: `route-${id}`,
           mode: 'BUS',
           shortName: id,
+          alerts: null,
+          url: null,
         },
         stopCalls: [
           {
@@ -143,6 +150,9 @@ describe('readSharedItinerary', () => {
     const result = readSharedItinerary(environment, edges[1].node, planningInputs);
 
     expect(result.ok).toBe(true);
+    expect(result.value.itinerary.legs[0].legId).toBe('second');
+    expect(result.value.itinerary.legs[0]).not.toHaveProperty('alerts');
+    expect(result.value.itinerary.legs[0].start).not.toHaveProperty('estimated');
     expect(result.value.itinerary.legs[0].agency.name).toBe('Selected agency');
     expect(result.value.itinerary.legs[0].route.mode).toBe('BUS');
     expect(result.value.itinerary.legs[0].stopCalls[0]).toMatchObject({

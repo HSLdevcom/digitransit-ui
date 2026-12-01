@@ -6,9 +6,13 @@ export const SharedItineraryFragment = graphql`
     ...ItineraryFragment @relay(mask: false)
     legs {
       ...LegAgencyInfoFragment @relay(mask: false)
-      fareProducts {
-        product {
-          __typename
+      legId: id
+      trip {
+        directionId
+      }
+      from {
+        stop {
+          name
         }
       }
       stopCalls {
