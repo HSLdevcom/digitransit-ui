@@ -1,5 +1,6 @@
 import { ReactRelayContext } from 'react-relay';
 import { renderWithProviders } from '../../../helpers/mock-providers';
+import { createTestConfig } from '../../../helpers/mock-context';
 import createSnapshot from '../../../helpers/sharedItineraryFixture';
 import ItineraryDetails from '../../../../../src/client/component/itinerary/ItineraryDetails';
 import ItineraryDetailsPresentation from '../../../../../src/client/component/itinerary/ItineraryDetailsPresentation';
@@ -48,6 +49,23 @@ describe('<ItineraryDetails />', () => {
     expect(container.querySelector('.itinerary-tab')).not.toBeNull();
   });
 
+  it('keeps feedback and linked agency information in the ordinary planner', () => {
+    const config = createTestConfig({
+      personalization: true,
+      defaultSettings: { personalization: true },
+      agency: { show: true },
+    });
+    const { container } = renderWithProviders(
+      <ItineraryDetails {...props} feedback giveFeedback={() => {}} />,
+      { config },
+    );
+
+    expect(container.querySelector('.feedback-panel')).not.toBeNull();
+    expect(container.querySelector('.itinerary-leg-agency a')?.getAttribute('href')).toBe(
+      'https://www.hsl.fi',
+    );
+  });
+
   it('renders plain itinerary data without a Relay environment', () => {
     const snapshot = JSON.parse(JSON.stringify(createSnapshot()));
     const { container } = renderWithProviders(
@@ -72,6 +90,81 @@ describe('<ItineraryDetails />', () => {
     expect(container.textContent).toContain('Origin');
     expect(container.textContent).toContain('Destination');
     expect(container.querySelector('[role="status"]')).not.toBeNull();
+  });
+
+  it('hides fare, feedback and agency link actions in a transit snapshot', () => {
+    const snapshot = createSnapshot();
+    const stop = (id, name, lat) => ({ gtfsId: `HSL:${id}`, name, lat, lon: 24.94, zoneId: 'A' });
+    const boardingStop = stop('1', 'Boarding stop', 60.17);
+    const alightingStop = stop('2', 'Alighting stop', 60.18);
+    const place = s => ({ lat: s.lat, lon: s.lon, name: s.name, stop: s });
+    snapshot.itinerary.legs = [
+      {
+        ...snapshot.itinerary.legs[0],
+        mode: 'BUS',
+        transitLeg: true,
+        from: place(boardingStop),
+        to: place(alightingStop),
+        duration: 600,
+        distance: 2000,
+        legGeometry: { points: '??' },
+        serviceDate: '20260101',
+        route: {
+          gtfsId: 'HSL:42',
+          shortName: '42',
+          mode: 'BUS',
+          type: 3,
+          agency: { gtfsId: 'HSL:HSL', name: 'Test agency' },
+        },
+        trip: {
+          gtfsId: 'HSL:trip',
+          tripHeadsign: 'Destination',
+          pattern: { code: 'pattern' },
+        },
+        agency: { name: 'Test agency', url: 'https://example.com' },
+        intermediatePlaces: [],
+        fareProducts: [],
+        fare: { isUnknown: true },
+      },
+    ];
+    const config = createTestConfig({
+      personalization: true,
+      defaultSettings: { personalization: true },
+      showTicketInformation: true,
+      showTicketLinkOnlyWhenTesting: false,
+      availableTickets: { HSL: {} },
+      feedIds: ['HSL'],
+      agency: { show: true },
+    });
+
+    const { container } = renderWithProviders(
+      <ReactRelayContext.Provider value={null}>
+        <ItineraryDetailsPresentation
+          itinerary={snapshot.itinerary}
+          focusToPoint={props.focusToPoint}
+          focusToLeg={props.focusToLeg}
+          isMobile={false}
+          tabIndex={0}
+          openSettings={props.openSettings}
+          itineraryIndex={2}
+          shouldShowDisclaimer={false}
+          viaPoints={snapshot.via}
+          snapshot
+          snapshotFrom={snapshot.from}
+          snapshotTo={snapshot.to}
+          feedback
+          giveFeedback={() => {}}
+        />
+      </ReactRelayContext.Provider>,
+      { config },
+    );
+
+    expect(container.querySelector('.feedback-panel')).toBeNull();
+    expect(container.querySelector('.itinerary-ticket-information')).toBeNull();
+    expect(container.querySelector('.unknown-fare-disclaimer__leg')).toBeNull();
+    expect(container.querySelector('.itinerary-ticket-information-purchase')).toBeNull();
+    expect(container.querySelector('.itinerary-leg-agency a')).toBeNull();
+    expect(container.textContent).toContain('Test agency');
   });
 
   it('has no accessibility violations', async () => {

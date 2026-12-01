@@ -266,7 +266,7 @@ function getLegTime(time) {
   if (scheduled === null || (time.estimated?.time != null && estimated === null)) {
     return null;
   }
-  return scheduled;
+  return estimated ?? scheduled;
 }
 
 function isValidPlace(place) {

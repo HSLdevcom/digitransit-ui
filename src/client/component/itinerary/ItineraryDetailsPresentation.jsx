@@ -45,6 +45,7 @@ import { useConfigContext } from '../../hooks/ConfigContext';
 import getSnapshotPresentationItinerary from '../../utils/snapshotPresentation';
 
 const noop = () => {};
+const EMPTY_FARES = [];
 
 function getExtraProps(itinerary, intl) {
   const compressedItinerary = { ...itinerary, legs: compressLegs(itinerary.legs) };
@@ -99,13 +100,13 @@ export default function ItineraryDetailsPresentation({
     return null;
   }
 
-  const settings = getSettings(config);
   const shouldShowFeedback =
+    !snapshot &&
     presentationItinerary.legs.some(l => l.transitLeg) &&
     config.personalization &&
-    settings.personalization; // user has not turned it off
+    getSettings(config).personalization; // user has not turned it off
 
-  const fares = getFaresFromLegs(presentationItinerary.legs, config);
+  const fares = snapshot ? EMPTY_FARES : getFaresFromLegs(presentationItinerary.legs, config);
   const extraProps = getExtraProps(presentationItinerary, intl);
   const { biking, walking, driving, futureText, isMultiRow } = extraProps;
   // This does not take into account if the user is using a car at the time of using transit,
@@ -159,6 +160,7 @@ export default function ItineraryDetailsPresentation({
   const disclaimers = [];
   const externalOperatorJourneys = hasLegsWithScooter || hasLegsWithTaxi;
   if (
+    !snapshot &&
     shouldShowFareInfo(config, presentationItinerary.legs, fares) &&
     (fares.some(fare => fare.isUnknown) || externalOperatorJourneys)
   ) {
@@ -283,7 +285,9 @@ export default function ItineraryDetailsPresentation({
             futureText={futureText}
             isMultiRow={isMultiRow}
             isMobile={isMobile}
-            hideBottomDivider={isMobile && shouldShowFarePurchaseInfo(config, breakpoint, fares)}
+            hideBottomDivider={
+              !snapshot && isMobile && shouldShowFarePurchaseInfo(config, breakpoint, fares)
+            }
           />,
           showRentalBikeDurationWarning && (
             <VehicleRentalDurationInfo
@@ -292,7 +296,8 @@ export default function ItineraryDetailsPresentation({
               config={config}
             />
           ),
-          shouldShowFareInfo(config, presentationItinerary.legs, fares) &&
+          !snapshot &&
+            shouldShowFareInfo(config, presentationItinerary.legs, fares) &&
             (shouldShowFarePurchaseInfo(config, breakpoint, fares) ? (
               <MobileTicketPurchaseInformation
                 key="mobileticketpurchaseinformation"

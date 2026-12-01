@@ -4,6 +4,7 @@ import * as MapModule from '../../../../../src/client/component/map/Map';
 import SharedItineraryPresentation from '../../../../../src/client/component/itinerary/SharedItineraryPresentation';
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import createSnapshot from '../../../helpers/sharedItineraryFixture';
+import { validateSharedItinerarySnapshot } from '../../../../../src/shared/utils/sharedItinerary';
 
 const MapStub = ({ bottomPadding, mapLayers, showPositionMarker }) => (
   <div
@@ -53,4 +54,48 @@ describe('<SharedItineraryPresentation />', () => {
       expect(getByTestId('map').getAttribute('data-position-marker')).toBe('false');
     },
   );
+
+  it('renders transit snapshots with null geometry and no trip', () => {
+    const snapshot = createSnapshot();
+    const leg = snapshot.itinerary.legs[0];
+    snapshot.itinerary.legs = [
+      {
+        ...leg,
+        mode: 'BUS',
+        transitLeg: true,
+        from: {
+          ...leg.from,
+          name: 'Boarding stop',
+          stop: { gtfsId: 'HSL:1', zoneId: 'A' },
+        },
+        to: {
+          ...leg.to,
+          name: 'Alighting stop',
+          stop: { gtfsId: 'HSL:2', name: 'Alighting stop', zoneId: 'A' },
+        },
+        route: { gtfsId: 'HSL:42', type: 3, shortName: '42' },
+        trip: null,
+        legGeometry: null,
+      },
+    ];
+    expect(
+      validateSharedItinerarySnapshot(snapshot, { timeZone: 'Europe/Helsinki' }).ok,
+    ).toBe(true);
+
+    const { container } = renderWithProviders(
+      <ReactRelayContext.Provider value={null}>
+        <SharedItineraryPresentation
+          snapshot={snapshot}
+          breakpoint="large"
+          itineraryIndex={1}
+          focusToPoint={() => {}}
+          focusToLeg={() => {}}
+        />
+      </ReactRelayContext.Provider>,
+      { breakpoint: 'large' },
+    );
+
+    expect(container.querySelector('.itinerary-summary')).not.toBeNull();
+    expect(container.querySelector('[role="status"]')).not.toBeNull();
+  });
 });

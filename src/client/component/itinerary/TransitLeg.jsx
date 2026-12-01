@@ -326,7 +326,7 @@ export default function TransitLeg({
     /^([^0-9]*)$/.test(leg.route.shortName) &&
     leg.route.shortName.length > 3;
 
-  const headsign = getLegHeadsign(leg);
+  const headsign = getLegHeadsign(leg) || '';
 
   let intermediateStopCount = leg.intermediatePlaces.length;
   if (interliningLegs) {
@@ -614,7 +614,7 @@ export default function TransitLeg({
 
           {routeNotifications}
 
-          {snapshot ? <LegAgencyInfoContent leg={leg} /> : <LegAgencyInfo leg={leg} />}
+          {snapshot ? <LegAgencyInfoContent leg={leg} snapshot /> : <LegAgencyInfo leg={leg} />}
           {children}
           {intermediateStopCount > 1 && (
             <div className="intermediate-stops-button-container">
@@ -634,7 +634,7 @@ export default function TransitLeg({
               )}
             </div>
           )}
-          {renderFareDisclaimer()}
+          {!snapshot && renderFareDisclaimer()}
         </div>
 
         <span className="sr-only">{alertSeverityDescription}</span>

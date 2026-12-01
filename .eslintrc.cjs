@@ -109,6 +109,8 @@ module.exports = {
     {
       files: ['*.graphql'],
       extends: ['plugin:@graphql-eslint/operations-recommended', 'plugin:@graphql-eslint/relay'],
+      // Import rules may inspect the enclosing JavaScript file from a GraphQL block.
+      settings: { 'import/parsers': { '@babel/eslint-parser': ['.js', '.jsx', '.cjs'] } },
       // Available rules can be found at https://the-guild.dev/graphql/eslint/rules/naming-convention
       rules: {
         '@graphql-eslint/no-deprecated': 'warn',

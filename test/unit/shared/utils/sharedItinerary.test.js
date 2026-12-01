@@ -71,6 +71,72 @@ function validate(snapshot, options = {}) {
   });
 }
 
+function getNullableFieldCases(descriptor, path = [], typeSelections = new Map(), cases = []) {
+  if (descriptor.type === 'array') {
+    const itemPath = [...path, 0];
+    if (descriptor.items.nullable) {
+      cases.push({ path: itemPath, typeSelections });
+    }
+    return getNullableFieldCases(descriptor.items, itemPath, typeSelections, cases);
+  }
+  if (descriptor.type !== 'object') {
+    return cases;
+  }
+
+  const objectPath = JSON.stringify(path);
+  Object.entries(descriptor.fields).forEach(([key, field]) => {
+    const fieldTypeSelections = new Map(typeSelections);
+    if (field.types?.length) {
+      fieldTypeSelections.set(objectPath, field.types[0]);
+    }
+    const fieldPath = [...path, key];
+    if (field.nullable) {
+      cases.push({ path: fieldPath, typeSelections: fieldTypeSelections });
+    }
+    getNullableFieldCases(field, fieldPath, fieldTypeSelections, cases);
+  });
+  return cases;
+}
+
+function createDescriptorValue(descriptor, path = [], typeSelections = new Map()) {
+  if (descriptor.type === 'object') {
+    const objectType =
+      typeSelections.get(JSON.stringify(path)) ||
+      descriptor.possibleTypes?.[0] ||
+      Object.values(descriptor.fields).find(field => field.types?.length)?.types?.[0] ||
+      'Object';
+    const value = {};
+    Object.entries(descriptor.fields).forEach(([key, field]) => {
+      if (field.types && !field.types.includes(objectType)) {
+        return;
+      }
+      value[key] =
+        key === '__typename'
+          ? objectType
+          : createDescriptorValue(field, [...path, key], typeSelections);
+    });
+    return value;
+  }
+  if (descriptor.type === 'array') {
+    return [createDescriptorValue(descriptor.items, [...path, 0], typeSelections)];
+  }
+  if (descriptor.type === 'string') {
+    return 'value';
+  }
+  if (descriptor.type === 'number') {
+    return 0;
+  }
+  return false;
+}
+
+function setValueAtPath(value, path, nextValue) {
+  let parent = value;
+  path.slice(0, -1).forEach(key => {
+    parent = parent[key];
+  });
+  parent[path[path.length - 1]] = nextValue;
+}
+
 describe('shared itinerary snapshots', () => {
   it('accepts a bounded itinerary snapshot with the deployment time zone', () => {
     expect(validate(createSnapshot()).ok).toBe(true);
@@ -122,6 +188,17 @@ describe('shared itinerary snapshots', () => {
     ).toBe(false);
   });
 
+  it('projects null for every nullable fragment field', () => {
+    const nullableCases = getNullableFieldCases(itineraryFields);
+
+    nullableCases.forEach(({ path, typeSelections }) => {
+      const itinerary = createDescriptorValue(itineraryFields, [], typeSelections);
+      setValueAtPath(itinerary, path, null);
+
+      expect(projectSharedItinerary(itinerary).ok, path.join('.')).toBe(true);
+    });
+  });
+
   it('validates fields against the concrete GraphQL feature type', () => {
     const snapshotWithFeature = feature =>
       createSnapshot({
@@ -166,6 +243,58 @@ describe('shared itinerary snapshots', () => {
         }),
       ).ok,
     ).toBe(false);
+  });
+
+  it('uses estimated times to check chronology between legs', () => {
+    const leg = createItinerary().legs[0];
+    const snapshot = createSnapshot({
+      itinerary: createItinerary({
+        legs: [
+          leg,
+          {
+            ...leg,
+            start: {
+              scheduledTime: '2026-01-01T10:09:24+02:00',
+              estimated: { time: '2026-01-01T10:10:00+02:00' },
+            },
+            end: { scheduledTime: '2026-01-01T10:20:00+02:00' },
+          },
+        ],
+      }),
+    });
+
+    expect(validate(snapshot).ok).toBe(true);
+    snapshot.itinerary.legs[1].start = {
+      scheduledTime: '2026-01-01T10:10:00+02:00',
+      estimated: { time: '2026-01-01T10:09:24+02:00' },
+    };
+    expect(validate(snapshot).ok).toBe(false);
+  });
+
+  it('checks estimated end times and still rejects malformed scheduled times', () => {
+    const leg = createItinerary().legs[0];
+    const snapshot = createSnapshot({
+      itinerary: createItinerary({
+        legs: [
+          {
+            ...leg,
+            end: {
+              scheduledTime: '2026-01-01T10:10:36+02:00',
+              estimated: { time: '2026-01-01T10:10:00+02:00' },
+            },
+          },
+          {
+            ...leg,
+            start: { scheduledTime: '2026-01-01T10:10:00+02:00' },
+            end: { scheduledTime: '2026-01-01T10:20:00+02:00' },
+          },
+        ],
+      }),
+    });
+
+    expect(validate(snapshot).ok).toBe(true);
+    snapshot.itinerary.legs[0].end.scheduledTime = 'invalid';
+    expect(validate(snapshot).ok).toBe(false);
   });
 
   it('enforces via point and Unicode string limits', () => {
