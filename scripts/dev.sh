@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 
-# Local development runner: runs Relay, the Express dev server (node --watch),
-# webpack-dev-server and the Digitransit package watchers in parallel
-# until interrupted.
+# Local development runner: runs Relay, the Express dev server (node --watch,
+# which also compiles the client bundle, see src/server/middleware/devMiddleware.js)
+# and the Digitransit package watchers in parallel until interrupted.
 #
 # `set -m` gives each backgrounded job its own process group. This allows
 # cleanup to terminate the whole process tree for tools such as `node --watch`
-# (which runs the server in a child process) and webpack-dev-server instead of
-# only killing the direct process.
+# (which runs the server in a child process) instead of only killing the
+# direct process.
 #
 # If any one job exits early (crash), we want to notice and clean up the
 # rest rather than leaving a partially-broken dev session running. That
@@ -101,13 +101,12 @@ yarn static
 
 yarn sprites
 
-# Build the digitransit-* packages once, synchronously, before
-# starting webpack-dev-server and the package watchers below. On a fresh
-# clone (or after `lib/` is removed/out of date) the packages' `lib/*.cjs`
-# outputs don't exist yet; building here first ensures webpack-dev-server
-# always sees valid output on its first compile. (The dev server uses webpack's
-# in-memory cache, see webpack.config.js, so no stale disk cache survives
-# between runs.)
+# Build the digitransit-* packages once, synchronously, before starting the
+# server (which compiles the client bundle) and the package watchers below. On
+# a fresh clone (or after `lib/` is removed/out of date) the packages' `lib/`
+# outputs don't exist yet, and webpack's filesystem cache (see
+# webpack.config.js) could keep the failed resolution. Building here first
+# ensures webpack always sees valid output on its first compile.
 yarn packages-build
 
 yarn relay-watch &
@@ -124,13 +123,12 @@ yarn workspace @digitransit-search-util/digitransit-search-util-query-utils rela
 pids+=("$!")
 
 # Node's built-in watch mode restarts the server whenever any module in its
-# loaded import graph changes (src/server/**, src/shared/**, region
-# configs). --watch-preserve-output keeps Node from clearing the terminal on
-# every restart, which would wipe the other processes' interleaved output.
+# loaded import graph changes (src/server/**, src/shared/**, region configs,
+# webpack.config.js); a restart recompiles the client bundle from webpack's
+# filesystem cache. --watch-preserve-output keeps Node from clearing the
+# terminal on every restart, which would wipe the other processes' interleaved
+# output.
 node --watch --watch-preserve-output src/server/server.js &
-pids+=("$!")
-
-yarn webpack-dev-server &
 pids+=("$!")
 
 yarn sprites --watch &

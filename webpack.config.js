@@ -83,8 +83,8 @@ export default {
   output: {
     path: path.join(rootDir, '_static'),
     filename: isDevelopment ? 'js/[name].js' : 'js/[name].[contenthash].js',
-    chunkFilename: 'js/[contenthash].js',
-    publicPath: isDevelopment ? '/proxy/' : '/',
+    chunkFilename: isDevelopment ? 'js/[name].js' : 'js/[contenthash].js',
+    publicPath: '/',
     crossOriginLoading: 'anonymous',
     clean: { keep: isPrebuiltStaticFile },
   },
@@ -319,27 +319,20 @@ export default {
     runtimeChunk: isProduction ? 'single' : false,
   },
   performance: { hints: false },
-  // The dev server uses the in-memory cache: the shared disk cache went stale
-  // after branch switches and package rebuilds (e.g. modules cached with an
-  // undefined source) and had to be deleted by hand, while saving only a few
-  // seconds per start. Watch-mode rebuilds are equally fast either way.
-  cache: isProduction
-    ? {
-        type: 'filesystem',
-        // `CONFIG` decides which theme entries and favicons get built.
-        version: process.env.CONFIG || 'all',
-        // Invalidate the cache when the build config itself changes,
-        // including package.json's `browserslist` (Babel and Lightning CSS
-        // targets).
-        buildDependencies: {
-          config: [
-            import.meta.filename,
-            path.join(rootDir, 'scripts/build/contextHelper.js'),
-            path.join(rootDir, 'package.json'),
-          ],
-        },
-      }
-    : { type: 'memory' },
+  cache: {
+    type: 'filesystem',
+    // `CONFIG` decides which theme entries and favicons get built.
+    version: process.env.CONFIG || 'all',
+    // Invalidate the cache when the build config itself changes, including
+    // package.json's `browserslist` (Babel and Lightning CSS targets).
+    buildDependencies: {
+      config: [
+        import.meta.filename,
+        path.join(rootDir, 'scripts/build/contextHelper.js'),
+        path.join(rootDir, 'package.json'),
+      ],
+    },
+  },
   resolve: {
     extensions: ['.mjs', '.js', '.jsx', '.json'],
     mainFields: ['browser', 'module', 'main'],
@@ -350,15 +343,5 @@ export default {
     // is real (reachable) code in the browser bundle, so it needs an
     // actual browser-compatible implementation, not an empty stub.
     fallback: { url: require.resolve('url/') },
-  },
-  devServer: {
-    compress: true,
-    host: '::1',
-    hot: false,
-    port: process.env.HOT_LOAD_PORT || 9000,
-    devMiddleware: { publicPath: '/' },
-    static: false,
-    headers: { 'Access-Control-Allow-Origin': '*' },
-    client: { overlay: true },
   },
 };
