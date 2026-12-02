@@ -1,8 +1,6 @@
 import PropTypes from 'prop-types';
-import { I18nextProvider } from 'react-i18next';
 import NearStopsAndRoutes from './helpers/NearStopsAndRoutes';
 import styles from './helpers/styles.scss';
-import i18n from './helpers/i18n';
 
 const DEFAULT_CHILDREN = [];
 
@@ -34,11 +32,7 @@ SeparatorLine.propTypes = { usePaddingBottom20: PropTypes.bool };
  */
 export default function CtrlPanel({ children = DEFAULT_CHILDREN, position }) {
   const className = position === 'bottom' ? styles['main-bottom'] : styles['main-left'];
-  return (
-    <I18nextProvider i18n={i18n}>
-      <div className={className}>{children}</div>
-    </I18nextProvider>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 /**
