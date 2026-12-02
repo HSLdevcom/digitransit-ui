@@ -24,7 +24,7 @@
     "test-unit-client": "yarn relay && yarn packages-build && vitest run --project client",
     "test-unit-server": "vitest run --project server",
     "lint": "echo 'Lint: ESLint' && yarn run eslint && echo 'Lint: Prettier styles' && yarn run prettier-styles && echo 'Lint: Prettier icons' && yarn run prettier-icons && echo 'Lint: Stylelint' && yarn run stylelint && echo 'Lint: package translations' && yarn run packages-translations-check && echo 'Lint: package dependencies' && yarn run packages-dependencies-check",
-    "format": "yarn run sort-translations && yarn run packages-translations-fix && yarn run eslint-fix && yarn run prettier-styles-fix && yarn run prettier-icons-fix && yarn run stylelint-fix",
+    "format": "yarn run sort-translations && yarn run packages-translations-fix && echo 'Format: ESLint' && yarn run eslint-fix && echo 'Format: Prettier' && yarn run prettier-styles-fix && yarn run prettier-icons-fix && echo 'Format: Stylelint' && yarn run stylelint-fix",
     "sort-translations": "node scripts/sort-translations.js",
     "eslint": "eslint . --ext .js,.jsx,.cjs",
     "eslint-fix": "eslint . --ext .js,.jsx,.cjs --fix",
