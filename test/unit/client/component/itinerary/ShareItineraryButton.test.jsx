@@ -32,7 +32,7 @@ function renderButton(customMatch = match) {
         plan={{ searchDateTime: '2026-01-01T10:00:00+02:00' }}
       />
     </ReactRelayContext.Provider>,
-    { match: customMatch, router: { ...mockRouter, createHref: () => '/share' } },
+    { match: customMatch, router: { ...mockRouter, createHref: () => '/en/share' } },
   );
 }
 
@@ -82,9 +82,9 @@ describe('itinerary sharing controls', () => {
 
     await act(async () => resolveShare({ id }));
     const url = new URL(screen.getByRole('textbox', { name: 'Shared itinerary link' }).value);
-    expect(url.pathname).toBe('/share');
+    expect(url.pathname).toBe('/en/share');
     expect(url.searchParams.get('journey')).toBe(id);
-    expect(url.searchParams.get('locale')).toBe('en');
+    expect(url.searchParams.has('locale')).toBe(false);
   });
 
   it('keeps the link selectable when copying fails', async () => {

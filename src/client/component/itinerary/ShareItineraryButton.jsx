@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'found';
 import { DateTime } from 'luxon';
 import PropTypes from 'prop-types';
-import { FormattedMessage, useIntl } from 'react-intl';
+import { FormattedMessage } from 'react-intl';
 import { useRelayEnvironment } from 'react-relay';
 import { getIntermediatePlaces, otpToLocation } from '../../../shared/utils/otpStrings';
 import { SHARED_ITINERARY_PATH } from '../../../shared/utils/path';
@@ -84,7 +84,6 @@ function getCreateErrorMessage(code) {
 export default function ShareItineraryButton({ itineraryRef, plan }) {
   const { match, router } = useRouter();
   const { timeZone } = useConfigContext();
-  const { locale } = useIntl();
   const relayEnvironment = useRelayEnvironment();
   const [result, setResult] = useState(null);
   const requestRef = useRef(null);
@@ -142,7 +141,6 @@ export default function ShareItineraryButton({ itineraryRef, plan }) {
           window.location.origin,
         );
         url.searchParams.set('journey', id);
-        url.searchParams.set('locale', locale);
         setResult({ status: 'ready', url: url.href, copied: false });
       }
     } catch (error) {

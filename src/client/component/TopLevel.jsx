@@ -45,7 +45,11 @@ export default function TopLevel({ children, header, map, content, title, meta, 
     const newLocation = match.location.pathname;
     if (oldLocation && newLocation && oldLocation !== newLocation) {
       handleUserAnalytics(config);
-      addAnalyticsEvent({ event: 'Pageview', url: newLocation });
+      addAnalyticsEvent({
+        event: 'Pageview',
+        // The browser path, language prefix included.
+        url: router.createHref({ pathname: newLocation }),
+      });
     }
 
     // send tracking calls when visiting a new stop or route

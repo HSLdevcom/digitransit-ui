@@ -223,13 +223,12 @@ $favourite-highlight-background-color: #f2f5f7;
     }
   }
 
-  .favourite-suggestion-item:hover {
-    background-color: $favourite-highlight-background-color;
-  }
-
   // Drawn inside the item, the list's overflow would clip an outer outline
+  .favourite-suggestion-item:hover,
   .favourite-suggestion-item:focus-visible {
-    outline: 2px solid var(--color-outline-default, #000);
-    outline-offset: -2px;
+    background-color: $favourite-highlight-background-color;
+    outline: 1px solid var(--accessible-primary-color, #000);
+    outline-offset: -1px;
+    border-radius: 4px;
   }
 }

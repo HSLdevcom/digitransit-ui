@@ -93,12 +93,15 @@ export function isClosedByServiceAlert(activeAlerts) {
  */
 const RED_LEVEL_STATUSES = [STOP_STATUS.OUT_OF_SERVICE, STOP_STATUS.ALERT];
 
+const NO_SERVICE_STATUSES = [STOP_STATUS.OUT_OF_SERVICE, STOP_STATUS.NO_SERVICE_TODAY];
+
 /**
  * Combines the statuses of the two stops that form a hybrid (double) stop into
  * the single status shown on the shared map icon.
  *
  * - When both stops share the same status, that status is used.
- * - When one stop has no status (`null`), the other stop's status is used directly.
+ * - When one stop has no status (`null`), the other stop's status is used, except that a
+ *   no-service status becomes INFO because the stop without a status still has service.
  * - When the statuses differ but both are red-level (out of service or alert),
  *   the ALERT status (red triangle) is used.
  * - When the statuses differ otherwise, the INFO status (gray info icon) is
@@ -112,11 +115,10 @@ export function combineStopStatuses(statusA, statusB) {
   if (statusA === statusB) {
     return statusA;
   }
-  if (statusA === null) {
-    return statusB;
-  }
-  if (statusB === null) {
-    return statusA;
+  if (statusA === null || statusB === null) {
+    const other = statusA === null ? statusB : statusA;
+    // The other stop still runs, so the shared icon must not claim no service.
+    return NO_SERVICE_STATUSES.includes(other) ? STOP_STATUS.INFO : other;
   }
   if (RED_LEVEL_STATUSES.includes(statusA) && RED_LEVEL_STATUSES.includes(statusB)) {
     return STOP_STATUS.ALERT;

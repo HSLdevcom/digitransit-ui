@@ -10,11 +10,11 @@ npm package families, managed as yarn workspaces via [lerna](https://lernajs.io/
 | `digitransit-store`     | `@digitransit-store/*`     | `packages/digitransit-store/*`        | `src/index.js`                                                | Rollup (no JSX)                              |
 | `digitransit-util`      | `@digitransit-util/*`      | `packages/digitransit-util/*`         | `index.js`                                                    | none                                          |
 
-The main app consumes `component`/`store` via their built Rollup output —
+The main app consumes `component`/`store` and `search-util/query-utils` via their built Rollup output —
 real ESM (`lib/index.js`, via each package's `"module"`/`exports` fields,
 preferred by webpack for `import`) with a UMD `lib/index.cjs` (`"main"`) as
-the `require`/Node fallback — and `search-util`/`util` via raw source, using
-webpack's native ESM support. Treat these packages like
+the `require`/Node fallback — and the other `search-util`/`util` packages via raw
+source, using webpack's native ESM support. Treat these packages like
 semi-external dependencies: changes need a changeset (see
 [Publishing](#publishing)) with the bump type a change to a real npm
 dependency would get.
@@ -56,9 +56,21 @@ At the repository root:
 $ yarn lint
 ```
 
-Runs `eslint`, `prettier` (for `.scss`), and `stylelint`. Follow the
-[Airbnb JavaScript style guide](https://github.com/airbnb/javascript), which
-the eslint config is based on.
+Runs ESLint, Prettier for styles and icons, Stylelint, and the package
+translation and dependency checks. Each stage is announced before it starts.
+ESLint excludes generated package `lib/` output, not package source.
+Follow the [Airbnb JavaScript style guide](https://github.com/airbnb/javascript),
+which the ESLint config is based on.
+
+To lint specific files or debug the ESLint stage:
+
+```sh
+yarn exec eslint <files>
+yarn exec eslint . --ext .js,.jsx,.cjs --debug
+```
+
+These commands run ESLint only, not the other `yarn lint` checks. Debug output
+can be verbose.
 
 ## Module Structure
 

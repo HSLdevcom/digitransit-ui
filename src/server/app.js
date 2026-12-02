@@ -1,7 +1,6 @@
 import path from 'path';
 import express from 'express';
 import expressStaticGzip from 'express-static-gzip';
-import cookieParser from 'cookie-parser';
 import logger from 'morgan';
 import helmet from 'helmet';
 import proxy from 'express-http-proxy';
@@ -10,11 +9,13 @@ import setUpOIDC from './passport-openid-connect/openidConnect.js';
 import createRedisClient from './services/redisClient.js';
 import createSharedItineraryStore from './itinerary-sharing/store.js';
 import createSharedItineraryRouter from './itinerary-sharing/router.js';
+import slashMiddleware from './middleware/slashMiddleware.js';
+import languageMiddleware from './middleware/languageMiddleware.js';
 import legacyUrlMiddleware from './middleware/legacyUrlMiddleware.js';
 import shell from './middleware/shell.js';
 import { SERVICE_WORKER_REMOVAL_SCRIPT } from './html/serviceWorkerRemoval.js';
-import { LEGACY_LOCALE_PATHS } from '../shared/utils/constants.js';
 import { isSharedItineraryPath } from '../shared/utils/path.js';
+import normalizePath from '../shared/utils/normalizePath.js';
 
 function setUpOpenId(app, redisClient) {
   const config = getConfiguration();
@@ -24,7 +25,7 @@ function setUpOpenId(app, redisClient) {
     app.use(
       logger('dev', {
         skip: req =>
-          isSharedItineraryPath(req.path, getConfiguration(req)) ||
+          isSharedItineraryPath(normalizePath(req.path), getConfiguration(req)) ||
           req.path.startsWith('/api/shared-itineraries'),
       }),
     );
@@ -105,7 +106,8 @@ function setUpMiddleware(app) {
 }
 
 function setUpRoutes(app) {
-  app.use(['/', ...LEGACY_LOCALE_PATHS], legacyUrlMiddleware);
+  app.use(languageMiddleware);
+  app.use(legacyUrlMiddleware);
   app.use(shell);
 
   // Make sure req has the correct hostname extracted from the proxy info
@@ -137,9 +139,15 @@ export function onError(err, req, res, next) {
 export default function createApp() {
   const app = express();
 
-  // Registered first: both the OIDC routes (/login, /logout) and the
-  // legacy-URL/shell middleware read req.cookies.
-  app.use(cookieParser());
+  app.use((req, res, next) => {
+    if (isSharedItineraryPath(normalizePath(req.path), getConfiguration(req))) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Referrer-Policy', 'no-referrer');
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
+    next();
+  });
+  app.use(slashMiddleware);
   let redisClient;
   let sharingRedisClient;
   const redisClients = [];

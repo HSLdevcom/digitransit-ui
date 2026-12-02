@@ -79,6 +79,27 @@ describe('<ItineraryDetails />', () => {
     );
   });
 
+  it('uses the active language for replacement bus notifications', () => {
+    const legs = itinerary.legs.map((leg, index) =>
+      index === 1 ? { ...leg, trip: { ...leg.trip, submode: [714] } } : leg,
+    );
+    const config = createTestConfig({
+      replacementBusNotification: {
+        content: { fi: ['Finnish notification'], en: ['English notification'] },
+      },
+    });
+    const { getByText, queryByText } = renderWithProviders(
+      <>
+        <h1>Itinerary</h1>
+        <h2>Journey details</h2>
+        <ItineraryDetails {...props} itinerary={{ ...itinerary, legs }} hideTitle />
+      </>,
+      { config, locale: 'en' },
+    );
+    expect(getByText('English notification')).not.toBeNull();
+    expect(queryByText('Finnish notification')).toBeNull();
+  });
+
   it('renders plain itinerary data without a Relay environment', () => {
     const snapshot = JSON.parse(JSON.stringify(createSnapshot()));
     const { container } = renderWithProviders(

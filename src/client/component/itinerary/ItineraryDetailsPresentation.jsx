@@ -91,8 +91,8 @@ export default function ItineraryDetailsPresentation({
   giveFeedback,
 }) {
   const config = useConfigContext();
-  const { language } = config;
   const intl = useIntl();
+  const { locale: language } = intl;
   const presentationItinerary = snapshot
     ? getSnapshotPresentationItinerary(itinerary, snapshotFrom, snapshotTo)
     : itinerary;

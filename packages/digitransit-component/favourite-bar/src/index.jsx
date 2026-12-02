@@ -295,7 +295,10 @@ export default function FavouriteBar({
           <ul
             className={styles['favourite-suggestion-list']}
             id="favourite-suggestion-list"
-            style={listMaxHeight ? { maxHeight: listMaxHeight } : undefined}
+            style={{
+              ...(listMaxHeight ? { maxHeight: listMaxHeight } : {}),
+              '--accessible-primary-color': colors.accessiblePrimary,
+            }}
             ref={suggestionListRef}
             aria-label={translate('favourites-list')}
           >

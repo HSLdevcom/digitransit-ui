@@ -2,7 +2,7 @@ import get from 'lodash/get.js';
 import trimEnd from 'lodash/trimEnd.js';
 import trimStart from 'lodash/trimStart.js';
 import toPairs from 'lodash/toPairs.js';
-import { LEGACY_LOCALES } from './constants.js';
+import { LEGACY_LANGUAGE_PATH_SEGMENTS } from './languageUtils.js';
 import { otpToLocation, locationToOTP, locationToUri } from './otpStrings.js';
 
 export const TAB_NEARBY = 'lahellasi';
@@ -25,7 +25,8 @@ export const TRAFFICNOW = 'liikenne';
 export const isSharedItineraryPath = (pathname, config) => {
   const [language] = pathname.slice(1).split('/');
   const path =
-    config?.availableLanguages?.includes(language) || LEGACY_LOCALES.includes(language)
+    config?.availableLanguages?.includes(language) ||
+    LEGACY_LANGUAGE_PATH_SEGMENTS.includes(language)
       ? pathname.slice(language.length + 1)
       : pathname;
   return path === SHARED_ITINERARY_PATH || path === `${SHARED_ITINERARY_PATH}/`;
@@ -60,6 +61,35 @@ export const buildQueryString = params => {
     .join('&');
 };
 
+/**
+ * Parses the query of a URL string, e.g. `req.originalUrl`. Unlike Express's
+ * `req.query`, repeated keys stay separate and values stay strings.
+ * @param {string} url
+ * @returns {URLSearchParams}
+ */
+export function getSearchParams(url) {
+  const queryStart = url.indexOf('?');
+  return new URLSearchParams(queryStart === -1 ? '' : url.slice(queryStart));
+}
+
+/**
+ * Appends encoded query params to a URL string, using `?` or `&` as needed.
+ * @param {string} url
+ * @param {URLSearchParams|Object.<string, *>} params null/undefined object values are skipped
+ * @returns {string}
+ */
+export function addQueryParams(url, params) {
+  const query = new URLSearchParams(
+    params instanceof URLSearchParams
+      ? params
+      : Object.entries(params).filter(([, value]) => value != null),
+  ).toString();
+  if (!query) {
+    return url;
+  }
+  return `${url}${url.includes('?') ? '&' : '?'}${query}`;
+}
+
 export const buildURL = (pathSegments = []) => {
   const urlOrigin = typeof window !== 'undefined' ? window.location.origin : 'url://builder/';
 
@@ -69,9 +99,23 @@ export const buildURL = (pathSegments = []) => {
   return url;
 };
 
-export function getLoginPath(location) {
-  const returnTo = `${location.pathname}${location.search || ''}`;
-  return `/login?returnTo=${encodeURIComponent(returnTo)}`;
+/**
+ * The login URL that returns to `returnTo` afterwards.
+ * @param {string} returnTo browser URL path, e.g. `router.createHref(match.location)`
+ * @returns {string}
+ */
+export function getLoginPath(returnTo) {
+  return addQueryParams('/login', { returnTo });
+}
+
+/**
+ * The logout URL. `returnTo` decides the language of the identity provider and
+ * of the front page shown afterwards.
+ * @param {string} returnTo browser URL path, e.g. `router.createHref(match.location)`
+ * @returns {string}
+ */
+export function getLogoutPath(returnTo) {
+  return addQueryParams('/logout', { returnTo });
 }
 
 export const createReturnPath = (
