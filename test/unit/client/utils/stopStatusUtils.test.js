@@ -117,11 +117,13 @@ describe('stopStatusUtils', () => {
       );
     });
 
-    it('returns the non-null status when only one stop has a status', () => {
-      expect(combineStopStatuses(STOP_STATUS.OUT_OF_SERVICE, null)).toBe(
-        STOP_STATUS.OUT_OF_SERVICE,
-      );
+    it('returns the non-null status when only one stop has an alert status', () => {
       expect(combineStopStatuses(null, STOP_STATUS.ALERT)).toBe(STOP_STATUS.ALERT);
+    });
+
+    it('returns INFO when the other stop has no service but this one runs', () => {
+      expect(combineStopStatuses(STOP_STATUS.OUT_OF_SERVICE, null)).toBe(STOP_STATUS.INFO);
+      expect(combineStopStatuses(null, STOP_STATUS.NO_SERVICE_TODAY)).toBe(STOP_STATUS.INFO);
     });
 
     it('returns null when both stops have no status', () => {
