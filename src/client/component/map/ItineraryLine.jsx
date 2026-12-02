@@ -123,9 +123,18 @@ function getLegCancelations(leg, geometry, canceledByLeg, patterns, intl, config
       added.add(i);
     }
   });
-  const segments = getDetourSegments(geometry, stops, canceled, added, pattern?.geometry, [
-    leading.length,
-    leading.length + callStops.length - 1,
+  // A lone canceled stop between served ones is shown by its icon only.
+  const firstCall = leading.length;
+  const lastCall = leading.length + callStops.length - 1;
+  const isServed = i => !canceled.has(i) && !added.has(i);
+  const detourCanceled = new Set(
+    [...canceled].filter(
+      i => !(i > firstCall && i < lastCall && isServed(i - 1) && isServed(i + 1)),
+    ),
+  );
+  const segments = getDetourSegments(geometry, stops, detourCanceled, added, pattern?.geometry, [
+    firstCall,
+    lastCall,
   ]);
   const served = stops.filter((_, i) => !canceled.has(i));
   const labels = [];

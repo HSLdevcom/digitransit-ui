@@ -104,8 +104,10 @@ export default function TripStopListContainer({
               nextCanceled={
                 !!rows[rowIndex + 1] &&
                 !rows[rowIndex + 1].skipped &&
+                !rows[rowIndex + 1].lone &&
                 rows[rowIndex + 1].stoptime.realtimeState === 'CANCELED'
               }
+              lone={!!item.lone}
               prevStop={prevStop || null}
               mode={mode}
               color={routeColor}

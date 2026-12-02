@@ -50,16 +50,20 @@ const EMPTY_STOPTIMES = [];
  */
 function getCanceledStopIndices(stops, stoptimes) {
   const indices = new Set();
+  const lone = new Set();
   if (stoptimes.length) {
     groupSkippedStops(stoptimes, stops).forEach(item => {
       if (item.skipped) {
         item.skippedIndices.forEach(i => indices.add(i));
       } else if (item.stoptime?.realtimeState === 'CANCELED' && item.scheduledIndex >= 0) {
         indices.add(item.scheduledIndex);
+        if (item.lone) {
+          lone.add(item.scheduledIndex);
+        }
       }
     });
   }
-  return indices;
+  return { indices, lone };
 }
 
 const RouteLineFragment = graphql`
@@ -111,11 +115,13 @@ export default function RouteLine({
       return { allPoints: [], canceledStops: new Set(), skippedRanges: [] };
     }
     const points = patternPoints.filter(point => point.lat !== null && point.lon !== null);
-    const ids = getCanceledStopIndices(patternStops, stoptimes);
+    const { indices: ids, lone } = getCanceledStopIndices(patternStops, stoptimes);
+    // A lone canceled stop between served ones is shown by its icon only
+    const dashedIds = new Set([...ids].filter(i => !lone.has(i)));
     return {
       allPoints: points,
       canceledStops: new Set(patternStops.filter((_, i) => ids.has(i))),
-      skippedRanges: getSkippedRanges(points, patternStops, ids),
+      skippedRanges: getSkippedRanges(points, patternStops, dashedIds),
     };
   }, [patternPoints, patternStops, stoptimes]);
 

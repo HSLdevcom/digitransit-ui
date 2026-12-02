@@ -734,6 +734,7 @@ export default {
     'stop-page.right-now.loaded': 'hållplats sidan laddad',
     'stop-page.title': 'Hållplats {name} - {code}',
     'stop-page.title-short': 'Hållplats',
+    'stop-skipped': 'Hållplatsen hoppas över',
     'stop-virtual-monitor': 'Stoppdisplay',
     stops: 'Hållplatser',
     'stops-near-you.description': 'Tidtabeller för hållplatser och fordon nära dig',

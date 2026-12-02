@@ -7,8 +7,9 @@
  * with no added stops after them, are not grouped:
  * - { skipped: [stops], skippedIndices, stoptime, index } - the skipped stops of a detour and
  *   their indices in scheduledStops; stoptime and index belong to the first stoptime of the detour
- * - { stoptime, index, scheduledIndex } - a stop of the trip; scheduledIndex is
- *   undefined for stops added by a realtime update
+ * - { stoptime, index, scheduledIndex, lone? } - a stop of the trip; scheduledIndex is
+ *   undefined for stops added by a realtime update; lone marks a single canceled stop
+ *   between served ones, with nothing replacing it
  * - { scheduledIndex } - a scheduled stop that is not part of the trip but is
  *   not inside a detour either, so it can not be shown as skipped
  */
@@ -25,6 +26,13 @@ export default function groupSkippedStops(stoptimes, scheduledStops) {
   const anyServed = stoptimes.some(st => st.realtimeState !== 'CANCELED');
 
   const flush = (next, nextIndex) => {
+    // a lone canceled stop that nothing replaces is a plain row, marked as skipped
+    if (pending.length === 1 && pending[0].stop && pending[0].stoptime) {
+      const { stoptime, index, scheduledIndex } = pending[0];
+      items.push({ stoptime, index, scheduledIndex, lone: true });
+      pending = [];
+      return;
+    }
     if (pending.some(p => p.stop)) {
       // a group without a canceled stoptime borrows the next stoptime; the trailing flush has
       // no next one but always has an added stoptime

@@ -161,4 +161,58 @@ describe('groupSkippedStops', () => {
       'c',
     ]);
   });
+
+  it('marks a single canceled stop between served stops as lone', () => {
+    const items = groupSkippedStops(
+      [st('a', 'UPDATED'), st('b', 'CANCELED'), st('c', 'UPDATED')],
+      scheduled.slice(0, 3),
+    );
+    expect(items.some(item => item.skipped)).toBe(false);
+    expect(items).toHaveLength(3);
+    expect(items[1]).toMatchObject({ index: 1, scheduledIndex: 1, lone: true });
+    expect(items[1].stoptime.stop.gtfsId).toBe('b');
+    expect(items[0].lone).toBeUndefined();
+    expect(items[2].lone).toBeUndefined();
+  });
+
+  it('keeps a lone stop lone when a detour or added stop is elsewhere on the trip', () => {
+    const items = groupSkippedStops(
+      [
+        st('a', 'UPDATED'),
+        st('b', 'CANCELED'),
+        st('c', 'UPDATED'),
+        st('d', 'CANCELED'),
+        st('x', 'ADDED'),
+        st('e', 'UPDATED'),
+      ],
+      scheduled,
+    );
+    const lone = items.filter(item => item.lone);
+    expect(lone).toHaveLength(1);
+    expect(lone[0]).toMatchObject({ index: 1, scheduledIndex: 1 });
+    const skipped = items.filter(item => item.skipped);
+    expect(skipped).toHaveLength(1);
+    expect(skipped[0].skippedIndices).toEqual([3]);
+  });
+
+  it('does not mark a canceled stop replaced by an added stop as lone', () => {
+    const items = groupSkippedStops(
+      [st('a', 'UPDATED'), st('b', 'CANCELED'), st('x', 'ADDED'), st('c', 'UPDATED')],
+      scheduled.slice(0, 3),
+    );
+    expect(items.some(item => item.lone)).toBe(false);
+    expect(items.filter(item => item.skipped)).toHaveLength(1);
+  });
+
+  it('does not mark canceled stops at the start or end of the trip as lone', () => {
+    const start = groupSkippedStops(
+      [st('a', 'CANCELED'), st('b', 'UPDATED'), st('c', 'UPDATED')],
+      scheduled.slice(0, 3),
+    );
+    const end = groupSkippedStops(
+      [st('a', 'UPDATED'), st('b', 'UPDATED'), st('c', 'CANCELED')],
+      scheduled.slice(0, 3),
+    );
+    expect([...start, ...end].some(item => item.lone)).toBe(false);
+  });
 });

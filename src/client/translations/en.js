@@ -737,6 +737,7 @@ export default {
     'stop-page.right-now.loaded': 'stop page loaded',
     'stop-page.title': 'Stop {name} - {code}',
     'stop-page.title-short': 'Stop',
+    'stop-skipped': 'Stop is skipped',
     'stop-virtual-monitor': 'Stop display',
     stops: 'Stops',
     'stops-near-you.description': 'Stop timetables and vehicles near you',

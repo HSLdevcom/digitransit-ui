@@ -722,6 +722,7 @@ export default {
     'stop-page.right-now.loaded': 'pysäkkisivu ladattu',
     'stop-page.title': 'Pysäkki - {name} {code}',
     'stop-page.title-short': 'Pysäkki',
+    'stop-skipped': 'Pysäkki ohitetaan',
     'stop-virtual-monitor': 'Pysäkkinäyttö',
     stops: 'Pysäkit',
     'stops-near-you.description': 'Lähialueesi pysäkkiaikataulut ja ajoneuvot kartalla.',

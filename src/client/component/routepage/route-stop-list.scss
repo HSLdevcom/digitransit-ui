@@ -245,6 +245,18 @@
         height: auto;
         justify-content: space-between;
 
+        .route-stop-skipped-label {
+          flex-shrink: 0;
+          margin-left: 8px;
+          padding: 2px 8px;
+          border-radius: 4px;
+          background: rgba($cancelation-red, 0.08);
+          color: $cancelation-red;
+          font-size: $font-size-xxsmall;
+          font-weight: $font-weight-medium;
+          white-space: nowrap;
+        }
+
         .itinerary-stop-code {
           display: flex;
           align-items: center;

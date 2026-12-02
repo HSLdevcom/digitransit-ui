@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types';
+import { FormattedMessage } from 'react-intl';
 import Link from 'found/Link';
 import cx from 'classnames';
 import isEmpty from 'lodash/isEmpty';
@@ -34,6 +35,7 @@ export default function TripRouteStop({
   stop,
   nextStop,
   nextCanceled = false,
+  lone = false,
   stopPassed,
   stoptime,
   shortName,
@@ -109,7 +111,7 @@ export default function TripRouteStop({
   const badgeImg = stopStatus && STOP_STATUS_BADGE_IMGS[stopStatus];
   const canceled = stoptime.realtimeState === 'CANCELED';
   // the line is dotted on either side of a canceled stop
-  const dottedLine = canceled || nextCanceled;
+  const dottedLine = (canceled && !lone) || nextCanceled;
 
   const vehicleLinks = vehicles.map(
     vehicle => vehicle.route === route && getVehiclePatternLink(vehicle),
@@ -196,6 +198,11 @@ export default function TripRouteStop({
               ) : (
                 <div className="itinerary-zone-icon" />
               )}
+              {lone && (
+                <span className="route-stop-skipped-label">
+                  <FormattedMessage id="stop-skipped" />
+                </span>
+              )}
             </div>
           </div>
         </Link>
@@ -222,6 +229,7 @@ TripRouteStop.propTypes = {
   }).isRequired,
   nextStop: PropTypes.shape({ name: PropTypes.string }),
   nextCanceled: PropTypes.bool,
+  lone: PropTypes.bool,
   prevStop: PropTypes.shape({ name: PropTypes.string }),
   stoptime: PropTypes.shape({
     realtimeDeparture: PropTypes.number,
