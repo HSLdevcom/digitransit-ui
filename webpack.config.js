@@ -324,12 +324,15 @@ export default {
     // `CONFIG` decides which theme entries and favicons get built.
     version: process.env.CONFIG || 'all',
     // Invalidate the cache when the build config itself changes, including
-    // package.json's `browserslist` (Babel and Lightning CSS targets).
+    // package.json's `browserslist` (Babel and Lightning CSS targets) and the
+    // region configs, whose colors themes read with `config()` (see
+    // scripts/build/sassConfigFunctions.js). A trailing `/` makes it a directory.
     buildDependencies: {
       config: [
         import.meta.filename,
         path.join(rootDir, 'scripts/build/contextHelper.js'),
         path.join(rootDir, 'package.json'),
+        `${path.join(rootDir, 'src/server/configs')}/`,
       ],
     },
   },

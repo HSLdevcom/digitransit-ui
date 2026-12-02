@@ -13,26 +13,6 @@ You also need a C compiler:
 - Linux: GCC 4.6 or later
 - OS X: Xcode 5.0 or later
 
-### WSL
-
-Add the following to your `/etc/wsl.conf` if not yet present. This prevents WSL from regenerating the `/etc/hosts` as well as the `/etc/resolv.conf`:
-```
-[network]
-generateResolvConf=false
-generateHosts = false
-```
-
-#### Fixed issues
-
-Previously, using Windows Subsystem for Linux required remapping `localhost` to the IPv6
-loopback address in `/etc/hosts`, because the Express server proxied asset requests to a
-separate, IPv6-only webpack-dev-server. The Express server now compiles and serves the client
-bundle itself, so this is no longer required for `yarn run dev` to work. If you still hit other WSL networking issues, you may
-need to add the following to your `/etc/hosts`:
-```
-::1     ip6-localhost ip6-loopback localhost
-```
-
 ## Install watchman
 
 ### Version

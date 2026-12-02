@@ -67,7 +67,9 @@ and output settings.
   `/assets/...` — fine when the HTML and static assets share an origin
   (true in dev), but broken wherever production serves bundled assets from
   a separate CDN host (`dev-cdn.digitransit.fi/...`) than the HTML shell
-  (`dev.reittiopas.fi`).
+  (`dev.reittiopas.fi`). To check this locally, build for production and start the server with
+  `ASSET_URL=http://127.0.0.1:8080`, then open `http://localhost:8080`: the assets then come from
+  another origin, as from a CDN.
 - `crossOriginLoading: 'anonymous'` — needed for real stack traces on
   cross-origin script chunks (used with source maps).
 - `clean` empties stale build output (old hashed chunks, favicon folders)
@@ -322,9 +324,10 @@ Both dev and prod also always get:
 
 - **`cache`** — webpack5's persistent `{ type: 'filesystem' }` build cache.
   `buildDependencies.config` lists `webpack.config.js`,
-  `scripts/build/contextHelper.js` and `package.json` (whose `browserslist`
-  drives the Babel and Lightning CSS targets), so editing any of them
-  invalidates the cache. `version` is keyed on `CONFIG`, since that decides
+  `scripts/build/contextHelper.js`, `package.json` (whose `browserslist`
+  drives the Babel and Lightning CSS targets) and `src/server/configs/` (whose
+  colors the themes read with `config()`), so editing any of them invalidates
+  the cache. `version` is keyed on `CONFIG`, since that decides
   which theme entries and favicons get built.
 - **`resolve.extensions`** adds `.mjs` ahead of the defaults so native-ESM
   entry points resolve.
