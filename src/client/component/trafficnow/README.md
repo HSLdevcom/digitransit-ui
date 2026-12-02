@@ -86,7 +86,7 @@ Rules:
 `filters/FiltersContext.js` default filters:
 - `now: Date.now()`
 - `noEffect: 'NO_EFFECT'`
-- `validityPeriod: 'ALL'`
+- `validityPeriod: 'VALID'`
 - `vehicleModes: []`
 
 ### Filter chain

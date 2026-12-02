@@ -1,3 +1,10 @@
+const SEVERITY_ORDER = ['SEVERE', 'WARNING', 'INFO'];
+
+const severityRank = ({ alertSeverityLevel }) => {
+  const rank = SEVERITY_ORDER.indexOf(alertSeverityLevel);
+  return rank === -1 ? SEVERITY_ORDER.length : rank;
+};
+
 const validityPeriodFilter = (alert, { validityPeriod }) => {
   const now = Date.now() * 0.001;
   switch (validityPeriod) {
@@ -5,7 +12,6 @@ const validityPeriodFilter = (alert, { validityPeriod }) => {
       return now >= alert.effectiveStartDate && now <= alert.effectiveEndDate;
     case 'UPCOMING':
       return alert.effectiveStartDate && now < alert.effectiveStartDate;
-    case 'ALL':
     default:
       return true;
   }
@@ -73,7 +79,16 @@ export function filterAndSortAlerts(alerts, selectedFilters) {
 
   return alerts
     .filter(alert => filterFns.every(fn => fn(alert, selectedFilters)))
-    .sort((a, b) => a.effectiveStartDate - b.effectiveStartDate);
+    .sort((a, b) => {
+      // Active: grouped by severity; Upcoming: newest first only
+      if (selectedFilters.validityPeriod === 'VALID') {
+        const diff = severityRank(a) - severityRank(b);
+        if (diff) {
+          return diff;
+        }
+      }
+      return b.effectiveStartDate - a.effectiveStartDate;
+    });
 }
 
 export function filterCanceledModes(canceledModes, selectedFilters) {
