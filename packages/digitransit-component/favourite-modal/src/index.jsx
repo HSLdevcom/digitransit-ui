@@ -4,7 +4,7 @@ import { Modal, ModalContent } from '@hsl-fi/dialog';
 import i18n from './helpers/i18n';
 import { hslfiLocales } from './helpers/translations';
 import FavouriteForm from './helpers/FavouriteForm';
-import styles from './helpers/styles.scss';
+import styles from './helpers/styles.module.scss';
 
 const noop = () => {};
 
