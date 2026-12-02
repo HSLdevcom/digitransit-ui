@@ -13,16 +13,14 @@ function getThemeCss(config, manifest) {
 }
 
 /**
- * Links to this page in every available language (`x-default` is the default
- * language) and to its own canonical URL, for search engines.
+ * Links to this page in every available language for search engines.
  */
 function buildLanguageLinks(config, req, language) {
   const segments = pathSegments(req.path);
   if (language !== config.defaultLanguage) {
     segments.shift(); // the `/{language}` prefix
   }
-  // No query: our parameters only vary the moment, view or tracking of a
-  // page (time, arriveBy, date, utm_*, homescreen, ...), not which page it is.
+  // The query is left out because its parameters (time, arriveBy, utm_*, ...) don't change which page it is.
   const location = { pathname: segments.join('/'), search: '' };
 
   const url = lang =>
