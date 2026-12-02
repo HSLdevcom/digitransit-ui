@@ -189,27 +189,6 @@ export default {
           svgr({ include: '**/*.svg', svgrOptions: { svgo: false, ref: false, titleProp: false } }),
           react(),
           hslFiCjsInteropPlugin(),
-          // rollup.config.js's postcss plugin treats every .scss import as
-          // a CSS module. Vitest's built-in CSS handling (`css: false`
-          // below) only does that for `.module.<ext>` files, otherwise
-          // stubbing to a plain string - stub every .scss import as an
-          // object here instead (`order: 'post'` wins over Vitest's own
-          // post-transform).
-          {
-            name: 'digitransit-component:css-module-stub',
-            enforce: 'post',
-            transform: {
-              order: 'post',
-              handler(_code, id) {
-                if (!/\.s?css$/.test(id)) {
-                  return undefined;
-                }
-                return {
-                  code: 'export default new Proxy(Object.create(null), { get: (_, prop) => prop });',
-                };
-              },
-            },
-          },
         ],
         test: {
           name: 'digitransit-component',
