@@ -80,14 +80,13 @@ export function filterAndSortAlerts(alerts, selectedFilters) {
   return alerts
     .filter(alert => filterFns.every(fn => fn(alert, selectedFilters)))
     .sort((a, b) => {
-      // Active: grouped by severity; Upcoming: newest first only
-      if (selectedFilters.validityPeriod === 'VALID') {
-        const diff = severityRank(a) - severityRank(b);
-        if (diff) {
-          return diff;
-        }
+      // Upcoming: soonest start first, no severity grouping
+      if (selectedFilters.validityPeriod === 'UPCOMING') {
+        return a.effectiveStartDate - b.effectiveStartDate;
       }
-      return b.effectiveStartDate - a.effectiveStartDate;
+      // Otherwise grouped by severity, newest first within a group
+      const diff = severityRank(a) - severityRank(b);
+      return diff || b.effectiveStartDate - a.effectiveStartDate;
     });
 }
 

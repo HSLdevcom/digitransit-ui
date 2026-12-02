@@ -244,7 +244,7 @@ describe('filterAndSortAlerts', () => {
       expect(result.map(a => a.effectiveStartDate)).toEqual([200, 50, 300, 400, 100]);
     });
 
-    it('sorts Upcoming newest first ignoring severity', () => {
+    it('sorts Upcoming by soonest start first ignoring severity', () => {
       const alerts = [
         makeAlert({ effectiveStartDate: 1100, effectiveEndDate: 3000, alertSeverityLevel: 'INFO' }),
         makeAlert({
@@ -259,7 +259,7 @@ describe('filterAndSortAlerts', () => {
         }),
       ];
       const result = filterAndSortAlerts(alerts, { ...defaultFilters, validityPeriod: 'UPCOMING' });
-      expect(result.map(a => a.effectiveStartDate)).toEqual([1500, 1300, 1100]);
+      expect(result.map(a => a.effectiveStartDate)).toEqual([1100, 1300, 1500]);
     });
   });
 });
