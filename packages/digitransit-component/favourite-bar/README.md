@@ -49,10 +49,6 @@ Required. Function for "Add home" button.
 
 Required. Function for "Add work" button.
 
-## lang
-
-Optional. Language, fi, en or sv.
-
 ## isLoading
 
 Optional. Whether to show loading animation, true or false.
@@ -60,6 +56,10 @@ Optional. Whether to show loading animation, true or false.
 ## colors
 
 Optional color palette
+
+## lang
+
+Optional. Language, fi, en or sv.
 
 ## FavouriteBar
 
