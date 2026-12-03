@@ -10,7 +10,7 @@ const arrayBuffer = decode(
 
 describe('gtfsRtParser', () => {
   describe('parseFeedMQTT', () => {
-    it('keeps slash-separated vehicle IDs distinct and preserves the topic suffix', () => {
+    it('decodes escaped slashes in IDs and preserves the topic suffix', () => {
       const messages = ['50/325', '50/323'].flatMap(vehicleId => {
         const writer = new Pbf();
         bindings.FeedMessage.write(
@@ -32,7 +32,7 @@ describe('gtfsRtParser', () => {
         return parseFeedMQTT(
           bindings.FeedMessage.read,
           writer.finish(),
-          `/gtfsrt/vp/MATKA///SUBWAY/20256/0///FSR:Quay:10537/11:45/${vehicleId}/60;24/18/72/48/M2//`,
+          `/gtfsrt/vp/MATKA///SUBWAY/20256/0///FSR:Quay:10537/11:45/${vehicleId.replace('/', '%2F')}/60;24/18/72/48/M2//`,
         );
       });
 
