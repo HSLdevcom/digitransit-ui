@@ -3,9 +3,9 @@ const translations = {
   de: {
     translation: {
       'add-via-button-label': 'Füge Zwischenziel hinzu',
-      'add-via-duration-button-label': 'Set stop duration at via point {{index}}',
-      'add-via-duration-button-label-close': 'Close stop duration selector at via point {{index}}',
-      'add-via-duration-button-label-open': 'Open stop duration selector at via point {{index}}',
+      'add-via-duration-button-label': 'Set stop duration at via point {index}',
+      'add-via-duration-button-label-close': 'Close stop duration selector at via point {index}',
+      'add-via-duration-button-label-open': 'Open stop duration selector at via point {index}',
       address: 'Adresse',
       'address-place-or-business': 'Adress, Ort or Geschäft',
       airplane: 'Flug',
@@ -42,10 +42,10 @@ const translations = {
         'Enter the location and navigate in the list by swiping.',
       'search-autosuggest-label-move-to-destination':
         'After selecting the starting location you are automatically moved to the destination field.',
-      'search-autosuggest-len': 'There is {{count}} suggestion available',
-      'search-autosuggest-len_plural': 'There are {{count}} suggestions available',
+      'search-autosuggest-len':
+        '{count, plural, one {There is # suggestion available} other {There are # suggestions available}}',
       'search-button-label': 'Suche',
-      'search-current-suggestion': 'Aktuelle Auswahl: {{selection}}',
+      'search-current-suggestion': 'Aktuelle Auswahl: {selection}',
       'search-destination': 'Suche Zielort, Linie or Haltestelle',
       'search-destination-index': 'Zielort eingeben',
       'search-destination-results-but-no-search': 'Ergebnisse in “Zielort”-Reiter anzeigen',
@@ -77,9 +77,9 @@ const translations = {
   en: {
     translation: {
       'add-via-button-label': 'Add via point',
-      'add-via-duration-button-label': 'Set stop duration at via point {{index}}',
-      'add-via-duration-button-label-close': 'Close stop duration selector at via point {{index}}',
-      'add-via-duration-button-label-open': 'Open stop duration selector at via point {{index}}',
+      'add-via-duration-button-label': 'Set stop duration at via point {index}',
+      'add-via-duration-button-label-close': 'Close stop duration selector at via point {index}',
+      'add-via-duration-button-label-open': 'Open stop duration selector at via point {index}',
       address: 'Address',
       'address-place-or-business': 'Address, place or business',
       airplane: 'Flight',
@@ -120,10 +120,10 @@ const translations = {
         'Enter the location and navigate in the list by swiping.',
       'search-autosuggest-label-move-to-destination':
         'After selecting the starting location you are automatically moved to the destination field.',
-      'search-autosuggest-len': 'There is {{count}} suggestion available',
-      'search-autosuggest-len_plural': 'There are {{count}} suggestions available',
+      'search-autosuggest-len':
+        '{count, plural, one {There is # suggestion available} other {There are # suggestions available}}',
       'search-button-label': 'Search',
-      'search-current-suggestion': 'Current selection: {{selection}}',
+      'search-current-suggestion': 'Current selection: {selection}',
       'search-destination': 'Search destination, route or stop',
       'search-destination-index': 'Enter destination',
       'search-destination-results-but-no-search': 'View results in the adjacent “Destination” tab',
@@ -164,11 +164,9 @@ const translations = {
   fi: {
     translation: {
       'add-via-button-label': 'Lisää välipiste',
-      'add-via-duration-button-label': 'Aseta välipisteelle {{index}} pysähdyksen kesto',
-      'add-via-duration-button-label-close':
-        'Avaa välipisteen {{index}} pysähdyksen kesto valitsin',
-      'add-via-duration-button-label-open':
-        'Sulje välipisteen {{index}} pysähdyksen kesto valitsin',
+      'add-via-duration-button-label': 'Aseta välipisteelle {index} pysähdyksen kesto',
+      'add-via-duration-button-label-close': 'Avaa välipisteen {index} pysähdyksen kesto valitsin',
+      'add-via-duration-button-label-open': 'Sulje välipisteen {index} pysähdyksen kesto valitsin',
       address: 'Osoite',
       'address-place-or-business': 'Osoite, paikka tai yritys',
       airplane: 'Lentokone',
@@ -209,10 +207,10 @@ const translations = {
         'Syötä sijainti ja navigoi listassa pyyhkäisemällä.',
       'search-autosuggest-label-move-to-destination':
         'Valittuasi lähtöpaikan siirrytään suoraan määränpää-kenttään.',
-      'search-autosuggest-len': ' Löydettiin {{count}} ehdotus',
-      'search-autosuggest-len_plural': ' Löydettiin {{count}} ehdotusta',
+      'search-autosuggest-len':
+        '{count, plural, one {Löydettiin # ehdotus} other {Löydettiin # ehdotusta}}',
       'search-button-label': 'Hae',
-      'search-current-suggestion': 'Tämänhetkinen valinta: {{selection}}',
+      'search-current-suggestion': 'Tämänhetkinen valinta: {selection}',
       'search-destination': 'Hae määränpäätä, linjaa tai pysäkkiä',
       'search-destination-index': 'Syötä määränpää',
       'search-destination-results-but-no-search':
@@ -254,9 +252,9 @@ const translations = {
   pl: {
     translation: {
       'add-via-button-label': 'Dodaj punkt pośredni',
-      'add-via-duration-button-label': 'Wybierz czas postoju dla punktu {{index}}',
-      'add-via-duration-button-label-close': 'Zamknij wybornik czasu postoju w punkcie {{index}}',
-      'add-via-duration-button-label-open': 'Otwórz wybornik czasu postoju w punkcie {{index}}',
+      'add-via-duration-button-label': 'Wybierz czas postoju dla punktu {index}',
+      'add-via-duration-button-label-close': 'Zamknij wybornik czasu postoju w punkcie {index}',
+      'add-via-duration-button-label-open': 'Otwórz wybornik czasu postoju w punkcie {index}',
       address: 'Adres',
       'address-place-or-business': 'Adres, miejsce lub firma',
       airplane: 'Lot',
@@ -297,11 +295,10 @@ const translations = {
         'Wprowadź lokalizację i nawiguj po liście gestami przesuwania.',
       'search-autosuggest-label-move-to-destination':
         'Po wybraniu lokalizacji początkowej, automatycznie przejdziesz do pola miejsca docelowego.',
-      'search-autosuggest-len': 'Dostępna jest {{count}} propozycja',
-      'search-autosuggest-len_few': 'Dostępne są {{count}} propozycje',
-      'search-autosuggest-len_other': 'Dostępne jest {{count}} propozycji',
+      'search-autosuggest-len':
+        '{count, plural, one {Dostępna jest # propozycja} few {Dostępne są # propozycje} many {Dostępne jest # propozycji} other {Dostępne jest # propozycji}}',
       'search-button-label': 'Szukaj',
-      'search-current-suggestion': 'Obecny wybór: {{selection}}',
+      'search-current-suggestion': 'Obecny wybór: {selection}',
       'search-destination': 'Szukaj celu, trasy lub przystanku',
       'search-destination-index': 'Wprowadź punkt docelowy',
       'search-destination-results-but-no-search': 'Wyświetl wyniki w sąsiedniej karcie „Cel”',
@@ -340,11 +337,11 @@ const translations = {
   sv: {
     translation: {
       'add-via-button-label': 'Lägg till viapunkt',
-      'add-via-duration-button-label': 'Ställ in varaktighet för viapunkten {{index}}',
+      'add-via-duration-button-label': 'Ställ in varaktighet för viapunkten {index}',
       'add-via-duration-button-label-close':
-        'Stäng väljaren för varaktighet vid via-punkten {{index}}',
+        'Stäng väljaren för varaktighet vid via-punkten {index}',
       'add-via-duration-button-label-open':
-        'Öppna väljaren för varaktighet vid via-punkten {{index}}',
+        'Öppna väljaren för varaktighet vid via-punkten {index}',
       address: 'Adress',
       'address-place-or-business': 'Adress, plats eller företag',
       airplane: 'Flyg',
@@ -385,10 +382,10 @@ const translations = {
         'Ange platsen och navigera i listan genom att svepa.',
       'search-autosuggest-label-move-to-destination':
         'Efter att du valt avgångsplatsen tas du direkt till Destination-fältet.',
-      'search-autosuggest-len': 'Hittade {{count}} förslag',
-      'search-autosuggest-len_plural': 'Hittade {{count}} förslag',
+      'search-autosuggest-len':
+        '{count, plural, one {Hittade # förslag} other {Hittade # förslag}}',
       'search-button-label': 'Sök',
-      'search-current-suggestion': 'Nuvarande val: {{selection}}',
+      'search-current-suggestion': 'Nuvarande val: {selection}',
       'search-destination': 'Sök destination, linje eller hållplats',
       'search-destination-index': 'Skriv destination',
       'search-destination-results-but-no-search': 'Se resultaten under fliken Destination',
