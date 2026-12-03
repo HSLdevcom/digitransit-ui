@@ -13,4 +13,4 @@
 '@digitransit-store/digitransit-store-future-route': patch
 ---
 
-Replace i18next package peers with react-intl while preserving standalone localization and language fallbacks, and republish Rollup consumers with the updated externals mapping.
+Replace i18next package peers with react-intl. Each component package now provides its own `IntlProvider`, so it still works standalone and keeps its `lang` prop. Messages missing from the requested language are no longer replaced with Finnish. React Intl reports them and shows the message ID. Republish Rollup consumers with the updated externals mapping.
