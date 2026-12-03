@@ -49,6 +49,15 @@ describe('gtfsRtParser', () => {
       });
     });
 
+    it('does not decode the headsign level', () => {
+      const result = parseFeedMQTT(
+        bindings.FeedMessage.read,
+        arrayBuffer,
+        '/gtfsrt/vp/tampere///TRAM/8/1/Atala%2F1/5645934646/123456/14:35/130210/61;23/47/62/47/8/000000/',
+      );
+      expect(result[0].headsign).toBe('Atala%2F1');
+    });
+
     it('GTFS RT vehicle position data for a route with a topic full of data should be parsed correctly', () => {
       const result = parseFeedMQTT(
         bindings.FeedMessage.read,
