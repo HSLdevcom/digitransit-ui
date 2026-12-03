@@ -4,7 +4,6 @@ import { DateTime } from 'luxon';
 import { useTranslation } from 'react-i18next';
 import Icon from '@digitransit-component/digitransit-component-icon';
 import DesktopDatetimepicker from './DesktopDatetimepicker';
-import { isMobile } from './mobileDetection';
 import { getPickerChoices } from './utils';
 import styles from './styles.scss';
 
@@ -21,6 +20,7 @@ export default function DesktopPickerInputs({
   color,
   lang,
   isOpen,
+  stepMinutes,
 }) {
   const [t] = useTranslation(undefined, { lng: lang });
 
@@ -28,14 +28,8 @@ export default function DesktopPickerInputs({
   const today = DateTime.now().startOf('day').toMillis();
   // compute choices only when their inputs change instead of every render
   const [timeChoices, dateChoices] = useMemo(
-    () =>
-      getPickerChoices({
-        timestamp,
-        displayTimestamp,
-        serviceTimeRange,
-        stepMinutes: isMobile() ? 15 : 1,
-      }),
-    [timestamp, displayTimestamp, serviceTimeRange, today],
+    () => getPickerChoices({ timestamp, displayTimestamp, serviceTimeRange, stepMinutes }),
+    [timestamp, displayTimestamp, serviceTimeRange, today, stepMinutes],
   );
 
   return (
@@ -90,4 +84,5 @@ DesktopPickerInputs.propTypes = {
   color: PropTypes.string.isRequired,
   lang: PropTypes.string.isRequired,
   isOpen: PropTypes.bool.isRequired,
+  stepMinutes: PropTypes.number.isRequired,
 };

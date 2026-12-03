@@ -8,7 +8,7 @@ import i18n from './helpers/i18n';
 import useLuxonSettings from './helpers/useLuxonSettings';
 
 /**
- * This component renders an input to choose a date and time. Renders separate input fields for date and time selection. Values for timestamp and arriveBy correspond to Digitransit query params time and arriveBy. This component will display a native date input on mobile and a custom one for desktop. Mobile detection is done by parsing user agent.
+ * This component renders an input to choose a date and time. Renders separate input fields for date and time selection. Values for timestamp and arriveBy correspond to Digitransit query params time and arriveBy. Picker mode defaults to user-agent detection.
  *
  * @alias Datetimepicker
  *
@@ -30,6 +30,7 @@ import useLuxonSettings from './helpers/useLuxonSettings';
  * @param {function} props.onClose                  Determine what to do when timepicker is closed. Optional. no default implementation.
  * @param {function} props.openPicker               Determine if timepicker should be open in intial render. Optional. Default is undefined.
  * @param {boolean} props.showUpdateInstructions    Add a hidden instruction that changing the time triggers a new search. Use only where a time change really starts a search. Optional. Default is false.
+ * @param {boolean} props.mobilePicker              Select the mobile or desktop picker. When omitted, detect mobile from the user agent. Unsupported date/time inputs fall back to desktop, with 15-minute intervals for mobile mode and one-minute intervals for desktop mode.
  * @example
  * <Datetimepicker
  *   realtime={true}
@@ -64,6 +65,7 @@ export default function DatetimepickerStateContainer({
   onClose,
   openPicker,
   showUpdateInstructions = false,
+  mobilePicker,
 }) {
   useLuxonSettings(lang, timeZone);
   const initialNow = realtime ? null : DateTime.now().toMillis();
@@ -151,6 +153,7 @@ export default function DatetimepickerStateContainer({
         onClose={onClose}
         openPicker={openPicker}
         showUpdateInstructions={showUpdateInstructions}
+        mobilePicker={mobilePicker}
       />
     </I18nextProvider>
   );
@@ -175,4 +178,5 @@ DatetimepickerStateContainer.propTypes = {
   onClose: PropTypes.func,
   openPicker: PropTypes.bool,
   showUpdateInstructions: PropTypes.bool,
+  mobilePicker: PropTypes.bool,
 };

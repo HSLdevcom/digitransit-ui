@@ -65,6 +65,7 @@ export default function Datetimepicker({
   onClose,
   openPicker,
   showUpdateInstructions = false,
+  mobilePicker,
 }) {
   const [t] = useTranslation(undefined, { lng: lang });
   const [isOpen, changeOpen] = useState(openPicker || false);
@@ -75,7 +76,11 @@ export default function Datetimepicker({
   const [timerId, setTimer] = useState(null);
   // for input labels
   const [htmlId] = useState(uniqueId('datetimepicker-'));
-  const [useMobileInputs] = useState(isMobile() && dateTimeInputIsSupported());
+  const [inputsSupported] = useState(dateTimeInputIsSupported);
+  const requestedMobileLayout = mobilePicker ?? isMobile();
+  const [openMobileLayout, setOpenMobileLayout] = useState(requestedMobileLayout);
+  const mobileLayout = isOpen ? openMobileLayout : requestedMobileLayout;
+  const useMobileInputs = mobileLayout && inputsSupported;
   const openPickerRef = useRef();
   const closePickerRef = useRef();
   const alertRef = useRef();
@@ -244,6 +249,7 @@ export default function Datetimepicker({
             color={color}
             lang={lang}
             isOpen={isOpen}
+            stepMinutes={mobileLayout ? 15 : 1}
           />
         </div>
         <span className={isOpen ? '' : styles.hidden}>{embedWhenOpen}</span>
@@ -305,6 +311,7 @@ export default function Datetimepicker({
             aria-label={`${summaryText}. ${t('accessible-open')}`}
             onClick={() => {
               pendingFocusRef.current = 'close';
+              setOpenMobileLayout(requestedMobileLayout);
               changeOpen(true);
               showScreenreaderOpenAlert();
               if (onOpen) {
@@ -344,4 +351,5 @@ Datetimepicker.propTypes = {
   onClose: PropTypes.func,
   openPicker: PropTypes.bool,
   showUpdateInstructions: PropTypes.bool,
+  mobilePicker: PropTypes.bool,
 };

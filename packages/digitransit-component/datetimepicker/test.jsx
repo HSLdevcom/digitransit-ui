@@ -6,6 +6,7 @@ import { DateTime, Settings } from 'luxon';
 import Datetimepicker from './src/index';
 import DesktopDatetimepicker from './src/helpers/DesktopDatetimepicker';
 import MobileTimepicker from './src/helpers/MobileTimepicker';
+import * as dateTimeInputSupport from './src/helpers/dateTimeInputIsSupported';
 import i18n from './src/helpers/i18n';
 import {
   parseTypedTime,
@@ -650,6 +651,8 @@ describe('mobile picker modal', () => {
     'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
   const ANDROID =
     'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/118.0 Mobile Safari/537.36';
+  const DESKTOP =
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/118.0 Safari/537.36';
   // 2023-11-15 12:00 in Europe/Helsinki
   const NOW = Date.UTC(2023, 10, 15, 10, 0, 0);
 
@@ -741,12 +744,73 @@ describe('mobile picker modal', () => {
   });
 
   it('uses the desktop picker on a desktop browser', () => {
-    vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(
-      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/118.0 Safari/537.36',
-    );
+    vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(DESKTOP);
     const { openButton } = renderPicker();
     fireEvent.click(openButton());
     expect(modalIsOpen()).toBe(false);
+  });
+
+  it('uses the mobile picker when requested despite a desktop user agent', () => {
+    renderMobilePicker({ userAgent: DESKTOP, mobilePicker: true });
+    expect(modalIsOpen()).toBe(true);
+  });
+
+  it('uses the desktop picker when requested despite a mobile user agent', () => {
+    const { container } = renderMobilePicker({ mobilePicker: false });
+    expect(modalIsOpen()).toBe(false);
+    expect(screen.getByRole('button', { name: 'Close the picker' })).toBeTruthy();
+    const input = timeInputOf(container);
+    fireEvent.focus(input);
+    typeInto(input, '13:4');
+    expect(screen.getByRole('option', { name: '13:41' })).toBeTruthy();
+  });
+
+  it('falls back to the desktop picker when mobile inputs are unsupported', () => {
+    vi.spyOn(dateTimeInputSupport, 'default').mockReturnValue(false);
+    const { container } = renderMobilePicker({ userAgent: DESKTOP, mobilePicker: true });
+    expect(modalIsOpen()).toBe(false);
+    expect(screen.getByRole('button', { name: 'Close the picker' })).toBeTruthy();
+    const input = timeInputOf(container);
+    fireEvent.focus(input);
+    typeInto(input, '13:4');
+    expect(screen.getByRole('option', { name: '13:45' })).toBeTruthy();
+    expect(screen.queryByRole('option', { name: '13:41' })).toBeNull();
+  });
+
+  it('keeps mobile-user-agent intervals by default when mobile inputs are unsupported', () => {
+    vi.spyOn(dateTimeInputSupport, 'default').mockReturnValue(false);
+    const { container } = renderMobilePicker();
+    const input = timeInputOf(container);
+    fireEvent.focus(input);
+    typeInto(input, '13:4');
+    expect(screen.getByRole('option', { name: '13:45' })).toBeTruthy();
+    expect(screen.queryByRole('option', { name: '13:41' })).toBeNull();
+  });
+
+  it('applies changed desktop intervals after the picker is closed', () => {
+    vi.spyOn(dateTimeInputSupport, 'default').mockReturnValue(false);
+    const { container, rerenderWith, openButton } = renderMobilePicker({ mobilePicker: true });
+    const input = timeInputOf(container);
+    fireEvent.focus(input);
+    typeInto(input, '13:4');
+    rerenderWith({ mobilePicker: false });
+    expect(screen.queryByRole('option', { name: '13:41' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Close the picker' }));
+    fireEvent.click(openButton());
+    fireEvent.focus(input);
+    typeInto(input, '13:4');
+    expect(screen.getByRole('option', { name: '13:41' })).toBeTruthy();
+  });
+
+  it('applies a changed picker mode after the current picker is closed', () => {
+    const { rerenderWith, openButton } = renderMobilePicker({ mobilePicker: true });
+    fireEvent.change(screen.getByLabelText('Time'), { target: { value: '14:45' } });
+    rerenderWith({ mobilePicker: false });
+    expect(screen.getByLabelText('Time').value).toBe('14:45');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(openButton());
+    expect(modalIsOpen()).toBe(false);
+    expect(screen.getByRole('button', { name: 'Close the picker' })).toBeTruthy();
   });
 
   describe('on Android', () => {
