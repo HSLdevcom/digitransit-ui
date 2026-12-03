@@ -110,7 +110,7 @@ See `docs/Architecture.md` and `docs/Navigation.md`.
 - `src/client/translations/fi.js` is the source of truth.
   - Every key must also exist in `en.js` and `sv.js` (`test/unit/client/translations/translations.test.js`).
   - `yarn format` sorts the files.
-- Some `digitransit-component` packages ship their own i18next bundles, checked by
+- Some `digitransit-component` packages ship their own React Intl bundles, checked by
   `scripts/packages/sort-translations.js`.
 - Pass `lang` to `@hsl-fi/*` components:
   - in the app, from `hslfiLocale` in `src/client/utils/hslfiLocale.js`;

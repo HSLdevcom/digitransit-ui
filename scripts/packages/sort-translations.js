@@ -4,8 +4,8 @@
  * Sorts and checks digitransit-component packages' own translation bundles
  * (`src/{helpers,utils}/translations.js`) - a different shape from
  * `src/client/translations/*.js` (handled separately by ../sort-translations.js):
- * one file per package holding EVERY locale, each nested under an i18next
- * `translation` namespace, e.g.
+ * one file per package holding EVERY locale, each nested under a
+ * `translation` key containing React Intl messages, e.g.
  *
  *   const translations = {
  *     en: { translation: { cancel: 'Cancel', ... } },

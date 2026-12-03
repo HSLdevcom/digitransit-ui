@@ -40,8 +40,6 @@ const globals = {
   'prop-types': 'PropTypes',
   'react-is': 'react-is',
   'react-intl': 'ReactIntl',
-  i18next: 'i18next',
-  'react-i18next': 'reactI18next',
   '@dnd-kit/react': 'dndKitReact',
   '@dnd-kit/react/sortable': 'dndKitReactSortable',
   'react-modal': 'ReactModal',

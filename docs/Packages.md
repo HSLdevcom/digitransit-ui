@@ -167,12 +167,15 @@ $ yarn test
 
 ## Translations
 
-Some `digitransit-component` packages ship their own i18next translation
+Some `digitransit-component` packages ship their own React Intl message
 bundle (`src/helpers/translations.js` or `src/utils/translations.js`) — one
-file per package holding every locale, each nested under a `translation`
-namespace, consumed by a package-local `i18n.js` instance. This is a
-different shape from `src/client/translations/*.js` (one locale per file, no
-namespace), so it has its own tooling, separate from the root
+file per package holding every locale, each nested under a `translation` key
+and selected by the package's exported component before creating its local
+`IntlProvider`. Each package uses only the requested locale's messages;
+missing messages use React Intl's normal behavior: report the missing
+translation and render the message ID. This is a different shape from
+`src/client/translations/*.js` (one locale per file, no nested
+`translation` key), so it has its own tooling, separate from the root
 `sort-translations` script:
 
 ```sh
