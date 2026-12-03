@@ -6,7 +6,7 @@ import { useBreakpoint } from '../../hooks/BreakpointContext';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import SharedItineraryPresentation from './SharedItineraryPresentation';
 import { SharedItineraryProvider, useSharedItineraryState } from './SharedItineraryContext';
-import { getItineraryPagePath } from '../../../shared/utils/path';
+import { getItineraryPagePath, SHARED_ITINERARY_PATH } from '../../../shared/utils/path';
 import { locationToUri } from '../../../shared/utils/otpStrings';
 import useItineraryMapFocus from './useItineraryMapFocus';
 
@@ -78,9 +78,16 @@ function SharedItineraryContent() {
   }, [result, router]);
 
   if (result.status === 'ready') {
+    const shareUrl = new URL(
+      router.createHref({ pathname: SHARED_ITINERARY_PATH }),
+      window.location.origin,
+    );
+    shareUrl.searchParams.set('journey', result.id);
+
     return (
       <SharedItineraryPresentation
         snapshot={result.snapshot}
+        shareUrl={shareUrl.href}
         breakpoint={breakpoint}
         shouldShowDisclaimer={!!showDisclaimer}
         focusToPoint={focusToPoint}

@@ -5,19 +5,6 @@ import { itineraryShape } from '../../utils/shapes';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { displayDistance } from '../../../shared/utils/geo-utils';
 import { getTotalDistance } from '../../utils/legUtils';
-import { addAnalyticsEvent } from '../../../shared/utils/analyticsUtils';
-import SecondaryButton from '../SecondaryButton';
-
-const printItinerary = e => {
-  e.stopPropagation();
-  addAnalyticsEvent({
-    event: 'sendMatomoEvent',
-    category: 'Itinerary',
-    action: 'Print',
-    name: null,
-  });
-  window.print();
-};
 
 export default function Profile({ itinerary, small = false }) {
   const intl = useIntl();
@@ -32,15 +19,6 @@ export default function Profile({ itinerary, small = false }) {
           {displayDistance(getTotalDistance(itinerary), config, intl.formatNumber)}
         </div>
       </div>
-      {printItinerary && (
-        <SecondaryButton
-          ariaLabel="print"
-          buttonName="print"
-          buttonClickAction={printItinerary}
-          buttonIcon="icon_print"
-          smallSize
-        />
-      )}
     </div>
   );
 }

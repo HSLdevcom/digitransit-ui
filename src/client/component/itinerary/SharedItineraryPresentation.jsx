@@ -5,6 +5,7 @@ import ItineraryPageMap from '../map/ItineraryPageMap';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { useMapLayers } from '../../hooks/MapLayerContext';
 import ItineraryDetailsPresentation from './ItineraryDetailsPresentation';
+import ShareItineraryButton from './ShareItineraryButton';
 import ItineraryPageLayout from './ItineraryPageLayout';
 import { itineraryShape, locationShape } from '../../utils/shapes';
 import { getLegGeometryPoints } from '../../utils/itineraryGeometry';
@@ -21,6 +22,7 @@ const EMPTY_MAP_STATE = {};
  */
 export default function SharedItineraryPresentation({
   snapshot,
+  shareUrl,
   breakpoint,
   itineraryIndex = 1,
   shouldShowDisclaimer = true,
@@ -55,6 +57,11 @@ export default function SharedItineraryPresentation({
       <div className="itinerary-tab">
         <ItineraryDetailsPresentation
           itinerary={snapshot.itinerary}
+          shareAction={
+            config.itinerarySharingEnabled && shareUrl ? (
+              <ShareItineraryButton shareUrl={shareUrl} />
+            ) : null
+          }
           focusToPoint={focusToPoint}
           focusToLeg={focusToLeg}
           isMobile={breakpoint !== 'large'}
@@ -123,6 +130,7 @@ export default function SharedItineraryPresentation({
 }
 
 SharedItineraryPresentation.propTypes = {
+  shareUrl: PropTypes.string,
   snapshot: PropTypes.shape({
     from: locationShape.isRequired,
     to: locationShape.isRequired,

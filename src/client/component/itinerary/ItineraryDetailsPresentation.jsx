@@ -36,6 +36,7 @@ import FareDisclaimer from './FareDisclaimer';
 import Feedback from './Feedback';
 import RouteDisclaimer from './RouteDisclaimer';
 import ItinerarySummary from './ItinerarySummary';
+import ItineraryActions from './ItineraryActions';
 import Legs from './Legs';
 import MobileTicketPurchaseInformation from './MobileTicketPurchaseInformation';
 import StartNavi from './StartNavi';
@@ -69,6 +70,7 @@ function getExtraProps(itinerary, intl) {
 
 export default function ItineraryDetailsPresentation({
   itinerary,
+  shareAction,
   focusToPoint,
   focusToLeg,
   isMobile,
@@ -363,6 +365,7 @@ export default function ItineraryDetailsPresentation({
                 emissionsInfolink={config.URL.EMISSIONS_INFO?.[language]}
               />
             )}
+            <ItineraryActions shareAction={shareAction} />
             {shouldShowDisclaimer && (
               <div className="itinerary-disclaimer" key="disclaimer">
                 <FormattedMessage
@@ -392,6 +395,7 @@ export default function ItineraryDetailsPresentation({
 
 ItineraryDetailsPresentation.propTypes = {
   itinerary: itineraryShape.isRequired,
+  shareAction: PropTypes.node,
   focusToPoint: PropTypes.func.isRequired,
   focusToLeg: PropTypes.func.isRequired,
   isMobile: PropTypes.bool.isRequired,

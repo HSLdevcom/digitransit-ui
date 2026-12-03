@@ -59,7 +59,26 @@ describe('<ItineraryDetails />', () => {
       <ItineraryDetails {...props} isSelected={selected} />,
       { config },
     );
-    expect(queryByRole('button', { name: 'Create share link' }) !== null).toBe(visible);
+    expect(queryByRole('button', { name: 'Share journey' }) !== null).toBe(visible);
+  });
+
+  it('renders sharing and Print immediately below emissions, outside the legs', () => {
+    const config = createTestConfig({
+      itinerarySharingEnabled: true,
+      showCO2InItinerarySummary: true,
+    });
+    const { container, getByRole } = renderWithProviders(
+      <ItineraryDetails
+        {...props}
+        itinerary={{ ...itinerary, emissionsPerPerson: { co2: 100 } }}
+      />,
+      { config },
+    );
+    const actions = container.querySelector('.itinerary-co2-comparison').nextElementSibling;
+
+    expect(actions.contains(getByRole('button', { name: 'Share journey' }))).toBe(true);
+    expect(actions.contains(getByRole('button', { name: 'Print' }))).toBe(true);
+    expect(container.querySelector('.itinerary-list-container').contains(actions)).toBe(false);
   });
 
   it('keeps feedback and linked agency information in the ordinary planner', () => {
@@ -102,7 +121,7 @@ describe('<ItineraryDetails />', () => {
 
   it('renders plain itinerary data without a Relay environment', () => {
     const snapshot = JSON.parse(JSON.stringify(createSnapshot()));
-    const { container } = renderWithProviders(
+    const { container, getByRole, queryByRole } = renderWithProviders(
       <ReactRelayContext.Provider value={null}>
         <ItineraryDetailsPresentation
           itinerary={snapshot.itinerary}
@@ -124,6 +143,9 @@ describe('<ItineraryDetails />', () => {
     expect(container.textContent).toContain('Origin');
     expect(container.textContent).toContain('Destination');
     expect(container.querySelector('[role="status"]')).not.toBeNull();
+    expect(container.querySelector('.itinerary-profile-container button')).toBeNull();
+    expect(getByRole('button', { name: 'Print' })).not.toBeNull();
+    expect(queryByRole('button', { name: 'Share journey' })).toBeNull();
   });
 
   it('hides fare, feedback and agency link actions in a transit snapshot', () => {

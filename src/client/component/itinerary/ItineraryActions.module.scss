@@ -1,0 +1,26 @@
+@use '../../../styles/abstracts' as *;
+@use '@hsl-fi/sass/mixins/screen';
+
+.actions {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-fixed-s);
+  padding: var(--space-fixed-s) 0;
+
+  @media print {
+    display: none;
+  }
+}
+
+.action {
+  flex: 1;
+  min-width: 0;
+}
+
+.print-button {
+  display: none;
+
+  @include screen.min-width(tablet) {
+    display: flex;
+  }
+}

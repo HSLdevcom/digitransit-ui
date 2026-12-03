@@ -4,6 +4,7 @@ import * as MapModule from '../../../../../src/client/component/map/MapWithTrack
 import SharedItineraryPresentation from '../../../../../src/client/component/itinerary/SharedItineraryPresentation';
 import { ItineraryLocationProvider } from '../../../../../src/client/hooks/ItineraryLocationContext';
 import { renderWithProviders } from '../../../helpers/mock-providers';
+import { createTestConfig } from '../../../helpers/mock-context';
 import createSnapshot from '../../../helpers/sharedItineraryFixture';
 import { validateSharedItinerarySnapshot } from '../../../../../src/shared/utils/sharedItinerary';
 
@@ -30,11 +31,12 @@ describe('<SharedItineraryPresentation />', () => {
     'renders a JSON snapshot at the %s breakpoint without Relay',
     breakpoint => {
       const snapshot = JSON.parse(JSON.stringify(createSnapshot()));
-      const { container, getByTestId } = renderWithProviders(
+      const { container, getByTestId, getByRole } = renderWithProviders(
         <ItineraryLocationProvider>
           <ReactRelayContext.Provider value={null}>
             <SharedItineraryPresentation
               snapshot={snapshot}
+              shareUrl="https://example.com/en/share?journey=123e4567-e89b-42d3-a456-426614174000"
               breakpoint={breakpoint}
               itineraryIndex={3}
               focusToPoint={() => {}}
@@ -42,7 +44,7 @@ describe('<SharedItineraryPresentation />', () => {
             />
           </ReactRelayContext.Provider>
         </ItineraryLocationProvider>,
-        { breakpoint },
+        { breakpoint, config: createTestConfig({ itinerarySharingEnabled: true }) },
       );
 
       expect(
@@ -52,6 +54,7 @@ describe('<SharedItineraryPresentation />', () => {
       expect(container.querySelector('h2')?.textContent).toContain('3');
       expect(container.textContent).toContain('Origin');
       expect(container.textContent).toContain('Destination');
+      expect(getByRole('button', { name: 'Share journey' })).not.toBeNull();
       expect(getByTestId('map').getAttribute('data-vehicles')).toBe('false');
       expect(getByTestId('map').getAttribute('data-location-popup')).toBe('none');
     },

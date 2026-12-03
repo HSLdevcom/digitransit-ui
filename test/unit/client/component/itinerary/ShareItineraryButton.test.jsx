@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { ReactRelayContext } from 'react-relay';
 import ShareItineraryButton from '../../../../../src/client/component/itinerary/ShareItineraryButton';
 import * as sharedReader from '../../../../../src/client/component/itinerary/readSharedItinerary';
@@ -24,7 +24,7 @@ const match = {
   },
 };
 
-function renderButton(customMatch = match) {
+function renderButton(customMatch = match, breakpoint = 'large') {
   return renderWithProviders(
     <ReactRelayContext.Provider value={{ environment: relayEnvironment, variables: {} }}>
       <ShareItineraryButton
@@ -32,8 +32,24 @@ function renderButton(customMatch = match) {
         plan={{ searchDateTime: '2026-01-01T10:00:00+02:00' }}
       />
     </ReactRelayContext.Provider>,
-    { match: customMatch, router: { ...mockRouter, createHref: () => '/en/share' } },
+    { match: customMatch, router: { ...mockRouter, createHref: () => '/en/share' }, breakpoint },
   );
+}
+
+function stubClipboardWrite(write = vi.fn().mockResolvedValue()) {
+  class TestClipboardItem {
+    constructor(items) {
+      this.items = items;
+    }
+  }
+  vi.stubGlobal('ClipboardItem', TestClipboardItem);
+  vi.stubGlobal('navigator', { clipboard: { write } });
+  return write;
+}
+
+function stubMobileShare(share) {
+  vi.stubGlobal('navigator', { share, canShare: vi.fn().mockReturnValue(true) });
+  return share;
 }
 
 describe('itinerary sharing controls', () => {
@@ -50,74 +66,221 @@ describe('itinerary sharing controls', () => {
     vi.unstubAllGlobals();
   });
 
-  it('creates one share with the selected inputs and a localized URL', async () => {
-    const snapshot = createSnapshot();
-    reader.mockReturnValue({ ok: true, value: snapshot });
+  it('copies an existing shared URL without Relay or creating another record', async () => {
+    const shareUrl = new URL(`/en/share?journey=${id}`, window.location.origin).href;
+    const writeText = vi.fn().mockResolvedValue();
+    vi.stubGlobal('ClipboardItem', undefined);
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    renderWithProviders(
+      <ReactRelayContext.Provider value={null}>
+        <ShareItineraryButton shareUrl={shareUrl} />
+      </ReactRelayContext.Provider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Share journey' }));
+    await screen.findByRole('button', { name: 'Link copied' });
+
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(shareUrl);
+    expect(reader).not.toHaveBeenCalled();
+    expect(createShare).not.toHaveBeenCalled();
+  });
+
+  it('opens the mobile share sheet synchronously for an existing shared URL', async () => {
+    const shareUrl = new URL(`/en/share?journey=${id}`, window.location.origin).href;
+    const share = stubMobileShare(vi.fn().mockResolvedValue());
+    renderWithProviders(
+      <ReactRelayContext.Provider value={null}>
+        <ShareItineraryButton shareUrl={shareUrl} />
+      </ReactRelayContext.Provider>,
+      { breakpoint: 'small' },
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Share journey' }));
+    expect(share).toHaveBeenCalledExactlyOnceWith({ url: shareUrl });
+    await screen.findByRole('button', { name: 'Link copied' });
+
+    expect(reader).not.toHaveBeenCalled();
+    expect(createShare).not.toHaveBeenCalled();
+  });
+
+  it('creates once, starts clipboard delivery before creation resolves, and reuses the URL', async () => {
+    reader.mockReturnValue({ ok: true, value: createSnapshot() });
     let resolveShare;
     createShare.mockReturnValue(
       new Promise(resolve => {
         resolveShare = resolve;
       }),
     );
+    const write = stubClipboardWrite();
     renderButton();
+    const button = screen.getByRole('button', { name: 'Share journey' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Create share link' }));
-    expect(reader).toHaveBeenCalledWith(
-      relayEnvironment,
-      itineraryRef,
-      expect.objectContaining({
-        from: { lat: 60.17, lon: 24.94, name: 'Origin' },
-        to: { lat: 60.18, lon: 24.95, name: 'Destination' },
-        via: [{ lat: 60.175, lon: 24.945, name: 'Stop', gtfsId: 'HSL:1234' }],
-        arriveBy: true,
-        timeZone: 'Europe/Helsinki',
-        dateTime: '2026-01-01T10:00:00.000+02:00',
-      }),
-    );
+    fireEvent.click(button);
+    expect(write).toHaveBeenCalledOnce();
     expect(createShare).toHaveBeenCalledExactlyOnceWith(
-      snapshot,
+      expect.any(Object),
       expect.objectContaining({ timeZone: 'Europe/Helsinki', signal: expect.any(AbortSignal) }),
     );
-    expect(screen.queryByRole('button', { name: 'Create share link' })).toBeNull();
+    expect(button.disabled).toBe(true);
 
     await act(async () => resolveShare({ id }));
-    const url = new URL(screen.getByRole('textbox', { name: 'Shared itinerary link' }).value);
-    expect(url.pathname).toBe('/en/share');
-    expect(url.searchParams.get('journey')).toBe(id);
-    expect(url.searchParams.has('locale')).toBe(false);
+    const [clipboardItem] = write.mock.calls[0][0];
+    const clipboardBlob = await clipboardItem.items['text/plain'];
+    const clipboardText = await new Promise((resolve, reject) => {
+      const fileReader = new FileReader();
+      fileReader.onload = () => resolve(fileReader.result);
+      fileReader.onerror = () => reject(fileReader.error);
+      fileReader.readAsText(clipboardBlob);
+    });
+    expect(clipboardText).toBe(new URL(`/en/share?journey=${id}`, window.location.origin).href);
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Link copied'));
+    expect(screen.getByRole('button', { name: 'Link copied' })).toBe(button);
+
+    fireEvent.click(button);
+    await waitFor(() => expect(write).toHaveBeenCalledTimes(2));
+    expect(createShare).toHaveBeenCalledOnce();
   });
 
-  it('keeps the link selectable when copying fails', async () => {
+  it('falls back to writeText when ClipboardItem is unavailable', async () => {
     reader.mockReturnValue({ ok: true, value: createSnapshot() });
     createShare.mockResolvedValue({ id });
-    const writeText = vi.fn().mockRejectedValueOnce(new Error('permission denied'));
+    const writeText = vi.fn().mockResolvedValue();
+    vi.stubGlobal('ClipboardItem', undefined);
     vi.stubGlobal('navigator', { clipboard: { writeText } });
     renderButton();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Create share link' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share journey' }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledOnce());
+    expect(writeText.mock.calls[0][0]).toContain(id);
+    expect(screen.getByRole('status').textContent).toBe('Link copied');
+  });
+
+  it('shares on mobile and treats cancellation as idle', async () => {
+    reader.mockReturnValue({ ok: true, value: createSnapshot() });
+    createShare.mockResolvedValue({ id });
+    const abortError = new Error('share cancelled');
+    abortError.name = 'AbortError';
+    const share = stubMobileShare(vi.fn().mockRejectedValue(abortError));
+    renderButton(match, 'small');
+    const button = screen.getByRole('button', { name: 'Share journey' });
+
+    fireEvent.click(button);
+    await waitFor(() => expect(share).toHaveBeenCalledWith({ url: expect.stringContaining(id) }));
+    await waitFor(() => expect(button.disabled).toBe(false));
+    expect(screen.getByRole('status').textContent).toBe('');
+    expect(screen.queryByRole('button', { name: 'Link copied' })).toBeNull();
+  });
+
+  it('reuses the URL after activation expires and retries the share sheet on the next tap', async () => {
+    reader.mockReturnValue({ ok: true, value: createSnapshot() });
+    createShare.mockResolvedValue({ id });
+    const activationError = new Error('activation expired');
+    activationError.name = 'NotAllowedError';
+    const share = stubMobileShare(
+      vi.fn().mockRejectedValueOnce(activationError).mockResolvedValue(),
+    );
+    renderButton(match, 'medium');
+    const button = screen.getByRole('button', { name: 'Share journey' });
+
+    fireEvent.click(button);
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toBe(
+        'Link ready. Select Share journey again.',
+      ),
+    );
+    fireEvent.click(button);
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Link copied'));
+    expect(createShare).toHaveBeenCalledOnce();
+  });
+
+  it('ignores repeated clicks while creating', async () => {
+    reader.mockReturnValue({ ok: true, value: createSnapshot() });
+    let resolveShare;
+    createShare.mockReturnValue(
+      new Promise(resolve => {
+        resolveShare = resolve;
+      }),
+    );
+    stubClipboardWrite();
+    renderButton();
+    const button = screen.getByRole('button', { name: 'Share journey' });
+
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(createShare).toHaveBeenCalledOnce();
+    await act(async () => resolveShare({ id }));
+  });
+
+  it('keeps a manually selectable link and moves focus to it when delivery fails', async () => {
+    reader.mockReturnValue({ ok: true, value: createSnapshot() });
+    createShare.mockResolvedValue({ id });
+    stubClipboardWrite(vi.fn().mockRejectedValue(new Error('permission denied')));
+    renderButton();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Share journey' }));
     const input = await screen.findByRole('textbox', { name: 'Shared itinerary link' });
-    fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
-    expect((await screen.findByRole('alert')).textContent).toContain('Could not copy the link');
     expect(input.value).toContain(id);
-    writeText.mockResolvedValueOnce();
-    fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
-    expect((await screen.findByRole('status')).textContent).toContain('Link copied.');
+    expect(document.activeElement).toBe(input);
+    expect(screen.getByRole('status').textContent).toBe('Copy the link manually.');
+  });
+
+  it('handles clipboard rejection while creation is still pending', async () => {
+    reader.mockReturnValue({ ok: true, value: createSnapshot() });
+    let resolveShare;
+    createShare.mockReturnValue(
+      new Promise(resolve => {
+        resolveShare = resolve;
+      }),
+    );
+    stubClipboardWrite(vi.fn().mockRejectedValue(new Error('permission denied')));
+    renderButton();
+    const button = screen.getByRole('button', { name: 'Share journey' });
+
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    expect(button.disabled).toBe(true);
+
+    await act(async () => resolveShare({ id }));
+    expect(screen.getByRole('textbox', { name: 'Shared itinerary link' }).value).toContain(id);
+    expect(screen.getByRole('status').textContent).toBe('Copy the link manually.');
+  });
+
+  it('keeps the status region and button mounted as their state changes', async () => {
+    reader.mockReturnValue({ ok: true, value: createSnapshot() });
+    createShare.mockResolvedValue({ id });
+    stubClipboardWrite();
+    renderButton();
+    const status = screen.getByRole('status');
+    const button = screen.getByRole('button', { name: 'Share journey' });
+    expect(status.textContent).toBe('');
+
+    fireEvent.click(button);
+    expect(screen.getByRole('status')).toBe(status);
+    await waitFor(() => expect(status.textContent).toBe('Link copied'));
+    expect(screen.getByRole('button', { name: 'Link copied' })).toBe(button);
+    expect(status.className).toBe('sr-only');
   });
 
   it('aborts pending creation on unmount', () => {
     reader.mockReturnValue({ ok: true, value: createSnapshot() });
     createShare.mockReturnValue(new Promise(() => {}));
+    stubClipboardWrite();
     const { unmount } = renderButton();
-    fireEvent.click(screen.getByRole('button', { name: 'Create share link' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share journey' }));
     const { signal } = createShare.mock.calls[0][1];
     unmount();
     expect(signal.aborted).toBe(true);
   });
 
-  it('uses the plan time and reports invalid snapshots', () => {
+  it('uses the plan time and reports invalid snapshots', async () => {
     reader.mockReturnValue({ ok: false, error: 'invalid_snapshot' });
+    stubClipboardWrite();
     renderButton({ ...match, location: { ...match.location, query: {} } });
-    fireEvent.click(screen.getByRole('button', { name: 'Create share link' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Share journey' }));
+    });
     expect(reader).toHaveBeenCalledWith(
       relayEnvironment,
       itineraryRef,
@@ -127,18 +290,21 @@ describe('itinerary sharing controls', () => {
         via: [],
       }),
     );
-    expect(screen.getByRole('alert').textContent).toContain('This itinerary cannot be shared.');
+    expect(screen.getByRole('status').textContent).toBe('This itinerary cannot be shared.');
     expect(createShare).not.toHaveBeenCalled();
   });
 
   it('reports service failures without retrying automatically', async () => {
     reader.mockReturnValue({ ok: true, value: createSnapshot() });
     createShare.mockRejectedValue({ status: 503 });
+    stubClipboardWrite(vi.fn(items => items[0].items['text/plain'].then(() => {})));
     renderButton();
-    fireEvent.click(screen.getByRole('button', { name: 'Create share link' }));
-    expect((await screen.findByRole('alert')).textContent).toContain(
-      'The shared itinerary service is temporarily unavailable.',
+    fireEvent.click(screen.getByRole('button', { name: 'Share journey' }));
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toBe(
+        'The shared itinerary service is temporarily unavailable.',
+      ),
     );
-    expect(createShare).toHaveBeenCalledTimes(1);
+    expect(createShare).toHaveBeenCalledOnce();
   });
 });

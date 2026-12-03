@@ -35,13 +35,15 @@ export default function ItineraryDetails({
 
   return (
     <div className="itinerary-tab">
-      {config.itinerarySharingEnabled && isSelected && (
-        <ShareItineraryButton itineraryRef={itineraryRef} plan={plan} />
-      )}
       <ItineraryDetailsPresentation
         {...presentationProps}
         itinerary={itinerary}
         itineraryIndex={itineraryIndex}
+        shareAction={
+          config.itinerarySharingEnabled && isSelected ? (
+            <ShareItineraryButton itineraryRef={itineraryRef} plan={plan} />
+          ) : null
+        }
         shouldShowDisclaimer={
           !!config.showDisclaimer &&
           match.params.hash !== streetHash.walk &&

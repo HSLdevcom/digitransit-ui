@@ -1,9 +1,7 @@
 @use '../../../styles/abstracts' as *;
-@use '@hsl-fi/sass/mixins/screen';
 
 .itinerary-profile-container {
   display: flex;
-  align-items: center;
   justify-content: space-between;
   margin-left: 15px;
   font-size: 15px;
@@ -30,13 +28,5 @@
 
   @media print {
     margin-bottom: 16px;
-  }
-
-  button {
-    display: none;
-
-    @include screen.min-width(tablet) {
-      display: flex;
-    }
   }
 }
