@@ -76,23 +76,24 @@ export const getTs = (inputValue, currentTimestamp) => {
 /**
  * @param {number} date time in milliseconds since unix epoch
  * @param {function} t translation function, bound to the selected language
- * @returns {string} formatted date
+ * @returns {{display: string, isToday: boolean, isTomorrow: boolean}} Date label and relative day
  */
-export const getDateDisplay = (date, t) => {
+export const getDateInfo = (date, t) => {
   const time = DateTime.fromMillis(date);
   const now = DateTime.now();
-  let formatted;
-  if (time.hasSame(now, 'day')) {
-    formatted = t('today');
-    formatted = `${formatted.charAt(0).toUpperCase()}${formatted.slice(1)}`;
-  } else if (time.hasSame(now.plus({ days: 1 }), 'day')) {
-    formatted = t('tomorrow');
-    formatted = `${formatted.charAt(0).toUpperCase()}${formatted.slice(1)}`;
+  const isToday = time.hasSame(now, 'day');
+  const isTomorrow = !isToday && time.hasSame(now.plus({ days: 1 }), 'day');
+  let display;
+  if (isToday || isTomorrow) {
+    const translated = t(isToday ? 'today' : 'tomorrow');
+    display = `${translated.charAt(0).toUpperCase()}${translated.slice(1)}`;
   } else {
-    formatted = time.toFormat('ccc d.L.');
+    display = time.toFormat('ccc d.L.');
   }
-  return formatted;
+  return { display, isToday, isTomorrow };
 };
+
+export const getDateDisplay = (date, t) => getDateInfo(date, t).display;
 
 /**
  * @param {number} time timestamp in milliseconds
@@ -147,6 +148,7 @@ export default {
   parseTypedTime,
   validateInput,
   getTs,
+  getDateInfo,
   getDateDisplay,
   getTimeDisplay,
   getPickerChoices,

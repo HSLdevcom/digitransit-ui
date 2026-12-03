@@ -871,6 +871,15 @@ describe('Datetimepicker state', () => {
     });
 
     it.each([
+      [helsinki(11, 10, 23, 59).toSeconds(), 'Departure 23:59'],
+      [helsinki(11, 11, 0, 0).toSeconds(), 'Departure tomorrow 00:00'],
+      [helsinki(11, 12, 0, 0).toSeconds(), 'Departure Sun 12.11. 00:00'],
+    ])('shows the correct summary around day boundaries', (initialTimestamp, expected) => {
+      const { openButton } = renderPicker({ initialTimestamp });
+      expect(buttonText(openButton)).toBe(expected);
+    });
+
+    it.each([
       ['fi', 'Europe/Helsinki', 'Lähtöaika ke 15.11. 00:13'],
       ['sv', 'Europe/Helsinki', 'Avgångstid ons 15.11. 00:13'],
       ['en', 'UTC', 'Departure Tue 14.11. 22:13'],

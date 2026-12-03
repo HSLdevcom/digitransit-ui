@@ -9,7 +9,7 @@ import styles from './styles.scss';
 import { isMobile } from './mobileDetection';
 import dateTimeInputIsSupported from './dateTimeInputIsSupported';
 import MobilePickerModal from './MobilePickerModal';
-import { getDateDisplay, getTimeDisplay } from './utils';
+import { getDateInfo, getTimeDisplay } from './utils';
 import DepartureOrArrivalSelector from './DepartureOrArrivalSelector';
 import DepartureNowButton from './DepartureNowButton';
 
@@ -261,13 +261,9 @@ export default function Datetimepicker({
     if (nowSelected && !isArriveBy) {
       return t('departure-now');
     }
-    const dateDisplay = getDateDisplay(displayTimestamp, t);
+    const { display: dateDisplay, isToday, isTomorrow } = getDateInfo(displayTimestamp, t);
     const timeDisplay = getTimeDisplay(displayTimestamp);
     const summary = t(isArriveBy ? 'arrival' : 'departure');
-    const isToday = DateTime.now().hasSame(DateTime.fromMillis(displayTimestamp), 'day');
-    const isTomorrow = DateTime.now()
-      .plus({ days: 1 })
-      .hasSame(DateTime.fromMillis(displayTimestamp), 'day');
     if (isToday) {
       return `${summary} ${timeDisplay}`;
     }

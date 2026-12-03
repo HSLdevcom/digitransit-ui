@@ -4,4 +4,6 @@
 
 Simplify the internal picker components: move date and time formatting to `utils.js`, set the luxon locale and time zone once in the entry component, and bind translations to the selected language with `useTranslation`.
 
+Share the today and tomorrow calculation between the date labels and picker summary.
+
 Add an optional `mobilePicker` prop to select the picker layout independently of user-agent detection. When the desktop picker is used, its time intervals also follow the selected mode.
