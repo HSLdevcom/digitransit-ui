@@ -113,7 +113,7 @@ export default function Line({
             passive && lineConfig.passiveColor ? lineConfig.passiveColor : lineConfig.canceledColor
           }
           weight={legWeight / 2}
-          dashArray="6 5"
+          dashArray="4 4"
           lineCap="butt"
           interactive={false}
         />

@@ -97,6 +97,8 @@ export default function RouteStopListContainer({
               hideDepartures={hideDepartures}
               loop={loop}
               singleLoop={singleLoop}
+              pattern={pattern.code}
+              route={pattern.route.gtfsId}
             />
           );
         })}

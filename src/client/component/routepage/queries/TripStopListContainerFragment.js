@@ -22,6 +22,12 @@ const TripStopListContainerFragment = graphql`
         desc
         code
         zoneId
+        alerts {
+          id
+          alertSeverityLevel
+          effectiveEndDate
+          effectiveStartDate
+        }
       }
     }
     stoptimesForDate {
@@ -34,6 +40,7 @@ const TripStopListContainerFragment = graphql`
         lon
         zoneId
         alerts {
+          id
           alertEffect
           alertSeverityLevel
           effectiveEndDate

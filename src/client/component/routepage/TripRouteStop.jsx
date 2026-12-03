@@ -24,6 +24,7 @@ import {
   STOP_STATUS_BADGE_IMGS,
 } from '../../utils/stopStatusUtils';
 import { useConfigContext } from '../../hooks/ConfigContext';
+import StopAlertLink from './StopAlertLink';
 
 const EMPTY_VEHICLES = [];
 
@@ -206,6 +207,14 @@ export default function TripRouteStop({
             </div>
           </div>
         </Link>
+        <StopAlertLink
+          alerts={stop.alerts}
+          stopName={stop.name}
+          currentTime={currentTime}
+          pattern={pattern}
+          route={route}
+          className="route-stop-alert-link"
+        />
       </div>
     </div>
   );

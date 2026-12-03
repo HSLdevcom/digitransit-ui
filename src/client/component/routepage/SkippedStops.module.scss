@@ -72,29 +72,20 @@
   padding: 0;
   list-style: none;
 
-  // Pale strip behind the dashed line
-  &::before,
-  &::after {
+  // Pale strip with the dashed line centered on it, same as the trip stop list
+  &::before {
     content: '';
     position: absolute;
     top: 0;
     bottom: 0;
+    left: 4px;
+    width: 8px;
     z-index: 0;
     border-radius: 3px;
-  }
-
-  &::before {
-    // centers the 6px strip on the 16px markers
-    left: 5px;
-    width: 6px;
-    background: $skipped-line-bg;
-  }
-
-  &::after {
-    left: 6.5px;
-    width: 3px;
-    border-radius: 1.5px;
-    background: repeating-linear-gradient(to bottom, $cancelation-red 0 6px, transparent 6px 11px);
+    background:
+      linear-gradient(to bottom, transparent 3px, $cancelation-red 3px 8px, transparent 8px) center
+        top / 4px 10px no-repeat space,
+      $skipped-line-bg;
   }
 }
 
@@ -128,6 +119,11 @@
 .name {
   font-size: $font-size-normal;
   color: $dark-gray;
+}
+
+.alert-link {
+  display: inline-block;
+  margin-top: var(--space-fixed-xs);
 }
 
 .toggle {

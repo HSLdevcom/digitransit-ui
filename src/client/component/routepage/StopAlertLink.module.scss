@@ -1,0 +1,8 @@
+@use '../../../styles/abstracts' as *;
+
+.link {
+  color: $link-color;
+  font-size: $font-size-small;
+  font-weight: $font-weight-medium;
+  text-decoration: none;
+}

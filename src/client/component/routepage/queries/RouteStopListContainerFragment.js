@@ -9,6 +9,7 @@ export default graphql`
     startOfDay: { type: "Long", defaultValue: 0 }
     showStopStatusMarkers: { type: "Boolean", defaultValue: false }
   ) {
+    code
     directionId
     route {
       mode
@@ -19,6 +20,7 @@ export default graphql`
     }
     stops {
       alerts {
+        id
         alertEffect
         alertSeverityLevel
         effectiveEndDate

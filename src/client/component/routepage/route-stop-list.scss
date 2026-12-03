@@ -66,6 +66,17 @@
         color: $muted-gray;
       }
     }
+
+    // Skipped label and alert link keep their colors on passed stops
+    .route-stop-skipped-label,
+    .route-stop-skipped-label span {
+      color: $cancelation-red;
+    }
+
+    .route-stop-alert-link,
+    .route-stop-alert-link span {
+      color: $link-color;
+    }
   }
 
   // Vehicle icon states (.arriving / .arrived / .departed) are positioned with
@@ -135,6 +146,7 @@
 
     --line-width: 8px;
     --dotted-line-width: 4px;
+    --canceled-line-width: 8px;
     --line-left: 4px;
 
     @include screen.min-width(tablet) {
@@ -153,10 +165,22 @@
 
     // Line leading to a canceled stop is dotted, centered on the solid line
     .route-stop-now_line.canceled {
-      width: var(--dotted-line-width);
-      left: calc(var(--line-left) + (var(--line-width) - var(--dotted-line-width)) / 2);
-      border-radius: 2px;
-      background: repeating-linear-gradient(to bottom, $cancelation-red 0 4px, transparent 4px 9px);
+      width: var(--canceled-line-width);
+      left: calc(var(--line-left) + (var(--line-width) - var(--canceled-line-width)) / 2);
+      border-radius: 3px;
+      background: linear-gradient(
+          to bottom,
+          transparent 3px,
+          $cancelation-red 3px 8px,
+          transparent 7px
+        )
+        center top / var(--dotted-line-width) 10px no-repeat space;
+      background-color: #fdf3f6;
+
+      // drop the global .canceled strikethrough
+      &::after {
+        content: none;
+      }
     }
 
     svg {
@@ -180,7 +204,14 @@
     width: calc(100% - 30px);
     margin-left: 15px;
     display: flex;
+    flex-direction: column;
     border-bottom: 1px solid $light-gray;
+
+    .route-stop-alert-link {
+      align-self: flex-start;
+      margin: calc(-1 * var(--space-fixed-xs)) 0 var(--space-fixed-s);
+      font-size: $font-size-xsmall;
+    }
 
     button {
       width: 100%;

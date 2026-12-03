@@ -5,7 +5,7 @@ const props = {
   pattern: {
     directionId: 0,
     code: 'feed:1',
-    route: { mode: 'BUS', color: null },
+    route: { gtfsId: 'HSL:1055', mode: 'BUS', color: null },
     stops: [
       {
         alerts: [],

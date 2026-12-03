@@ -88,4 +88,48 @@ describe('<TripRouteStop />', () => {
     const line = container.querySelector('.route-stop-now_line');
     expect(line.classList.contains('canceled')).toBe(dotted);
   });
+
+  it('shows the alert link when a stop is canceled and has a related active alert', () => {
+    const { getByText } = renderWithProviders(
+      <TripRouteStop
+        {...statusProps}
+        stop={{
+          gtfsId: 'HSL:1',
+          alerts: [
+            {
+              id: 'alert:canceled-stop',
+              alertSeverityLevel: AlertSeverityLevelType.Warning,
+              effectiveStartDate: 1471515600,
+            },
+          ],
+        }}
+        stoptime={{ realtimeState: 'CANCELED' }}
+      />,
+      { config: statusConfig },
+    );
+
+    expect(getByText('Show notice')).not.toBeNull();
+  });
+
+  it('does not show an alert link for an inactive stop alert', () => {
+    const { queryByText } = renderWithProviders(
+      <TripRouteStop
+        {...statusProps}
+        stop={{
+          gtfsId: 'HSL:1',
+          alerts: [
+            {
+              id: 'alert:future',
+              alertSeverityLevel: AlertSeverityLevelType.Warning,
+              effectiveStartDate: 1471515615,
+            },
+          ],
+        }}
+        stoptime={{ realtimeState: 'CANCELED' }}
+      />,
+      { config: statusConfig },
+    );
+
+    expect(queryByText('Show notice')).toBeNull();
+  });
 });

@@ -24,6 +24,7 @@ import {
   STOP_STATUS_BADGE_IMGS,
 } from '../../utils/stopStatusUtils';
 import { useConfigContext } from '../../hooks/ConfigContext';
+import StopAlertLink from './StopAlertLink';
 
 function getDepartureTime(stoptime) {
   return (
@@ -50,6 +51,8 @@ export default function RouteStop({
   hideDepartures = false,
   loop = false,
   singleLoop = false,
+  pattern,
+  route,
 }) {
   const config = useConfigContext();
   const intl = useIntl();
@@ -292,6 +295,14 @@ export default function RouteStop({
             )}
           </div>
         </Link>
+        <StopAlertLink
+          alerts={stop.alerts}
+          stopName={stop.name}
+          currentTime={currentTime}
+          pattern={pattern}
+          route={route}
+          className="route-stop-alert-link"
+        />
       </div>
     </li>
   );
@@ -329,4 +340,6 @@ RouteStop.propTypes = {
   hideDepartures: PropTypes.bool,
   loop: PropTypes.bool,
   singleLoop: PropTypes.bool,
+  pattern: PropTypes.string.isRequired,
+  route: PropTypes.string.isRequired,
 };

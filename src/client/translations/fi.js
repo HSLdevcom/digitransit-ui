@@ -722,6 +722,7 @@ export default {
     'stop-page.right-now.loaded': 'pysäkkisivu ladattu',
     'stop-page.title': 'Pysäkki - {name} {code}',
     'stop-page.title-short': 'Pysäkki',
+    'stop-show-alert': 'Näytä tiedote',
     'stop-skipped': 'Pysäkki ohitetaan',
     'stop-virtual-monitor': 'Pysäkkinäyttö',
     stops: 'Pysäkit',
