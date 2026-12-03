@@ -717,11 +717,14 @@ export default {
     'shared-itinerary-link-label': 'Shared itinerary link',
     'shared-itinerary-loaded': 'Shared itinerary loaded',
     'shared-itinerary-network-error': 'A network error prevented loading this itinerary.',
+    'shared-itinerary-past-description':
+      'Journey details may have changed since they were shared. Search again to see up-to-date information.',
+    'shared-itinerary-past-title': 'Check that the journey is up to date',
     'shared-itinerary-payload-too-large': 'This itinerary is too large to share.',
-    'shared-itinerary-plan-this-journey': 'Plan this journey',
     'shared-itinerary-rate-limited': 'Too many requests. Please wait a moment and try again.',
     'shared-itinerary-render-error': 'This saved itinerary could not be displayed.',
     'shared-itinerary-retry': 'Try again',
+    'shared-itinerary-search-current': 'Search route suggestions',
     'shared-itinerary-store-unavailable':
       'The shared itinerary service is temporarily unavailable.',
     'shared-itinerary-title': 'Shared itinerary',

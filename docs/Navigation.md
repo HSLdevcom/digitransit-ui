@@ -21,6 +21,9 @@ Share links use the same language prefixes as other pages. Older links with a
 `locale` query parameter redirect to the corresponding language path.
 Share pages use `noindex` and `no-referrer`
 because the UUID grants access to the snapshot.
+When the saved journey has started, an information note offers a new search at the
+current time with the same origin and destination. Journeys that have not yet
+started do not show this note.
 
 ## Language in URLs
 

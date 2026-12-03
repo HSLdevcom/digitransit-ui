@@ -16,11 +16,30 @@ import { getMapLayerOptions } from '../../utils/mapLayerUtils';
 import { getDefaultSettings, getSettings } from '../../utils/planParamUtil';
 import { getStartTimeWithColon } from '../../utils/timeUtils';
 import { splitGtfsId } from '../../../shared/utils/gtfs';
+import { getItineraryPagePath } from '../../../shared/utils/path';
+import { locationToUri } from '../../../shared/utils/otpStrings';
 
 export const DEFAULT_ITINERARY_MAP_LAYER_OPTIONS = getMapLayerOptions({
   lockedMapLayers: ['vehicles', 'citybike', 'stop'],
   selectedMapLayers: ['vehicles'],
 });
+
+/** Returns whether the itinerary has started at the given time. */
+export function isItineraryStarted(itinerary, now) {
+  return Date.parse(itinerary.start) <= now;
+}
+
+/** Returns whether an itinerary is eligible for navigation by time. */
+export function isItineraryInNavigationWindow(itinerary, now) {
+  return Date.parse(itinerary?.end) > now && Date.parse(itinerary?.start) < now + 24 * 3600 * 1000;
+}
+
+/** Returns a planner path for the snapshot endpoints at the current time. */
+export function getCurrentRoutesPath(snapshot) {
+  const toPlannerLocation = point =>
+    locationToUri({ ...point, lat: point.lat === 0 ? '0' : point.lat });
+  return getItineraryPagePath(toPlannerLocation(snapshot.from), toPlannerLocation(snapshot.to));
+}
 
 /**
  * Returns the index of selected itinerary. Attempts to look for

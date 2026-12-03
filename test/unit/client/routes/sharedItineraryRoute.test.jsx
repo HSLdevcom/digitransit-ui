@@ -124,18 +124,75 @@ describe('shared itinerary route', () => {
     expect(screen.getByText(/Snapshot from .* Delays and alerts are not current/)).not.toBeNull();
   });
 
-  it.each(['large', 'small'])('plans the saved journey from the %s viewer', async breakpoint => {
+  it.each([
+    ['large', '2026-01-01T08:00:00Z'],
+    ['small', '2026-01-01T08:00:00Z'],
+    ['large', '2026-01-01T08:05:00Z'],
+    ['small', '2026-01-01T08:05:00Z'],
+    ['large', '2026-01-01T08:10:00Z'],
+    ['small', '2026-01-01T08:10:00Z'],
+  ])('searches current routes after the journey starts on %s', async (breakpoint, now) => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse(now));
     getShare.mockResolvedValue(envelope);
     const router = { ...mockContext.router, push: vi.fn() };
     const Component = await getRoute('/share').props.getComponent();
     render(withLocation(Component, `?journey=${firstId}`, router, breakpoint));
 
     await screen.findByText('Shared itinerary loaded');
-    fireEvent.click(screen.getByRole('button', { name: 'Plan this journey' }));
+    expect(screen.getByText('Check that the journey is up to date')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Plan this journey' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Search route suggestions' }));
     const location = new URL(router.push.mock.calls[0][0], window.location.origin);
-    expect(location.pathname).toContain('/reitti/');
-    expect(Number(location.searchParams.get('time'))).toBe(Date.parse(snapshot.dateTime) / 1000);
-    expect(location.searchParams.has('journey')).toBe(false);
+    expect(decodeURIComponent(location.pathname)).toBe(
+      '/reitti/Origin::60.17,24.94/Destination::60.18,24.95',
+    );
+    expect(location.search).toBe('');
+  });
+
+  it.each([
+    ['large', '2026-01-01T07:55:00Z'],
+    ['small', '2026-01-01T07:55:00Z'],
+  ])('does not offer planning before the journey starts on %s', async (breakpoint, now) => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse(now));
+    getShare.mockResolvedValue(envelope);
+    const Component = await getRoute('/share').props.getComponent();
+    render(withLocation(Component, `?journey=${firstId}`, mockContext.router, breakpoint));
+
+    await screen.findByText('Shared itinerary loaded');
+    expect(screen.queryByRole('button', { name: 'Plan this journey' })).toBeNull();
+    expect(screen.queryByText('Check that the journey is up to date')).toBeNull();
+  });
+
+  it.each([
+    ['large', true],
+    ['medium', false],
+    ['small', false],
+  ])('shows the itinerary heading only on desktop (%s)', async (breakpoint, visible) => {
+    getShare.mockResolvedValue(envelope);
+    const Component = await getRoute('/share').props.getComponent();
+    render(withLocation(Component, `?journey=${firstId}`, mockContext.router, breakpoint));
+
+    await screen.findByText('Shared itinerary loaded');
+    expect(!!screen.queryByRole('heading', { name: 'Itinerary', level: 1 })).toBe(visible);
+  });
+
+  it.each([
+    ['large', '2025-12-30T22:30:00Z', 'Tomorrow'],
+    ['small', '2025-12-30T22:30:00Z', 'Tomorrow'],
+    ['large', '2025-12-29T10:00:00Z', '01.01'],
+    ['small', '2025-12-29T10:00:00Z', '01.01'],
+  ])('shows the future date in the %s summary', async (breakpoint, now, dateLabel) => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse(now));
+    getShare.mockResolvedValue(envelope);
+    const Component = await getRoute('/share').props.getComponent();
+    const { container } = render(
+      withLocation(Component, `?journey=${firstId}`, mockContext.router, breakpoint),
+    );
+
+    await screen.findByText('Shared itinerary loaded');
+    const timeLabel = container.querySelector('.duration--itinerary-summary [data-text]');
+    expect(timeLabel?.getAttribute('data-text').startsWith(`${dateLabel} `)).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Plan this journey' })).toBeNull();
   });
 
   it('retries a failed retrieval', async () => {

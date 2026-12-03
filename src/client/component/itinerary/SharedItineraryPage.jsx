@@ -1,14 +1,46 @@
 import { useRouter } from 'found';
-import { FormattedDate, FormattedMessage } from 'react-intl';
-import { useCallback, useRef } from 'react';
-import { DateTime } from 'luxon';
+import { FormattedDate, FormattedMessage, useIntl } from 'react-intl';
+import { useRef, useState } from 'react';
+import PropTypes from 'prop-types';
+import { Note } from '@hsl-fi/notifications';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import SharedItineraryPresentation from './SharedItineraryPresentation';
 import { SharedItineraryProvider, useSharedItineraryState } from './SharedItineraryContext';
-import { getItineraryPagePath, SHARED_ITINERARY_PATH } from '../../../shared/utils/path';
-import { locationToUri } from '../../../shared/utils/otpStrings';
+import { SHARED_ITINERARY_PATH } from '../../../shared/utils/path';
+import { hslfiLocale } from '../../utils/hslfiLocale';
 import useItineraryMapFocus from './useItineraryMapFocus';
+import { getCurrentRoutesPath, isItineraryStarted } from './ItineraryPageUtils';
+import styles from './SharedItineraryPage.module.scss';
+
+function JourneyTimingNote({ onSearch, desktop }) {
+  const intl = useIntl();
+  const [visible, setVisible] = useState(true);
+  if (!visible) {
+    return null;
+  }
+  return (
+    <div className={desktop ? styles.timingNoteDesktop : styles.timingNote}>
+      <Note
+        level="info"
+        variant="note"
+        title={intl.formatMessage({ id: 'shared-itinerary-past-title' })}
+        description={intl.formatMessage({ id: 'shared-itinerary-past-description' })}
+        button={{
+          label: intl.formatMessage({ id: 'shared-itinerary-search-current' }),
+          onClick: onSearch,
+        }}
+        lang={hslfiLocale}
+        onClose={() => setVisible(false)}
+      />
+    </div>
+  );
+}
+
+JourneyTimingNote.propTypes = {
+  onSearch: PropTypes.func.isRequired,
+  desktop: PropTypes.bool.isRequired,
+};
 
 function getRetrievalErrorMessage(result) {
   if (result.code === 'invalid_id' || result.error?.status === 404) {
@@ -58,24 +90,6 @@ function SharedItineraryContent() {
   const breakpoint = useBreakpoint();
   const mobileViewRef = useRef(null);
   const { mapState, focusToPoint, focusToLeg, setMWTRef } = useItineraryMapFocus(mobileViewRef);
-  const planThisJourney = useCallback(() => {
-    const { snapshot } = result;
-    const toPlannerLocation = ({ lat, lon }) => locationToUri({ lat: lat || '0', lon });
-    const path = getItineraryPagePath(
-      toPlannerLocation(snapshot.from),
-      toPlannerLocation(snapshot.to),
-    );
-    const query = new URLSearchParams();
-    const time = DateTime.fromISO(snapshot.dateTime, { setZone: true }).toSeconds();
-    query.set('time', String(Math.floor(time)));
-    if (snapshot.arriveBy) {
-      query.set('arriveBy', 'true');
-    }
-    snapshot.via.forEach(point => {
-      query.append('intermediatePlaces', toPlannerLocation(point));
-    });
-    router.push(`${path}?${query.toString()}`);
-  }, [result, router]);
 
   if (result.status === 'ready') {
     const shareUrl = new URL(
@@ -92,38 +106,45 @@ function SharedItineraryContent() {
         shouldShowDisclaimer={!!showDisclaimer}
         focusToPoint={focusToPoint}
         focusToLeg={focusToLeg}
+        afterSummary={
+          isItineraryStarted(result.snapshot.itinerary, Date.now()) ? (
+            <JourneyTimingNote
+              key={result.id}
+              desktop={breakpoint === 'large'}
+              onSearch={() => router.push(getCurrentRoutesPath(result.snapshot))}
+            />
+          ) : null
+        }
         header={
           <>
-            <h1>
-              <FormattedMessage id="shared-itinerary-title" defaultMessage="Shared itinerary" />
-            </h1>
+            {breakpoint === 'large' && (
+              <h1>
+                <FormattedMessage id="itinerary-page.title" defaultMessage="Itinerary" />
+              </h1>
+            )}
             <p className="sr-only" role="status">
-              <FormattedMessage
-                id="shared-itinerary-loaded"
-                defaultMessage="Shared itinerary loaded"
-              />
+              <span>
+                <FormattedMessage
+                  id="shared-itinerary-loaded"
+                  defaultMessage="Shared itinerary loaded"
+                />
+              </span>
+              <span>
+                <FormattedMessage
+                  id="shared-itinerary-created-snapshot"
+                  values={{
+                    time: (
+                      <FormattedDate
+                        value={new Date(result.createdAt)}
+                        dateStyle="medium"
+                        timeStyle="short"
+                        timeZone={timeZone}
+                      />
+                    ),
+                  }}
+                />
+              </span>
             </p>
-            <p>
-              <FormattedMessage
-                id="shared-itinerary-created-snapshot"
-                values={{
-                  time: (
-                    <FormattedDate
-                      value={new Date(result.createdAt)}
-                      dateStyle="medium"
-                      timeStyle="short"
-                      timeZone={timeZone}
-                    />
-                  ),
-                }}
-              />
-            </p>
-            <button type="button" onClick={planThisJourney}>
-              <FormattedMessage
-                id="shared-itinerary-plan-this-journey"
-                defaultMessage="Plan this journey"
-              />
-            </button>
           </>
         }
         renderError={
@@ -151,7 +172,7 @@ function SharedItineraryContent() {
   return (
     <div>
       <h1>
-        <FormattedMessage id="shared-itinerary-title" defaultMessage="Shared itinerary" />
+        <FormattedMessage id="itinerary-page.title" defaultMessage="Itinerary" />
       </h1>
       {result.status === 'loading' && (
         <p role="status">

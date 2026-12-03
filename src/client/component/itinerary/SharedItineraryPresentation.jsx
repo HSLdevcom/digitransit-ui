@@ -31,6 +31,7 @@ export default function SharedItineraryPresentation({
   mapState = EMPTY_MAP_STATE,
   setMWTRef,
   header,
+  afterSummary,
   renderError,
   feedback,
   giveFeedback,
@@ -57,6 +58,7 @@ export default function SharedItineraryPresentation({
       <div className="itinerary-tab">
         <ItineraryDetailsPresentation
           itinerary={snapshot.itinerary}
+          afterSummary={afterSummary}
           shareAction={
             config.itinerarySharingEnabled && shareUrl ? (
               <ShareItineraryButton shareUrl={shareUrl} />
@@ -149,6 +151,7 @@ SharedItineraryPresentation.propTypes = {
   }),
   setMWTRef: PropTypes.func,
   header: PropTypes.node,
+  afterSummary: PropTypes.node,
   renderError: PropTypes.node,
   feedback: PropTypes.bool,
   giveFeedback: PropTypes.func,

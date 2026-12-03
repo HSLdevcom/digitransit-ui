@@ -48,7 +48,7 @@ import getSnapshotPresentationItinerary from '../../utils/snapshotPresentation';
 const noop = () => {};
 const EMPTY_FARES = [];
 
-function getExtraProps(itinerary, intl) {
+function getExtraProps(itinerary, intl, snapshot, timeZone) {
   const compressedItinerary = { ...itinerary, legs: compressLegs(itinerary.legs) };
   const walkingDistance = getTotalWalkingDistance(compressedItinerary);
   const walkingDuration = getTotalWalkingDuration(compressedItinerary);
@@ -56,7 +56,9 @@ function getExtraProps(itinerary, intl) {
   const bikingDuration = getTotalBikingDuration(compressedItinerary);
   const drivingDuration = getTotalDrivingDuration(compressedItinerary);
   const drivingDistance = getTotalDrivingDistance(compressedItinerary);
-  const futureText = getFutureText(itinerary.start, intl);
+  const futureText = snapshot
+    ? getFutureText(itinerary.start, intl, timeZone, 'dd.LL')
+    : getFutureText(itinerary.start, intl);
   const isMultiRow =
     walkingDistance > 0 && (bikingDistance > 0 || drivingDistance > 0) && futureText !== '';
   return {
@@ -71,6 +73,7 @@ function getExtraProps(itinerary, intl) {
 export default function ItineraryDetailsPresentation({
   itinerary,
   shareAction,
+  afterSummary,
   focusToPoint,
   focusToLeg,
   isMobile,
@@ -109,7 +112,7 @@ export default function ItineraryDetailsPresentation({
     getSettings(config).personalization; // user has not turned it off
 
   const fares = snapshot ? EMPTY_FARES : getFaresFromLegs(presentationItinerary.legs, config);
-  const extraProps = getExtraProps(presentationItinerary, intl);
+  const extraProps = getExtraProps(presentationItinerary, intl, snapshot, config.timeZone);
   const { biking, walking, driving, futureText, isMultiRow } = extraProps;
   // This does not take into account if the user is using a car at the time of using transit,
   // instead this just calculates if the car is used for the whole trip.
@@ -291,6 +294,7 @@ export default function ItineraryDetailsPresentation({
               !snapshot && isMobile && shouldShowFarePurchaseInfo(config, breakpoint, fares)
             }
           />,
+          afterSummary && <div key="after-summary">{afterSummary}</div>,
           showRentalBikeDurationWarning && (
             <VehicleRentalDurationInfo
               key="rentaldurationinfo"
@@ -396,6 +400,7 @@ export default function ItineraryDetailsPresentation({
 ItineraryDetailsPresentation.propTypes = {
   itinerary: itineraryShape.isRequired,
   shareAction: PropTypes.node,
+  afterSummary: PropTypes.node,
   focusToPoint: PropTypes.func.isRequired,
   focusToLeg: PropTypes.func.isRequired,
   isMobile: PropTypes.bool.isRequired,

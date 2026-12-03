@@ -56,6 +56,7 @@ import {
   getSortedEdges,
   getTopics,
   isEqualItineraries,
+  isItineraryInNavigationWindow,
   isStoredItineraryRelevant,
   mergeBikeTransitPlans,
   mergeExternalFlexPlan,
@@ -1572,9 +1573,10 @@ function ItineraryPageContent(props) {
     } else {
       let carEmissions = carPlan?.edges?.[0]?.node.emissionsPerPerson?.co2;
       // show navi if search is not in past and not more than 24 hours in future
-      const presentSearch =
-        Date.parse(combinedEdges[selectedIndex]?.node.end) > Date.now() &&
-        Date.parse(combinedEdges[selectedIndex]?.node.start) < Date.now() + 24 * 3600 * 1000;
+      const presentSearch = isItineraryInNavigationWindow(
+        combinedEdges[selectedIndex]?.node,
+        Date.now(),
+      );
 
       const navigateHook =
         !desktop && config.navigation && presentSearch

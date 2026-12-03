@@ -1,11 +1,69 @@
 import {
+  getCurrentRoutesPath,
   getItineraryMapProps,
+  isItineraryInNavigationWindow,
+  isItineraryStarted,
   isStoredItineraryRelevant,
   removeDuplicateEdges,
 } from '../../../../../src/client/component/itinerary/ItineraryPageUtils';
 import { ExtendedRouteTypes } from '../../../../../src/shared/utils/constants';
+import { otpToLocation } from '../../../../../src/shared/utils/otpStrings';
 
 describe('itineraryPageUtils', () => {
+  describe('isItineraryStarted', () => {
+    it('uses the start time, including the boundary', () => {
+      const itinerary = { start: '2026-01-01T08:00:00Z', end: '2026-01-01T08:10:00Z' };
+      const start = Date.parse(itinerary.start);
+      expect(isItineraryStarted(itinerary, start - 1)).toBe(false);
+      expect(isItineraryStarted(itinerary, start)).toBe(true);
+      expect(isItineraryStarted(itinerary, start + 1)).toBe(true);
+    });
+  });
+
+  describe('isItineraryInNavigationWindow', () => {
+    it('excludes journeys that ended or start at least 24 hours from now', () => {
+      const now = Date.parse('2026-01-01T08:00:00Z');
+      const start = new Date(now + 24 * 3600 * 1000).toISOString();
+      const end = new Date(now + 25 * 3600 * 1000).toISOString();
+      expect(isItineraryInNavigationWindow({ start, end }, now)).toBe(false);
+      expect(
+        isItineraryInNavigationWindow(
+          { start: new Date(Date.parse(start) - 1).toISOString(), end },
+          now,
+        ),
+      ).toBe(true);
+      expect(isItineraryInNavigationWindow({ start, end: new Date(now).toISOString() }, now)).toBe(
+        false,
+      );
+      expect(isItineraryInNavigationWindow(undefined, now)).toBe(false);
+    });
+  });
+
+  describe('getCurrentRoutesPath', () => {
+    it('keeps endpoint labels and zero latitude without adding saved search parameters', () => {
+      const path = getCurrentRoutesPath({
+        from: { name: 'Origin & home', lat: 0, lon: 24 },
+        to: { name: 'Destination', lat: 60, lon: 25 },
+        via: [{ name: 'Via', lat: 61, lon: 26 }],
+        dateTime: '2026-01-01T08:00:00Z',
+        arriveBy: true,
+      });
+      const location = new URL(path, 'https://example.com');
+      const [, , from, to] = location.pathname.split('/');
+      expect(otpToLocation(decodeURIComponent(from))).toMatchObject({
+        address: 'Origin & home',
+        lat: 0,
+        lon: 24,
+      });
+      expect(otpToLocation(decodeURIComponent(to))).toMatchObject({
+        address: 'Destination',
+        lat: 60,
+        lon: 25,
+      });
+      expect(location.search).toBe('');
+    });
+  });
+
   describe('getItineraryMapProps', () => {
     const from = { lat: 60, lon: 24 };
     const to = { lat: 61, lon: 25 };

@@ -703,11 +703,14 @@ export default {
     'shared-itinerary-link-label': 'Jaetun reitin linkki',
     'shared-itinerary-loaded': 'Jaettu reitti ladattu',
     'shared-itinerary-network-error': 'Verkkovirhe esti reitin lataamisen.',
+    'shared-itinerary-past-description':
+      'Reitin tiedot ovat voineet muuttua jakamisen jälkeen. Saat ajantasaiset tiedot hakemalla reitin uudelleen.',
+    'shared-itinerary-past-title': 'Tarkista reitin ajantasaisuus',
     'shared-itinerary-payload-too-large': 'Reitti on liian suuri jaettavaksi.',
-    'shared-itinerary-plan-this-journey': 'Suunnittele tämä matka',
     'shared-itinerary-rate-limited': 'Liikaa pyyntöjä. Odota hetki ja yritä uudelleen.',
     'shared-itinerary-render-error': 'Tallennettua reittiä ei voitu näyttää.',
     'shared-itinerary-retry': 'Yritä uudelleen',
+    'shared-itinerary-search-current': 'Hae reittiehdotukset',
     'shared-itinerary-store-unavailable':
       'Jaettujen reittien palvelu ei ole tilapäisesti käytettävissä.',
     'shared-itinerary-title': 'Jaettu reitti',

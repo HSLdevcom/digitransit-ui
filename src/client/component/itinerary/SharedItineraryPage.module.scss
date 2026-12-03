@@ -1,0 +1,10 @@
+@use '../../../styles/abstracts' as *;
+
+.timingNote {
+  margin: 0 16px 16px;
+}
+
+.timingNoteDesktop {
+  margin: 0 60px 16px;
+  max-width: 400px;
+}
