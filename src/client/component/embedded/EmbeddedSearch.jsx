@@ -1,8 +1,8 @@
 /* eslint-disable no-nested-ternary */
 import { useState, useEffect, useRef } from 'react';
+import { IntlProvider, useIntl } from 'react-intl';
+import { useRouter } from 'found';
 import CtrlPanel from '@digitransit-component/digitransit-component-control-panel';
-import i18next from 'i18next';
-import { matchShape } from '../../utils/shapes';
 import { getRefPoint } from '../../utils/apiUtils';
 import { SearchAutosuggestPanel as LocationSearch } from '../SearchAutosuggest';
 import { getLocationSearchTargets } from '../../utils/searchUtils';
@@ -15,7 +15,6 @@ import {
 } from '../../../shared/utils/path';
 import getAssetUrl from '../../assets/assetUrl';
 import Icon from '../Icon';
-import Loading from '../Loading';
 import { addAnalyticsEvent } from '../../../shared/utils/analyticsUtils';
 import useUTMCampaignParams from './hooks/useUTMCampaignParams';
 import { locationToOTP } from '../../../shared/utils/otpStrings';
@@ -30,7 +29,6 @@ const translations = {
     'find-bike-route': 'Löydä pyöräreitti',
     'find-walk-route': 'Löydä kävelyreitti',
     'find-route': 'Löydä reitti',
-    'search-fields-sr-instructions': '',
     'search-route': 'Hae reitti',
   },
   en: {
@@ -38,7 +36,6 @@ const translations = {
     'find-bike-route': 'Find a biking route',
     'find-walk-route': 'Find a walking route',
     'find-route': 'Find a route',
-    'search-fields-sr-instructions': '',
     'search-route': 'Search routes',
   },
   sv: {
@@ -46,7 +43,6 @@ const translations = {
     'find-bike-route': 'Sök cykelrutt',
     'find-walk-route': 'Sök promenadrutt',
     'find-route': 'Sök rutt',
-    'search-fields-sr-instructions': '',
     'search-route': 'Söka rutter',
   },
   pl: {
@@ -54,7 +50,6 @@ const translations = {
     'find-bike-route': 'Znajdź trasę rowerową',
     'find-walk-route': 'Znajdź trasę pieszo',
     'find-route': 'Znajdź trasę',
-    'search-fields-sr-instructions': '',
     'search-route': 'Znajdź trasę',
   },
 };
@@ -66,13 +61,14 @@ const translations = {
  *  optimized for widths 320px, 360px and  640px, and height 250px.
  *
  */
-export default function EmbeddedSearch(props) {
+function EmbeddedSearchContent() {
+  const { formatMessage, locale } = useIntl();
+  const { match } = useRouter();
   const config = useConfigContext();
-  const { query } = props.match.location;
+  const { query } = match.location;
   const { colors } = config;
   const bikeOnly = query?.bikeOnly;
   const walkOnly = query?.walkOnly;
-  const lang = query.lang || 'fi';
   // The page that embeds this search, for analytics.
   const url =
     window.location !== window.parent.location
@@ -81,15 +77,7 @@ export default function EmbeddedSearch(props) {
         document.location.href;
 
   const buttonRef = useRef(null);
-  const [ready, setReady] = useState(false);
   const logo = config.secondaryLogo && getAssetUrl(config.secondaryLogo);
-
-  useEffect(() => {
-    Object.keys(translations).forEach(l =>
-      i18next.addResourceBundle(l, 'translation', translations[l], true),
-    );
-    i18next.changeLanguage(lang).then(() => setReady(true));
-  }, []);
 
   const defaultOriginExists = query.lat1 && query.lon1;
   const defaultOrigin = {
@@ -109,14 +97,22 @@ export default function EmbeddedSearch(props) {
   const useDestinationLocation = query?.destinationLoc;
   const [origin, setOrigin] = useState(
     useOriginLocation
-      ? { type: 'CurrentLocation', status: 'no-location', address: i18next.t('own-position') }
+      ? {
+          type: 'CurrentLocation',
+          status: 'no-location',
+          address: formatMessage({ id: 'own-position' }),
+        }
       : defaultOriginExists
         ? defaultOrigin
         : {},
   );
   const [destination, setDestination] = useState(
     useDestinationLocation
-      ? { type: 'CurrentLocation', status: 'no-location', address: i18next.t('own-position') }
+      ? {
+          type: 'CurrentLocation',
+          status: 'no-location',
+          address: formatMessage({ id: 'own-position' }),
+        }
       : defaultDestinationExists
         ? defaultDestination
         : {},
@@ -125,58 +121,63 @@ export default function EmbeddedSearch(props) {
   useEffect(() => {
     setOrigin(
       useOriginLocation
-        ? { type: 'CurrentLocation', status: 'no-location', address: i18next.t('own-position') }
+        ? {
+            type: 'CurrentLocation',
+            status: 'no-location',
+            address: formatMessage({ id: 'own-position' }),
+          }
         : defaultOriginExists
           ? defaultOrigin
           : {},
     );
     setDestination(
       useDestinationLocation
-        ? { type: 'CurrentLocation', status: 'no-location', address: i18next.t('own-position') }
+        ? {
+            type: 'CurrentLocation',
+            status: 'no-location',
+            address: formatMessage({ id: 'own-position' }),
+          }
         : defaultDestinationExists
           ? defaultDestination
           : {},
     );
-    if (lang !== i18next.language) {
-      i18next.changeLanguage(lang);
-    }
   }, [query]);
 
   const appElement = 'embedded-root';
   let titleText;
   if (bikeOnly) {
-    titleText = i18next.t('find-bike-route');
+    titleText = formatMessage({ id: 'find-bike-route' });
   } else if (walkOnly) {
-    titleText = i18next.t('find-walk-route');
+    titleText = formatMessage({ id: 'find-walk-route' });
   } else {
-    titleText = i18next.t('find-route');
+    titleText = formatMessage({ id: 'find-route' });
   }
 
   const refPoint = getRefPoint(origin, destination, {});
 
   const onSelectLocation = (item, id) => {
-    if (item?.type === 'CurrentLocation') {
-      // eslint-disable-next-line no-param-reassign
-      item.address = i18next.t('own-position');
-    }
+    const selectedItem =
+      item?.type === 'CurrentLocation'
+        ? { ...item, address: formatMessage({ id: 'own-position' }) }
+        : item;
     if (id === 'origin') {
       addAnalyticsEvent({
         category: 'EmbeddedSearch',
         action: 'setOrigin',
         name: url,
-        origin: item.address,
+        origin: selectedItem.address,
       });
-      setOrigin(item);
+      setOrigin(selectedItem);
     } else {
       addAnalyticsEvent({
         category: 'EmbeddedSearch',
         action: 'setDestination',
         name: url,
-        destination: item.address,
+        destination: selectedItem.address,
       });
-      setDestination(item);
+      setDestination(selectedItem);
       if (origin) {
-        buttonRef?.current.focus();
+        buttonRef.current?.focus();
       }
     }
   };
@@ -185,7 +186,7 @@ export default function EmbeddedSearch(props) {
     appElement: '#app',
     origin,
     destination,
-    lang,
+    lang: locale,
     sources,
     targets: getLocationSearchTargets(config, false),
     refPoint,
@@ -220,12 +221,12 @@ export default function EmbeddedSearch(props) {
       destination.type === 'CurrentLocation';
     const targetUrl = isComplete
       ? buildURL([
-          getLanguagePrefix(config, lang),
+          getLanguagePrefix(config, locale),
           getPathWithEndpointObjects(origin, destination, PREFIX_ITINERARY_SUMMARY),
           urlEnd,
         ])
       : buildURL([
-          getLanguagePrefix(config, lang),
+          getLanguagePrefix(config, locale),
           getIndexPath(locationToOTP(origin), locationToOTP(destination), config.indexPath || ''),
         ]);
 
@@ -263,10 +264,6 @@ export default function EmbeddedSearch(props) {
     }
   };
 
-  if (!ready) {
-    return <Loading />;
-  }
-
   return (
     <div
       className={`embedded-seach-container ${bikeOnly ? 'bike' : walkOnly ? 'walk' : ''}`}
@@ -274,18 +271,12 @@ export default function EmbeddedSearch(props) {
     >
       <div className="background-container">{drawBackgroundIcon()}</div>
       <div className="control-panel-container">
-        <CtrlPanel instance="HSL" language={lang} origin={origin} position="left">
-          <span className="sr-only">{i18next.t('search-fields-sr-instructions')}</span>
+        <CtrlPanel instance="HSL" language={locale} origin={origin} position="left">
           <LocationSearch {...locationSearchProps} embeddedSearch />
           <div className="embedded-search-button-container">
             {logo && <img src={logo} className="brand-logo" alt={`${config.title} logo`} />}
-            <button
-              ref={buttonRef}
-              className="search-button"
-              type="button"
-              onClick={() => executeSearch(origin, destination)}
-            >
-              {i18next.t('search-route')}
+            <button ref={buttonRef} className="search-button" type="button" onClick={executeSearch}>
+              {formatMessage({ id: 'search-route' })}
             </button>
           </div>
         </CtrlPanel>
@@ -294,4 +285,13 @@ export default function EmbeddedSearch(props) {
   );
 }
 
-EmbeddedSearch.propTypes = { match: matchShape.isRequired };
+export default function EmbeddedSearch() {
+  const { match } = useRouter();
+  const config = useConfigContext();
+  const lang = match.location.query?.lang || config.defaultLanguage;
+  return (
+    <IntlProvider locale={lang} messages={translations[lang]}>
+      <EmbeddedSearchContent />
+    </IntlProvider>
+  );
+}
