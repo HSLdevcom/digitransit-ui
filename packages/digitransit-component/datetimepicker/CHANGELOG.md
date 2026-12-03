@@ -1,5 +1,11 @@
 # @digitransit-component/digitransit-component-datetimepicker
 
+## 9.1.17
+
+### Patch Changes
+
+- f0a52f0: Use a 1px frame for the highlighted option in the select lists, like autosuggest.
+
 ## 9.1.16
 
 ### Patch Changes

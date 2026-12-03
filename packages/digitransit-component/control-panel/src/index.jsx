@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import NearStopsAndRoutes from './helpers/NearStopsAndRoutes';
-import styles from './helpers/styles.scss';
+import styles from './helpers/styles.module.scss';
 
 const DEFAULT_CHILDREN = [];
 

@@ -10,7 +10,7 @@ import { Modal, ModalContent } from '@hsl-fi/dialog';
 import DialogModal from '@digitransit-component/digitransit-component-dialog-modal';
 import FavouriteListItem from './helpers/FavouriteListItem';
 import translations, { hslfiLocales } from './helpers/translations';
-import styles from './helpers/styles.scss';
+import styles from './helpers/styles.module.scss';
 
 function FavouriteEditingModalContent({
   isModalOpen,

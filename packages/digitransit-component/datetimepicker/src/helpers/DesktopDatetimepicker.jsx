@@ -5,7 +5,7 @@ import { useIntl } from 'react-intl';
 import Select from 'react-select';
 import cx from 'classnames';
 import { parseTypedTime, validateInput, getTs } from './utils';
-import styles from './styles.scss';
+import styles from './styles.module.scss';
 
 /**
  * Component to display a date or time input on desktop.

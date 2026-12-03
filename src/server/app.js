@@ -3,7 +3,6 @@ import express from 'express';
 import expressStaticGzip from 'express-static-gzip';
 import logger from 'morgan';
 import helmet from 'helmet';
-import proxy from 'express-http-proxy';
 import { getConfiguration } from './configs/config.js';
 import setUpOIDC from './passport-openid-connect/openidConnect.js';
 import slashMiddleware from './middleware/slashMiddleware.js';
@@ -85,15 +84,6 @@ function setUpStaticFolders(app) {
   app.use(handleMissingAssetRequests);
 }
 
-function setUpMiddleware(app) {
-  app.use(express.raw());
-
-  if (process.env.NODE_ENV === 'development') {
-    const hotloadPort = process.env.HOT_LOAD_PORT || 9000;
-    app.use('/proxy/', proxy(`http://[::1]:${hotloadPort}/`));
-  }
-}
-
 function setUpRoutes(app) {
   app.use(languageMiddleware);
   app.use(legacyUrlMiddleware);
@@ -121,18 +111,21 @@ export function onError(err, req, res, next) {
     );
 }
 
-// Builds the configured Express app, with no `.listen()` call - kept
-// separate from server.js's process bootstrap (boot-time data fetches,
-// `.listen()`, graceful shutdown) so the app itself is directly testable
-// with supertest.
-export default function createApp() {
+/**
+ * Builds the Express app without listening (see server.js).
+ *
+ * @param {import('express').RequestHandler} assetsMiddleware Puts the client
+ *   bundle's files on `res.locals.assets` for the shell.
+ */
+export default function createApp(assetsMiddleware) {
   const app = express();
 
   // First, so that every later middleware sees single `/` separators only.
   app.use(slashMiddleware);
-  const redisClient = process.env.OIDC_CLIENT_ID ? setUpOpenId(app) : undefined;
+  // Before the static folders.
+  app.use(assetsMiddleware);
   setUpStaticFolders(app);
-  setUpMiddleware(app);
+  const redisClient = process.env.OIDC_CLIENT_ID ? setUpOpenId(app) : undefined;
   setUpRoutes(app);
   app.use(onError);
 

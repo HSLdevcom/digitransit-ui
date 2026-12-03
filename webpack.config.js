@@ -83,8 +83,8 @@ export default {
   output: {
     path: path.join(rootDir, '_static'),
     filename: isDevelopment ? 'js/[name].js' : 'js/[name].[contenthash].js',
-    chunkFilename: 'js/[contenthash].js',
-    publicPath: isDevelopment ? '/proxy/' : '/',
+    chunkFilename: isDevelopment ? 'js/[name].js' : 'js/[contenthash].js',
+    publicPath: '/',
     crossOriginLoading: 'anonymous',
     clean: { keep: isPrebuiltStaticFile },
   },
@@ -104,10 +104,7 @@ export default {
         // ESM can't prove that flag through the wrapper and binds the raw
         // CJS exports instead of `.default`, crashing with React error #130
         // ("Element type is invalid"). `javascript/auto`'s lenient,
-        // runtime-checked interop avoids both problems. Third-party
-        // packages we don't control the build of, so unlike the
-        // `digitransit-component`/`digitransit-store` rule below (fixed via
-        // our own real ESM build), this has to stay regardless of that fix.
+        // runtime-checked interop avoids both problems.
         type: 'javascript/auto',
         resolve: { fullySpecified: false },
         loader: 'babel-loader',
@@ -174,32 +171,14 @@ export default {
         },
       },
       {
-        // All 4 digitransit-* packages set "type": "module" (so
-        // their raw source/tests run as native ESM) - which webpack, following
-        // that package.json field, parses as strict `javascript/esm` rather
-        // than `auto`. This causes two distinct problems when bundled directly
-        // into the client (not through src/client/**'s lenient babel-loader rule):
-        //   1. Several packages default-import third-party CJS dependencies
-        //      (e.g. `@hsl-fi/modal`) that use Babel's userland `__esModule`-
-        //      marker convention instead of a real "exports"/"module" field.
-        //      Webpack's *lenient* `javascript/auto` interop recognizes that
-        //      marker and unwraps `.default` (matching what Babel itself
-        //      does, and what every `src/client/` file gets); its *strict* ESM
-        //      interop follows real Node semantics instead, where a CJS
-        //      default import is simply the whole `module.exports` - silently
-        //      handing components like `Modal` the entire exports object
-        //      instead of the component function, which blows up at render
-        //      time with "Element type is invalid".
-        //   2. Strict ESM also requires relative imports to be "fully
-        //      specified" (explicit file extension) - but these packages'
-        //      own `import/extensions` policy is "never" (matching src/client/**),
-        //      so an extensionless relative import (valid and required by
-        //      lint) would otherwise fail to resolve here.
-        // Force `javascript/auto` here so these packages get the same
-        // lenient interop as the rest of the client. `type: 'javascript/auto'`
-        // alone only changes CJS/ESM interop, not extension-resolution
-        // strictness, so `resolve.fullySpecified: false` is needed too
-        // (matching the `.mjs`/node_modules rule above) to fix problem 2.
+        // The workspace packages are `"type": "module"`, so webpack would parse
+        // them as strict ESM. Their built `lib/index.js` default-imports CJS
+        // packages that mark ESM interop with Babel's `__esModule` flag (e.g.
+        // `@hsl-fi/shimmer`): strict ESM binds the whole `module.exports`, so
+        // the component is an object and React throws "Element type is
+        // invalid". `javascript/auto` unwraps `.default` as in `src/client/`,
+        // and `fullySpecified: false` resolves extensionless subpath imports
+        // such as `lodash/omit`.
         test: /\.js$/,
         include: [path.resolve(rootDir, 'packages')],
         type: 'javascript/auto',
@@ -340,27 +319,23 @@ export default {
     runtimeChunk: isProduction ? 'single' : false,
   },
   performance: { hints: false },
-  // The dev server uses the in-memory cache: the shared disk cache went stale
-  // after branch switches and package rebuilds (e.g. modules cached with an
-  // undefined source) and had to be deleted by hand, while saving only a few
-  // seconds per start. Watch-mode rebuilds are equally fast either way.
-  cache: isProduction
-    ? {
-        type: 'filesystem',
-        // `CONFIG` decides which theme entries and favicons get built.
-        version: process.env.CONFIG || 'all',
-        // Invalidate the cache when the build config itself changes,
-        // including package.json's `browserslist` (Babel and Lightning CSS
-        // targets).
-        buildDependencies: {
-          config: [
-            import.meta.filename,
-            path.join(rootDir, 'scripts/build/contextHelper.js'),
-            path.join(rootDir, 'package.json'),
-          ],
-        },
-      }
-    : { type: 'memory' },
+  cache: {
+    type: 'filesystem',
+    // `CONFIG` decides which theme entries and favicons get built.
+    version: process.env.CONFIG || 'all',
+    // Invalidate the cache when the build config itself changes, including
+    // package.json's `browserslist` (Babel and Lightning CSS targets) and the
+    // region configs, whose colors themes read with `config()` (see
+    // scripts/build/sassConfigFunctions.js). A trailing `/` makes it a directory.
+    buildDependencies: {
+      config: [
+        import.meta.filename,
+        path.join(rootDir, 'scripts/build/contextHelper.js'),
+        path.join(rootDir, 'package.json'),
+        `${path.join(rootDir, 'src/server/configs')}/`,
+      ],
+    },
+  },
   resolve: {
     extensions: ['.mjs', '.js', '.jsx', '.json'],
     mainFields: ['browser', 'module', 'main'],
@@ -371,15 +346,5 @@ export default {
     // is real (reachable) code in the browser bundle, so it needs an
     // actual browser-compatible implementation, not an empty stub.
     fallback: { url: require.resolve('url/') },
-  },
-  devServer: {
-    compress: true,
-    host: '::1',
-    hot: false,
-    port: process.env.HOT_LOAD_PORT || 9000,
-    devMiddleware: { publicPath: '/' },
-    static: false,
-    headers: { 'Access-Control-Allow-Origin': '*' },
-    client: { overlay: true },
   },
 };

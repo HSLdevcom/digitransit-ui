@@ -4,7 +4,7 @@ import { IntlContext, IntlProvider, useIntl } from 'react-intl';
 import { Modal, ModalContent } from '@hsl-fi/dialog';
 import translations, { hslfiLocales } from './helpers/translations';
 import FavouriteForm from './helpers/FavouriteForm';
-import styles from './helpers/styles.scss';
+import styles from './helpers/styles.module.scss';
 
 const noop = () => {};
 

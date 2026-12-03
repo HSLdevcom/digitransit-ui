@@ -9,7 +9,7 @@ import isEmpty from 'lodash/isEmpty';
 import Select from './helpers/Select';
 import SortableViaPoint from './helpers/SortableViaPoint';
 import translations from './helpers/translations';
-import styles from './helpers/styles.scss';
+import styles from './helpers/styles.module.scss';
 
 export const getEmptyViaPointPlaceHolder = () => ({});
 

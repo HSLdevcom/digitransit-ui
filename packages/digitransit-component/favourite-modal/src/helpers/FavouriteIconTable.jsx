@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import cx from 'classnames';
 import { useIntl } from 'react-intl';
 import Icon from '@digitransit-component/digitransit-component-icon';
-import styles from './styles.scss';
+import styles from './styles.module.scss';
 
 export const FAVOURITE_ICON_NAMES = ['place', 'home', 'work', 'sport', 'school', 'shopping'];
 

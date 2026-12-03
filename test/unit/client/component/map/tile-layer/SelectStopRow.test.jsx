@@ -14,6 +14,14 @@ describe('<SelectStopRow />', () => {
     expect(container.textContent).toContain('Stop A');
   });
 
+  it('shows the no-service-today label for a stop without departures today', () => {
+    const { container } = renderWithProviders(
+      <SelectStopRow {...baseProps} servicesRunningOnServiceDate={false} servicesRunningInFuture />,
+      { config: { ...baseConfig, showStopStatusMarkers: true } },
+    );
+    expect(container.querySelector('.choose-row-status')).not.toBeNull();
+  });
+
   it('applies the configured color for the mode icon', () => {
     const { container } = renderWithProviders(<SelectStopRow {...baseProps} />, {
       config: baseConfig,

@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { useIntl } from 'react-intl';
 import { TextInput } from '@hsl-fi/form';
 import { Button } from '@hsl-fi/layout-primitives';
-import styles from './styles.scss';
+import styles from './styles.module.scss';
 import FavouriteIconTable, { toFavouriteIconId } from './FavouriteIconTable';
 
 const NO_EDITS = {};

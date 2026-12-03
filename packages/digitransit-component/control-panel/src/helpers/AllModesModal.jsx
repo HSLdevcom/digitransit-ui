@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import { useIntl } from 'react-intl';
 import { Modal, ModalContent } from '@hsl-fi/dialog';
 import { Text } from '@hsl-fi/layout-primitives';
-import styles from './styles.scss';
+import styles from './styles.module.scss';
 import { hslfiLocales } from './translations';
 
 export default function AllModesModal({ modalOpen, closeModal, children }) {

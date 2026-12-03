@@ -7,7 +7,7 @@ import { useCombobox } from 'downshift';
 import { STOP_STATUS } from '@digitransit-component/digitransit-component-suggestion-item';
 import Icon, { defaultColors } from '@digitransit-component/digitransit-component-icon';
 import translations from './utils/translations';
-import styles from './components/styles.scss';
+import styles from './components/styles.module.scss';
 import { getSuggestionValue, scrollItemIntoView, suggestionAsAriaContent } from './utils/utils';
 import MobileView from './components/MobileView';
 import { Input } from './components/Input';
