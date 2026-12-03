@@ -136,13 +136,10 @@ export const getSuggestionValue = suggestion => {
 };
 
 export const suggestionAsAriaContent = ({ suggestions, formatMessage }) => {
-  let label = [];
+  const label = [];
   const firstSuggestion = suggestions[0];
-  if (firstSuggestion) {
-    if (firstSuggestion.type && firstSuggestion.type.includes('Favourite')) {
-      label.push(formatMessage({ id: 'favourite' }));
-    }
-    label = label.concat(getSuggestionContent(suggestions[0], formatMessage));
+  if (firstSuggestion?.type?.includes('Favourite')) {
+    label.push(formatMessage({ id: 'favourite' }));
   }
-  return [...new Set(label)].join(' - ');
+  return label.join(' - ');
 };
