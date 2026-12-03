@@ -28,6 +28,7 @@ const DEFAULT_REF_POINT = {};
 const getAriaProps = ({
   id,
   ariaLabel,
+  externalLabelId,
   formatMessage,
   isMobile,
   suggestions,
@@ -37,7 +38,10 @@ const getAriaProps = ({
 }) => {
   const ariaBarId = id.replace('searchfield-', '');
   const SearchBarId =
-    ariaLabel || formatMessage({ id: ariaBarId }).replace('searchfield-', '').concat('.'); // Full stop makes screen reader speech clearer.
+    ariaLabel ||
+    (externalLabelId
+      ? ''
+      : formatMessage({ id: ariaBarId }).replace('searchfield-', '').concat('.')); // Full stop makes screen reader speech clearer.
   const ariaRequiredText = required ? `${formatMessage({ id: 'required' })}.` : '';
   const ariaLabelInstructions = isMobile
     ? formatMessage({ id: 'search-autosuggest-label-instructions-mobile' })
@@ -582,6 +586,7 @@ function DTAutosuggest({
 
   const { ariaCurrentSuggestion, ariaRequiredText, SearchBarId, ariaLabelText } = getAriaProps({
     id,
+    externalLabelId,
     formatMessage,
     isMobile,
     ariaLabel,
