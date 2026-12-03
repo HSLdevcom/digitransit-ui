@@ -39,9 +39,7 @@ import {
   usePersonalizationPreferences,
 } from '../../hooks/FavouriteContext';
 import { STATUS_FETCHING_OR_UPDATING, getFavouriteRouteGtfsIds } from '../../data/FavouriteData';
-import DesktopView from '../DesktopView';
 import Loading from '../Loading';
-import MobileView from '../MobileView';
 import ItineraryPageMap from '../map/ItineraryPageMap';
 import AlternativeItineraryBar from './AlternativeItineraryBar';
 import CustomizeSearch from './customizesearch/CustomizeSearch';
@@ -79,6 +77,7 @@ import {
   DEFAULT_ITINERARY_MAP_LAYER_OPTIONS,
 } from './ItineraryPageUtils';
 import ItineraryTabs from './ItineraryTabs';
+import ItineraryPageLayout from './ItineraryPageLayout';
 import { ItineraryContextProvider, useItineraryContext } from './context/ItineraryContext';
 import { REDUCER_ACTION_TYPES } from './context/useItineraryReducer';
 import NaviContainer from './navigator/NaviContainer';
@@ -1689,40 +1688,28 @@ function ItineraryPageContent(props) {
     </>
   );
 
-  if (desktop) {
-    const title = (
-      <span ref={headerRef} tabIndex={-1}>
-        <FormattedMessage
-          id={detailView ? 'itinerary-page.title' : 'summary-page.title'}
-          defaultMessage="Itinerary suggestions"
-        />
-      </span>
-    );
-    // in detail view or parkride and bike+public, back button should pop out last path segment
-    const bckBtnFallback = detailView || altTransitHash.includes(hash) ? 'pop' : undefined;
-
-    return (
-      <DesktopView
-        title={title}
-        header={header}
-        bckBtnFallback={bckBtnFallback}
-        content={content}
-        settingsDrawer={settingsDrawer}
-        map={map}
-        scrollable
+  const title = (
+    <span ref={headerRef} tabIndex={-1}>
+      <FormattedMessage
+        id={detailView ? 'itinerary-page.title' : 'summary-page.title'}
+        defaultMessage="Itinerary suggestions"
       />
-    );
-  }
+    </span>
+  );
+  // in detail view or parkride and bike+public, back button should pop out last path segment
+  const bckBtnFallback = detailView || altTransitHash.includes(hash) ? 'pop' : undefined;
 
-  return settingsDrawer ? (
-    <div className="mobile">{settingsDrawer}</div>
-  ) : (
-    <MobileView
+  return (
+    <ItineraryPageLayout
+      breakpoint={breakpoint}
+      title={title}
       header={header}
       content={content}
+      settingsDrawer={settingsDrawer}
       map={map}
-      ref={mobileRef}
+      bckBtnFallback={bckBtnFallback}
       enableBottomScroll={!naviMode}
+      ref={mobileRef}
     />
   );
 }

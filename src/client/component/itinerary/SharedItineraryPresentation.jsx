@@ -1,13 +1,11 @@
 import PropTypes from 'prop-types';
 import { FormattedMessage } from 'react-intl';
-import DesktopView from '../DesktopView';
-import MobileView from '../MobileView';
 import ErrorBoundary from '../ErrorBoundary';
 import ItineraryPageMap from '../map/ItineraryPageMap';
-import { BreakpointContext } from '../../hooks/BreakpointContext';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { useMapLayers } from '../../hooks/MapLayerContext';
 import ItineraryDetailsPresentation from './ItineraryDetailsPresentation';
+import ItineraryPageLayout from './ItineraryPageLayout';
 import { itineraryShape, locationShape } from '../../utils/shapes';
 import { getLegGeometryPoints } from '../../utils/itineraryGeometry';
 import { hasTaxiLegs } from '../../utils/legUtils';
@@ -53,26 +51,28 @@ export default function SharedItineraryPresentation({
     config,
   });
   const content = (
-    <div className="itinerary-tab">
-      <ItineraryDetailsPresentation
-        itinerary={snapshot.itinerary}
-        focusToPoint={focusToPoint}
-        focusToLeg={focusToLeg}
-        isMobile={breakpoint !== 'large'}
-        tabIndex={0}
-        itineraryIndex={itineraryIndex}
-        shouldShowDisclaimer={shouldShowDisclaimer}
-        hideTitle
-        openSettings={noop}
-        changeHash={noop}
-        viaPoints={viaPoints}
-        snapshot
-        snapshotFrom={snapshot.from}
-        snapshotTo={snapshot.to}
-        feedback={feedback}
-        giveFeedback={giveFeedback}
-        recommended={recommended}
-      />
+    <div className="swipe-scroll-container scroll-target">
+      <div className="itinerary-tab">
+        <ItineraryDetailsPresentation
+          itinerary={snapshot.itinerary}
+          focusToPoint={focusToPoint}
+          focusToLeg={focusToLeg}
+          isMobile={breakpoint !== 'large'}
+          tabIndex={0}
+          itineraryIndex={itineraryIndex}
+          shouldShowDisclaimer={shouldShowDisclaimer}
+          hideTitle
+          openSettings={noop}
+          changeHash={noop}
+          viaPoints={viaPoints}
+          snapshot
+          snapshotFrom={snapshot.from}
+          snapshotTo={snapshot.to}
+          feedback={feedback}
+          giveFeedback={giveFeedback}
+          recommended={recommended}
+        />
+      </div>
     </div>
   );
   const map = (
@@ -111,19 +111,14 @@ export default function SharedItineraryPresentation({
   const safeMap = renderError ? <ErrorBoundary fallback={renderError}>{map}</ErrorBoundary> : map;
 
   return (
-    <BreakpointContext.Provider value={breakpoint}>
-      {breakpoint === 'large' ? (
-        <DesktopView
-          header={header}
-          content={safeContent}
-          map={safeMap}
-          scrollable
-          bckBtnVisible={false}
-        />
-      ) : (
-        <MobileView ref={onMobileViewReady} header={header} content={safeContent} map={safeMap} />
-      )}
-    </BreakpointContext.Provider>
+    <ItineraryPageLayout
+      breakpoint={breakpoint}
+      header={header}
+      content={safeContent}
+      map={safeMap}
+      bckBtnVisible={false}
+      ref={onMobileViewReady}
+    />
   );
 }
 
