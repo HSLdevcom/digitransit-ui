@@ -345,16 +345,16 @@ These rules are enforced by `yarn packages-dependencies-check`, part of
 
 ## CSS Modules
 
-`component`/`store` packages using SCSS (e.g. `src/helpers/styles.scss`) get
-it compiled as a CSS Module by the shared `@digitransit-ui/rollup-config`, which
-runs once per package with `cwd` set to that package's own directory. Since
-many packages share the same relative file path (e.g.
-`src/helpers/styles.scss`), the config passes a per-package `hashPrefix`
-(the package's npm name) into `postcss-modules` so that two unrelated
-packages using the same local class name (e.g. `.combobox-icon`) never hash
-to the same scoped class name and leak styles into each other once bundled
-into the app — don't remove `hashPrefix`/`autoModules: false` from that
-config without preserving this.
+`component`/`store` packages using SCSS name their stylesheets `*.module.scss`
+(e.g. `src/helpers/styles.module.scss`), and the shared
+`@digitransit-ui/rollup-config` compiles them as CSS Modules. It runs once per
+package with `cwd` set to that package's own directory. Since many packages
+share the same relative file path (e.g. `src/helpers/styles.module.scss`), the
+config passes a per-package `hashPrefix` (the package's npm name) into
+`postcss-modules` so that two unrelated packages using the same local class
+name (e.g. `.combobox-icon`) never hash to the same scoped class name and leak
+styles into each other once bundled into the app — don't remove `hashPrefix`
+from that config without preserving this.
 
 ## Shared build config
 
