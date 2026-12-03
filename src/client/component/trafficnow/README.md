@@ -27,11 +27,14 @@ The feature has two user flows:
 - alert cards second (`DisruptionCard`)
 
 ### Mode-specific cancellations flow
-1. `CanceledTripsContainer.js` loads all canceled routes for the selected mode in a single
-   `useLazyLoadQuery` request (`CanceledTripsForModeQuery`) - not paginated.
+1. `CanceledTripsContainer.js` loads only canceled route IDs/names and pattern codes for the
+   selected mode in a single `useLazyLoadQuery` request (`CanceledTripsForModeQuery`) - not
+   paginated.
 2. `CanceledTrips.js` renders the routes but only reveals `DEFAULT_ROUTES_SHOWN_AMOUNT` (8) at a
-   time client-side, with a "show more" button to reveal more routes from the already-loaded data.
-3. Within each route, `components/CanceledDepartures.js` groups canceled trips by service date and
+   time client-side, with a "show more" button to reveal more routes from the loaded summary.
+3. Each revealed route uses `CanceledTripsForRouteQuery` to lazy-load all of its canceled patterns,
+   so routes hidden behind the "show more" pagination do not fetch departure data.
+4. Within each route, `components/CanceledDepartures.js` groups canceled trips by service date and
    also caps visible departure times (`DEPARTURE_LIMIT`, default 10) with a per-date "show all" expand.
 
 ## Data Sources and GraphQL
@@ -53,10 +56,10 @@ The feature has two user flows:
 Each mode query is conditionally included with `@include` booleans from available config modes.
 
 ### Canceled trips mode details
-`queries/CanceledTripsForModeQuery.js` fetches all routes/patterns for one mode in a single query.
-Pattern-level fields (headsign, stops, departures) come from `CanceledTripsPatternFragment`, which
-in turn spreads `CanceledDeparturesFragment`. Neither is a relay cursor-pagination fragment; both
-are plain fragments loaded up front.
+`queries/CanceledTripsForModeQuery.js` fetches route and pattern identifiers for one mode.
+`queries/CanceledTripsForRouteQuery.js` separately loads each visible route's patterns, headsigns,
+stops and departures. The overview flow still uses `CanceledDeparturesFragment` for its inline
+single-route card preview.
 
 ## Card Types and Grouping Rules
 

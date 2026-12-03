@@ -1,5 +1,6 @@
 import { useRouter } from 'found';
 import PropTypes from 'prop-types';
+import { useFragment } from 'react-relay';
 import { useIntl } from 'react-intl';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { useFavourites } from '../../hooks/FavouriteContext';
@@ -13,6 +14,7 @@ import EntityBadge from './components/EntityBadge';
 import { patternShape, routeShape } from '../../utils/shapes';
 import { useFilterContext } from './filters/FiltersContext';
 import { sortRoutes } from './utils';
+import CanceledDeparturesFragment from './queries/CanceledDeparturesFragment';
 
 export default function CanceledTripCard({ mode, routes, cardKey, isMobile = false }) {
   const { router } = useRouter();
@@ -24,6 +26,10 @@ export default function CanceledTripCard({ mode, routes, cardKey, isMobile = fal
 
   const highlightedGtfsId = selectedFilters.entity?.gtfsId;
   const cancellationCount = routes.reduce((sum, { cancellationCount: count }) => sum + count, 0);
+  const inlinePatterns = useFragment(
+    CanceledDeparturesFragment,
+    routes.length === 1 ? routes[0].patterns.map(({ pattern }) => pattern) : [],
+  );
   const cancellations = intl.formatMessage(
     { id: 'traffic-now_canceled-trips--simple' },
     { amount: cancellationCount },
@@ -60,16 +66,9 @@ export default function CanceledTripCard({ mode, routes, cardKey, isMobile = fal
               id: route.id,
               url: routePagePath(route.gtfsId),
             }))}
-          renderRouteSuffix={route =>
+          renderRouteSuffix={() =>
             routes.length === 1 ? (
-              <CanceledDepartures
-                inline
-                mode={mode}
-                departureLimit={5}
-                patterns={routes
-                  .find(routeSummary => routeSummary.route.gtfsId === route.gtfsId)
-                  .patterns.map(p => p.pattern)}
-              />
+              <CanceledDepartures inline mode={mode} departureLimit={5} patterns={inlinePatterns} />
             ) : null
           }
           renderSuffix={
