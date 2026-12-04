@@ -6,8 +6,14 @@ export function formatFare(fare) {
   return `${fare.price.toFixed(2)} €`.replace('.', ',');
 }
 
+/** Returns null when fare information is disabled or unavailable. */
 export const getFaresFromLegs = (legs, config) => {
-  if (!Array.isArray(legs) || legs.size === 0 || !config.showTicketInformation) {
+  if (
+    !Array.isArray(legs) ||
+    legs.size === 0 ||
+    !config.showTicketInformation ||
+    legs.some(leg => !Array.isArray(leg?.fareProducts))
+  ) {
     return null;
   }
   const availableTickets = Object.values(config.availableTickets)

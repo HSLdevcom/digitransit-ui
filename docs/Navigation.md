@@ -23,7 +23,17 @@ Share pages use `noindex` and `no-referrer`
 because the UUID grants access to the snapshot.
 When the saved journey has started, an information note offers a new search at the
 current time with the same origin and destination. Journeys that have not yet
-started do not show this note.
+started do not show this note unless their snapshot lacks the data needed for
+navigation.
+
+On mobile, supported journeys ending in the future and starting less than 24 hours
+ahead offer the ordinary navigator when navigation is enabled and transit leg IDs,
+geometry and stops are available. Starting it explicitly opens the introduction and
+geolocation permission flow. Live leg refreshes and vehicle subscriptions run only
+in the navigator; exiting or finishing returns to the saved shared view.
+Reloading the same share resumes its session using the stored `sharedItineraryId`.
+Opening a different share does not resume or overwrite that session. Desktop does
+not offer or resume navigation.
 
 ## Language in URLs
 

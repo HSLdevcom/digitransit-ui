@@ -63,6 +63,12 @@ Journey endpoints remain in `ItineraryLocationContext`.
 Shared itineraries store scheduled data without live information. The viewer
 uses the ordinary itinerary details and map with snapshot-specific guards for
 live queries, fares and actions.
+After an explicit mobile start, `useNavigatorSession` stores the shared journey in
+the ordinary navigator storage with a `sharedItineraryId` resume key. The navigator
+refreshes its own legs without modifying the server snapshot. Shared-page vehicle
+topics are selected on start and frozen while navigating, like the ordinary
+itinerary page; the navigator still selects its relevant topics when its cards
+mount. Exiting or unmounting stops the shared-page subscriptions.
 
 Responsive layout state is owned by `BreakpointProvider` in
 `src/client/hooks/BreakpointContext.jsx`, mounted in `src/client/client.jsx`.

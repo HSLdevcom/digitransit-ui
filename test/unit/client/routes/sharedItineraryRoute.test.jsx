@@ -1,15 +1,23 @@
+/* eslint-disable react/prop-types */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import polyline from 'polyline-encoded';
 import { RouterContext } from 'found';
 import Matcher from 'found/Matcher';
 import makeRouteConfig from 'found/makeRouteConfig';
 import { IntlProvider } from 'react-intl';
 import * as MapModule from '../../../../src/client/component/map/MapWithTracking';
+import * as ItineraryMapModule from '../../../../src/client/component/map/ItineraryPageMap';
 import routes from '../../../../src/client/routes/routes';
 import * as sharedItineraryApi from '../../../../src/client/data/sharedItineraryApi';
 import * as positionService from '../../../../src/client/data/PositionService';
 import * as analyticsUtils from '../../../../src/shared/utils/analyticsUtils';
+import * as IntroModule from '../../../../src/client/component/itinerary/navigator/navigatorintro/NavigatorIntroModal';
+import * as NaviModule from '../../../../src/client/component/itinerary/navigator/NaviContainer';
+import * as positionContext from '../../../../src/client/hooks/PositionContext';
+import * as itineraryPageUtils from '../../../../src/client/component/itinerary/ItineraryPageUtils';
 import {
   getLatestNavigatorItinerary,
+  setDialogState,
   setLatestNavigatorItinerary,
 } from '../../../../src/client/utils/localStorage';
 import TopLevel from '../../../../src/client/component/TopLevel';
@@ -43,13 +51,19 @@ function deferred() {
   return { promise, resolve };
 }
 
-function withLocation(Component, search, router = mockContext.router, breakpoint = 'large') {
+function withLocation(
+  Component,
+  search,
+  router = mockContext.router,
+  breakpoint = 'large',
+  pageConfig = config,
+) {
   const match = {
     ...mockContext.match,
     location: { ...mockContext.match.location, pathname: '/share', search },
   };
   return (
-    <TestProviders config={config} match={match} router={router} breakpoint={breakpoint}>
+    <TestProviders config={pageConfig} match={match} router={router} breakpoint={breakpoint}>
       <ItineraryLocationProvider>
         <Component />
       </ItineraryLocationProvider>
@@ -63,6 +77,220 @@ describe('shared itinerary route', () => {
   beforeEach(() => {
     getShare = vi.spyOn(sharedItineraryApi, 'getSharedItinerary');
     vi.spyOn(MapModule, 'default', 'get').mockReturnValue(MapStub);
+  });
+
+  describe('shared itinerary navigation', () => {
+    let transitSnapshot;
+    let startLocationWatch;
+    let updateClient;
+    let stopClient;
+    let map;
+    let scrollIntoViewDescriptor;
+    const navigationConfig = { ...config, navigation: true };
+    const IntroStub = ({ onClose }) => (
+      <button type="button" onClick={onClose}>
+        Cancel introduction
+      </button>
+    );
+    const NaviStub = ({ setNavigation, onEnd }) => (
+      <>
+        <p>Navigation active</p>
+        <button type="button" onClick={() => setNavigation(false)}>
+          Exit navigation
+        </button>
+        <button type="button" onClick={onEnd}>
+          Finish journey
+        </button>
+      </>
+    );
+
+    beforeEach(() => {
+      scrollIntoViewDescriptor = Object.getOwnPropertyDescriptor(
+        Element.prototype,
+        'scrollIntoView',
+      );
+      Object.defineProperty(Element.prototype, 'scrollIntoView', {
+        configurable: true,
+        value: vi.fn(),
+      });
+      vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-01-01T07:55:00Z'));
+      vi.spyOn(MapModule, 'default', 'get').mockReturnValue(MapStub);
+      vi.spyOn(IntroModule, 'default', 'get').mockReturnValue(IntroStub);
+      vi.spyOn(NaviModule, 'default', 'get').mockReturnValue(NaviStub);
+      map = vi.fn(() => <div data-testid="shared-map" />);
+      vi.spyOn(ItineraryMapModule, 'default', 'get').mockReturnValue(map);
+      startLocationWatch = vi.fn();
+      vi.spyOn(positionContext, 'usePositionActions').mockReturnValue({ startLocationWatch });
+      updateClient = vi.spyOn(itineraryPageUtils, 'updateClient').mockImplementation(() => {});
+      stopClient = vi.spyOn(itineraryPageUtils, 'stopClient').mockImplementation(() => {});
+      transitSnapshot = createSnapshot();
+      const [leg] = transitSnapshot.itinerary.legs;
+      transitSnapshot.itinerary.legs = [
+        {
+          ...leg,
+          mode: 'BUS',
+          transitLeg: true,
+          legId: 'shared-transit-leg',
+          route: { gtfsId: 'HSL:42', type: 3, shortName: '42' },
+          trip: null,
+          from: { ...leg.from, stop: { gtfsId: 'HSL:1', name: 'Boarding stop', zoneId: 'A' } },
+          to: { ...leg.to, stop: { gtfsId: 'HSL:2', name: 'Alighting stop', zoneId: 'A' } },
+          legGeometry: {
+            points: polyline.encode([
+              [60.17, 24.94],
+              [60.18, 24.95],
+            ]),
+          },
+        },
+      ];
+      getShare.mockImplementation(async id => ({ ...envelope, id, snapshot: transitSnapshot }));
+    });
+
+    afterEach(() => {
+      if (scrollIntoViewDescriptor) {
+        Object.defineProperty(Element.prototype, 'scrollIntoView', scrollIntoViewDescriptor);
+      } else {
+        delete Element.prototype.scrollIntoView;
+      }
+    });
+
+    async function renderJourney(breakpoint = 'small', pageConfig = navigationConfig) {
+      const Component = await getRoute('/share').props.getComponent();
+      const view = render(
+        withLocation(Component, `?journey=${firstId}`, mockContext.router, breakpoint, pageConfig),
+      );
+      await screen.findByText('Shared itinerary loaded');
+      return { ...view, Component };
+    }
+
+    it.each([
+      ['small', true],
+      ['medium', true],
+      ['large', false],
+    ])('offers navigation only in MobileView: %s', async (breakpoint, visible) => {
+      await renderJourney(breakpoint);
+      expect(!!screen.queryByRole('button', { name: /Let's get you there/ })).toBe(visible);
+      expect(startLocationWatch).not.toHaveBeenCalled();
+      expect(getLatestNavigatorItinerary()).toEqual({});
+      expect(updateClient).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      'disabled',
+      'past',
+      '24 hours away',
+      'walk',
+      'bike',
+      'car',
+      'taxi',
+      'scooter',
+      'rental',
+    ])('does not offer navigation or a legacy note for %s journeys', async scenario => {
+      const [leg] = transitSnapshot.itinerary.legs;
+      if (scenario === 'past') {
+        vi.spyOn(Date, 'now').mockReturnValue(Date.parse(transitSnapshot.itinerary.end));
+      } else if (scenario === '24 hours away') {
+        vi.spyOn(Date, 'now').mockReturnValue(
+          Date.parse(transitSnapshot.itinerary.start) - 24 * 3600 * 1000,
+        );
+      } else if (scenario === 'rental') {
+        leg.mode = 'BICYCLE';
+        leg.rentedBike = true;
+      } else if (scenario !== 'disabled') {
+        leg.mode = { walk: 'WALK', bike: 'BICYCLE', car: 'CAR', taxi: 'CAR', scooter: 'SCOOTER' }[
+          scenario
+        ];
+        leg.transitLeg = false;
+        leg.distance = 100;
+        if (scenario === 'taxi') {
+          leg.hailedCar = true;
+        }
+      }
+      await renderJourney('small', { ...navigationConfig, navigation: scenario !== 'disabled' });
+      expect(screen.queryByRole('button', { name: /Let's get you there/ })).toBeNull();
+      expect(screen.queryByText('Navigation is not available for this shared journey')).toBeNull();
+      expect(startLocationWatch).not.toHaveBeenCalled();
+    });
+
+    it.each(['legId', 'legGeometry'])(
+      'offers a new search rather than starting with missing %s',
+      async missing => {
+        const [leg] = transitSnapshot.itinerary.legs;
+        leg[missing] = null;
+        await renderJourney();
+        expect(screen.queryByRole('button', { name: /Let's get you there/ })).toBeNull();
+        expect(
+          screen.getByText('Navigation is not available for this shared journey'),
+        ).not.toBeNull();
+        expect(screen.getByRole('button', { name: 'Search route suggestions' })).not.toBeNull();
+        expect(startLocationWatch).not.toHaveBeenCalled();
+      },
+    );
+
+    it('stores the shared id on explicit start, shows the intro and cancels back to the snapshot', async () => {
+      await renderJourney();
+      fireEvent.click(screen.getByRole('button', { name: /Let's get you there/ }));
+      expect(getLatestNavigatorItinerary().params).toMatchObject({
+        sharedItineraryId: firstId,
+        from: 'Origin::60.17,24.94',
+        to: 'Destination::60.18,24.95',
+      });
+      expect(startLocationWatch).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel introduction' }));
+      expect(screen.getByRole('button', { name: /Let's get you there/ })).not.toBeNull();
+      expect(getLatestNavigatorItinerary()).toEqual({});
+      expect(updateClient).toHaveBeenCalled();
+      expect(stopClient).toHaveBeenCalledTimes(1);
+    });
+
+    it.each(['Exit navigation', 'Finish journey'])(
+      'resumes the same share and handles %s in place',
+      async button => {
+        const view = await renderJourney();
+        fireEvent.click(screen.getByRole('button', { name: /Let's get you there/ }));
+        const saved = getLatestNavigatorItinerary();
+        view.unmount();
+        setDialogState('navi-intro');
+
+        await renderJourney();
+        await screen.findByText('Navigation active');
+        expect(getLatestNavigatorItinerary()).toEqual(saved);
+        expect(map.mock.lastCall[0]).toMatchObject({
+          itinerary: saved.itinerary,
+          realtimeTransfers: true,
+          snapshot: false,
+        });
+        fireEvent.click(screen.getByRole('button', { name: button }));
+        expect(getLatestNavigatorItinerary()).toEqual({});
+        expect(screen.getByRole('button', { name: /Let's get you there/ })).not.toBeNull();
+        expect(map.mock.lastCall[0]).toMatchObject({
+          itinerary: undefined,
+          realtimeTransfers: false,
+          snapshot: true,
+        });
+      },
+    );
+
+    it('does not resume or clear the session when opening another share', async () => {
+      const view = await renderJourney();
+      fireEvent.click(screen.getByRole('button', { name: /Let's get you there/ }));
+      const saved = getLatestNavigatorItinerary();
+      view.unmount();
+      setDialogState('navi-intro');
+      const Component = await getRoute('/share').props.getComponent();
+      render(
+        withLocation(
+          Component,
+          `?journey=${secondId}`,
+          mockContext.router,
+          'small',
+          navigationConfig,
+        ),
+      );
+      await screen.findByText('Shared itinerary loaded');
+      expect(screen.queryByText('Navigation active')).toBeNull();
+      expect(getLatestNavigatorItinerary()).toEqual(saved);
+    });
   });
 
   afterEach(() => {

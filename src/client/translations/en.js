@@ -714,6 +714,10 @@ export default {
     'shared-itinerary-creating': 'Creating share link...',
     'shared-itinerary-error': 'Could not load the shared itinerary. Please try again later.',
     'shared-itinerary-invalid-snapshot': 'This itinerary cannot be shared.',
+    'shared-itinerary-legacy-navigation-description':
+      'Search for current routes to use navigation.',
+    'shared-itinerary-legacy-navigation-title':
+      'Navigation is not available for this shared journey',
     'shared-itinerary-link-label': 'Shared itinerary link',
     'shared-itinerary-loaded': 'Shared itinerary loaded',
     'shared-itinerary-network-error': 'A network error prevented loading this itinerary.',

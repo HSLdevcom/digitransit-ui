@@ -1,6 +1,7 @@
 import { useRouter } from 'found';
 import { FormattedDate, FormattedMessage, useIntl } from 'react-intl';
-import { useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRelayEnvironment } from 'react-relay';
 import PropTypes from 'prop-types';
 import { Note } from '@hsl-fi/notifications';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
@@ -10,10 +11,25 @@ import { SharedItineraryProvider, useSharedItineraryState } from './SharedItiner
 import { SHARED_ITINERARY_PATH } from '../../../shared/utils/path';
 import { hslfiLocale } from '../../utils/hslfiLocale';
 import useItineraryMapFocus from './useItineraryMapFocus';
-import { getCurrentRoutesPath, isItineraryStarted } from './ItineraryPageUtils';
+import {
+  areNavigationModesSupported,
+  getCurrentRoutesPath,
+  getTopics,
+  isItineraryInNavigationWindow,
+  isItineraryStarted,
+  stopClient,
+  updateClient,
+} from './ItineraryPageUtils';
+import { ItineraryContextProvider } from './context/ItineraryContext';
+import useNavigatorSession from './navigator/useNavigatorSession';
+import { useRealTimeActions } from '../../hooks/RealTimeInformationContext';
+import { getSettings } from '../../utils/planParamUtil';
+import { compressLegs } from '../../utils/legUtils';
+import { getLegGeometryPoints } from '../../utils/itineraryGeometry';
+import { locationToUri } from '../../../shared/utils/otpStrings';
 import styles from './SharedItineraryPage.module.scss';
 
-function JourneyTimingNote({ onSearch, desktop }) {
+function JourneyTimingNote({ onSearch, desktop, legacyNavigable = false }) {
   const intl = useIntl();
   const [visible, setVisible] = useState(true);
   if (!visible) {
@@ -24,8 +40,16 @@ function JourneyTimingNote({ onSearch, desktop }) {
       <Note
         level="info"
         variant="note"
-        title={intl.formatMessage({ id: 'shared-itinerary-past-title' })}
-        description={intl.formatMessage({ id: 'shared-itinerary-past-description' })}
+        title={intl.formatMessage({
+          id: legacyNavigable
+            ? 'shared-itinerary-legacy-navigation-title'
+            : 'shared-itinerary-past-title',
+        })}
+        description={intl.formatMessage({
+          id: legacyNavigable
+            ? 'shared-itinerary-legacy-navigation-description'
+            : 'shared-itinerary-past-description',
+        })}
         button={{
           label: intl.formatMessage({ id: 'shared-itinerary-search-current' }),
           onClick: onSearch,
@@ -40,6 +64,7 @@ function JourneyTimingNote({ onSearch, desktop }) {
 JourneyTimingNote.propTypes = {
   onSearch: PropTypes.func.isRequired,
   desktop: PropTypes.bool.isRequired,
+  legacyNavigable: PropTypes.bool,
 };
 
 function getRetrievalErrorMessage(result) {
@@ -84,88 +109,12 @@ export default function SharedItineraryPage() {
 }
 
 function SharedItineraryContent() {
-  const { router } = useRouter();
   const result = useSharedItineraryState();
-  const { timeZone, showDisclaimer } = useConfigContext();
-  const breakpoint = useBreakpoint();
-  const mobileViewRef = useRef(null);
-  const { mapState, focusToPoint, focusToLeg, setMWTRef } = useItineraryMapFocus(mobileViewRef);
-
   if (result.status === 'ready') {
-    const shareUrl = new URL(
-      router.createHref({ pathname: SHARED_ITINERARY_PATH }),
-      window.location.origin,
-    );
-    shareUrl.searchParams.set('journey', result.id);
-
     return (
-      <SharedItineraryPresentation
-        snapshot={result.snapshot}
-        shareUrl={shareUrl.href}
-        breakpoint={breakpoint}
-        shouldShowDisclaimer={!!showDisclaimer}
-        focusToPoint={focusToPoint}
-        focusToLeg={focusToLeg}
-        afterSummary={
-          isItineraryStarted(result.snapshot.itinerary, Date.now()) ? (
-            <JourneyTimingNote
-              key={result.id}
-              desktop={breakpoint === 'large'}
-              onSearch={() => router.push(getCurrentRoutesPath(result.snapshot))}
-            />
-          ) : null
-        }
-        header={
-          <>
-            {breakpoint === 'large' && (
-              <h1>
-                <FormattedMessage id="itinerary-page.title" defaultMessage="Itinerary" />
-              </h1>
-            )}
-            <p className="sr-only" role="status">
-              <span>
-                <FormattedMessage
-                  id="shared-itinerary-loaded"
-                  defaultMessage="Shared itinerary loaded"
-                />
-              </span>
-              <span>
-                <FormattedMessage
-                  id="shared-itinerary-created-snapshot"
-                  values={{
-                    time: (
-                      <FormattedDate
-                        value={new Date(result.createdAt)}
-                        dateStyle="medium"
-                        timeStyle="short"
-                        timeZone={timeZone}
-                      />
-                    ),
-                  }}
-                />
-              </span>
-            </p>
-          </>
-        }
-        renderError={
-          <div role="alert">
-            <p>
-              <FormattedMessage
-                id="shared-itinerary-render-error"
-                defaultMessage="This saved itinerary could not be displayed."
-              />
-            </p>
-            <button type="button" onClick={result.retry}>
-              <FormattedMessage id="shared-itinerary-retry" defaultMessage="Try again" />
-            </button>
-          </div>
-        }
-        mapState={mapState}
-        setMWTRef={setMWTRef}
-        onMobileViewReady={element => {
-          mobileViewRef.current = element;
-        }}
-      />
+      <ItineraryContextProvider key={result.id}>
+        <SharedItineraryJourney />
+      </ItineraryContextProvider>
     );
   }
 
@@ -192,5 +141,155 @@ function SharedItineraryContent() {
         </>
       )}
     </div>
+  );
+}
+
+function SharedItineraryJourney() {
+  const { router } = useRouter();
+  const result = useSharedItineraryState();
+  const config = useConfigContext();
+  const { timeZone, showDisclaimer } = config;
+  const breakpoint = useBreakpoint();
+  const relayEnvironment = useRelayEnvironment();
+  const realTime = useRealTimeActions();
+  const mobileViewRef = useRef(null);
+  const mapLayerRef = useRef();
+  const mapFocus = useItineraryMapFocus(mobileViewRef);
+  const { mapState, focusToPoint, focusToLeg, setMWTRef } = mapFocus;
+  const { snapshot, id } = result;
+  const { itinerary } = snapshot;
+  const navigationEnabled =
+    breakpoint !== 'large' &&
+    config.navigation &&
+    isItineraryInNavigationWindow(itinerary, Date.now()) &&
+    areNavigationModesSupported(compressLegs(itinerary.legs));
+  const hasNavigatorData = itinerary.legs.every(
+    leg =>
+      getLegGeometryPoints(leg).length >= 2 &&
+      [leg.from.lat, leg.from.lon, leg.to.lat, leg.to.lon].every(Number.isFinite) &&
+      (!leg.transitLeg || (leg.legId && leg.route && leg.from.stop && leg.to.stop)),
+  );
+  const legacyNavigable = navigationEnabled && !hasNavigatorData;
+  const { naviMode, startNavigation, setNavigation, naviContent, explicitItinerary } =
+    useNavigatorSession({
+      mobileRef: mobileViewRef,
+      mapFocus,
+      getNavigatorParams: () => ({
+        from: locationToUri({ ...snapshot.from, lat: snapshot.from.lat || '0' }),
+        to: locationToUri({ ...snapshot.to, lat: snapshot.to.lat || '0' }),
+        arriveBy: snapshot.arriveBy ? 'true' : undefined,
+        queryTime: String(Date.parse(snapshot.dateTime) / 1000),
+        sharedItineraryId: id,
+      }),
+      isRelevant: stored =>
+        breakpoint !== 'large' &&
+        config.navigation &&
+        Date.parse(stored.itinerary?.end) > Date.now() &&
+        stored.params?.sharedItineraryId === id,
+      clearIrrelevant: false,
+      returnToItineraryOnEnd: true,
+      relayEnvironment,
+      settings: getSettings(config),
+      mapLayerRef,
+    });
+  const topics = useMemo(() => getTopics(itinerary.legs, config), [itinerary]);
+
+  useEffect(() => {
+    if (!naviMode) {
+      return undefined;
+    }
+    updateClient(topics, realTime, config);
+    return () => stopClient(realTime);
+  }, [naviMode]);
+
+  useEffect(() => {
+    if (breakpoint === 'large' && naviMode) {
+      setNavigation(false);
+    }
+  }, [breakpoint]);
+
+  const shareUrl = new URL(
+    router.createHref({ pathname: SHARED_ITINERARY_PATH }),
+    window.location.origin,
+  );
+  shareUrl.searchParams.set('journey', id);
+
+  return (
+    <SharedItineraryPresentation
+      snapshot={snapshot}
+      shareUrl={shareUrl.href}
+      breakpoint={breakpoint}
+      shouldShowDisclaimer={!!showDisclaimer}
+      focusToPoint={focusToPoint}
+      focusToLeg={focusToLeg}
+      afterSummary={
+        isItineraryStarted(itinerary, Date.now()) || legacyNavigable ? (
+          <JourneyTimingNote
+            key={id}
+            desktop={breakpoint === 'large'}
+            legacyNavigable={legacyNavigable}
+            onSearch={() => router.push(getCurrentRoutesPath(snapshot))}
+          />
+        ) : null
+      }
+      header={
+        <>
+          {breakpoint === 'large' && (
+            <h1>
+              <FormattedMessage id="itinerary-page.title" defaultMessage="Itinerary" />
+            </h1>
+          )}
+          <p className="sr-only" role="status">
+            <span>
+              <FormattedMessage
+                id="shared-itinerary-loaded"
+                defaultMessage="Shared itinerary loaded"
+              />
+            </span>
+            <span>
+              <FormattedMessage
+                id="shared-itinerary-created-snapshot"
+                values={{
+                  time: (
+                    <FormattedDate
+                      value={new Date(result.createdAt)}
+                      dateStyle="medium"
+                      timeStyle="short"
+                      timeZone={timeZone}
+                    />
+                  ),
+                }}
+              />
+            </span>
+          </p>
+        </>
+      }
+      renderError={
+        <div role="alert">
+          <p>
+            <FormattedMessage
+              id="shared-itinerary-render-error"
+              defaultMessage="This saved itinerary could not be displayed."
+            />
+          </p>
+          <button type="button" onClick={result.retry}>
+            <FormattedMessage id="shared-itinerary-retry" defaultMessage="Try again" />
+          </button>
+        </div>
+      }
+      mapState={mapState}
+      setMWTRef={setMWTRef}
+      mapLayerRef={mapLayerRef}
+      startNavigation={
+        navigationEnabled && hasNavigatorData ? () => startNavigation(itinerary) : undefined
+      }
+      naviMode={naviMode}
+      naviContent={naviContent}
+      navigationItinerary={explicitItinerary}
+      topics={topics}
+      onMobileViewReady={element => {
+        mobileViewRef.current = element;
+      }}
+    />
   );
 }

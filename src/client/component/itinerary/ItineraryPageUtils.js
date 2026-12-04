@@ -8,6 +8,11 @@ import { boundWithMinimumArea } from '../../../shared/utils/geo-utils';
 import {
   compressLegs,
   getTotalBikingDistance,
+  getTotalDrivingDistance,
+  hasAirplaneLegs,
+  hasScooterLegs,
+  hasTaxiLegs,
+  isBikeRentalLeg,
   isCallAgencyLeg,
   isDirectItineraryWithAllowedRouteTypes,
 } from '../../utils/legUtils';
@@ -32,6 +37,20 @@ export function isItineraryStarted(itinerary, now) {
 /** Returns whether an itinerary is eligible for navigation by time. */
 export function isItineraryInNavigationWindow(itinerary, now) {
   return Date.parse(itinerary?.end) > now && Date.parse(itinerary?.start) < now + 24 * 3600 * 1000;
+}
+
+/** Checks navigator mode limits against compressed legs. */
+export function areNavigationModesSupported(legs) {
+  const itinerary = { legs };
+  return (
+    !legs.every(leg => leg.mode === 'WALK') &&
+    !legs.every(leg => leg.mode === 'BICYCLE') &&
+    !hasTaxiLegs(itinerary) &&
+    !hasScooterLegs(itinerary) &&
+    !hasAirplaneLegs(itinerary) &&
+    !legs.some(isBikeRentalLeg) &&
+    getTotalDrivingDistance(itinerary) === 0
+  );
 }
 
 /** Returns a planner path for the snapshot endpoints at the current time. */
@@ -103,7 +122,7 @@ export function getTopics(legs, config) {
     const { realTime, feedIds } = config;
 
     legs.forEach(leg => {
-      if (leg.transitLeg && leg.trip) {
+      if (leg.transitLeg && leg.trip?.stoptimesForDate?.[0] && leg.route) {
         const { feedId, entityId: tripId } = splitGtfsId(leg.trip.gtfsId);
         if (realTime && feedIds.includes(feedId)) {
           itineraryTopics.push({

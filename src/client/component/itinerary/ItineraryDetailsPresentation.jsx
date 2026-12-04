@@ -17,7 +17,6 @@ import {
   getTotalWalkingDistance,
   getTotalWalkingDuration,
   getZones,
-  hasAirplaneLegs,
   hasScooterLegs,
   hasTaxiLegs,
   isCallAgencyLeg,
@@ -44,6 +43,7 @@ import TicketInformation from './TicketInformation';
 import VehicleRentalDurationInfo from './VehicleRentalDurationInfo';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import getSnapshotPresentationItinerary from '../../utils/snapshotPresentation';
+import { areNavigationModesSupported } from './ItineraryPageUtils';
 
 const noop = () => {};
 const EMPTY_FARES = [];
@@ -125,18 +125,7 @@ export default function ItineraryDetailsPresentation({
   const legswithBikePark = compressedLegs.filter(leg => isBikeParkLeg(leg));
   const hasLegsWithTaxi = hasTaxiLegs({ legs: compressedLegs });
   const hasLegsWithScooter = hasScooterLegs({ legs: compressedLegs });
-  const hasLegsWithAirplane = hasAirplaneLegs({ legs: compressedLegs });
-  const onlyWalking = compressedLegs.every(leg => leg.mode === 'WALK');
-  const onlyBiking = compressedLegs.every(leg => leg.mode === 'BICYCLE');
-  const showStartNavi =
-    startNavigation &&
-    !onlyWalking &&
-    !onlyBiking &&
-    !hasLegsWithTaxi &&
-    !hasLegsWithScooter &&
-    !hasLegsWithAirplane &&
-    legsWithRentalBike.length === 0 &&
-    driving.distance === 0;
+  const showStartNavi = startNavigation && areNavigationModesSupported(compressedLegs);
   const containsBiking = biking.duration > 0 && biking.distance > 0;
   const showBikeBoardingInformation =
     containsBiking && bikePublicItineraryCount > 0 && legswithBikePark.length === 0;
@@ -325,9 +314,7 @@ export default function ItineraryDetailsPresentation({
               <FormattedMessage id="itinerary-snapshot-current-info-unavailable" />
             </div>
           ),
-          !snapshot && showStartNavi && (
-            <StartNavi key="navigation" startNavigation={startNavigation} />
-          ),
+          showStartNavi && <StartNavi key="navigation" startNavigation={startNavigation} />,
           config.showCO2InItinerarySummary && !hasLegsWithScooter && (
             <EmissionsInfo
               key="emissionsummary"

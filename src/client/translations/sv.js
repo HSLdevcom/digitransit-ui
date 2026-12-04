@@ -711,6 +711,10 @@ export default {
     'shared-itinerary-creating': 'Skapar delningslänk...',
     'shared-itinerary-error': 'Det gick inte att ladda den delade rutten. Försök igen senare.',
     'shared-itinerary-invalid-snapshot': 'Den här resan kan inte delas.',
+    'shared-itinerary-legacy-navigation-description':
+      'Sök aktuella rutter för att använda guidningen.',
+    'shared-itinerary-legacy-navigation-title':
+      'Guidning är inte tillgänglig för den här delade resan',
     'shared-itinerary-link-label': 'Länk till delad resa',
     'shared-itinerary-loaded': 'Delad rutt laddad',
     'shared-itinerary-network-error': 'Ett nätverksfel hindrade resan från att laddas.',

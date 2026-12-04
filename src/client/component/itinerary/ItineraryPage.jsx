@@ -11,17 +11,9 @@ import { useRealTimeActions } from '../../hooks/RealTimeInformationContext';
 import { saveFutureRoute } from '../../utils/storeUtils';
 import { saveSearch } from '../../data/SearchHistory';
 import { TransportMode } from '../../../shared/utils/constants';
-import {
-  clearLatestNavigatorItinerary,
-  getDialogState,
-  getGeolocationState,
-  getLatestNavigatorItinerary,
-  setDialogState,
-} from '../../utils/localStorage';
 import { addAnalyticsEvent } from '../../../shared/utils/analyticsUtils';
 import { getWeatherData } from '../../utils/apiUtils';
 import { isIOS } from '../../../shared/utils/browser';
-import { GeodeticToEcef } from '../../../shared/utils/geo-utils';
 import {
   getIntermediatePlaces,
   otpToLocation,
@@ -79,16 +71,12 @@ import {
 } from './ItineraryPageUtils';
 import ItineraryTabs from './ItineraryTabs';
 import ItineraryPageLayout from './ItineraryPageLayout';
-import { ItineraryContextProvider, useItineraryContext } from './context/ItineraryContext';
-import { REDUCER_ACTION_TYPES } from './context/useItineraryReducer';
-import NaviContainer from './navigator/NaviContainer';
-import NaviGeolocationInfoModal from './navigator/navigatorgeolocation/NaviGeolocationInfoModal';
-import NavigatorIntroModal from './navigator/navigatorintro/NavigatorIntroModal';
+import { ItineraryContextProvider } from './context/ItineraryContext';
+import useNavigatorSession from './navigator/useNavigatorSession';
 import { planConnection } from './queries/PlanConnection';
 import { hasTaxiLegs } from '../../utils/legUtils';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { useMapLayers } from '../../hooks/MapLayerContext';
-import { usePositionActions } from '../../hooks/PositionContext';
 import useItineraryMapFocus from './useItineraryMapFocus';
 
 const MAX_QUERY_COUNT = 4; // number of attempts to collect enough itineraries
@@ -156,12 +144,12 @@ function ItineraryPageContent(props) {
   const favouriteRoutes = getFavouriteRouteGtfsIds(useFavourites());
   const headerRef = useRef(null);
   const mobileRef = useRef();
+  const mapFocus = useItineraryMapFocus(mobileRef);
   const { mapState, setMapState, focusToPoint, focusToLeg, navigateMap, setMWTRef, mwtRef } =
-    useItineraryMapFocus(mobileRef);
+    mapFocus;
   const ariaRef = useRef('summary-page.title');
   const mapLayerRef = useRef();
   const { savePersonalizationPreferences } = useFavouriteActions();
-  const { startLocationWatch } = usePositionActions();
   const personalizationPreferences = usePersonalizationPreferences();
   const weights = useRef(personalizationPreferences.weights || {});
   // personalization weights may still be loading (e.g. fetched from the
@@ -193,11 +181,6 @@ function ItineraryPageContent(props) {
   const [externalFlexState, setExternalFlexState] = useState(unset);
   const [internalFlexState, setInternalFlexState] = useState(unset);
   const [taxiZoneState, setTaxiZoneState] = useState(unset);
-  const [isNavigatorIntroDismissed, setNavigatorIntroDismissed] = useState(
-    getDialogState('navi-intro'),
-  );
-  const [locationPermissionsLoadState, setLocationPermissionsLoadState] = useState(LOADSTATE.UNSET);
-  const [isGeolocationInfoOpen, setGeolocationInfoOpen] = useState(false);
 
   const altStates = {
     [PLANTYPE.WALK]: useState(unset),
@@ -216,10 +199,7 @@ function ItineraryPageContent(props) {
   const [settingsState, setSettingsState] = useState({ settingsOpen: false, settingsChanged: 0 });
   const [weatherState, setWeatherState] = useState({ loading: false });
   const [topicsState, setTopicsState] = useState(null);
-  const [naviMode, setNaviMode] = useState(false);
   const [feedback, setFeedback] = useState({}); // boolean map, key = itinerary index
-
-  const itineraryContext = useItineraryContext();
 
   const { params, location } = match;
   const { hash, secondHash } = params;
@@ -227,6 +207,23 @@ function ItineraryPageContent(props) {
   const detailView = altTransitHash.includes(hash) ? secondHash : hash;
   const settings = getSettings(config);
   const personalization = isPersonalizationEnabled(config, settings);
+  const { naviMode, startNavigation, setNavigation, naviContent, explicitItinerary } =
+    useNavigatorSession({
+      mobileRef,
+      mapFocus,
+      getNavigatorParams: () => ({
+        from: params.from,
+        to: params.to,
+        arriveBy: query.arriveBy,
+        queryTime: query.time,
+        hash,
+        secondHash,
+      }),
+      isRelevant: context => isStoredItineraryRelevant(context, match),
+      relayEnvironment,
+      settings,
+      mapLayerRef,
+    });
 
   // Itineraries are rated with the personalization weights, so the first
   // rating waits until the initial favourites load has finished. Later
@@ -893,86 +890,6 @@ function ItineraryPageContent(props) {
     return { plan, combinedEdges, selectedIndex, hasNoTransitItineraries };
   };
 
-  const setNavigation = isEnabled => {
-    if (mobileRef.current) {
-      setTimeout(() => mobileRef.current.setBottomSheet(isEnabled ? 'bottom' : 'middle'), 10);
-    }
-    if (!isEnabled) {
-      setMapState(noFocus);
-      navigateMap();
-      clearLatestNavigatorItinerary();
-    }
-    setNaviMode(isEnabled);
-  };
-
-  /**
-   * Watch the location permission state and trigger the navigator view
-   * once the permission check has finished or timed out.
-   */
-  useEffect(() => {
-    let interval;
-    if (locationPermissionsLoadState === LOADSTATE.LOADING) {
-      const startTime = Date.now();
-      interval = setInterval(() => {
-        const geolocationState = getGeolocationState();
-        if (geolocationState !== 'prompt' || Date.now() - startTime > 30000) {
-          clearInterval(interval);
-          setLocationPermissionsLoadState(LOADSTATE.DONE);
-        }
-      }, 1000);
-    }
-
-    return () => clearInterval(interval);
-  }, [locationPermissionsLoadState]);
-
-  /**
-   * Show the navigator view when permissions are resolved and the navigator intro is dismissed,
-   */
-  useEffect(() => {
-    if (
-      locationPermissionsLoadState === LOADSTATE.DONE &&
-      isNavigatorIntroDismissed &&
-      getLatestNavigatorItinerary()
-    ) {
-      setNavigation(true);
-    }
-  }, [locationPermissionsLoadState, isNavigatorIntroDismissed]);
-
-  const startNavigation = itinerary => {
-    const itineraryWithParams = {
-      itinerary,
-      params: {
-        from: params.from,
-        to: params.to,
-        arriveBy: query.arriveBy,
-        queryTime: query.time,
-        hash,
-        secondHash,
-        updatedAt: Date.now(),
-        origin: GeodeticToEcef(itinerary.legs[0].from.lat, itinerary.legs[0].from.lon),
-      },
-    };
-
-    itineraryContext.dispatch({
-      payload: itineraryWithParams,
-      type: REDUCER_ACTION_TYPES.SET_ITINERARY_LEGS_AND_PARAMS,
-    });
-
-    if (locationPermissionsLoadState === LOADSTATE.DONE || !isNavigatorIntroDismissed) {
-      // location permission check has already finished or intro view must be shown
-      setNavigation(true);
-    } else if (isNavigatorIntroDismissed) {
-      // trigger location permission check before navigator.
-      startLocationWatch();
-      setLocationPermissionsLoadState(LOADSTATE.LOADING);
-    }
-  };
-
-  const startNavigationWithAnalytics = itinerary => {
-    addAnalyticsEvent({ category: 'Itinerary', event: 'navigator', action: 'cta_click' });
-    startNavigation(itinerary);
-  };
-
   // save url-defined location to old searches
   function saveUrlSearch(endpoint) {
     const parts = endpoint.split('::'); // label::lat,lon
@@ -1056,12 +973,6 @@ function ItineraryPageContent(props) {
   useEffect(() => {
     setCurrentTimeToURL(config, match);
     updateLocalStorage(true);
-
-    if (isStoredItineraryRelevant(itineraryContext, match)) {
-      setNavigation(true);
-    } else {
-      clearLatestNavigatorItinerary();
-    }
 
     return () => {
       stopClient(realTime);
@@ -1410,10 +1321,7 @@ function ItineraryPageContent(props) {
       config,
     });
 
-    const explicitItinerary =
-      !!detailView && naviMode && !!itineraryContext.itinerary
-        ? itineraryContext.itinerary
-        : undefined;
+    const navigationItinerary = detailView ? explicitItinerary : undefined;
 
     return (
       <ItineraryPageMap
@@ -1432,10 +1340,10 @@ function ItineraryPageContent(props) {
         showDurationBubble={
           planEdges?.[0]?.node.legs?.length === 1 && !hasTaxiLegs(planEdges[0].node)
         }
-        itinerary={explicitItinerary}
+        itinerary={navigationItinerary}
         showBackButton={!naviMode}
         isLocationPopupEnabled={!naviMode}
-        realtimeTransfers={!!explicitItinerary}
+        realtimeTransfers={!!navigationItinerary}
       />
     );
   }
@@ -1443,21 +1351,6 @@ function ItineraryPageContent(props) {
   const itinerarySelection = getItinerarySelection();
   const { combinedEdges, selectedIndex, hasNoTransitItineraries } = itinerarySelection;
   let { plan } = itinerarySelection;
-
-  const toggleNavigatorIntro = () => {
-    setDialogState('navi-intro');
-    setNavigatorIntroDismissed(true);
-    startLocationWatch();
-    setLocationPermissionsLoadState(LOADSTATE.LOADING);
-  };
-
-  const toggleGeolocationInfo = () => {
-    setGeolocationInfoOpen(!isGeolocationInfoOpen);
-  };
-
-  const cancelNavigatorUsage = () => {
-    setNavigation(false);
-  };
 
   const walkPlan = altStates[PLANTYPE.WALK][0].plan;
   const bikePlan = altStates[PLANTYPE.BIKE][0].plan;
@@ -1542,34 +1435,7 @@ function ItineraryPageContent(props) {
     );
   } else if (detailView) {
     if (naviMode) {
-      content = (
-        <div>
-          {!isNavigatorIntroDismissed || locationPermissionsLoadState === LOADSTATE.LOADING ? (
-            <>
-              <NavigatorIntroModal
-                isOpen
-                onPrimaryClick={toggleNavigatorIntro}
-                onClose={cancelNavigatorUsage}
-                onOpenGeolocationInfo={toggleGeolocationInfo}
-              />
-              {isGeolocationInfoOpen && (
-                <NaviGeolocationInfoModal isOpen onClose={toggleGeolocationInfo} />
-              )}
-            </>
-          ) : (
-            <NaviContainer
-              focusToLeg={focusToLeg}
-              focusToPoint={focusToPoint}
-              relayEnvironment={relayEnvironment}
-              setNavigation={setNavigation}
-              mapRef={mwtRef.current}
-              mapLayerRef={mapLayerRef}
-              isNavigatorIntroDismissed={isNavigatorIntroDismissed}
-              settings={settings}
-            />
-          )}
-        </div>
-      );
+      content = naviContent;
     } else {
       let carEmissions = carPlan?.edges?.[0]?.node.emissionsPerPerson?.co2;
       // show navi if search is not in past and not more than 24 hours in future
@@ -1580,7 +1446,7 @@ function ItineraryPageContent(props) {
 
       const navigateHook =
         !desktop && config.navigation && presentSearch
-          ? () => startNavigationWithAnalytics(combinedEdges[selectedIndex]?.node)
+          ? () => startNavigation(combinedEdges[selectedIndex]?.node)
           : undefined;
       carEmissions = carEmissions ? Math.round(carEmissions) : undefined;
       content = (

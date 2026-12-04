@@ -37,11 +37,17 @@ export default function SharedItineraryPresentation({
   giveFeedback,
   recommended = false,
   onMobileViewReady,
+  startNavigation,
+  naviMode = false,
+  naviContent,
+  navigationItinerary,
+  mapLayerRef,
+  topics,
 }) {
   const config = useConfigContext();
   const { mapLayers } = useMapLayers({ notThese: ['stop', 'citybike', 'vehicles', 'scooter'] });
   const viaPoints = snapshot.via;
-  const planEdges = [{ node: snapshot.itinerary }];
+  const planEdges = [{ node: navigationItinerary || snapshot.itinerary }];
   const mapProps = getItineraryMapProps({
     planEdges,
     activeIndex: 0,
@@ -49,11 +55,13 @@ export default function SharedItineraryPresentation({
     to: snapshot.to,
     viaPoints,
     mapState,
-    mapLayers,
+    mapLayers: naviMode ? { ...mapLayers, vehicles: true } : mapLayers,
     defaultMapLayerOptions: DEFAULT_ITINERARY_MAP_LAYER_OPTIONS,
     config,
   });
-  const content = (
+  const content = naviMode ? (
+    naviContent
+  ) : (
     <div className="swipe-scroll-container scroll-target">
       <div className="itinerary-tab">
         <ItineraryDetailsPresentation
@@ -72,6 +80,7 @@ export default function SharedItineraryPresentation({
           shouldShowDisclaimer={shouldShowDisclaimer}
           hideTitle
           openSettings={noop}
+          startNavigation={breakpoint !== 'large' ? startNavigation : undefined}
           changeHash={noop}
           viaPoints={viaPoints}
           snapshot
@@ -96,13 +105,17 @@ export default function SharedItineraryPresentation({
         planEdges={planEdges}
         active={0}
         showActiveOnly
-        snapshot
+        snapshot={!naviMode}
         from={snapshot.from}
         to={snapshot.to}
         viaPoints={viaPoints}
         breakpoint={breakpoint}
         setMWTRef={setMWTRef}
-        showVehicles={false}
+        mapLayerRef={mapLayerRef}
+        itinerary={navigationItinerary}
+        realtimeTransfers={naviMode}
+        topics={topics}
+        showVehicles={naviMode}
         showBackButton={false}
         isLocationPopupEnabled={false}
         showViaPointPopups={false}
@@ -126,6 +139,7 @@ export default function SharedItineraryPresentation({
       content={safeContent}
       map={safeMap}
       bckBtnVisible={false}
+      enableBottomScroll={!naviMode}
       ref={onMobileViewReady}
     />
   );
@@ -157,4 +171,18 @@ SharedItineraryPresentation.propTypes = {
   giveFeedback: PropTypes.func,
   recommended: PropTypes.bool,
   onMobileViewReady: PropTypes.func,
+  startNavigation: PropTypes.func,
+  naviMode: PropTypes.bool,
+  naviContent: PropTypes.node,
+  navigationItinerary: itineraryShape,
+  mapLayerRef: PropTypes.shape({
+    current: PropTypes.shape({ getBoundingClientRect: PropTypes.func }),
+  }),
+  topics: PropTypes.arrayOf(
+    PropTypes.shape({
+      feedId: PropTypes.string.isRequired,
+      mode: PropTypes.string,
+      direction: PropTypes.number,
+    }),
+  ),
 };

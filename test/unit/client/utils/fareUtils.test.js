@@ -13,6 +13,18 @@ describe('fareUtils', () => {
       expect(getFaresFromLegs({}, defaultConfig)).toBeNull();
     });
 
+    it.each([undefined, null])(
+      'returns unavailable fares rather than partial tickets when a leg has %s fare products',
+      fareProducts => {
+        const knownFareLeg = {
+          fareProducts: [{ id: 'fare', product: { id: 'HSL:AB', price: { amount: 3.1 } } }],
+          route: { agency: { gtfsId: 'HSL:HSL' } },
+        };
+        expect(getFaresFromLegs([knownFareLeg, { fareProducts }], defaultConfig)).toBeNull();
+        expect(getFaresFromLegs([{ fareProducts }], defaultConfig)).toBeNull();
+      },
+    );
+
     it('should return null if showTicketInformation is falsey', () => {
       expect(getFaresFromLegs([], {})).toBeNull();
     });

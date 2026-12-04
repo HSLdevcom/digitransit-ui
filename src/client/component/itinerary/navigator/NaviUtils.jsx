@@ -317,8 +317,10 @@ export const getTransitLegState = (leg, intl, messages, time, settings, config) 
     title = intl.formatMessage({ id: translationId }, { name: routeName });
     severity = 'WARNING';
   } else if (!isRealTime) {
-    const departure = leg.trip.stoptimesForDate[0];
-    const departed = 1000 * (departure.serviceDay + departure.scheduledDeparture);
+    const departure = leg.trip?.stoptimesForDate?.[0];
+    const departed = departure
+      ? 1000 * (departure.serviceDay + departure.scheduledDeparture)
+      : Date.parse(scheduledTime);
     if (time + DISPLAY_MESSAGE_THRESHOLD < departed) {
       // vehicle just departed, maybe no realtime yet
       severity = 'INFO';
@@ -470,11 +472,11 @@ export const getItineraryAlerts = (
     if (leg.transitLeg && legTime(leg.end) > time) {
       const id = `alert-${leg.legId}`; // allow only one alert per leg
       if (!messages.get(id)?.closed) {
-        const alert = leg.alerts.find(al => {
+        const alert = leg.alerts?.find(al => {
           return (
             // show only alerts that are active during the leg
-            legTime(leg.end) / 1000 > al.effectiveStartDate &&
-            legTime(leg.start) / 1000 < al.effectiveEndDate &&
+            (al.effectiveStartDate == null || legTime(leg.end) / 1000 > al.effectiveStartDate) &&
+            (al.effectiveEndDate == null || legTime(leg.start) / 1000 < al.effectiveEndDate) &&
             NOTED_SEVERITY.includes(al.alertSeverityLevel)
           );
         });

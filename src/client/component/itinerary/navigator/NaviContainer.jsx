@@ -25,6 +25,7 @@ export default function NaviContainer({
   focusToPoint,
   relayEnvironment,
   setNavigation,
+  onEnd,
   isNavigatorIntroDismissed = false,
   mapRef,
   mapLayerRef,
@@ -144,7 +145,11 @@ export default function NaviContainer({
       event: 'navigator',
       action: 'navigation_end_manual',
     });
-    router.push('/');
+    if (onEnd) {
+      onEnd();
+    } else {
+      router.push('/');
+    }
   };
 
   return (
@@ -171,6 +176,7 @@ export default function NaviContainer({
           previousLeg={previousLeg}
           containerTopPosition={containerTopPosition}
           settings={settings}
+          destination={params.to}
         />
       )}
       {isJourneyCompleted && isNavigatorIntroDismissed && (
@@ -193,10 +199,12 @@ NaviContainer.propTypes = {
   focusToPoint: PropTypes.func.isRequired,
   relayEnvironment: relayShape.isRequired,
   setNavigation: PropTypes.func.isRequired,
+  onEnd: PropTypes.func,
   isNavigatorIntroDismissed: PropTypes.bool,
-  // eslint-disable-next-line react/forbid-prop-types
-  mapRef: PropTypes.object,
-  mapLayerRef: PropTypes.oneOfType([PropTypes.func, PropTypes.object]).isRequired,
-  // eslint-disable-next-line react/forbid-prop-types
-  settings: PropTypes.object.isRequired,
+  mapRef: PropTypes.shape({ enableMapTracking: PropTypes.func }),
+  mapLayerRef: PropTypes.shape({
+    current: PropTypes.shape({ getBoundingClientRect: PropTypes.func }),
+  }).isRequired,
+  settings: PropTypes.shape({ bikeSpeed: PropTypes.number, minTransferTime: PropTypes.number })
+    .isRequired,
 };
