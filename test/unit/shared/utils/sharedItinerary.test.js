@@ -184,6 +184,22 @@ describe('shared itinerary snapshots', () => {
     expect(validate(snapshot).ok).toBe(false);
   });
 
+  it('accepts nullable leg IDs and rejects invalid leg IDs', () => {
+    const snapshot = createSnapshot();
+    const leg = snapshot.itinerary.legs[0];
+
+    expect(validate(snapshot).ok).toBe(true);
+
+    leg.legId = null;
+    expect(validate(snapshot).ok).toBe(true);
+
+    leg.legId = 'x'.repeat(257);
+    expect(validate(snapshot).ok).toBe(false);
+
+    leg.legId = 123;
+    expect(validate(snapshot).ok).toBe(false);
+  });
+
   it('rejects unknown itinerary fields and invalid coordinates', () => {
     expect(validate(createSnapshot({ itinerary: createItinerary({ relayRecord: true }) })).ok).toBe(
       false,
