@@ -36,6 +36,19 @@ function getStopsMessageId(isWalking, isScooter) {
   return isScooter ? 'scooter-distance-duration' : 'cycle-distance-duration';
 }
 
+/** Mode of the leg, the css class of its mode and whether the bicycle is walked. */
+function getLegModeInfo(leg) {
+  const isWalking = leg.mode === 'WALK' || leg.mode === 'BICYCLE_WALK';
+  const mode = (leg.rentedBike && rentedModes[leg.mode]) || leg.mode;
+  let modeClassName = 'bicycle';
+  if (leg.rentedBike) {
+    modeClassName = 'citybike';
+  } else if (isWalking) {
+    modeClassName = leg.mode.toLowerCase();
+  }
+  return { isWalking, mode, modeClassName };
+}
+
 export default function BicycleLeg({
   focusAction,
   focusEnd,
@@ -52,22 +65,19 @@ export default function BicycleLeg({
   const distance = displayDistance(leg.distance, config, intl.formatNumber);
   const duration = durationToString(intl, leg.duration * 1000);
   const time = legTimeStr(leg.start); // hh:mm
-  const isWalking = leg.mode === 'WALK' || leg.mode === 'BICYCLE_WALK';
-  const mode = (leg.rentedBike && rentedModes[leg.mode]) || leg.mode;
-  const walkingClassName = isWalking ? leg.mode.toLowerCase() : 'bicycle';
-  const modeClassName = leg.rentedBike ? 'citybike' : walkingClassName;
+  const { isWalking, mode, modeClassName } = getLegModeInfo(leg);
   const [address, place] = legPlaceAddress(intl, leg);
   const rentalVehicleNetwork = rentalNetworkId(leg.from);
   const networkConfig =
     leg.rentedBike && rentalVehicleNetwork && getRentalNetworkConfig(rentalVehicleNetwork, config);
-  const isScooter = networkConfig && networkConfig.type === RentalNetworkType.Scooter;
+  const isScooter = networkConfig?.type === RentalNetworkType.Scooter;
   const settings = getSettings(config);
   const scooterSettingsOn = settings.scooterNetworks?.length > 0;
   const nearestScooters = useNearestScooters(
     relayEnvironment,
     leg.from,
     rentalVehicleNetwork,
-    !!isScooter,
+    isScooter,
   );
 
   const stopsDescription = (
@@ -106,16 +116,17 @@ export default function BicycleLeg({
     return <LegCircleLine {...circleLineProps} modeClassName={modeClassName} />;
   };
 
-  const fromStop = leg.from.stop || bicycleWalkLeg?.from.stop;
+  // Stops where the bicycle is walked from and to when the leg is next to a transit leg
+  const boardingStop = bicycleWalkLeg?.from.stop;
+  const alightingStop = bicycleWalkLeg?.to.stop;
+  const fromStop = leg.from.stop || boardingStop;
   const origin =
-    bicycleWalkLeg?.from.stop && !bicycleWalkLeg?.from.viaLocationType
-      ? bicycleWalkLeg.from.name
-      : address;
-  const destination = bicycleWalkLeg?.to.stop ? bicycleWalkLeg?.to.name : leg.to.name;
+    boardingStop && !bicycleWalkLeg.from.viaLocationType ? bicycleWalkLeg.from.name : address;
+  const destination = alightingStop ? bicycleWalkLeg.to.name : leg.to.name;
 
   // The leg starts from a known place: the itinerary origin, a via point or a stop that the
   // bicycle is walked from after transit. Otherwise it starts from a rental station or vehicle.
-  const startsFromPlace = index === 0 || !!bicycleWalkLeg?.from.stop || !!leg.from.viaLocationType;
+  const startsFromPlace = index === 0 || !!boardingStop || !!leg.from.viaLocationType;
 
   const srDescription = (
     <span className="sr-only">
@@ -175,13 +186,13 @@ export default function BicycleLeg({
                 }
                 place={place}
                 details={
-                  bicycleWalkLeg?.from.stop?.code && (
+                  boardingStop?.code && (
                     <>
-                      <StopCode code={bicycleWalkLeg.from.stop.code} />
+                      <StopCode code={boardingStop.code} />
                       <PlatformNumber
-                        number={bicycleWalkLeg.from.stop.platformCode}
+                        number={boardingStop.platformCode}
                         short
-                        mode={bicycleWalkLeg.from.stop.vehicleMode}
+                        mode={boardingStop.vehicleMode}
                       />
                     </>
                   )
@@ -202,7 +213,7 @@ export default function BicycleLeg({
             />
           </div>
         )}
-        {bicycleWalkLeg?.from.stop && (
+        {boardingStop && (
           <BicycleWalkNote
             walkLeg={bicycleWalkLeg}
             direction="from"
@@ -219,7 +230,7 @@ export default function BicycleLeg({
         >
           {stopsDescription}
         </LegDetails>
-        {bicycleWalkLeg?.to.stop && (
+        {alightingStop && (
           <BicycleWalkNote
             walkLeg={bicycleWalkLeg}
             direction="to"
