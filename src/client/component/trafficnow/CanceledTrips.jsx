@@ -11,7 +11,7 @@ import CTAContainer from './components/CTAContainer';
 
 const DEFAULT_ROUTES_SHOWN_AMOUNT = 8;
 
-export default function CanceledTrips({ canceledRoutes = [], mode, isMobile = false }) {
+export default function CanceledTrips({ canceledRoutes = [], mode, isMobile = false, dateTime }) {
   const { colors } = useConfigContext();
   const { formatMessage } = useIntl();
   const [showAmount, setShowAmount] = useState(
@@ -31,6 +31,7 @@ export default function CanceledTrips({ canceledRoutes = [], mode, isMobile = fa
               isMobile={isMobile}
               colors={colors}
               separator={!isMobile && i + 1 < canceledRoutes.length}
+              dateTime={dateTime}
             />
           );
 
@@ -86,16 +87,11 @@ export default function CanceledTrips({ canceledRoutes = [], mode, isMobile = fa
 CanceledTrips.propTypes = {
   canceledRoutes: PropTypes.arrayOf(
     PropTypes.shape({
-      cancellationCount: PropTypes.number.isRequired,
       route: routeShape.isRequired,
-      patterns: PropTypes.arrayOf(
-        PropTypes.shape({
-          cancellationCount: PropTypes.number.isRequired,
-          pattern: patternShape.isRequired,
-        }),
-      ).isRequired,
+      patterns: PropTypes.arrayOf(PropTypes.shape({ pattern: patternShape.isRequired })).isRequired,
     }),
   ),
   mode: PropTypes.string.isRequired,
   isMobile: PropTypes.bool,
+  dateTime: PropTypes.string.isRequired,
 };

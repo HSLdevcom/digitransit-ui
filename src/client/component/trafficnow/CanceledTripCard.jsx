@@ -1,5 +1,6 @@
 import { useRouter } from 'found';
 import PropTypes from 'prop-types';
+import { useLazyLoadQuery } from 'react-relay/hooks';
 import { useIntl } from 'react-intl';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { useFavourites } from '../../hooks/FavouriteContext';
@@ -13,8 +14,34 @@ import EntityBadge from './components/EntityBadge';
 import { patternShape, routeShape } from '../../utils/shapes';
 import { useFilterContext } from './filters/FiltersContext';
 import { sortRoutes } from './utils';
+import CanceledTripsForRouteQuery from './queries/CanceledTripsForRouteQuery';
 
-export default function CanceledTripCard({ mode, routes, cardKey, isMobile = false }) {
+function InlineCanceledDepartures({ patterns, mode, dateTime }) {
+  const { patterns: patternsWithCancellations = [] } = useLazyLoadQuery(
+    CanceledTripsForRouteQuery,
+    {
+      patternIds: patterns.map(({ pattern }) => pattern.code),
+      runningTimeRanges: [{ start: dateTime, end: null }],
+    },
+  );
+
+  return (
+    <CanceledDepartures
+      inline
+      mode={mode}
+      departureLimit={5}
+      patterns={patternsWithCancellations.filter(Boolean)}
+    />
+  );
+}
+
+InlineCanceledDepartures.propTypes = {
+  patterns: PropTypes.arrayOf(PropTypes.shape({ pattern: patternShape.isRequired })).isRequired,
+  mode: PropTypes.string.isRequired,
+  dateTime: PropTypes.string.isRequired,
+};
+
+export default function CanceledTripCard({ mode, routes, cardKey, isMobile = false, dateTime }) {
   const { router } = useRouter();
   const intl = useIntl();
   const { trafficNowMaxRoutesPerCard } = useConfigContext();
@@ -57,18 +84,15 @@ export default function CanceledTripCard({ mode, routes, cardKey, isMobile = fal
             .map(({ route }) => ({
               name: route.shortName,
               gtfsId: route.gtfsId,
-              id: route.id,
+              id: route.gtfsId,
               url: routePagePath(route.gtfsId),
             }))}
-          renderRouteSuffix={route =>
+          renderRouteSuffix={() =>
             routes.length === 1 ? (
-              <CanceledDepartures
-                inline
+              <InlineCanceledDepartures
                 mode={mode}
-                departureLimit={5}
-                patterns={routes
-                  .find(routeSummary => routeSummary.route.gtfsId === route.gtfsId)
-                  .patterns.map(p => p.pattern)}
+                dateTime={dateTime}
+                patterns={routes[0].patterns}
               />
             ) : null
           }
@@ -96,16 +120,13 @@ CanceledTripCard.propTypes = {
   mode: PropTypes.string.isRequired,
   cardKey: PropTypes.string,
   isMobile: PropTypes.bool,
+  dateTime: PropTypes.string.isRequired,
   routes: PropTypes.arrayOf(
     PropTypes.shape({
       cancellationCount: PropTypes.number.isRequired,
       route: routeShape.isRequired,
-      patterns: PropTypes.arrayOf(
-        PropTypes.shape({
-          pattern: patternShape.isRequired,
-          cancellationCount: PropTypes.number.isRequired,
-        }).isRequired,
-      ).isRequired,
+      patterns: PropTypes.arrayOf(PropTypes.shape({ pattern: patternShape.isRequired }).isRequired)
+        .isRequired,
     }),
   ).isRequired,
 };

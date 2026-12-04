@@ -1,5 +1,4 @@
 import { graphql } from 'react-relay';
-import './CanceledDeparturesFragment';
 
 export default graphql`
   query CanceledTripsOverviewQuery(
@@ -16,15 +15,12 @@ export default graphql`
       routes {
         cancellationCount
         route {
-          id
           gtfsId
           shortName
-          mode
         }
         patterns {
-          cancellationCount
           pattern {
-            ...CanceledDeparturesFragment @arguments(runningTimeRanges: $runningTimeRanges)
+            code
           }
         }
       }
@@ -36,15 +32,12 @@ export default graphql`
       routes {
         cancellationCount
         route {
-          id
           gtfsId
           shortName
-          mode
         }
         patterns {
-          cancellationCount
           pattern {
-            ...CanceledDeparturesFragment @arguments(runningTimeRanges: $runningTimeRanges)
+            code
           }
         }
       }
@@ -56,15 +49,12 @@ export default graphql`
       routes {
         cancellationCount
         route {
-          id
           gtfsId
           shortName
-          mode
         }
         patterns {
-          cancellationCount
           pattern {
-            ...CanceledDeparturesFragment @arguments(runningTimeRanges: $runningTimeRanges)
+            code
           }
         }
       }
@@ -76,15 +66,12 @@ export default graphql`
       routes {
         cancellationCount
         route {
-          id
           gtfsId
           shortName
-          mode
         }
         patterns {
-          cancellationCount
           pattern {
-            ...CanceledDeparturesFragment @arguments(runningTimeRanges: $runningTimeRanges)
+            code
           }
         }
       }
@@ -96,15 +83,12 @@ export default graphql`
       routes {
         cancellationCount
         route {
-          id
           gtfsId
           shortName
-          mode
         }
         patterns {
-          cancellationCount
           pattern {
-            ...CanceledDeparturesFragment @arguments(runningTimeRanges: $runningTimeRanges)
+            code
           }
         }
       }
