@@ -3,15 +3,11 @@ import { useState, useEffect, useRef } from 'react';
 import { DateTime } from 'luxon';
 import uniqueId from 'lodash/uniqueId';
 import { useTranslation } from 'react-i18next';
-import Icon from '@digitransit-component/digitransit-component-icon';
-import DesktopPickerInputs from './DesktopPickerInputs';
+import { ClosedPicker, DesktopPicker } from './PickerViews';
 import styles from './styles.scss';
 import { isMobile } from './mobileDetection';
 import dateTimeInputIsSupported from './dateTimeInputIsSupported';
 import MobilePickerModal from './MobilePickerModal';
-import { getDateInfo, getTimeDisplay } from './utils';
-import DepartureOrArrivalSelector from './DepartureOrArrivalSelector';
-import DepartureNowButton from './DepartureNowButton';
 
 /**
  * This component renders combobox style inputs for selecting date and time. This is a controlled component, timestamp is the current value of both inputs.
@@ -173,6 +169,16 @@ export default function Datetimepicker({
     onNowClick();
   };
 
+  const handleOpen = () => {
+    pendingFocusRef.current = 'close';
+    setOpenMobileLayout(requestedMobileLayout);
+    changeOpen(true);
+    showScreenreaderOpenAlert();
+    if (onOpen) {
+      onOpen();
+    }
+  };
+
   function renderOpen() {
     if (useMobileInputs) {
       return (
@@ -200,80 +206,27 @@ export default function Datetimepicker({
       );
     }
     return (
-      <>
-        <div
-          className={`${styles['datetimepicker-open-container']} ${!isOpen ? styles.hidden : ''}`}
-        >
-          <div
-            className={
-              isOpen
-                ? `${styles['top-row-container']} datetimepicker-top-row`
-                : `${styles.hidden} datetimepicker-top-row`
-            }
-          >
-            {' '}
-            <span role="alert" className={styles['sr-only']} ref={alertRef} />
-            <span />
-            {/* This empty span prevents a weird focus bug on chrome */}
-            {/* First in DOM order so it is the first stop after opening; shown at the right edge via CSS order */}
-            <span className={`${styles['right-edge']} ${styles['close-edge']}`}>
-              <button
-                type="button"
-                className={styles['close-button']}
-                aria-controls={`${htmlId}-root`}
-                aria-expanded="true"
-                onClick={handleClose}
-                ref={closePickerRef}
-              >
-                <span className={styles['close-icon']}>
-                  <Icon img="close" color={color} />
-                </span>
-                <span className={styles['sr-only']}>{t('accessible-close')}</span>
-              </button>
-            </span>
-            <DepartureOrArrivalSelector
-              isArriveBy={isArriveBy}
-              onChange={onModeChange}
-              htmlId={htmlId}
-              lang={lang}
-            />
-            <DepartureNowButton onClick={handleNowClick} htmlId={htmlId} lang={lang} />
-          </div>
-          <DesktopPickerInputs
-            timestamp={timestamp}
-            displayTimestamp={displayTimestamp}
-            serviceTimeRange={serviceTimeRange}
-            onDateChange={onDateChange}
-            onTimeChange={onTimeChange}
-            htmlId={htmlId}
-            color={color}
-            lang={lang}
-            isOpen={isOpen}
-            stepMinutes={mobileLayout ? 15 : 1}
-          />
-        </div>
-        <span className={isOpen ? '' : styles.hidden}>{embedWhenOpen}</span>
-      </>
+      <DesktopPicker
+        isOpen={isOpen}
+        isArriveBy={isArriveBy}
+        onModeChange={onModeChange}
+        onNowClick={handleNowClick}
+        onClose={handleClose}
+        timestamp={timestamp}
+        displayTimestamp={displayTimestamp}
+        serviceTimeRange={serviceTimeRange}
+        onDateChange={onDateChange}
+        onTimeChange={onTimeChange}
+        htmlId={htmlId}
+        color={color}
+        lang={lang}
+        stepMinutes={mobileLayout ? 15 : 1}
+        embedWhenOpen={embedWhenOpen}
+        alertRef={alertRef}
+        closePickerRef={closePickerRef}
+      />
     );
   }
-
-  const getSummaryText = () => {
-    if (nowSelected && !isArriveBy) {
-      return t('departure-now');
-    }
-    const { display: dateDisplay, isToday, isTomorrow } = getDateInfo(displayTimestamp, t);
-    const timeDisplay = getTimeDisplay(displayTimestamp);
-    const summary = t(isArriveBy ? 'arrival' : 'departure');
-    if (isToday) {
-      return `${summary} ${timeDisplay}`;
-    }
-    if (isTomorrow) {
-      return `${summary} ${dateDisplay.toLowerCase()} ${timeDisplay}`;
-    }
-    return `${summary} ${dateDisplay} ${timeDisplay}`;
-  };
-
-  const summaryText = getSummaryText();
 
   return (
     <fieldset
@@ -285,45 +238,19 @@ export default function Datetimepicker({
       {showUpdateInstructions && (
         <span className={styles['sr-only']}>{t('accessible-update-instructions')}</span>
       )}
-      <div
-        className={
-          !isOpen
-            ? `${styles['top-row-container']} ${styles.closed} datetimepicker-top-row`
-            : `${styles.hidden} datetimepicker-top-row`
-        }
-      >
-        <label className={styles['label-open']} htmlFor={`${htmlId}-open`}>
-          <span className={styles['time-icon']}>
-            <Icon img="time" color={color} />
-          </span>
-          <span role="alert" className={styles['sr-only']} ref={alertRef} />
-          <button
-            id={`${htmlId}-open`}
-            type="button"
-            className={`${styles.textbutton} ${styles.active} ${styles['open-button']}`}
-            aria-controls={`${htmlId}-root`}
-            aria-expanded="false"
-            // Name starts with the visible text (WCAG 2.5.3) and exposes the selected time
-            aria-label={`${summaryText}. ${t('accessible-open')}`}
-            onClick={() => {
-              pendingFocusRef.current = 'close';
-              setOpenMobileLayout(requestedMobileLayout);
-              changeOpen(true);
-              showScreenreaderOpenAlert();
-              if (onOpen) {
-                onOpen();
-              }
-            }}
-            ref={openPickerRef}
-          >
-            {summaryText}
-            <span className={styles['dropdown-icon']}>
-              <Icon img="arrow-dropdown" color={color} />
-            </span>
-          </button>
-        </label>
-        <span className={styles['right-edge']}>{embedWhenClosed}</span>
-      </div>
+      <ClosedPicker
+        isOpen={isOpen}
+        nowSelected={nowSelected}
+        isArriveBy={isArriveBy}
+        displayTimestamp={displayTimestamp}
+        htmlId={htmlId}
+        color={color}
+        lang={lang}
+        embedWhenClosed={embedWhenClosed}
+        onOpen={handleOpen}
+        alertRef={alertRef}
+        openPickerRef={openPickerRef}
+      />
       <div />
       {renderOpen()}
     </fieldset>

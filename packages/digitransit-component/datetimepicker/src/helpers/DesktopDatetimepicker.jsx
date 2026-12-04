@@ -144,7 +144,7 @@ export default function DesktopDatetimepicker({
         options={options}
         inputId={inputId}
         onChange={time => {
-          const currentTime = DateTime.fromMillis(value).toFormat('HH:mm');
+          const currentTime = getTimeDisplay(value);
           const ts = getTs(displayValue, value);
           if (typing) {
             if (ts !== null) {
