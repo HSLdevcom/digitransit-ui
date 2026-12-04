@@ -1161,6 +1161,31 @@ describe('Datetimepicker state', () => {
       expect(timeInput().value).toBe('10:01');
     });
 
+    it('starts and stops following the clock when switching between fixed time and "now"', () => {
+      const { openButton, rerenderWith } = renderPicker({
+        realtime: true,
+        initialTimestamp: NOW_SECONDS,
+      });
+      fireEvent.click(openButton());
+      rerenderWith({ initialTimestamp: undefined });
+      advance(65 * 1000);
+      expect(timeInput().value).toBe('10:01');
+      rerenderWith({ initialTimestamp: NOW_SECONDS });
+      advance(65 * 1000);
+      expect(timeInput().value).toBe('10:00');
+    });
+
+    it('stops following the clock when the fixed time equals the displayed time', () => {
+      const { openButton, rerenderWith } = renderPicker({
+        realtime: true,
+        initialTimestamp: undefined,
+      });
+      fireEvent.click(openButton());
+      rerenderWith({ initialTimestamp: NOW_SECONDS });
+      advance(65 * 1000);
+      expect(timeInput().value).toBe('10:00');
+    });
+
     it('does not move a selected time', () => {
       const { openButton } = renderPicker();
       fireEvent.click(openButton());

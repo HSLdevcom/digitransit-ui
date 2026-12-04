@@ -65,8 +65,6 @@ export default function Datetimepicker({
   const [displayTimestamp, changeDisplayTimestamp] = useState(
     timestamp || DateTime.now().toMillis(),
   );
-  // timer for updating displayTimestamp in real time
-  const [timerId, setTimer] = useState(null);
   // for input labels
   const [htmlId] = useState(uniqueId('datetimepicker-'));
   const [inputsSupported] = useState(dateTimeInputIsSupported);
@@ -82,16 +80,7 @@ export default function Datetimepicker({
 
   const nowSelected = timestamp === null;
   useEffect(() => {
-    if (nowSelected) {
-      changeDisplayTimestamp(DateTime.now().toMillis());
-    } else {
-      // clear timer
-      if (timerId) {
-        clearInterval(timerId);
-        setTimer(null);
-      }
-      changeDisplayTimestamp(timestamp);
-    }
+    changeDisplayTimestamp(nowSelected ? DateTime.now().toMillis() : timestamp);
   }, [timestamp]);
 
   // set timer to update displayTimestamp when minute changes if nowSelected
@@ -99,21 +88,16 @@ export default function Datetimepicker({
     if (!nowSelected) {
       return undefined;
     }
-    if (timerId) {
-      clearInterval(timerId);
-    }
-    const newId = setInterval(() => {
+    const intervalId = setInterval(() => {
       const now = DateTime.now();
       const sameMinute = DateTime.fromMillis(displayTimestamp).hasSame(now, 'minute');
       if (!sameMinute) {
-        clearInterval(newId);
-        setTimer(null);
+        clearInterval(intervalId);
         changeDisplayTimestamp(now.toMillis());
       }
     }, 5000);
-    setTimer(newId);
-    return () => clearInterval(newId);
-  }, [displayTimestamp]);
+    return () => clearInterval(intervalId);
+  }, [displayTimestamp, nowSelected]);
 
   function showScreenreaderAlert(messageKey) {
     if (alertRef.current) {

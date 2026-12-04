@@ -16,4 +16,6 @@ Select the highlighted desktop time when leaving the list with Tab after arrow-k
 
 Consolidate screen-reader open and close announcements.
 
+Simplify the "now" timer and ensure it starts when switching from a fixed current time.
+
 Add an optional `mobilePicker` prop to select the picker layout independently of user-agent detection. When the desktop picker is used, its time intervals also follow the selected mode.
