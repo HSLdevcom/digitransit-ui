@@ -35,6 +35,7 @@ export default function EntitySearch({ filterId }) {
         appElement="#app"
         icon="search"
         id="entity-search"
+        lang={intl.locale}
         externalLabelId="entity-search-label"
         inputClassName="traffic-now__filters-entity-search--input"
         mobileLabel={intl.formatMessage({ id: 'traffic-now_filters_entity-search' })}

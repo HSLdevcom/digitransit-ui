@@ -288,7 +288,8 @@ function EmbeddedSearchContent() {
 export default function EmbeddedSearch() {
   const { match } = useRouter();
   const config = useConfigContext();
-  const lang = match.location.query?.lang || config.defaultLanguage;
+  const queryLang = match.location.query?.lang;
+  const lang = Object.hasOwn(translations, queryLang) ? queryLang : config.defaultLanguage;
   return (
     <IntlProvider locale={lang} messages={translations[lang]}>
       <EmbeddedSearchContent />
