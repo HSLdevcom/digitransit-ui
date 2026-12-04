@@ -797,7 +797,6 @@ export default {
     'traffic-now_description_see-also--link1': 'helgdagar och undantag',
     'traffic-now_description_see-also--link2': 'större förändringar',
     'traffic-now_filters_entity-search': 'Sök linje eller hållplats',
-    'traffic-now_filters_entity-search--placeholder': 'Linje, hållplats eller station',
     'traffic-now_filters_operator-select-legend': 'Visa endast dessa operatörer',
     'traffic-now_filters_operator-select-placeholder': 'Välj en eller flera',
     'traffic-now_filters_toggles--cancellations-only': 'Endast inställda',

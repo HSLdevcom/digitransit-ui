@@ -1881,7 +1881,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/runtime@npm:^7.0.0, @babel/runtime@npm:^7.12.0, @babel/runtime@npm:^7.12.1, @babel/runtime@npm:^7.12.5, @babel/runtime@npm:^7.16.5, @babel/runtime@npm:^7.17.9, @babel/runtime@npm:^7.18.3, @babel/runtime@npm:^7.20.6, @babel/runtime@npm:^7.21.0, @babel/runtime@npm:^7.28.6, @babel/runtime@npm:^7.5.5, @babel/runtime@npm:^7.7.2, @babel/runtime@npm:^7.8.7, @babel/runtime@npm:^7.9.2":
+"@babel/runtime@npm:^7.0.0, @babel/runtime@npm:^7.12.0, @babel/runtime@npm:^7.12.1, @babel/runtime@npm:^7.12.5, @babel/runtime@npm:^7.16.5, @babel/runtime@npm:^7.17.9, @babel/runtime@npm:^7.18.3, @babel/runtime@npm:^7.21.0, @babel/runtime@npm:^7.28.6, @babel/runtime@npm:^7.5.5, @babel/runtime@npm:^7.7.2, @babel/runtime@npm:^7.8.7, @babel/runtime@npm:^7.9.2":
   version: 7.29.10
   resolution: "@babel/runtime@npm:7.29.10"
   checksum: 10/883bb39a09f4773cf46cdd7ba0080ef6b30ff996a4ed21f8d34511ec0836122e697716533da5efc9b5016f763110b19aa07e81cec6e2036fe72cb26aad556af2
@@ -2300,11 +2300,10 @@ __metadata:
     "@hsl-fi/sass": ^1.0.0
     classnames: ^2.5.1
     downshift: ^9.4.0
-    i18next: ^22.5.1
     lodash: ^4.18.1
     prop-types: ^15.8.1
     react: ^18.3.1
-    react-i18next: ^12.3.1
+    react-intl: ^12.1.6
   languageName: unknown
   linkType: soft
 
@@ -2325,11 +2324,10 @@ __metadata:
     "@hsl-fi/sass": ^1.0.0
     classnames: ^2.5.1
     downshift: ^9.4.0
-    i18next: ^22.5.1
     luxon: ^3.7.2
     prop-types: ^15.8.1
     react: ^18.3.1
-    react-i18next: ^12.3.1
+    react-intl: ^12.1.6
     react-modal: ^3.16.3
   languageName: unknown
   linkType: soft
@@ -2345,10 +2343,9 @@ __metadata:
     "@hsl-fi/layout-primitives": ^4.10.0
     "@hsl-fi/sass": ^1.0.0
     "@hsl-fi/shimmer": ^0.1.2
-    i18next: ^22.5.1
     prop-types: ^15.8.1
     react: ^18.3.1
-    react-i18next: ^12.3.1
+    react-intl: ^12.1.6
   languageName: unknown
   linkType: soft
 
@@ -2362,12 +2359,11 @@ __metadata:
     "@hsl-fi/sass": ^1.0.0
     classnames: ^2.5.1
     downshift: ^9.4.0
-    i18next: ^22.5.1
     lodash: ^4.18.1
     luxon: ^3.7.2
     prop-types: ^15.8.1
     react: ^18.3.1
-    react-i18next: ^12.3.1
+    react-intl: ^12.1.6
     react-modal: ^3.16.3
     react-select: ^5.10.2
   languageName: unknown
@@ -2397,10 +2393,9 @@ __metadata:
     "@hsl-fi/sass": ^1.0.0
     "@hsl-fi/shimmer": ^0.1.2
     classnames: ^2.5.1
-    i18next: ^22.5.1
     prop-types: ^15.8.1
     react: ^18.3.1
-    react-i18next: ^12.3.1
+    react-intl: ^12.1.6
   languageName: unknown
   linkType: soft
 
@@ -2417,11 +2412,10 @@ __metadata:
     "@hsl-fi/dialog": ^3.2.0
     "@hsl-fi/layout-primitives": ^4.10.0
     "@hsl-fi/loading-indicators": ^2.0.0
-    i18next: ^22.5.1
     lodash: ^4.18.1
     prop-types: ^15.8.1
     react: ^18.3.1
-    react-i18next: ^12.3.1
+    react-intl: ^12.1.6
   languageName: unknown
   linkType: soft
 
@@ -2436,10 +2430,9 @@ __metadata:
     "@hsl-fi/form": ^5.1.0
     "@hsl-fi/layout-primitives": ^4.10.0
     classnames: ^2.5.1
-    i18next: ^22.5.1
     prop-types: ^15.8.1
     react: ^18.3.1
-    react-i18next: ^12.3.1
+    react-intl: ^12.1.6
   languageName: unknown
   linkType: soft
 
@@ -10737,7 +10730,6 @@ __metadata:
     helmet: "npm:4.1.0"
     hoist-non-react-statics: "npm:2.5.5"
     husky: "npm:4.3.8"
-    i18next: "npm:22.5.1"
     jsdom: "npm:26.0.0"
     leaflet: "npm:1.6.0"
     lerna: "npm:10.1.1"
@@ -10764,7 +10756,6 @@ __metadata:
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-helmet: "npm:6.1.0"
-    react-i18next: "npm:^12.3.1"
     react-intl: "npm:^12.1.6"
     react-leaflet: "npm:2.7.0"
     react-modal: "npm:^3.16.3"
@@ -13577,15 +13568,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"html-parse-stringify@npm:^3.0.1":
-  version: 3.1.0
-  resolution: "html-parse-stringify@npm:3.1.0"
-  dependencies:
-    void-elements: "npm:3.1.0"
-  checksum: 10/6c2557987ce678901092dbaaee296233b8ec9bb430ce4061c08c89191bce9a58418bda4f40983f7c18101e1e45779bb10062e4f0dc181d99acea096bd96bd222
-  languageName: node
-  linkType: hard
-
 "html-tags@npm:^3.3.1":
   version: 3.3.1
   resolution: "html-tags@npm:3.3.1"
@@ -13760,15 +13742,6 @@ __metadata:
   version: 1.2.0
   resolution: "hyperdyperid@npm:1.2.0"
   checksum: 10/64abb5568ff17aa08ac0175ae55e46e22831c5552be98acdd1692081db0209f36fff58b31432017b4e1772c178962676a2cc3c54e4d5d7f020d7710cec7ad7a6
-  languageName: node
-  linkType: hard
-
-"i18next@npm:22.5.1":
-  version: 22.5.1
-  resolution: "i18next@npm:22.5.1"
-  dependencies:
-    "@babel/runtime": "npm:^7.20.6"
-  checksum: 10/ab1a0adee97911917fc46fb4216b8eb7c4ec0a243966609dda6a384e4b22acd25386a817dc51146328d5272ce1c6133558361788ebc4a36fbca250b8b3e90bd1
   languageName: node
   linkType: hard
 
@@ -19284,24 +19257,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-i18next@npm:^12.3.1":
-  version: 12.3.1
-  resolution: "react-i18next@npm:12.3.1"
-  dependencies:
-    "@babel/runtime": "npm:^7.20.6"
-    html-parse-stringify: "npm:^3.0.1"
-  peerDependencies:
-    i18next: ">= 19.0.0"
-    react: ">= 16.8.0"
-  peerDependenciesMeta:
-    react-dom:
-      optional: true
-    react-native:
-      optional: true
-  checksum: 10/94d7ed6e361e359f07a1c900ff22900adb2022f4dc08beda8b749788609f6d520abbe7ae73b3a8e37dfc8fc162581c293d84ef5339f3f43246843d550f88d38b
-  languageName: node
-  linkType: hard
-
 "react-imask@npm:^7.6.1":
   version: 7.6.1
   resolution: "react-imask@npm:7.6.1"
@@ -23380,13 +23335,6 @@ __metadata:
   bin:
     vitest: ./vitest.mjs
   checksum: 10/1c580bb518134eb5118799cb65f4809055154b12c3109e86a8459582fed8bbc297362333e2e7bc592917f58024f270ce8de0da94d67527f5a896cada103058d4
-  languageName: node
-  linkType: hard
-
-"void-elements@npm:3.1.0":
-  version: 3.1.0
-  resolution: "void-elements@npm:3.1.0"
-  checksum: 10/0390f818107fa8fce55bb0a5c3f661056001c1d5a2a48c28d582d4d847347c2ab5b7f8272314cac58acf62345126b6b09bea623a185935f6b1c3bbce0dfd7f7f
   languageName: node
   linkType: hard
 

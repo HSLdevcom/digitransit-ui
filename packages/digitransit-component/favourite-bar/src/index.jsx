@@ -1,13 +1,13 @@
 import PropTypes from 'prop-types';
 import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { IntlProvider, useIntl } from 'react-intl';
 import cx from 'classnames';
 import Shimmer from '@hsl-fi/shimmer';
 import SuggestionItem from '@digitransit-component/digitransit-component-suggestion-item';
 import Icon, { defaultColors } from '@digitransit-component/digitransit-component-icon';
 import { formatFavouritePlaceLabel } from '@digitransit-search-util/digitransit-search-util-uniq-by-label';
 import styles from './helpers/styles.module.scss';
-import i18n from './helpers/i18n';
+import translations from './helpers/translations';
 
 const TOGGLE_DEBOUNCE_MS = 200;
 const LIST_BOTTOM_MARGIN = 16;
@@ -46,9 +46,10 @@ const formatFavourite = favourite =>
     ? formatFavouritePlaceLabel(favourite.name, favourite.address)
     : [];
 
-const FavouriteLocation = ({ clickItem, iconId, text, label, isLoading = false, color, lang }) => {
-  const [t] = useTranslation('translation', { i18n });
-  const ariaLabel = label === '' ? text : `${text} ${label} ${t('add-destination', { lng: lang })}`;
+const FavouriteLocation = ({ clickItem, iconId, text, label, isLoading = false, color }) => {
+  const { formatMessage } = useIntl();
+  const ariaLabel =
+    label === '' ? text : `${text} ${label} ${formatMessage({ id: 'add-destination' })}`;
   return (
     <button
       type="button"
@@ -78,35 +79,19 @@ FavouriteLocation.propTypes = {
   label: PropTypes.string.isRequired,
   isLoading: PropTypes.bool,
   color: PropTypes.string.isRequired,
-  lang: PropTypes.string.isRequired,
 };
 
-/**
- * FavouriteBar renders favourites. FavouriteBar displays the first two favourites, the rest are shown in a list.
- * @example
- * <FavouriteBar
- *   favourites={favourites}
- *   onClickFavourite={onClickFavourite}
- *   onAddPlace={onAddPlace}
- *   onEdit={onEdit}
- *   onAddHome={onAddHome}
- *   onAddWork={onAddWork}
- *   lang={lang}
- *   isLoading={isLoading}
- * />
- */
-export default function FavouriteBar({
+function FavouriteBarContent({
   favourites,
   onClickFavourite,
   onAddPlace,
   onEdit,
   onAddHome,
   onAddWork,
-  lang = 'fi',
-  isLoading = false,
-  colors = defaultColors,
+  isLoading,
+  colors,
 }) {
-  const [t] = useTranslation('translation', { i18n });
+  const { formatMessage } = useIntl();
   const [listOpen, setListOpen] = useState(false);
   const [listMaxHeight, setListMaxHeight] = useState(null);
   const expandListRef = useRef(null);
@@ -118,8 +103,6 @@ export default function FavouriteBar({
   const firstFavourite = favourites[0] || null;
   const secondFavourite = favourites[1] || null;
   const listFavourites = favourites.slice(2);
-
-  const translate = id => t(id, { lng: lang });
 
   useEffect(() => {
     const handleClickOutside = event => {
@@ -175,11 +158,13 @@ export default function FavouriteBar({
   };
 
   const getCustomSuggestions = () => {
-    const customSuggestions = [{ name: translate('add-place'), selectedIconId: 'favourite' }];
+    const customSuggestions = [
+      { name: formatMessage({ id: 'add-place' }), selectedIconId: 'favourite' },
+    ];
     if (favourites.length === 0) {
       return customSuggestions;
     }
-    return [...customSuggestions, { name: translate('edit'), selectedIconId: 'edit' }];
+    return [...customSuggestions, { name: formatMessage({ id: 'edit' }), selectedIconId: 'edit' }];
   };
 
   const suggestionSelected = index => {
@@ -250,7 +235,7 @@ export default function FavouriteBar({
     <div>
       <div className={styles['favourite-container']}>
         <FavouriteLocation
-          text={name1 || translate('add-home')}
+          text={name1 || formatMessage({ id: 'add-home' })}
           label={address1 || ''}
           clickItem={() => (firstFavourite ? onClickFavourite(firstFavourite) : onAddHome())}
           iconId={
@@ -260,10 +245,9 @@ export default function FavouriteBar({
           }
           isLoading={isLoading}
           color={primary}
-          lang={lang}
         />
         <FavouriteLocation
-          text={name2 || translate('add-work')}
+          text={name2 || formatMessage({ id: 'add-work' })}
           label={address2 || ''}
           clickItem={() => (secondFavourite ? onClickFavourite(secondFavourite) : onAddWork())}
           iconId={
@@ -273,7 +257,6 @@ export default function FavouriteBar({
           }
           isLoading={isLoading}
           color={primary}
-          lang={lang}
         />
         <button
           type="button"
@@ -283,7 +266,7 @@ export default function FavouriteBar({
           onKeyDown={e => handleKeyDown(e)}
           onClick={toggleList}
           aria-expanded={listOpen}
-          aria-label={translate('open-favourites')}
+          aria-label={formatMessage({ id: 'open-favourites' })}
         >
           <Shimmer active={isLoading}>
             <Icon img={expandIcon} color={primary} />
@@ -300,7 +283,7 @@ export default function FavouriteBar({
               '--accessible-primary-color': colors.accessiblePrimary,
             }}
             ref={suggestionListRef}
-            aria-label={translate('favourites-list')}
+            aria-label={formatMessage({ id: 'favourites-list' })}
           >
             {listFavourites.map((item, index) => {
               const favouriteLabel = formatFavouritePlaceLabel(item.name, item.address);
@@ -309,7 +292,7 @@ export default function FavouriteBar({
               return renderSuggestion(
                 { ...item, address },
                 index,
-                `, ${translate('add-destination')}`,
+                `, ${formatMessage({ id: 'add-destination' })}`,
               );
             })}
             {listFavourites.length > 0 && <div aria-hidden className={styles.divider} />}
@@ -323,7 +306,7 @@ export default function FavouriteBar({
   );
 }
 
-FavouriteBar.propTypes = {
+const favouriteBarContentPropTypes = {
   /** Required. Array of favourites, favourite object contains following properties.
    * @type {Array<object>}
    * @property {string} address
@@ -357,10 +340,57 @@ FavouriteBar.propTypes = {
   onAddHome: PropTypes.func.isRequired,
   /** Required. Function for "Add work" button. */
   onAddWork: PropTypes.func.isRequired,
-  /** Optional. Language, fi, en or sv. */
-  lang: PropTypes.string,
   /** Optional. Whether to show loading animation, true or false. */
   isLoading: PropTypes.bool,
   /** Optional color palette */
   colors: PropTypes.objectOf(PropTypes.string),
+};
+
+FavouriteBarContent.propTypes = favouriteBarContentPropTypes;
+
+/**
+ * FavouriteBar renders favourites. FavouriteBar displays the first two favourites, the rest are shown in a list.
+ * @example
+ * <FavouriteBar
+ *   favourites={favourites}
+ *   onClickFavourite={onClickFavourite}
+ *   onAddPlace={onAddPlace}
+ *   onEdit={onEdit}
+ *   onAddHome={onAddHome}
+ *   onAddWork={onAddWork}
+ *   lang={lang}
+ *   isLoading={isLoading}
+ * />
+ */
+export default function FavouriteBar({
+  favourites,
+  onClickFavourite,
+  onAddPlace,
+  onEdit,
+  onAddHome,
+  onAddWork,
+  lang = 'fi',
+  isLoading = false,
+  colors = defaultColors,
+}) {
+  return (
+    <IntlProvider locale={lang} messages={translations[lang]}>
+      <FavouriteBarContent
+        favourites={favourites}
+        onClickFavourite={onClickFavourite}
+        onAddPlace={onAddPlace}
+        onEdit={onEdit}
+        onAddHome={onAddHome}
+        onAddWork={onAddWork}
+        isLoading={isLoading}
+        colors={colors}
+      />
+    </IntlProvider>
+  );
+}
+
+FavouriteBar.propTypes = {
+  ...favouriteBarContentPropTypes,
+  /** Optional. Language, fi, en or sv. */
+  lang: PropTypes.string,
 };

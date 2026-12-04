@@ -36,7 +36,6 @@ An autosuggest search input for finding locations, stops, stations, routes and v
     *   `props.icon`  
     *   `props.value`   (optional, default `''`)
     *   `props.onClear`  
-    *   `props.lang`   (optional, default `'fi'`)
     *   `props.getAutoSuggestIcons`  
     *   `props.handleViaPoints`  
     *   `props.focusChange`  

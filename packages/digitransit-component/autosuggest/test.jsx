@@ -1,8 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import axios from 'axios';
 import DTAutosuggest from './src/index';
-import { Suggestions } from './src/components/Suggestions';
 
 // searchContext's sources/targets being empty means "search all sources",
 // which includes a real geocoding lookup via axios - mock it so tests that
@@ -70,6 +69,24 @@ describe('Testing @digitransit-component/digitransit-component-autosuggest modul
     expect(screen.getByRole('combobox').value).toBe('Pasila');
   });
 
+  it('updates the translated placeholder when the language changes', () => {
+    const view = renderAutosuggest();
+    view.rerender(
+      <DTAutosuggest
+        appElement="#app"
+        id="origin"
+        placeholder="give-origin"
+        onSelect={() => {}}
+        value=""
+        lang="sv"
+        searchContext={searchContext}
+        sources={[]}
+        targets={[]}
+      />,
+    );
+    expect(screen.getByRole('combobox').placeholder).toBe('Skriv in din avfärdsplats');
+  });
+
   it('updates the input value as the user types', async () => {
     renderAutosuggest();
     const input = screen.getByRole('combobox');
@@ -118,20 +135,12 @@ describe('Testing @digitransit-component/digitransit-component-autosuggest modul
   });
 
   it('renders the clear history button outside the listbox', () => {
-    const { container } = render(
-      <Suggestions
-        suggestions={[]}
-        getMenuProps={props => ({ role: 'listbox', ...props })}
-        label="Suggestions"
-        getItemProps={props => props}
-        lng="en"
-        styles={{}}
-        hidden={false}
-        renderClearHistoryButton
-      />,
-    );
-    const button = screen.getByRole('button');
-    expect(container.querySelector('[role="listbox"]').contains(button)).toBe(false);
+    renderAutosuggest({ isMobile: true });
+    fireEvent.click(screen.getByRole('combobox'));
+
+    const dialog = screen.getByRole('dialog');
+    const button = within(dialog).getByRole('button', { name: 'Clear search history' });
+    expect(within(dialog).getByRole('listbox').contains(button)).toBe(false);
   });
 
   it('is named by an external label instead of aria-label', () => {

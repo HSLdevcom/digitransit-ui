@@ -179,24 +179,25 @@ $ yarn test
 
 ## Translations
 
-Some `digitransit-component` packages ship their own i18next translation
+Some `digitransit-component` packages ship their own React Intl message
 bundle (`src/helpers/translations.js` or `src/utils/translations.js`) — one
-file per package holding every locale, each nested under a `translation`
-namespace, consumed by a package-local `i18n.js` instance. This is a
-different shape from `src/client/translations/*.js` (one locale per file, no
-namespace), so it has its own tooling, separate from the root
-`sort-translations` script:
-
-```sh
-$ yarn packages-translations-check  # verify only, wired into `yarn lint`
-$ yarn packages-translations-fix    # sort in place, wired into `yarn format`
-```
-
-Both modes also flag any key that isn't present in every locale of a file —
-a missing translation, or a typo'd key duplicating another with a different
-spelling. That mismatch is never auto-fixed (there's no way to guess the
-correct key or translation), so `--fix` still exits non-zero if any remain;
-resolve those by hand in the package's `translations.js`.
+file per package holding every locale, each an object of messages, selected by
+the package's exported component before creating its local
+`IntlProvider`. Each package uses only the requested locale's messages, never
+the app's; missing messages use React Intl's normal behavior: report the
+missing translation and render the message ID. Elements passed in as props
+(`embedWhenClosed`, `autosuggestComponent`, …) render inside the package's
+provider, so a consumer whose elements use its own React Intl messages wraps
+them in `RawIntlProvider` with its `intl` (the app does this at the call
+sites). Message IDs given to a package (`placeholder`, …) must come from that
+package's catalog.
+This differs from `src/client/translations/*.js` only in holding all locales in
+one file per package. The same `yarn format` (`scripts/sort-translations.js`)
+sorts both, and keys are kept sorted by a `sort-keys` ESLint pragma. A Vitest
+test (`test/unit/client/translations/translations.test.js`) flags any
+key that isn't present in all of `fi`, `sv` and `en` — a missing translation,
+or a typo'd key duplicating another; fix those by hand in the package's
+`translations.js`.
 
 ### Design system strings
 
@@ -204,8 +205,9 @@ resolve those by hand in the package's `translations.js`.
 languages their `lang` prop takes a locale object (`{ code, messages }`), and
 for the built-in languages the object's messages override the built-in ones.
 Missing messages fall back to the built-in texts (Finnish for other languages).
-Packages whose DS components render built-in texts export `hslfiLocales` from
-their `translations.js`: ready-made locale objects (with the package's
+Packages whose DS components render built-in texts have a `hslfiLocales.js`
+next to their `translations.js`, whose default export holds ready-made locale
+objects (with the package's
 `CloseButton` text) for the languages the DS has no built-in texts for, and
 components pass `lang={hslfiLocales[lang] ?? lang}`. The built-in languages
 (fi/sv/en) need no entry. The app builds one locale object from its own

@@ -1,11 +1,10 @@
 import PropTypes from 'prop-types';
-import { useTranslation } from 'react-i18next';
+import { useIntl } from 'react-intl';
 import { FlexColumn, FlexRow, Text } from '@hsl-fi/layout-primitives';
 import { useSortable } from '@dnd-kit/react/sortable';
 import Icon from '@digitransit-component/digitransit-component-icon';
 import { formatFavouritePlaceLabel } from '@digitransit-search-util/digitransit-search-util-uniq-by-label';
 import styles from './styles.module.scss';
-import i18n from './i18n';
 
 const getIconId = selectedIconId => {
   const prefixPos = selectedIconId ? selectedIconId.indexOf('icon_') : -1;
@@ -18,14 +17,13 @@ const getIconId = selectedIconId => {
  */
 export default function FavouriteListItem({
   favourite,
-  lang,
   onMoveUp = null,
   onMoveDown = null,
   onEdit,
   onDelete,
   index,
 }) {
-  const { t } = useTranslation('translation', { i18n });
+  const { formatMessage } = useIntl();
   const { ref } = useSortable({ id: favourite.favouriteId, index });
   const iconId = getIconId(favourite.selectedIconId);
   const [name, address] = formatFavouritePlaceLabel(favourite.name, favourite.address);
@@ -37,7 +35,7 @@ export default function FavouriteListItem({
           <button
             type="button"
             className={styles.arrow}
-            aria-label={t('up', { lng: lang })}
+            aria-label={formatMessage({ id: 'up' })}
             onClick={onMoveUp}
           >
             &uarr;
@@ -47,7 +45,7 @@ export default function FavouriteListItem({
           <button
             type="button"
             className={styles.arrow}
-            aria-label={t('down', { lng: lang })}
+            aria-label={formatMessage({ id: 'down' })}
             onClick={onMoveDown}
           >
             &darr;
@@ -72,7 +70,7 @@ export default function FavouriteListItem({
         <button
           type="button"
           className={styles.actionButton}
-          aria-label={t('edit-place-name', { lng: lang, favourite })}
+          aria-label={formatMessage({ id: 'edit-place-name' }, { name: favourite.name })}
           onClick={onEdit}
         >
           <Icon img="edit" color="currentColor" />
@@ -80,7 +78,7 @@ export default function FavouriteListItem({
         <button
           type="button"
           className={styles.actionButton}
-          aria-label={t('delete-place-name', { lng: lang, favourite })}
+          aria-label={formatMessage({ id: 'delete-place-name' }, { name: favourite.name })}
           onClick={onDelete}
         >
           <Icon img="trash" color="currentColor" />
@@ -97,7 +95,6 @@ FavouriteListItem.propTypes = {
     address: PropTypes.string,
     selectedIconId: PropTypes.string,
   }).isRequired,
-  lang: PropTypes.string.isRequired,
   onEdit: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
   onMoveUp: PropTypes.func,

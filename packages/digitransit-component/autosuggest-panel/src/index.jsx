@@ -1,14 +1,14 @@
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import { useReducer, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { IntlProvider, useIntl } from 'react-intl';
 import { DragDropProvider } from '@dnd-kit/react';
 import DTAutoSuggest from '@digitransit-component/digitransit-component-autosuggest';
 import Icon, { defaultColors } from '@digitransit-component/digitransit-component-icon';
 import isEmpty from 'lodash/isEmpty';
 import Select from './helpers/Select';
 import SortableViaPoint from './helpers/SortableViaPoint';
-import i18n from './helpers/i18n';
+import translations from './helpers/translations';
 import styles from './helpers/styles.module.scss';
 
 export const getEmptyViaPointPlaceHolder = () => ({});
@@ -75,12 +75,12 @@ const value = location =>
 
 const getLocationType = location => (location && location.gps === true ? 'position' : 'location');
 
-const getSlackTimeOptions = t => {
+const getSlackTimeOptions = formatMessage => {
   const timeOptions = [];
   for (let i = 0; i <= 9; i++) {
     const valueInMinutes = i * 10;
     timeOptions.push({
-      displayName: `${valueInMinutes} ${t('minute-short')}`,
+      displayName: `${valueInMinutes} ${formatMessage({ id: 'minute-short' })}`,
       value: valueInMinutes * 60,
     });
   }
@@ -196,7 +196,7 @@ const locationShape = PropTypes.shape({
 const EMPTY_LIST = [];
 const noop = () => {};
 
-export default function DTAutosuggestPanel({
+function DTAutosuggestPanelContent({
   appElement,
   origin,
   destination,
@@ -211,7 +211,6 @@ export default function DTAutosuggestPanel({
   onSelect,
   onClear,
   addAnalyticsEvent,
-  lang,
   disableAutoFocus = false,
   sources = EMPTY_LIST,
   targets = EMPTY_LIST,
@@ -230,7 +229,7 @@ export default function DTAutosuggestPanel({
   showViapointControl = false,
   showSlackControl = false,
 }) {
-  const [t] = useTranslation('translation', { i18n });
+  const { formatMessage, locale } = useIntl();
   const [activeSlackInputs, setActiveSlackInputs] = useState([]);
   const [, forceUpdate] = useReducer(count => count + 1, 0);
   const destinationInputRef = useRef(null);
@@ -239,7 +238,6 @@ export default function DTAutosuggestPanel({
   const fallbackViaPoints = useRef([]);
   const viaPoints = viaPointsProp || fallbackViaPoints.current;
   const { primary } = colors;
-  const lng = lang;
 
   const storeDestinationRef = ref => {
     destinationInputRef.current = ref;
@@ -249,7 +247,9 @@ export default function DTAutosuggestPanel({
   const destinationSet = !!destination?.lat;
   // Selecting a place when the other one is set starts the itinerary search, except in the embedded
   // search, where the search button starts it.
-  const searchStartsDescription = isEmbedded ? '' : t('search-starts-description', { lng });
+  const searchStartsDescription = isEmbedded
+    ? ''
+    : formatMessage({ id: 'search-starts-description' });
   // Matches onFocusChange handling in DTAutosuggest: no focus move on mobile.
   const movesFocusToDestination = !destinationSet && (!isMobile || isEmbedded);
 
@@ -339,9 +339,10 @@ export default function DTAutosuggestPanel({
     swapOrder();
   };
 
-  const getSlackDisplay = slackInSeconds => `${slackInSeconds / 60} ${t('minute-short', { lng })}`;
+  const getSlackDisplay = slackInSeconds =>
+    `${slackInSeconds / 60} ${formatMessage({ id: 'minute-short' })}`;
 
-  const slackTime = getSlackTimeOptions(t);
+  const slackTime = getSlackTimeOptions(formatMessage);
   const getViaPointSlackTimeOrDefault = (viaPoint, defaultValue = 0) =>
     (viaPoint && viaPoint.locationSlack) || defaultValue;
   const isViaPointSlackTimeInputActive = index => activeSlackInputs.includes(index);
@@ -372,7 +373,7 @@ export default function DTAutosuggestPanel({
           onSelect={onSelect}
           onClear={onClear}
           focusChange={onFocusChange || handleFocusChange}
-          lang={lang}
+          lang={locale}
           sources={sources}
           targets={targets}
           filterResults={filterResults}
@@ -391,7 +392,7 @@ export default function DTAutosuggestPanel({
             enabled={showSwapControl}
             onClick={() => handleSwapOrderClick()}
             onKeyPress={e => isKeyboardSelectionEvent(e) && handleSwapOrderClick()}
-            aria-label={t('swap-order-button-label', { lng })}
+            aria-label={formatMessage({ id: 'swap-order-button-label' })}
           >
             <Icon img="opposite" color={primary} />
           </ItinerarySearchControl>
@@ -434,7 +435,7 @@ export default function DTAutosuggestPanel({
                           appElement={appElement}
                           icon="mapMarker"
                           id="via-point"
-                          ariaLabel={t('via-point-index', { index: i + 1, lng })}
+                          ariaLabel={formatMessage({ id: 'via-point-index' }, { index: i + 1 })}
                           autoFocus={disableAutoFocus === true ? false : !isMobile}
                           placeholder="via-point"
                           className="viapoint"
@@ -444,7 +445,7 @@ export default function DTAutosuggestPanel({
                           onSelect={onSelect}
                           onClear={onClear}
                           handleViaPoints={item => handleViaPointLocationSelected(item, i)}
-                          lang={lang}
+                          lang={locale}
                           sources={sources}
                           targets={targets}
                           filterResults={filterResults}
@@ -463,11 +464,13 @@ export default function DTAutosuggestPanel({
                           onKeyPress={e =>
                             isKeyboardSelectionEvent(e) && handleToggleViaPointSlackClick(i)
                           }
-                          aria-label={t(
-                            isViaPointSlackTimeInputActive(i)
-                              ? 'add-via-duration-button-label-open'
-                              : 'add-via-duration-button-label-close',
-                            { index: i + 1, lng },
+                          aria-label={formatMessage(
+                            {
+                              id: isViaPointSlackTimeInputActive(i)
+                                ? 'add-via-duration-button-label-open'
+                                : 'add-via-duration-button-label-close',
+                            },
+                            { index: i + 1 },
                           )}
                           wide
                         >
@@ -478,10 +481,9 @@ export default function DTAutosuggestPanel({
                     {!isViaPointSlackTimeInputActive(i) &&
                       viaPoints[i] &&
                       viaPoints[i].locationSlack > 0 && (
-                        <span className={styles['viapoint-slack-time']}>{`${t(
-                          'viapoint-slack-amount',
-                          { lng },
-                        )}: ${getSlackDisplay(viaPoints[i].locationSlack)}`}</span>
+                        <span className={styles['viapoint-slack-time']}>{`${formatMessage({
+                          id: 'viapoint-slack-amount',
+                        })}: ${getSlackDisplay(viaPoints[i].locationSlack)}`}</span>
                       )}
                     <div
                       className={cx(styles['input-viapoint-slack-container'], {
@@ -491,7 +493,7 @@ export default function DTAutosuggestPanel({
                       <div className={styles['select-wrapper']}>
                         <Select
                           id={`viapoint-slack-${i}`}
-                          label={t('viapoint-slack-amount', { lng })}
+                          label={formatMessage({ id: 'viapoint-slack-amount' })}
                           options={slackTime}
                           value={getViaPointSlackTimeOrDefault(viaPoints[i])}
                           viaPointIndex={i}
@@ -512,7 +514,7 @@ export default function DTAutosuggestPanel({
                     enabled={showViapointControl}
                     onClick={() => handleRemoveViaPointClick(i)}
                     onKeyPress={e => isKeyboardSelectionEvent(e) && handleRemoveViaPointClick(i)}
-                    aria-label={t('remove-via-button-label', { index: i + 1, lng })}
+                    aria-label={formatMessage({ id: 'remove-via-button-label' }, { index: i + 1 })}
                   >
                     <Icon img="trash" color={primary} />
                   </ItinerarySearchControl>
@@ -537,7 +539,7 @@ export default function DTAutosuggestPanel({
           onClear={onClear}
           refPoint={refPoint}
           value={value(destination)}
-          lang={lang}
+          lang={locale}
           sources={sources}
           targets={targets}
           filterResults={filterResults}
@@ -557,7 +559,7 @@ export default function DTAutosuggestPanel({
             enabled={showViapointControl && viaPoints.length === 0}
             onClick={() => handleAddViaPointClick()}
             onKeyPress={e => isKeyboardSelectionEvent(e) && handleAddViaPointClick()}
-            aria-label={t('add-via-button-label', { lng })}
+            aria-label={formatMessage({ id: 'add-via-button-label' })}
           >
             <Icon img="viapoint" width={1.25} height={1.375} color={primary} />
           </ItinerarySearchControl>
@@ -567,7 +569,7 @@ export default function DTAutosuggestPanel({
   );
 }
 
-DTAutosuggestPanel.propTypes = {
+const autosuggestPanelContentPropTypes = {
   appElement: PropTypes.string.isRequired,
   origin: locationShape,
   destination: locationShape,
@@ -582,7 +584,6 @@ DTAutosuggestPanel.propTypes = {
   onSelect: PropTypes.func.isRequired,
   onClear: PropTypes.func,
   addAnalyticsEvent: PropTypes.func,
-  lang: PropTypes.string.isRequired,
   disableAutoFocus: PropTypes.bool,
   sources: PropTypes.arrayOf(PropTypes.string),
   targets: PropTypes.arrayOf(PropTypes.string),
@@ -600,4 +601,19 @@ DTAutosuggestPanel.propTypes = {
   showSwapControl: PropTypes.bool,
   showViapointControl: PropTypes.bool,
   showSlackControl: PropTypes.bool,
+};
+
+DTAutosuggestPanelContent.propTypes = autosuggestPanelContentPropTypes;
+
+export default function DTAutosuggestPanel({ lang, ...props }) {
+  return (
+    <IntlProvider locale={lang} messages={translations[lang]}>
+      <DTAutosuggestPanelContent {...props} />
+    </IntlProvider>
+  );
+}
+
+DTAutosuggestPanel.propTypes = {
+  ...autosuggestPanelContentPropTypes,
+  lang: PropTypes.string.isRequired,
 };

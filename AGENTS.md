@@ -112,11 +112,14 @@ See `docs/Architecture.md` and `docs/Navigation.md`.
 - `src/client/translations/fi.js` is the source of truth.
   - Every key must also exist in `en.js` and `sv.js` (`test/unit/client/translations/translations.test.js`).
   - `yarn format` sorts the files.
-- Some `digitransit-component` packages ship their own i18next bundles, checked by
-  `scripts/packages/sort-translations.js`.
+- `digitransit-component` packages have their own bundle, `src/{helpers,utils}/translations.js`, with all
+  locales in one file. They never use app messages (`docs/Packages.md`).
+  - Message IDs passed to a package must be in its bundle; pass app-only texts already translated.
+  - Wrap elements passed into a package (children, `embedWhenClosed`, ...) in
+    `<RawIntlProvider value={intl}>`, since they render in the package's own `IntlProvider`.
 - Pass `lang` to `@hsl-fi/*` components:
   - in the app, from `hslfiLocale` in `src/client/utils/hslfiLocale.js`;
-  - in a package, from its `hslfiLocales` export.
+  - in a package, from `hslfiLocales.js`.
   - See "Design system strings" in `docs/Packages.md`.
 
 ## Styles
