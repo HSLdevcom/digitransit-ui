@@ -7,13 +7,13 @@ import { useFilterContext } from './FiltersContext';
 const searchSources = ['Favourite', 'History', 'Datasource'];
 
 export default function EntitySearch({ filterId }) {
+  const intl = useIntl();
   const {
     getAutoSuggestIcons,
     colors: { iconColors },
     iconModeSet,
   } = useConfigContext();
   const { selectedFilters, setFilter, removeFilter } = useFilterContext();
-  const intl = useIntl();
 
   const selectHandler = ({ address, gtfsId }) => {
     setFilter(filterId, { gtfsId, address });
@@ -35,12 +35,11 @@ export default function EntitySearch({ filterId }) {
         appElement="#app"
         icon="search"
         id="entity-search"
+        lang={intl.locale}
         externalLabelId="entity-search-label"
         inputClassName="traffic-now__filters-entity-search--input"
-        placeholder={intl.formatMessage({
-          id: 'traffic-now_filters_entity-search--placeholder',
-          defaultMessage: 'Route, stop or station',
-        })}
+        mobileLabel={intl.formatMessage({ id: 'traffic-now_filters_entity-search' })}
+        placeholder="traffic-now_filters_entity-search--placeholder"
         geocodingSize={40}
         sources={searchSources}
         value={selectedFilters[filterId]?.address}

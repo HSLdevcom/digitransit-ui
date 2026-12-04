@@ -57,8 +57,10 @@ Which location to use:
 The language links (`LangSelect`) use `createLanguageHref`, which swaps the prefix of the current
 page. They are plain links, so switching language loads the page again with a new basename.
 
-The embedded search (`/haku`) is an exception: its language comes from a `?lang=` query parameter,
-since existing embeds on other sites use it.
+The embedded search (`/haku`) is an exception: its language comes from a `?lang=` query parameter
+(the default language when missing), since existing embeds on other sites use it. A
+language-prefixed `/{lang}/haku` is redirected to `/haku?lang={lang}`, and the default language
+prefix is removed as usual.
 
 ## Application view hierarchy
 

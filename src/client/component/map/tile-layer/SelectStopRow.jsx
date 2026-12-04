@@ -6,7 +6,7 @@ import StopScheduleStatus from '../../stop/StopScheduleStatus';
 import { stopPagePath } from '../../../../shared/utils/path';
 import { getStopMode, transitIconName } from '../../../utils/modeUtils';
 import { getModeIconColor } from '../../../../shared/utils/colorUtils';
-import getStopStatus, { combineStopStatuses } from '../../../utils/stopStatusUtils';
+import getStopStatus from '../../../utils/stopStatusUtils';
 import { useConfigContext } from '../../../hooks/ConfigContext';
 
 function isNull(val) {
@@ -35,7 +35,6 @@ export default function SelectStopRow({
   servicesRunningOnServiceDate = undefined,
   mostSevereAlertSeverityLevel = undefined,
   mostSevereAlertsEffects: alertEffectsProp = undefined,
-  hybridSiblingProperties = undefined,
 }) {
   const config = useConfigContext();
   const mode = getStopMode(type, routes, code, config, terminal);
@@ -58,19 +57,6 @@ export default function SelectStopRow({
   const ownAlertEffects = [...new Set(parseEffects(alertEffectsProp))];
   const alertEffects = ownAlertEffects.length > 0 ? ownAlertEffects : null;
 
-  let status;
-  if (hybridSiblingProperties) {
-    const siblingStatus = getStopStatus({
-      showStopStatusMarkers: config.showStopStatusMarkers,
-      closedByServiceAlert: hybridSiblingProperties.closedByServiceAlert,
-      servicesRunningOnServiceDate: hybridSiblingProperties.servicesRunningOnServiceDate,
-      servicesRunningInFuture: hybridSiblingProperties.servicesRunningInFuture,
-      alertSeverityLevel: hybridSiblingProperties.mostSevereAlertSeverityLevel,
-    });
-    status = combineStopStatuses(ownStatus, siblingStatus);
-  } else {
-    status = ownStatus;
-  }
   return (
     <Link className="stop-popup-choose-row" to={stopPagePath(terminal, gtfsId)}>
       <span className="choose-row-left-column" aria-hidden="true">
@@ -101,7 +87,7 @@ export default function SelectStopRow({
           )}
         </div>
         <StopScheduleStatus
-          status={status}
+          status={ownStatus}
           alertEffects={alertEffects}
           className="choose-row-status"
         />
@@ -127,11 +113,4 @@ SelectStopRow.propTypes = {
   servicesRunningOnServiceDate: PropTypes.bool,
   mostSevereAlertSeverityLevel: PropTypes.string,
   mostSevereAlertsEffects: PropTypes.string,
-  hybridSiblingProperties: PropTypes.shape({
-    closedByServiceAlert: PropTypes.bool,
-    servicesRunningInFuture: PropTypes.bool,
-    servicesRunningOnServiceDate: PropTypes.bool,
-    mostSevereAlertSeverityLevel: PropTypes.string,
-    mostSevereAlertsEffects: PropTypes.string,
-  }),
 };

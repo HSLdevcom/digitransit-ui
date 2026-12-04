@@ -19,7 +19,6 @@ import { RelayEnvironmentProvider } from 'react-relay';
 import { setRelayEnvironment } from '@digitransit-search-util/digitransit-search-util-query-utils';
 import { Settings } from 'luxon';
 import { IntlProvider } from 'react-intl';
-import i18n from './i18n';
 import routes, { createHistoryMiddlewares, render } from './routes/routes';
 import ErrorBoundary from './component/ErrorBoundary';
 import { BreakpointProvider } from './hooks/BreakpointContext';
@@ -94,7 +93,6 @@ async function init() {
   const language = config.availableLanguages.includes(htmlLang) ? htmlLang : config.defaultLanguage;
   const basename = getLanguagePrefix(config, language);
   const translations = await import(`./translations/${language}`);
-  i18n.changeLanguage(language);
   initHslfiLocale(language, translations.default[language]);
 
   const network = new RelayNetworkLayer([

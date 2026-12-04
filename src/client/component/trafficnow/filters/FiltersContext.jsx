@@ -6,7 +6,7 @@ const FilterContext = createContext();
 const DEFAULT_FILTERS = Object.freeze({
   now: Date.now(),
   noEffect: 'NO_EFFECT',
-  validityPeriod: 'ALL',
+  validityPeriod: 'VALID',
   vehicleModes: [],
   selectedFeeds: [],
 });

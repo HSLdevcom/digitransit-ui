@@ -5,7 +5,8 @@ does and why. Reflects the config as it stands on **webpack 5**. Update
 this doc whenever the config changes structurally.
 
 Consumed via the `build` script (`webpack --progress --color`, run with
-`NODE_ENV=production`) and via `webpack-dev-server` during `yarn run dev`.
+`NODE_ENV=production`) and by the Express server in development, through
+webpack-dev-middleware (`src/server/middleware/devMiddleware.js`).
 Two env vars change its behavior: `NODE_ENV` (production vs. anything else)
 and `CONFIG` (regional deployment — `hsl`/`tampere`/`matka`/etc., see
 `src/server/configs/config.*.js`).
@@ -45,17 +46,16 @@ and output settings.
 
 ## Output
 
-- Unhashed filenames in dev (`js/[name].js`, predictable dev-server URLs);
-  content-hashed in prod (`js/[name].[contenthash].js`, long-term
-  caching). Uses `[contenthash]` (hash of a chunk's own final emitted
+- Unhashed filenames in dev (`js/[name].js` for entries and lazy chunks,
+  readable in DevTools); content-hashed in prod (`js/[name].[contenthash].js`,
+  and `js/[contenthash].js` for lazy chunks, long-term caching). Uses `[contenthash]` (hash of a chunk's own final emitted
   output), not `[chunkhash]` (hash of a chunk's entire transitive module
   graph, which can shift even when that chunk's own content didn't) —
   this is webpack5's own documented best practice for long-term caching,
   and matches the `[contenthash]` already used for CSS output below.
-- `publicPath`: `/proxy/` in dev (see `devServer` below), `/` in prod. This
-  `/` only matters for webpack's own JS-runtime asset resolution (chunk/
-  script loading, images imported from `.jsx`), which
-  `src/client/publicPath.js` overrides at runtime from `window.ASSET_URL` (the actual
+- `publicPath`: `/` in both modes. It only matters for webpack's own
+  JS-runtime asset resolution (chunk/script loading, images imported from
+  `.jsx`), which `src/client/publicPath.js` overrides at runtime from `window.ASSET_URL` (the actual
   CDN base path) before anything else runs. It does **not** reach `url()`
   references baked into compiled CSS (background images, e.g. the
   `.scss`-defined dotted-line assets) — those are static text,
@@ -67,7 +67,9 @@ and output settings.
   `/assets/...` — fine when the HTML and static assets share an origin
   (true in dev), but broken wherever production serves bundled assets from
   a separate CDN host (`dev-cdn.digitransit.fi/...`) than the HTML shell
-  (`dev.reittiopas.fi`).
+  (`dev.reittiopas.fi`). To check this locally, build for production and start the server with
+  `ASSET_URL=http://127.0.0.1:8080`, then open `http://localhost:8080`: the assets then come from
+  another origin, as from a CDN.
 - `crossOriginLoading: 'anonymous'` — needed for real stack traces on
   cross-origin script chunks (used with source maps).
 - `clean` empties stale build output (old hashed chunks, favicon folders)
@@ -243,10 +245,11 @@ Production gets (development gets none of these):
 - **`WebpackAssetsManifest`** — writes `../manifest.json`: a
   name→hashed-filename map, plus (`entrypoints: true`) an `entrypoints`
   key listing each entry's files grouped by extension, in load order
-  (`entrypoints.main.assets.{js,css}`). `src/server/html/assetManifest.js`
-  reads both: the map for theme CSS/sprite lookups, `entrypoints.main` for
-  which hashed JS/CSS files to preload/link and which runtime chunk to
-  inline. Imported via its named export (`{ WebpackAssetsManifest }`); v6
+  (`entrypoints.main.assets.{js,css}`). `src/server/middleware/manifestMiddleware.js`
+  reads it at startup and puts the files on `res.locals.assets` for the
+  shell: the map for the sprite lookup, `entrypoints` for the theme CSS and
+  for which hashed JS/CSS files of `main` to preload/link and which runtime
+  chunk to inline. Imported via its named export (`{ WebpackAssetsManifest }`); v6
   changed it from a default export.
 
 Both dev and prod also always get:
@@ -319,15 +322,13 @@ Both dev and prod also always get:
 
 ## `node` / `resolve` / `cache`
 
-- **`cache`** — production builds use webpack5's persistent
-  `{ type: 'filesystem' }` build cache. `buildDependencies.config` lists
-  `webpack.config.js`, `scripts/build/contextHelper.js` and `package.json`
-  (whose `browserslist` drives the Babel and Lightning CSS targets), so
-  editing any of them invalidates the cache. `version` is keyed on `CONFIG`,
-  since that decides which theme entries and favicons get built. The dev
-  server uses `{ type: 'memory' }` instead: the shared disk cache went stale
-  after branch switches and package rebuilds and had to be deleted by hand
-  (`node_modules/.cache/webpack`), while saving only a few seconds per start.
+- **`cache`** — webpack5's persistent `{ type: 'filesystem' }` build cache.
+  `buildDependencies.config` lists `webpack.config.js`,
+  `scripts/build/contextHelper.js`, `package.json` (whose `browserslist`
+  drives the Babel and Lightning CSS targets) and `src/server/configs/` (whose
+  colors the themes read with `config()`), so editing any of them invalidates
+  the cache. `version` is keyed on `CONFIG`, since that decides
+  which theme entries and favicons get built.
 - **`resolve.extensions`** adds `.mjs` ahead of the defaults so native-ESM
   entry points resolve.
 - **`resolve.mainFields`** prefers `browser`, then `module` (ESM), over
@@ -342,19 +343,19 @@ Both dev and prod also always get:
   real, reachable `url.parse()` in browser code, which needs an actual
   polyfill (the `url` package), not an empty stub.
 
-## `devServer`
+## Development server
 
-Only used by `webpack-dev-server` during `yarn run dev`. Notable:
-`publicPath: '/'` under `/proxy/` (matches `output.publicPath`), `hot:
-false` (full reload on change, no HMR), IPv6 loopback host (`::1`), and a
-permissive CORS header so the separately-running app server
-(`src/server/app.js`) can proxy asset requests to this dev server.
-Since `devServer.host` is IPv6-only, `src/server/app.js` targets the
-literal `[::1]` address rather than the `localhost` hostname when
-proxying — this avoids depending on how the machine's resolver orders
-`localhost`'s A/AAAA records (a resolver that prefers `127.0.0.1` would
-otherwise make the proxy fail with `ECONNREFUSED` even though
-webpack-dev-server is up).
+`src/server/middleware/devMiddleware.js` compiles the bundle inside the Express
+server with webpack-dev-middleware and serves it from memory. `src/server/app.js`
+registers it before the static folders, so `/js/` requests reach it before the
+404 for missing assets. With `serverSideRender`, other requests wait for a valid
+build and get its files on `res.locals.assets`, in the same shape as
+`manifestMiddleware.js` gives in production, so the shell links the files the
+same way in both modes. In development that is only `js/main.js`: CSS isn't
+extracted, the theme is part of `main` and there is no runtime chunk. Its `hot` option adds the hot-update client and
+`HotModuleReplacementPlugin`: CSS changes (`style-loader`) apply in place, and
+the page reloads for changes that can't be applied. Shutting the server down
+closes the middleware first, which ends the hot-update streams.
 
 ## Browser support (`browserslist` in `package.json`)
 
