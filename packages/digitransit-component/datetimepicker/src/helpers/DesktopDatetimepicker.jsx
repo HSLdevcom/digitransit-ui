@@ -129,8 +129,13 @@ export default function DesktopDatetimepicker({
   const onInputChange = (newValue, { action }) => {
     if (action === 'menu-close') {
       setShowAllOptions(true);
+      if (navigatingOptionsRef.current) {
+        changeDisplayValue(getDisplay(value));
+      }
       navigatingOptionsRef.current = false;
       focusedOptionRef.current = null;
+    } else if (action === 'set-value') {
+      navigatingOptionsRef.current = false;
     } else if (showAllOptions) {
       setShowAllOptions(false);
     }
@@ -241,6 +246,8 @@ export default function DesktopDatetimepicker({
               changeDisplayValue(getDisplay(value));
             }
             setTyping(false);
+          } else if (navigatingOptionsRef.current) {
+            changeDisplayValue(getDisplay(value));
           }
           if (!datePicker) {
             setinvalidInput(false);

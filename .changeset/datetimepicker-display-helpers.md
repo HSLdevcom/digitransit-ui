@@ -14,6 +14,8 @@ Simplify desktop selection and blur handling while preserving their behavior.
 
 Select the highlighted desktop time when leaving the list with Tab after arrow-key navigation.
 
+Restore the selected time when arrow navigation is abandoned without a selection.
+
 Consolidate screen-reader open and close announcements.
 
 Simplify the "now" timer and ensure it starts when switching from a fixed current time.

@@ -625,22 +625,36 @@ describe('DesktopDatetimepicker', () => {
         expect(onChange).not.toHaveBeenCalled();
       });
 
-      it('does not commit typed text when the list is browsed with the arrow keys', () => {
+      it('restores the original time when arrow navigation is abandoned on blur', () => {
         const { input, onChange } = renderField();
+        fireEvent.focus(input);
         typeInto(input, '13:30');
         fireEvent.keyDown(input, { key: 'ArrowDown' });
         fireEvent.blur(input);
         expect(onChange).not.toHaveBeenCalled();
+        expect(input.value).toBe('12:00');
       });
 
-      // Known bug: the uncommitted text stays in the field although the value is unchanged.
-      // Change to `it` when fixed.
-      it.fails('shows the committed time again when typed text was left uncommitted', () => {
-        const { input } = renderField();
+      it('restores the original time when the navigated list is dismissed with Escape', () => {
+        const { input, onChange } = renderField();
+        fireEvent.focus(input);
         typeInto(input, '13:30');
         fireEvent.keyDown(input, { key: 'ArrowDown' });
+        fireEvent.keyDown(input, { key: 'Escape' });
         fireEvent.blur(input);
+        expect(onChange).not.toHaveBeenCalled();
         expect(input.value).toBe('12:00');
+      });
+
+      it('keeps an option clicked after arrow navigation', () => {
+        const { input, onChange } = renderField();
+        fireEvent.focus(input);
+        typeInto(input, '133');
+        fireEvent.keyDown(input, { key: 'ArrowDown' });
+        fireEvent.click(screen.getByRole('option', { name: '13:32' }));
+        fireEvent.blur(input);
+        expect(onChange).toHaveBeenCalledTimes(1);
+        expect(getTimeDisplay(onChange.mock.calls[0][0])).toBe('13:32');
       });
 
       it('narrows the list to the typed hour', () => {
