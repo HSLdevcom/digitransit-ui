@@ -228,7 +228,7 @@ describe('<BicycleLeg />', () => {
         to: { name: 'Asema', stop: { vehicleMode: 'RAIL' } },
       },
       bicycleWalkLeg: {
-        distance: -1,
+        boarding: true,
         duration: 0,
         mode: 'BICYCLE_WALK',
         from: { name: 'Lähtö' },

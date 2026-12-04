@@ -30,7 +30,7 @@ export default function BicycleWalkNote({ walkLeg, direction, target, focusActio
 
   return (
     <LegDetails target={target} focusAction={focusAction}>
-      {walkLeg.distance === -1 ? (
+      {walkLeg.boarding ? (
         <FormattedMessage id={ids.noDuration} values={{ transportMode }} />
       ) : (
         <FormattedMessage
