@@ -6,6 +6,8 @@ Simplify the internal picker components: move date and time formatting to `utils
 
 Share the today and tomorrow calculation between the date labels and picker summary.
 
+Share the date-choice start calculation between mobile and desktop pickers.
+
 Extract the desktop picker controls and closed picker view into separate components.
 
 Clarify the desktop time option filtering logic.

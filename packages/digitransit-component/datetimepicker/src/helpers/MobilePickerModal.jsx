@@ -9,6 +9,7 @@ import MobileDatepicker from './MobileDatepicker';
 import MobileTimepicker from './MobileTimepicker';
 import DepartureOrArrivalSelector from './DepartureOrArrivalSelector';
 import DepartureNowButton from './DepartureNowButton';
+import { getDateSelectStartTime } from './utils';
 import styles from './styles.module.scss';
 
 /**
@@ -40,13 +41,9 @@ export default function MobilePickerModal({
 
   // for input labels
   const [htmlId] = useState(uniqueId('datetimepicker-'));
-  const dateSelectStartTime = DateTime.now()
-    .startOf('day')
-    .set({
-      hour: DateTime.fromMillis(displayTimestamp).hour,
-      minute: DateTime.fromMillis(displayTimestamp).minute,
-    })
-    .toMillis();
+  const dateSelectStartTime = getDateSelectStartTime(
+    DateTime.fromMillis(displayTimestamp),
+  ).toMillis();
 
   return (
     <Modal

@@ -101,6 +101,15 @@ export const getDateDisplay = (date, t) => getDateInfo(date, t).display;
 export const getTimeDisplay = time => DateTime.fromMillis(time).toFormat('HH:mm');
 
 /**
+ * Returns today with the selected hour and minute.
+ *
+ * @param {DateTime} selectedMoment Selected date and time
+ * @returns {DateTime} Start of the date choices
+ */
+export const getDateSelectStartTime = selectedMoment =>
+  DateTime.now().startOf('day').set({ hour: selectedMoment.hour, minute: selectedMoment.minute });
+
+/**
  * Builds the selectable times and dates of the picker.
  *
  * @param {object} params
@@ -135,9 +144,7 @@ export const getPickerChoices = ({
     // the Set drops times that already are steps, the sort puts the added times in their place
     timeChoices = Array.from(new Set([...timeChoices, ...timesToAdd])).sort((a, b) => a - b);
   }
-  const dateSelectStartTime = DateTime.now()
-    .startOf('day')
-    .set({ hour: selectedMoment.hour, minute: selectedMoment.minute });
+  const dateSelectStartTime = getDateSelectStartTime(selectedMoment);
   const dateChoices = Array(serviceTimeRange)
     .fill()
     .map((_, i) => dateSelectStartTime.plus({ days: i }).toMillis());
@@ -151,5 +158,6 @@ export default {
   getDateInfo,
   getDateDisplay,
   getTimeDisplay,
+  getDateSelectStartTime,
   getPickerChoices,
 };
