@@ -1,5 +1,5 @@
 ---
-'@digitransit-component/digitransit-component-datetimepicker': patch
+'@digitransit-component/digitransit-component-datetimepicker': minor
 ---
 
 Simplify the internal picker components: move date and time formatting to `utils.js` and set the luxon locale and time zone once in the entry component.
