@@ -118,22 +118,9 @@ export default function Datetimepicker({
     return () => clearInterval(newId);
   }, [displayTimestamp]);
 
-  function showScreenreaderCloseAlert() {
+  function showScreenreaderAlert(messageKey) {
     if (alertRef.current) {
-      alertRef.current.innerHTML = t('accessible-closed');
-      setTimeout(() => {
-        // The component may have unmounted (clearing the ref) before this
-        // fires - don't crash in that case.
-        if (alertRef.current) {
-          alertRef.current.innerHTML = null;
-        }
-      }, 100);
-    }
-  }
-
-  function showScreenreaderOpenAlert() {
-    if (alertRef.current) {
-      alertRef.current.innerHTML = t('accessible-opened');
+      alertRef.current.innerHTML = t(messageKey);
       setTimeout(() => {
         // The component may have unmounted (clearing the ref) before this
         // fires - don't crash in that case.
@@ -158,7 +145,7 @@ export default function Datetimepicker({
   const handleClose = () => {
     pendingFocusRef.current = 'open';
     changeOpen(false);
-    showScreenreaderCloseAlert();
+    showScreenreaderAlert('accessible-closed');
     if (onClose) {
       onClose();
     }
@@ -173,7 +160,7 @@ export default function Datetimepicker({
     pendingFocusRef.current = 'close';
     setOpenMobileLayout(requestedMobileLayout);
     changeOpen(true);
-    showScreenreaderOpenAlert();
+    showScreenreaderAlert('accessible-opened');
     if (onOpen) {
       onOpen();
     }
@@ -191,7 +178,7 @@ export default function Datetimepicker({
             onSubmit={(newTimestamp, newIsArrival) => {
               onModalSubmit(newTimestamp, newIsArrival);
               changeOpen(false);
-              showScreenreaderCloseAlert();
+              showScreenreaderAlert('accessible-closed');
             }}
             onCancel={handleClose}
             onAfterClose={() =>

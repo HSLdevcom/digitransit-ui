@@ -10,4 +10,6 @@ Extract the desktop picker controls and closed picker view into separate compone
 
 Clarify the desktop time option filtering logic.
 
+Consolidate screen-reader open and close announcements.
+
 Add an optional `mobilePicker` prop to select the picker layout independently of user-agent detection. When the desktop picker is used, its time intervals also follow the selected mode.
