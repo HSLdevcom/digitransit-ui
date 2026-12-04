@@ -557,6 +557,61 @@ describe('DesktopDatetimepicker', () => {
         expect(onChange).toHaveBeenCalledWith(NOON + 97 * 60 * 1000);
       });
 
+      it.each([false, true])(
+        'commits the arrow-highlighted time on Tab (shift: %s) and allows focus to move on',
+        shiftKey => {
+          const { container, input, onChange } = renderField();
+          fireEvent.focus(input);
+          typeInto(input, '133');
+          fireEvent.keyDown(input, { key: 'ArrowDown' });
+          fireEvent.keyDown(input, { key: 'ArrowDown' });
+          fireEvent.keyDown(input, { key: 'ArrowDown' });
+          expect(
+            container.querySelector('.datetimepicker-select__option--is-focused').textContent,
+          ).toBe('13:32');
+
+          expect(fireEvent.keyDown(input, { key: 'Tab', shiftKey })).toBe(true);
+          fireEvent.blur(input);
+          expect(onChange).toHaveBeenCalledTimes(1);
+          expect(getTimeDisplay(onChange.mock.calls[0][0])).toBe('13:32');
+          expect(input.value).toBe('13:32');
+        },
+      );
+
+      it('commits typed time on Tab without selecting an option when arrows were not used', () => {
+        const { input, onChange } = renderField();
+        fireEvent.focus(input);
+        typeInto(input, '13:37');
+        expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(true);
+        fireEvent.blur(input);
+        expect(onChange).toHaveBeenCalledTimes(1);
+        expect(getTimeDisplay(onChange.mock.calls[0][0])).toBe('13:37');
+      });
+
+      it('commits newly typed text instead of an earlier highlighted option', () => {
+        const { input, onChange } = renderField();
+        fireEvent.focus(input);
+        typeInto(input, '133');
+        fireEvent.keyDown(input, { key: 'ArrowDown' });
+        typeInto(input, '13:37');
+        fireEvent.keyDown(input, { key: 'Tab' });
+        fireEvent.blur(input);
+        expect(onChange).toHaveBeenCalledTimes(1);
+        expect(getTimeDisplay(onChange.mock.calls[0][0])).toBe('13:37');
+      });
+
+      it('does not select a stale option when the filtered list is empty', () => {
+        const { input, onChange } = renderField();
+        fireEvent.focus(input);
+        typeInto(input, '133');
+        fireEvent.keyDown(input, { key: 'ArrowDown' });
+        typeInto(input, '25:11');
+        fireEvent.keyDown(input, { key: 'ArrowDown' });
+        fireEvent.keyDown(input, { key: 'Tab' });
+        fireEvent.blur(input);
+        expect(onChange).not.toHaveBeenCalled();
+      });
+
       it('does not commit typed text when the list is browsed with the arrow keys', () => {
         const { input, onChange } = renderField();
         typeInto(input, '13:30');

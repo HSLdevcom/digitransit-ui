@@ -1,11 +1,31 @@
 import PropTypes from 'prop-types';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { DateTime } from 'luxon';
 import { useTranslation } from 'react-i18next';
-import Select from 'react-select';
+import Select, { components } from 'react-select';
 import cx from 'classnames';
 import { parseTypedTime, validateInput, getTs, getDateDisplay, getTimeDisplay } from './utils';
 import styles from './styles.scss';
+
+function FocusTrackingOption(props) {
+  const { data, isFocused, selectProps } = props;
+  const { onFocusedOptionChange } = selectProps;
+  useEffect(() => {
+    if (isFocused) {
+      onFocusedOptionChange(data);
+      return () => onFocusedOptionChange(null);
+    }
+    return undefined;
+  }, [data, isFocused, onFocusedOptionChange]);
+  return <components.Option {...props} />;
+}
+
+FocusTrackingOption.propTypes = {
+  data: PropTypes.shape({ value: PropTypes.string.isRequired, label: PropTypes.string.isRequired })
+    .isRequired,
+  isFocused: PropTypes.bool.isRequired,
+  selectProps: PropTypes.shape({ onFocusedOptionChange: PropTypes.func.isRequired }).isRequired,
+};
 
 function filterTimeOption(option, input, showAllOptions) {
   const [inputHour, inputMinutes] = input.split(':');
@@ -75,6 +95,11 @@ export default function DesktopDatetimepicker({
   const [typing, setTyping] = useState(false);
   const [showAllOptions, setShowAllOptions] = useState(true);
   const [invalidInput, setinvalidInput] = useState(false);
+  const focusedOptionRef = useRef(null);
+  const navigatingOptionsRef = useRef(false);
+  const onFocusedOptionChange = useCallback(option => {
+    focusedOptionRef.current = option;
+  }, []);
   useEffect(() => {
     changeDisplayValue(getDisplay(value));
     if (!datePicker) {
@@ -104,6 +129,8 @@ export default function DesktopDatetimepicker({
   const onInputChange = (newValue, { action }) => {
     if (action === 'menu-close') {
       setShowAllOptions(true);
+      navigatingOptionsRef.current = false;
+      focusedOptionRef.current = null;
     } else if (showAllOptions) {
       setShowAllOptions(false);
     }
@@ -111,6 +138,7 @@ export default function DesktopDatetimepicker({
       return;
     }
     if (action === 'input-change') {
+      navigatingOptionsRef.current = false;
       const validated = parseTypedTime(newValue);
       changeDisplayValue(validated);
       setTyping(true);
@@ -179,7 +207,8 @@ export default function DesktopDatetimepicker({
           }
           handleTimestamp(time.value);
         }}
-        components={{ IndicatorsContainer: () => null }}
+        components={{ IndicatorsContainer: () => null, Option: FocusTrackingOption }}
+        onFocusedOptionChange={onFocusedOptionChange}
         className={cx(
           styles['datetimepicker-select-container'],
           invalidInput ? 'datetimepicker-invalid-input' : '',
@@ -216,10 +245,23 @@ export default function DesktopDatetimepicker({
           if (!datePicker) {
             setinvalidInput(false);
           }
+          navigatingOptionsRef.current = false;
         }}
         onKeyDown={e => {
           if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
+            navigatingOptionsRef.current = true;
             setTyping(false);
+          } else if (
+            e.key === 'Tab' &&
+            !datePicker &&
+            navigatingOptionsRef.current &&
+            focusedOptionRef.current
+          ) {
+            const option = focusedOptionRef.current;
+            navigatingOptionsRef.current = false;
+            changeDisplayValue(option.label);
+            setinvalidInput(false);
+            handleTimestamp(option.value);
           }
         }}
         isSearchable={!disableTyping}
