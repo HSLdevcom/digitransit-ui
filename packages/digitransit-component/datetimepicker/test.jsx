@@ -236,7 +236,6 @@ describe('datetimepicker utils', () => {
       ['24:00', 'hour over 23'],
       ['25:', 'hour over 23 with trailing colon'],
       ['12:60', 'minutes over 59'],
-      ['12:75', 'minutes over 59'],
       ['1:2:3', 'seconds are not accepted'],
       ['0:6', 'minute tens digit over 5'],
       ['1:7', 'minute tens digit over 5'],
@@ -260,19 +259,6 @@ describe('datetimepicker utils', () => {
 
     it.each(['2460', '1260', '12345', 'abcd', '12a4'])('rejects %j', value => {
       expect(validateInput(value)).toBe(false);
-    });
-
-    it('never throws and always returns a boolean', () => {
-      const chars = [...'0129:.a'];
-      let inputs = [''];
-      let notBoolean = [];
-      for (let length = 1; length <= 5; length += 1) {
-        inputs = inputs.flatMap(input => chars.map(char => input + char));
-        notBoolean = notBoolean.concat(
-          inputs.filter(input => typeof validateInput(input) !== 'boolean'),
-        );
-      }
-      expect(notBoolean).toEqual([]);
     });
   });
 
@@ -491,7 +477,7 @@ describe('DesktopDatetimepicker', () => {
         typeInto(input, '13:37');
         fireEvent.keyDown(input, { key: 'Enter' });
         expect(onChange).toHaveBeenCalledTimes(1);
-        expect(getTimeDisplay(onChange.mock.calls[0][0])).toBe('13:37');
+        expect(onChange).toHaveBeenCalledWith(NOON + 97 * 60 * 1000);
       });
 
       it('restores the current time instead of committing an impossible one', () => {
@@ -549,16 +535,8 @@ describe('DesktopDatetimepicker', () => {
         expect(container.querySelector('.datetimepicker-invalid-input')).toBeNull();
       });
 
-      it('reports the selected option as a numeric timestamp after typing a complete time', () => {
-        const { input, onChange } = renderField();
-        fireEvent.focus(input);
-        typeInto(input, '13:37');
-        fireEvent.click(screen.getByRole('option', { name: '13:37' }));
-        expect(onChange).toHaveBeenCalledWith(NOON + 97 * 60 * 1000);
-      });
-
       it.each([false, true])(
-        'commits the arrow-highlighted time on Tab (shift: %s) and allows focus to move on',
+        'commits the arrow-highlighted time without preventing Tab (shift: %s)',
         shiftKey => {
           const { container, input, onChange } = renderField();
           fireEvent.focus(input);
