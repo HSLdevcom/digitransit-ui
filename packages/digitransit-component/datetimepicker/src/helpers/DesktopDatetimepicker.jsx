@@ -7,6 +7,34 @@ import cx from 'classnames';
 import { parseTypedTime, validateInput, getTs, getDateDisplay, getTimeDisplay } from './utils';
 import styles from './styles.scss';
 
+function filterTimeOption(option, input, showAllOptions) {
+  const [inputHour, inputMinutes] = input.split(':');
+  const [optionHour, optionMinutes] = option.label.split(':');
+  const isQuarterHour = optionMinutes % 15 === 0;
+  const completeInput = input.length === 5 || (input.length === 4 && inputHour.length === 1);
+
+  if (showAllOptions && isQuarterHour) {
+    return true;
+  }
+  if (inputMinutes?.length === 1) {
+    const paddedHour = inputHour.length === 1 ? `0${inputHour}` : inputHour;
+    if (paddedHour === optionHour) {
+      const difference = Number(optionMinutes) - Number(inputMinutes) * 10;
+      return difference >= 0 && difference <= 9;
+    }
+  }
+  if (completeInput && !showAllOptions) {
+    return (input.length === 4 ? `0${input}` : input) === option.label;
+  }
+  if (isQuarterHour) {
+    const hour = input.length <= 2 ? input : inputHour;
+    const isValidHour = /^([0-1]?[0-9]|2[0-3])$/.test(hour);
+    const paddedInput = hour.length === 1 ? `0${input}` : input;
+    return !isValidHour || optionHour === paddedInput.split(':')[0];
+  }
+  return false;
+}
+
 /**
  * Component to display a date or time input on desktop.
  *
@@ -105,12 +133,6 @@ export default function DesktopDatetimepicker({
       : undefined;
   const inputId = `${id}-input`;
   const labelId = `${id}-label`;
-  const filterOptions = (option, input) => {
-    const hour = input.length <= 2 ? input : input.split(':')[0];
-    const isValidHour = /^([0-1]?[0-9]|2[0-3])$/.test(hour);
-    const comp = hour.length === 1 ? '0'.concat(input) : input;
-    return isValidHour ? option.label.split(':')[0] === comp.split(':')[0] : true;
-  };
   const ariaError = t('invalid-input');
   return (
     <label className={styles['combobox-container']} htmlFor={inputId}>
@@ -185,44 +207,9 @@ export default function DesktopDatetimepicker({
         noOptionsMessage={() => {
           return '';
         }}
-        filterOption={(option, input) => {
-          if (datePicker) {
-            return true;
-          }
-          const completeInput =
-            input.length === 5 || (input.length === 4 && input.split(':')[0].length === 1);
-          const isMod15 = option.label.split(':')[1] % 15 === 0;
-          const minuteInput = input.split(':')[1]?.length === 1;
-
-          if (showAllOptions && isMod15) {
-            return true;
-          }
-          if (minuteInput) {
-            const inputH =
-              input.split(':')[0].length === 1
-                ? '0'.concat(input.split(':')[0])
-                : input.split(':')[0];
-            const inputM = input.split(':')[1];
-            const optH = option.label.split(':')[0];
-            const optM = option.label.split(':')[1];
-            if (inputH === optH) {
-              const time = Number(inputM) * 10;
-              const total = Number(optM) - time;
-              if (total >= 0 && total <= 9) {
-                return true;
-              }
-              return false;
-            }
-          }
-          if (completeInput && !showAllOptions) {
-            return input.length === 4 ? '0'.concat(input) === option.label : input === option.label;
-          }
-          if (isMod15) {
-            return filterOptions(option, input);
-          }
-
-          return false;
-        }}
+        filterOption={(option, input) =>
+          datePicker || filterTimeOption(option, input, showAllOptions)
+        }
         controlShouldRenderValue={disableTyping}
         tabSelectsValue={false}
         placeholder=""

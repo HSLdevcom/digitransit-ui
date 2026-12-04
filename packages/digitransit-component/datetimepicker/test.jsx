@@ -587,6 +587,33 @@ describe('DesktopDatetimepicker', () => {
         expect(optionLabels()).toEqual(['13:37']);
       });
 
+      it.each([
+        ['1', ['01:00', '01:15', '01:30', '01:45']],
+        [
+          '1:4',
+          [
+            '01:40',
+            '01:41',
+            '01:42',
+            '01:43',
+            '01:44',
+            '01:45',
+            '01:46',
+            '01:47',
+            '01:48',
+            '01:49',
+          ],
+        ],
+        ['1:37', ['01:37']],
+      ])('filters choices for a single-digit hour in %j', (typed, expected) => {
+        const { container, input } = renderField();
+        fireEvent.focus(input);
+        typeInto(input, typed);
+        expect(
+          Array.from(container.querySelectorAll('[role="option"]'), option => option.textContent),
+        ).toEqual(expected);
+      });
+
       it('marks an impossible time as invalid and clears the mark when the value is fixed', () => {
         const { input } = renderField();
         typeInto(input, '12:75');

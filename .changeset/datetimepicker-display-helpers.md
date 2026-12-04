@@ -8,4 +8,6 @@ Share the today and tomorrow calculation between the date labels and picker summ
 
 Extract the desktop picker controls and closed picker view into separate components.
 
+Clarify the desktop time option filtering logic.
+
 Add an optional `mobilePicker` prop to select the picker layout independently of user-agent detection. When the desktop picker is used, its time intervals also follow the selected mode.
