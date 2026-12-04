@@ -76,12 +76,12 @@ export default function TransitLeg({
   const intl = useIntl();
   const config = useConfigContext();
 
-  const [showIntermediateStops, setShowIntermediateStops] = useState(() => {
-    if (interliningLegs.length >= 1) {
-      return interliningLegs.reduce((sum, l) => sum + l.intermediatePlaces.length, 0) < 2;
-    }
-    return leg.intermediatePlaces.length < 2;
-  });
+  const intermediateStopCount = interliningLegs.reduce(
+    (prev, curr) => prev + curr.intermediatePlaces.length + 1,
+    leg.intermediatePlaces.length,
+  );
+
+  const [showIntermediateStops, setShowIntermediateStops] = useState(intermediateStopCount < 2);
   const [showAlternativeLegs, setShowAlternativeLegs] = useState(false);
 
   const canceledStopIds = useCanceledStopIds([leg, ...interliningLegs], showIntermediateStops);
@@ -101,10 +101,6 @@ export default function TransitLeg({
   const alert = [...alerts].sort(alertSeverityCompare)[0];
   const alertSeverityLevel = getMaximumAlertSeverityLevel(alerts);
   const headsign = getLegHeadsign(leg);
-  const intermediateStopCount = interliningLegs.reduce(
-    (prev, curr) => prev + curr.intermediatePlaces.length + 1,
-    leg.intermediatePlaces.length,
-  );
   const notifications = getLegNotifications(leg, config);
 
   const toggleShowIntermediateStops = () => {
@@ -256,15 +252,13 @@ export default function TransitLeg({
           {children}
           {intermediateStopCount > 1 && (
             <div className="intermediate-stops-button-container">
-              {(leg.intermediatePlaces.length >= 2 || interliningLegs.length >= 2) && (
-                <StopInfo
-                  toggleFunction={toggleShowIntermediateStops}
-                  leg={leg}
-                  intermediateStopCount={intermediateStopCount}
-                  duration={legTime((interliningLegs.at(-1) ?? leg).end) - startMs}
-                  showIntermediateStops={showIntermediateStops}
-                />
-              )}
+              <StopInfo
+                toggleFunction={toggleShowIntermediateStops}
+                leg={leg}
+                intermediateStopCount={intermediateStopCount}
+                duration={legTime((interliningLegs.at(-1) ?? leg).end) - startMs}
+                showIntermediateStops={showIntermediateStops}
+              />
             </div>
           )}
           <LegFareDisclaimer leg={leg} mode={mode} />
