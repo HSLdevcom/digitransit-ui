@@ -1,9 +1,9 @@
 import PropTypes from 'prop-types';
-import { useTranslation } from 'react-i18next';
+import { useIntl } from 'react-intl';
 import { DateTime } from 'luxon';
 import { useSelect } from 'downshift';
 import cx from 'classnames';
-import styles from './styles.scss';
+import styles from './styles.module.scss';
 import { isAndroid } from './mobileDetection';
 import { getDateDisplay } from './utils';
 
@@ -69,9 +69,9 @@ export default function MobileDatepicker({
   id,
   label,
   icon,
-  lang,
 }) {
-  const [t] = useTranslation(undefined, { lng: lang });
+  const { formatMessage } = useIntl();
+  const t = messageId => formatMessage({ id: messageId });
   const getDisplay = date => getDateDisplay(date, t);
   const dateChoices = Array(itemCount)
     .fill()
@@ -115,5 +115,4 @@ MobileDatepicker.propTypes = {
   id: PropTypes.string.isRequired,
   label: PropTypes.string.isRequired,
   icon: PropTypes.node,
-  lang: PropTypes.string.isRequired,
 };

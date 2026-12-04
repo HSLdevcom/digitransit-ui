@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { useIntl } from 'react-intl';
+import { RawIntlProvider, useIntl } from 'react-intl';
 import { useRouter } from 'found';
 import debounce from 'lodash/debounce';
 import Datetimepicker from '@digitransit-component/digitransit-component-datetimepicker';
@@ -16,7 +16,8 @@ export default function DatetimepickerContainer({
 }) {
   const config = useConfigContext();
   const breakpoint = useBreakpoint();
-  const { locale } = useIntl();
+  const intl = useIntl();
+  const { locale } = intl;
   const { match, router } = useRouter();
   const openPicker = !!match.location.query.setTime; // string to boolean
 
@@ -90,8 +91,12 @@ export default function DatetimepickerContainer({
       onNowClick={onNowClick}
       onDepartureClick={onDepartureClick}
       onArrivalClick={onArrivalClick}
-      embedWhenClosed={embedWhenClosed}
-      embedWhenOpen={embedWhenOpen}
+      embedWhenClosed={
+        embedWhenClosed && <RawIntlProvider value={intl}>{embedWhenClosed}</RawIntlProvider>
+      }
+      embedWhenOpen={
+        embedWhenOpen && <RawIntlProvider value={intl}>{embedWhenOpen}</RawIntlProvider>
+      }
       lang={locale}
       color={config.colors.primary}
       timeZone={config.timeZone}

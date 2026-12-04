@@ -1,13 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { useState } from 'react';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import { I18nextProvider } from 'react-i18next';
+import { IntlProvider } from 'react-intl';
 import { DateTime, Settings } from 'luxon';
 import Datetimepicker from './src/index';
 import DesktopDatetimepicker from './src/helpers/DesktopDatetimepicker';
 import MobileTimepicker from './src/helpers/MobileTimepicker';
 import * as dateTimeInputSupport from './src/helpers/dateTimeInputIsSupported';
-import i18n from './src/helpers/i18n';
+import styles from './src/helpers/styles.module.scss';
+import translations from './src/helpers/translations';
 import {
   parseTypedTime,
   validateInput,
@@ -132,6 +133,41 @@ describe('Testing @digitransit-component/digitransit-component-datetimepicker mo
     unmount();
     renderPicker({ showUpdateInstructions: true });
     expect(screen.getByText(text)).toBeTruthy();
+  });
+
+  it('updates translated labels when the language changes', () => {
+    const view = renderPicker();
+    view.rerender(
+      <Datetimepicker
+        onDepartureClick={() => {}}
+        onArrivalClick={() => {}}
+        onTimeChange={() => {}}
+        onDateChange={() => {}}
+        onNowClick={() => {}}
+        lang="fi"
+        initialTimestamp={FIXED_TIMESTAMP}
+      />,
+    );
+    expect(screen.getByRole('button', { name: /Avaa valitsin$/ })).toBeTruthy();
+  });
+
+  it.each([
+    ['en-GB', /Open the picker$/],
+    ['nl', /Avaa valitsin$/],
+  ])('uses the existing translation fallback for %s', (lang, openLabel) => {
+    renderPicker({ lang });
+    expect(screen.getByRole('button', { name: openLabel })).toBeTruthy();
+  });
+
+  it('updates open desktop controls and date choices when the language changes', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(FIXED_MILLIS);
+    const { container, openButton, rerenderWith } = renderPicker({ mobilePicker: false });
+    fireEvent.click(openButton());
+    rerenderWith({ lang: 'fi' });
+    expect(screen.getByRole('button', { name: 'Sulje valitsin' })).toBeTruthy();
+    expect(screen.getByText('Lähtö nyt')).toBeTruthy();
+    expect(openList(container.querySelector('input[id$="-date-input"]'))).toContain('Tänään');
   });
 
   it('hides decorative icons from assistive technology', () => {
@@ -426,17 +462,16 @@ describe('DesktopDatetimepicker', () => {
   });
 
   const field = (props = {}) => (
-    <I18nextProvider i18n={i18n}>
+    <IntlProvider locale="en" messages={translations.en}>
       <DesktopDatetimepicker
         value={NOON}
         timeChoices={minuteChoices}
         id="time"
         label="Time"
         icon={<span />}
-        lang="en"
         {...props}
       />
-    </I18nextProvider>
+    </IntlProvider>
   );
 
   const renderField = (props = {}) => {
@@ -770,6 +805,16 @@ describe('mobile picker modal', () => {
     expect(optionLabels()).toEqual(['Today', 'Tomorrow', 'Fri 17.11.', 'Sat 18.11.']);
   });
 
+  it('updates mobile translations without losing edits when the language changes', () => {
+    const { rerenderWith } = renderMobilePicker();
+    fireEvent.change(screen.getByLabelText('Time'), { target: { value: '14:45' } });
+    rerenderWith({ lang: 'fi' });
+    expect(screen.getByRole('dialog', { name: 'Valitse aika' })).toBeTruthy();
+    expect(screen.getByLabelText('Aika').value).toBe('14:45');
+    expect(optionLabels()).toContain('Tänään');
+    expect(screen.getByRole('button', { name: 'Valmis' })).toBeTruthy();
+  });
+
   it('submits the edited date, time and arrival mode with Ready', () => {
     const { calls, openButton } = renderMobilePicker();
     fireEvent.change(screen.getByLabelText('Date'), {
@@ -1088,7 +1133,7 @@ describe('Datetimepicker state', () => {
         embedWhenClosed: <i data-testid="when-closed" />,
         embedWhenOpen: <i data-testid="when-open" />,
       });
-      const isShown = testId => screen.getByTestId(testId).closest('.hidden') === null;
+      const isShown = testId => screen.getByTestId(testId).closest(`.${styles.hidden}`) === null;
       expect([isShown('when-closed'), isShown('when-open')]).toEqual([true, false]);
       fireEvent.click(openButton());
       expect([isShown('when-closed'), isShown('when-open')]).toEqual([false, true]);

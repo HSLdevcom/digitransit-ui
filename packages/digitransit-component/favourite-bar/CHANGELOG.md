@@ -1,5 +1,11 @@
 # @digitransit-component/digitransit-component-favourite-bar
 
+## 9.0.13
+
+### Patch Changes
+
+- 3b4689e: Add a 1px frame to the highlighted option of the favourites list, like autosuggest.
+
 ## 9.0.12
 
 ### Patch Changes

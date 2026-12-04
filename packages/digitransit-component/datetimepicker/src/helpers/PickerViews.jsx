@@ -1,11 +1,11 @@
 import PropTypes from 'prop-types';
-import { useTranslation } from 'react-i18next';
+import { useIntl } from 'react-intl';
 import Icon from '@digitransit-component/digitransit-component-icon';
 import DesktopPickerInputs from './DesktopPickerInputs';
 import DepartureOrArrivalSelector from './DepartureOrArrivalSelector';
 import DepartureNowButton from './DepartureNowButton';
 import { getDateInfo, getTimeDisplay } from './utils';
-import styles from './styles.scss';
+import styles from './styles.module.scss';
 
 export function ClosedPicker({
   isOpen,
@@ -14,13 +14,13 @@ export function ClosedPicker({
   displayTimestamp,
   htmlId,
   color,
-  lang,
   embedWhenClosed,
   onOpen,
   alertRef,
   openPickerRef,
 }) {
-  const [t] = useTranslation(undefined, { lng: lang });
+  const { formatMessage } = useIntl();
+  const t = id => formatMessage({ id });
 
   const getSummaryText = () => {
     if (nowSelected && !isArriveBy) {
@@ -82,7 +82,6 @@ ClosedPicker.propTypes = {
   displayTimestamp: PropTypes.number.isRequired,
   htmlId: PropTypes.string.isRequired,
   color: PropTypes.string.isRequired,
-  lang: PropTypes.string.isRequired,
   embedWhenClosed: PropTypes.node,
   onOpen: PropTypes.func.isRequired,
   alertRef: PropTypes.shape({ current: PropTypes.shape({ innerHTML: PropTypes.string }) })
@@ -104,13 +103,12 @@ export function DesktopPicker({
   onTimeChange,
   htmlId,
   color,
-  lang,
   stepMinutes,
   embedWhenOpen,
   alertRef,
   closePickerRef,
 }) {
-  const [t] = useTranslation(undefined, { lng: lang });
+  const { formatMessage } = useIntl();
 
   return (
     <>
@@ -139,16 +137,15 @@ export function DesktopPicker({
               <span className={styles['close-icon']}>
                 <Icon img="close" color={color} />
               </span>
-              <span className={styles['sr-only']}>{t('accessible-close')}</span>
+              <span className={styles['sr-only']}>{formatMessage({ id: 'accessible-close' })}</span>
             </button>
           </span>
           <DepartureOrArrivalSelector
             isArriveBy={isArriveBy}
             onChange={onModeChange}
             htmlId={htmlId}
-            lang={lang}
           />
-          <DepartureNowButton onClick={onNowClick} htmlId={htmlId} lang={lang} />
+          <DepartureNowButton onClick={onNowClick} htmlId={htmlId} />
         </div>
         <DesktopPickerInputs
           timestamp={timestamp}
@@ -158,7 +155,6 @@ export function DesktopPicker({
           onTimeChange={onTimeChange}
           htmlId={htmlId}
           color={color}
-          lang={lang}
           isOpen={isOpen}
           stepMinutes={stepMinutes}
         />
@@ -181,7 +177,6 @@ DesktopPicker.propTypes = {
   onTimeChange: PropTypes.func.isRequired,
   htmlId: PropTypes.string.isRequired,
   color: PropTypes.string.isRequired,
-  lang: PropTypes.string.isRequired,
   stepMinutes: PropTypes.number.isRequired,
   embedWhenOpen: PropTypes.node,
   alertRef: PropTypes.shape({ current: PropTypes.shape({ innerHTML: PropTypes.string }) })

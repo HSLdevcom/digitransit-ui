@@ -2,9 +2,9 @@ import PropTypes from 'prop-types';
 import { useState, useEffect, useRef } from 'react';
 import { DateTime } from 'luxon';
 import uniqueId from 'lodash/uniqueId';
-import { useTranslation } from 'react-i18next';
+import { useIntl } from 'react-intl';
 import { ClosedPicker, DesktopPicker } from './PickerViews';
-import styles from './styles.scss';
+import styles from './styles.module.scss';
 import { isMobile } from './mobileDetection';
 import dateTimeInputIsSupported from './dateTimeInputIsSupported';
 import MobilePickerModal from './MobilePickerModal';
@@ -22,7 +22,6 @@ import MobilePickerModal from './MobilePickerModal';
  * @param {function} props.onArrivalClick     Called when "arrival" button is clicked
  * @param {node} props.embedWhenClosed        JSX element to render in the corner when input is closed
  * @param {node} props.embedWhenOpen          JSX element to render when input is open
- * @param {string} props.lang                 Language selection
  * @param {number} props.serviceTimeRange           Determine number of days shown in timepicker. Optional. default is 30.
  * @param {function} props.onOpen                   Determine what to do when timepicker is open. Optional. no default implementation.
  * @param {function} props.onClose                  Determine what to do when timepicker is closed. Optional. no default implementation.
@@ -40,7 +39,6 @@ import MobilePickerModal from './MobilePickerModal';
  *   onDepartureClick={() => departureClicked()}
  *   onArrivalClick={() => arrivalClicked()}
  *   embedWhenClosed={<button />}
- *   lang={'en'}
  *   serviceTimeRange={15}
  * />
  */
@@ -53,7 +51,6 @@ export default function Datetimepicker({
   onModeChange,
   embedWhenClosed,
   embedWhenOpen,
-  lang,
   color = '#007ac9',
   onModalSubmit,
   serviceTimeRange,
@@ -63,7 +60,7 @@ export default function Datetimepicker({
   showUpdateInstructions = false,
   mobilePicker,
 }) {
-  const [t] = useTranslation(undefined, { lng: lang });
+  const { formatMessage } = useIntl();
   const [isOpen, changeOpen] = useState(openPicker || false);
   const [displayTimestamp, changeDisplayTimestamp] = useState(
     timestamp || DateTime.now().toMillis(),
@@ -120,7 +117,7 @@ export default function Datetimepicker({
 
   function showScreenreaderAlert(messageKey) {
     if (alertRef.current) {
-      alertRef.current.innerHTML = t(messageKey);
+      alertRef.current.innerHTML = formatMessage({ id: messageKey });
       setTimeout(() => {
         // The component may have unmounted (clearing the ref) before this
         // fires - don't crash in that case.
@@ -173,7 +170,6 @@ export default function Datetimepicker({
           <MobilePickerModal
             isArriveBy={isArriveBy}
             onNowClick={handleNowClick}
-            lang={lang}
             color={color}
             onSubmit={(newTimestamp, newIsArrival) => {
               onModalSubmit(newTimestamp, newIsArrival);
@@ -206,7 +202,6 @@ export default function Datetimepicker({
         onTimeChange={onTimeChange}
         htmlId={htmlId}
         color={color}
-        lang={lang}
         stepMinutes={mobileLayout ? 15 : 1}
         embedWhenOpen={embedWhenOpen}
         alertRef={alertRef}
@@ -221,9 +216,11 @@ export default function Datetimepicker({
       id={`${htmlId}-root`}
       style={{ '--color': `${color}` }}
     >
-      <legend className={styles['sr-only']}>{t('accessible-title')}</legend>
+      <legend className={styles['sr-only']}>{formatMessage({ id: 'accessible-title' })}</legend>
       {showUpdateInstructions && (
-        <span className={styles['sr-only']}>{t('accessible-update-instructions')}</span>
+        <span className={styles['sr-only']}>
+          {formatMessage({ id: 'accessible-update-instructions' })}
+        </span>
       )}
       <ClosedPicker
         isOpen={isOpen}
@@ -232,7 +229,6 @@ export default function Datetimepicker({
         displayTimestamp={displayTimestamp}
         htmlId={htmlId}
         color={color}
-        lang={lang}
         embedWhenClosed={embedWhenClosed}
         onOpen={handleOpen}
         alertRef={alertRef}
@@ -253,7 +249,6 @@ Datetimepicker.propTypes = {
   onModeChange: PropTypes.func.isRequired,
   embedWhenClosed: PropTypes.node,
   embedWhenOpen: PropTypes.node,
-  lang: PropTypes.string.isRequired,
   color: PropTypes.string,
   onModalSubmit: PropTypes.func.isRequired,
   serviceTimeRange: PropTypes.number.isRequired,

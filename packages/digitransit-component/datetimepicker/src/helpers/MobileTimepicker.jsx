@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import { useState } from 'react';
 import cx from 'classnames';
-import styles from './styles.scss';
+import styles from './styles.module.scss';
 import { parseTypedTime, getTs, validateInput, getTimeDisplay } from './utils';
 
 /**

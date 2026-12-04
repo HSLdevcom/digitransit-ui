@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
-import { useTranslation } from 'react-i18next';
-import styles from './styles.scss';
+import { useIntl } from 'react-intl';
+import styles from './styles.module.scss';
 
 /**
  * Radio controls for selecting departure or arrival time.
@@ -9,10 +9,9 @@ export default function DepartureOrArrivalSelector({
   isArriveBy,
   onChange,
   htmlId,
-  lang,
   mobile = false,
 }) {
-  const [t] = useTranslation(undefined, { lng: lang });
+  const { formatMessage } = useIntl();
   const containerClass = mobile ? styles['tab-row'] : styles['departure-or-arrival-container'];
   const labelClass = mobile ? styles['radio-tab-label'] : styles['radio-textbutton-label'];
   const idPrefix = mobile ? `${htmlId}-modal` : htmlId;
@@ -28,7 +27,7 @@ export default function DepartureOrArrivalSelector({
           className={`${labelClass}
             ${styles[selectedValue === value ? 'active' : undefined]}`}
         >
-          {t(value)}
+          {formatMessage({ id: value })}
           <input
             id={`${idPrefix}-${value}`}
             name={`${htmlId}-departureOrArrival`}
@@ -48,6 +47,5 @@ DepartureOrArrivalSelector.propTypes = {
   isArriveBy: PropTypes.bool.isRequired,
   onChange: PropTypes.func.isRequired,
   htmlId: PropTypes.string.isRequired,
-  lang: PropTypes.string.isRequired,
   mobile: PropTypes.bool,
 };

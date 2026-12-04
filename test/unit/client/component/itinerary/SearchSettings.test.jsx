@@ -35,4 +35,9 @@ describe('<SearchSettings />', () => {
     expect(baseElement.querySelector('[role="dialog"]')).toBeNull();
     expect(container.querySelector('input[id$="-time-input"]')).not.toBeNull();
   });
+
+  it('renders the settings button text from the app messages inside the picker', () => {
+    const { container } = renderWithProviders(<SearchSettings toggleSettings={() => {}} />);
+    expect(container.querySelector('.settings-button-text').textContent).toBe('Settings');
+  });
 });

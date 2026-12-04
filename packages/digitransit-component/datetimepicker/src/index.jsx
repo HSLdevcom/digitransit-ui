@@ -1,10 +1,10 @@
 import PropTypes from 'prop-types';
 import { useState, useEffect } from 'react';
-import { I18nextProvider } from 'react-i18next';
+import { IntlProvider } from 'react-intl';
 import { DateTime } from 'luxon';
 import debounce from 'lodash/debounce';
 import Datetimepicker from './helpers/Datetimepicker';
-import i18n from './helpers/i18n';
+import translations from './helpers/translations';
 import useLuxonSettings from './helpers/useLuxonSettings';
 
 /**
@@ -135,7 +135,10 @@ export default function DatetimepickerStateContainer({
   };
 
   return (
-    <I18nextProvider i18n={i18n}>
+    <IntlProvider
+      locale={lang}
+      messages={translations[lang] || translations[lang.split('-')[0]] || translations.fi}
+    >
       <Datetimepicker
         timestamp={timestamp}
         onTimeChange={timeChanged}
@@ -145,7 +148,6 @@ export default function DatetimepickerStateContainer({
         onModeChange={changeMode}
         embedWhenClosed={embedWhenClosed}
         embedWhenOpen={embedWhenOpen}
-        lang={lang}
         color={color}
         onModalSubmit={onModalSubmit}
         serviceTimeRange={serviceTimeRange}
@@ -155,7 +157,7 @@ export default function DatetimepickerStateContainer({
         showUpdateInstructions={showUpdateInstructions}
         mobilePicker={mobilePicker}
       />
-    </I18nextProvider>
+    </IntlProvider>
   );
 }
 

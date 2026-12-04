@@ -1,11 +1,11 @@
 import PropTypes from 'prop-types';
 import { useMemo } from 'react';
 import { DateTime } from 'luxon';
-import { useTranslation } from 'react-i18next';
+import { useIntl } from 'react-intl';
 import Icon from '@digitransit-component/digitransit-component-icon';
 import DesktopDatetimepicker from './DesktopDatetimepicker';
 import { getPickerChoices } from './utils';
-import styles from './styles.scss';
+import styles from './styles.module.scss';
 
 /**
  * Date and time comboboxes of the desktop picker.
@@ -18,11 +18,10 @@ export default function DesktopPickerInputs({
   onTimeChange,
   htmlId,
   color,
-  lang,
   isOpen,
   stepMinutes,
 }) {
-  const [t] = useTranslation(undefined, { lng: lang });
+  const { formatMessage } = useIntl();
 
   // The choices also depend on the current day, so a picker that is kept open over midnight lists the new day
   const today = DateTime.now().startOf('day').toMillis();
@@ -49,9 +48,8 @@ export default function DesktopPickerInputs({
             </span>
           }
           id={`${htmlId}-date`}
-          label={t('date')}
+          label={formatMessage({ id: 'date' })}
           disableTyping
-          lang={lang}
           datePicker
         />
       </span>
@@ -66,8 +64,7 @@ export default function DesktopPickerInputs({
             </span>
           }
           id={`${htmlId}-time`}
-          label={t('time')}
-          lang={lang}
+          label={formatMessage({ id: 'time' })}
         />
       </span>
     </div>
@@ -82,7 +79,6 @@ DesktopPickerInputs.propTypes = {
   onTimeChange: PropTypes.func.isRequired,
   htmlId: PropTypes.string.isRequired,
   color: PropTypes.string.isRequired,
-  lang: PropTypes.string.isRequired,
   isOpen: PropTypes.bool.isRequired,
   stepMinutes: PropTypes.number.isRequired,
 };

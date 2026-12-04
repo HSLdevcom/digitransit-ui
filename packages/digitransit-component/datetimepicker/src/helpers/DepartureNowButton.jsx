@@ -1,12 +1,12 @@
 import PropTypes from 'prop-types';
-import { useTranslation } from 'react-i18next';
-import styles from './styles.scss';
+import { useIntl } from 'react-intl';
+import styles from './styles.module.scss';
 
 /**
  * Button for selecting the current departure time.
  */
-export default function DepartureNowButton({ onClick, htmlId, lang }) {
-  const [t] = useTranslation(undefined, { lng: lang });
+export default function DepartureNowButton({ onClick, htmlId }) {
+  const { formatMessage } = useIntl();
 
   return (
     <>
@@ -17,10 +17,10 @@ export default function DepartureNowButton({ onClick, htmlId, lang }) {
         onClick={onClick}
         aria-describedby={`${htmlId}-now-description`}
       >
-        {t('departure-now')}
+        {formatMessage({ id: 'departure-now' })}
       </button>
       <span id={`${htmlId}-now-description`} className={styles['sr-only']}>
-        {t('accessible-departure-now')}
+        {formatMessage({ id: 'accessible-departure-now' })}
       </span>
     </>
   );
@@ -29,5 +29,4 @@ export default function DepartureNowButton({ onClick, htmlId, lang }) {
 DepartureNowButton.propTypes = {
   onClick: PropTypes.func.isRequired,
   htmlId: PropTypes.string.isRequired,
-  lang: PropTypes.string.isRequired,
 };

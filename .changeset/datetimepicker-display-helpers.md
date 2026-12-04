@@ -2,7 +2,7 @@
 '@digitransit-component/digitransit-component-datetimepicker': patch
 ---
 
-Simplify the internal picker components: move date and time formatting to `utils.js`, set the luxon locale and time zone once in the entry component, and bind translations to the selected language with `useTranslation`.
+Simplify the internal picker components: move date and time formatting to `utils.js` and set the luxon locale and time zone once in the entry component.
 
 Share the today and tomorrow calculation between the date labels and picker summary.
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import axios from 'axios';
 import DTAutosuggest from './src/index';
 
@@ -69,6 +69,24 @@ describe('Testing @digitransit-component/digitransit-component-autosuggest modul
     expect(screen.getByRole('combobox').value).toBe('Pasila');
   });
 
+  it('updates the translated placeholder when the language changes', () => {
+    const view = renderAutosuggest();
+    view.rerender(
+      <DTAutosuggest
+        appElement="#app"
+        id="origin"
+        placeholder="give-origin"
+        onSelect={() => {}}
+        value=""
+        lang="sv"
+        searchContext={searchContext}
+        sources={[]}
+        targets={[]}
+      />,
+    );
+    expect(screen.getByRole('combobox').placeholder).toBe('Skriv in din avfärdsplats');
+  });
+
   it('updates the input value as the user types', async () => {
     renderAutosuggest();
     const input = screen.getByRole('combobox');
@@ -91,6 +109,38 @@ describe('Testing @digitransit-component/digitransit-component-autosuggest modul
     expect(listbox.hasAttribute('aria-labelledby')).toBe(false);
     const describedBy = input.getAttribute('aria-describedby');
     expect(container.querySelector(`#${describedBy}`)).not.toBeNull();
+  });
+
+  it('keeps a name that contains the placeholder while the value changes', () => {
+    renderAutosuggest();
+    const input = screen.getByRole('combobox');
+    const name = input.getAttribute('aria-label');
+    expect(name).toContain(input.placeholder);
+    fireEvent.change(input, { target: { value: 'Pasi' } });
+    expect(input.getAttribute('aria-label')).toBe(name);
+  });
+
+  it('adds the extra description to the input description', () => {
+    const { container } = renderAutosuggest({ extraDescription: 'Search starts automatically.' });
+    const input = screen.getByRole('combobox');
+    const description = container.querySelector(`#${input.getAttribute('aria-describedby')}`);
+    expect(description.textContent).toContain('Search starts automatically.');
+  });
+
+  it('only says that focus moves to the destination when told so', () => {
+    const { container } = renderAutosuggest({ id: 'origin', movesFocusOnSelect: false });
+    const input = screen.getByRole('combobox');
+    const description = container.querySelector(`#${input.getAttribute('aria-describedby')}`);
+    expect(description.textContent).not.toContain('destination field');
+  });
+
+  it('renders the clear history button outside the listbox', () => {
+    renderAutosuggest({ isMobile: true });
+    fireEvent.click(screen.getByRole('combobox'));
+
+    const dialog = screen.getByRole('dialog');
+    const button = within(dialog).getByRole('button', { name: 'Clear search history' });
+    expect(within(dialog).getByRole('listbox').contains(button)).toBe(false);
   });
 
   it('is named by an external label instead of aria-label', () => {

@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import { useState } from 'react';
 import { DateTime } from 'luxon';
-import { useTranslation } from 'react-i18next';
+import { useIntl } from 'react-intl';
 import uniqueId from 'lodash/uniqueId';
 import Modal from 'react-modal';
 import Icon from '@digitransit-component/digitransit-component-icon';
@@ -9,13 +9,12 @@ import MobileDatepicker from './MobileDatepicker';
 import MobileTimepicker from './MobileTimepicker';
 import DepartureOrArrivalSelector from './DepartureOrArrivalSelector';
 import DepartureNowButton from './DepartureNowButton';
-import styles from './styles.scss';
+import styles from './styles.module.scss';
 
 /**
  * @param {object} props
  * @param {boolean} props.isArriveBy Whether the picker is for arrival time
  * @param {function} props.onNowClick Called when the "Now" button is clicked
- * @param {string} props.lang Language code for translations
  * @param {string} props.color Color for the component, used in styles
  * @param {function} props.onSubmit Called when the user submits the selected date and time
  * @param {function} props.onCancel called when the user cancels the selection
@@ -26,7 +25,6 @@ import styles from './styles.scss';
 export default function MobilePickerModal({
   isArriveBy,
   onNowClick,
-  lang,
   color = '#007ac9',
   onSubmit,
   onCancel,
@@ -34,7 +32,7 @@ export default function MobilePickerModal({
   dateSelectItemCount,
   onAfterClose,
 }) {
-  const [t] = useTranslation(undefined, { lng: lang });
+  const { formatMessage } = useIntl();
 
   const [displayTimestamp, changeTimestamp] = useState(timestamp);
 
@@ -62,15 +60,14 @@ export default function MobilePickerModal({
       <div id="digitransit-mobile-datetime" style={{ '--color': `${color}` }}>
         <div className={styles['top-row']}>
           <h3 id={`${htmlId}-title`} className={styles['modal-title']}>
-            {t('choose-time')}
+            {formatMessage({ id: 'choose-time' })}
           </h3>
-          <DepartureNowButton onClick={onNowClick} htmlId={htmlId} lang={lang} />
+          <DepartureNowButton onClick={onNowClick} htmlId={htmlId} />
         </div>
         <DepartureOrArrivalSelector
           isArriveBy={isArriveByCurrent}
           onChange={() => setIsArriveByCurrent(current => !current)}
           htmlId={htmlId}
-          lang={lang}
           mobile
         />
         <div className={styles['input-row']}>
@@ -80,19 +77,18 @@ export default function MobilePickerModal({
             itemCount={dateSelectItemCount}
             startTime={dateSelectStartTime}
             id={`${htmlId}-date`}
-            label={t('date')}
+            label={formatMessage({ id: 'date' })}
             icon={
               <span className={`${styles['combobox-icon']} ${styles['date-input-icon']}`}>
                 <Icon img="calendar" color={color} />
               </span>
             }
-            lang={lang}
           />
           <MobileTimepicker
             value={displayTimestamp}
             onChange={changeTimestamp}
             id={`${htmlId}-time`}
-            label={t('time')}
+            label={formatMessage({ id: 'time' })}
             icon={
               <span className={`${styles['combobox-icon']} ${styles['time-input-icon']}`}>
                 <Icon img="time" color={color} />
@@ -106,10 +102,10 @@ export default function MobilePickerModal({
             className={styles['ready-button']}
             onClick={() => onSubmit(displayTimestamp, isArriveByCurrent)}
           >
-            {t('ready')}
+            {formatMessage({ id: 'ready' })}
           </button>
           <button type="button" className={styles['cancel-button']} onClick={onCancel}>
-            {t('cancel')}
+            {formatMessage({ id: 'cancel' })}
           </button>
         </div>
       </div>
@@ -120,7 +116,6 @@ export default function MobilePickerModal({
 MobilePickerModal.propTypes = {
   isArriveBy: PropTypes.bool.isRequired,
   onNowClick: PropTypes.func.isRequired,
-  lang: PropTypes.string.isRequired,
   color: PropTypes.string,
   onSubmit: PropTypes.func.isRequired,
   onCancel: PropTypes.func.isRequired,

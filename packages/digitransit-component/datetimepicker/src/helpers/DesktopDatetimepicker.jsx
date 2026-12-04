@@ -1,11 +1,11 @@
 import PropTypes from 'prop-types';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { DateTime } from 'luxon';
-import { useTranslation } from 'react-i18next';
+import { useIntl } from 'react-intl';
 import Select, { components } from 'react-select';
 import cx from 'classnames';
 import { parseTypedTime, validateInput, getTs, getDateDisplay, getTimeDisplay } from './utils';
-import styles from './styles.scss';
+import styles from './styles.module.scss';
 
 function FocusTrackingOption(props) {
   const { data, isFocused, selectProps } = props;
@@ -87,9 +87,9 @@ export default function DesktopDatetimepicker({
   icon,
   disableTyping = false,
   datePicker = false,
-  lang,
 }) {
-  const [t] = useTranslation(undefined, { lng: lang });
+  const { formatMessage, locale } = useIntl();
+  const t = messageId => formatMessage({ id: messageId });
   const getDisplay = ts => (datePicker ? getDateDisplay(ts, t) : getTimeDisplay(ts));
   const [displayValue, changeDisplayValue] = useState(getDisplay(value));
   const [typing, setTyping] = useState(false);
@@ -105,7 +105,7 @@ export default function DesktopDatetimepicker({
     if (!datePicker) {
       setinvalidInput(false);
     }
-  }, [value]);
+  }, [value, locale]);
 
   // newValue is string
   const handleTimestamp = newValue => {
@@ -278,5 +278,4 @@ DesktopDatetimepicker.propTypes = {
   icon: PropTypes.node.isRequired,
   disableTyping: PropTypes.bool,
   datePicker: PropTypes.bool,
-  lang: PropTypes.string.isRequired,
 };
