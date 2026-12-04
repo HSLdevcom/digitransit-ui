@@ -3,6 +3,7 @@ import { renderWithProviders } from '../../../helpers/mock-providers';
 import { createTestConfig } from '../../../helpers/mock-context';
 import createSnapshot from '../../../helpers/sharedItineraryFixture';
 import Legs from '../../../../../src/client/component/itinerary/Legs';
+import { ItineraryLiveDataProvider } from '../../../../../src/client/component/itinerary/ItineraryLiveDataContext';
 import { validateSharedItinerarySnapshot } from '../../../../../src/shared/utils/sharedItinerary';
 
 describe('<Legs />', () => {
@@ -97,14 +98,15 @@ describe('<Legs />', () => {
 
     const { container } = renderWithProviders(
       <ReactRelayContext.Provider value={null}>
-        <Legs
-          itinerary={stored.itinerary}
-          focusToPoint={() => {}}
-          focusToLeg={() => {}}
-          openSettings={() => {}}
-          snapshot
-          viaPoints={stored.via}
-        />
+        <ItineraryLiveDataProvider live={false}>
+          <Legs
+            itinerary={stored.itinerary}
+            focusToPoint={() => {}}
+            focusToLeg={() => {}}
+            openSettings={() => {}}
+            viaPoints={stored.via}
+          />
+        </ItineraryLiveDataProvider>
       </ReactRelayContext.Provider>,
       { config: createTestConfig({ agency: { show: true } }) },
     );

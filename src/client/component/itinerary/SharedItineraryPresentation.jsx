@@ -11,6 +11,7 @@ import { itineraryShape, locationShape } from '../../utils/shapes';
 import { getLegGeometryPoints } from '../../utils/itineraryGeometry';
 import { hasTaxiLegs } from '../../utils/legUtils';
 import { DEFAULT_ITINERARY_MAP_LAYER_OPTIONS, getItineraryMapProps } from './ItineraryPageUtils';
+import { ItineraryLiveDataProvider } from './ItineraryLiveDataContext';
 
 const noop = () => {};
 const EMPTY_MAP_STATE = {};
@@ -33,9 +34,6 @@ export default function SharedItineraryPresentation({
   header,
   afterSummary,
   renderError,
-  feedback,
-  giveFeedback,
-  recommended = false,
   onMobileViewReady,
   startNavigation,
   naviMode = false,
@@ -64,32 +62,31 @@ export default function SharedItineraryPresentation({
   ) : (
     <div className="swipe-scroll-container scroll-target">
       <div className="itinerary-tab">
-        <ItineraryDetailsPresentation
-          itinerary={snapshot.itinerary}
-          afterSummary={afterSummary}
-          shareAction={
-            config.itinerarySharingEnabled && shareUrl ? (
-              <ShareItineraryButton shareUrl={shareUrl} />
-            ) : null
-          }
-          focusToPoint={focusToPoint}
-          focusToLeg={focusToLeg}
-          isMobile={breakpoint !== 'large'}
-          tabIndex={0}
-          itineraryIndex={itineraryIndex}
-          shouldShowDisclaimer={shouldShowDisclaimer}
-          hideTitle
-          openSettings={noop}
-          startNavigation={breakpoint !== 'large' ? startNavigation : undefined}
-          changeHash={noop}
-          viaPoints={viaPoints}
-          snapshot
-          snapshotFrom={snapshot.from}
-          snapshotTo={snapshot.to}
-          feedback={feedback}
-          giveFeedback={giveFeedback}
-          recommended={recommended}
-        />
+        <ItineraryLiveDataProvider live={false}>
+          <div className="itinerary-disclaimer" role="status">
+            <FormattedMessage id="itinerary-snapshot-current-info-unavailable" />
+          </div>
+          <ItineraryDetailsPresentation
+            itinerary={snapshot.itinerary}
+            afterSummary={afterSummary}
+            shareAction={
+              config.itinerarySharingEnabled && shareUrl ? (
+                <ShareItineraryButton shareUrl={shareUrl} />
+              ) : null
+            }
+            focusToPoint={focusToPoint}
+            focusToLeg={focusToLeg}
+            isMobile={breakpoint !== 'large'}
+            tabIndex={0}
+            itineraryIndex={itineraryIndex}
+            shouldShowDisclaimer={shouldShowDisclaimer}
+            hideTitle
+            openSettings={noop}
+            startNavigation={breakpoint !== 'large' ? startNavigation : undefined}
+            changeHash={noop}
+            viaPoints={viaPoints}
+          />
+        </ItineraryLiveDataProvider>
       </div>
     </div>
   );
@@ -167,9 +164,6 @@ SharedItineraryPresentation.propTypes = {
   header: PropTypes.node,
   afterSummary: PropTypes.node,
   renderError: PropTypes.node,
-  feedback: PropTypes.bool,
-  giveFeedback: PropTypes.func,
-  recommended: PropTypes.bool,
   onMobileViewReady: PropTypes.func,
   startNavigation: PropTypes.func,
   naviMode: PropTypes.bool,

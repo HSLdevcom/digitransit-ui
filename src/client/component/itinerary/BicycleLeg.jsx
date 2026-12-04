@@ -26,6 +26,7 @@ import StopCode from '../StopCode';
 import PlatformNumber from '../PlatformNumber';
 import nearestQuery from './NearestQuery';
 import { useConfigContext } from '../../hooks/ConfigContext';
+import { useItineraryLiveData } from './ItineraryLiveDataContext';
 
 export default function BicycleLeg({
   focusAction,
@@ -35,9 +36,9 @@ export default function BicycleLeg({
   bicycleWalkLeg,
   openSettings,
   nextLegMode,
-  snapshot = false,
 }) {
   const config = useConfigContext();
+  const liveData = useItineraryLiveData();
   const intl = useIntl();
   const relayEnvironment = useContext(ReactRelayContext)?.environment;
   let stopsDescription;
@@ -207,7 +208,7 @@ export default function BicycleLeg({
 
   if (
     isScooter &&
-    !snapshot &&
+    liveData &&
     relayEnvironment &&
     nearestScooterState.loading === LOADSTATE.UNSET
   ) {
@@ -299,7 +300,6 @@ export default function BicycleLeg({
               isScooter={isScooter}
               vehicleRentalStation={leg.from.vehicleRentalStation}
               rentalVehicle={leg.from.rentalVehicle}
-              snapshot={snapshot}
               nearestScooters={nearestScooterState.nearest}
             />
           </div>
@@ -338,7 +338,7 @@ export default function BicycleLeg({
             <ItineraryMapAction target={leg.from.name || ''} focusAction={focusAction} />
           </div>
         )}
-        {isScooter && !scooterSettingsOn && !snapshot && (
+        {isScooter && !scooterSettingsOn && liveData && (
           <div>
             <div className={cx('itinerary-leg-action', 'scooter', 'itinerary-leg-action-content')}>
               <FormattedMessage
@@ -421,7 +421,6 @@ export default function BicycleLeg({
             returnBike
             rentalVehicle={leg.from.rentalVehicle}
             nextLegMode={nextLegMode}
-            snapshot={snapshot}
           />
         )}
       </div>
@@ -437,5 +436,4 @@ BicycleLeg.propTypes = {
   focusToLeg: PropTypes.func.isRequired,
   openSettings: PropTypes.func.isRequired,
   nextLegMode: PropTypes.string,
-  snapshot: PropTypes.bool,
 };

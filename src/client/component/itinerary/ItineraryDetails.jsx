@@ -7,6 +7,7 @@ import { itineraryShape, locationShape } from '../../utils/shapes';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import ShareItineraryButton from './ShareItineraryButton';
 import ItineraryDetailsPresentation from './ItineraryDetailsPresentation';
+import { getSettings } from '../../utils/planParamUtil';
 import { ItineraryDetailsFragment } from './queries/ItineraryDetailsFragment';
 
 export default function ItineraryDetails({
@@ -32,6 +33,10 @@ export default function ItineraryDetails({
   } else {
     itineraryIndex += 1;
   }
+  const shouldShowFeedback =
+    itinerary.legs.some(leg => leg.transitLeg) &&
+    config.personalization &&
+    getSettings(config).personalization;
 
   return (
     <div className="itinerary-tab">
@@ -49,6 +54,7 @@ export default function ItineraryDetails({
           match.params.hash !== streetHash.walk &&
           match.params.hash !== streetHash.bike
         }
+        shouldShowFeedback={shouldShowFeedback}
         viaPoints={viaPoints || getIntermediatePlaces(match.location.query)}
       />
     </div>

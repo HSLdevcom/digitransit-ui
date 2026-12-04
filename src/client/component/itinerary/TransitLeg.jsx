@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import Link from 'found/Link';
 import { Text } from '@hsl-fi/layout-primitives';
-import LegAgencyInfo, { LegAgencyInfoContent } from './LegAgencyInfo';
+import LegAgencyInfo from './LegAgencyInfo';
 import Icon from '../Icon';
 import IntermediateLeg from './IntermediateLeg';
 import ItineraryCircleLine from './ItineraryCircleLine';
@@ -52,6 +52,7 @@ import {
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { splitGtfsId } from '../../../shared/utils/gtfs';
 import useCanceledStopIds from './useCanceledStopIds';
+import { useItineraryLiveData } from './ItineraryLiveDataContext';
 
 const stopCode = code => code && <StopCode code={code} />;
 const NO_LEGS = [];
@@ -79,10 +80,10 @@ export default function TransitLeg({
   tabIndex,
   usingOwnCarWholeTrip,
   mobile,
-  snapshot = false,
 }) {
   const intl = useIntl();
   const config = useConfigContext();
+  const liveData = useItineraryLiveData();
   const { locale } = intl;
 
   const [showIntermediateStops, setShowIntermediateStops] = useState(() => {
@@ -93,8 +94,8 @@ export default function TransitLeg({
   });
 
   const canceledStopIds = useCanceledStopIds(
-    snapshot ? NO_LEGS : [leg, ...interliningLegs],
-    !snapshot && showIntermediateStops,
+    liveData ? [leg, ...interliningLegs] : NO_LEGS,
+    liveData && showIntermediateStops,
   );
 
   const [showAlternativeLegs, setShowAlternativeLegs] = useState(false);
@@ -104,7 +105,7 @@ export default function TransitLeg({
   const isCallAgency = mode === 'call';
 
   const displayAlternativeLegs =
-    !snapshot &&
+    liveData &&
     config.showAlternativeLegs &&
     !isCallAgency &&
     filterNextLegs(leg).length > 0 &&
@@ -546,7 +547,7 @@ export default function TransitLeg({
             isTransitLeg
           />
 
-          {!snapshot &&
+          {liveData &&
             showAlternativeLegs &&
             !isRouteConstantOperation &&
             leg.nextLegs.map(l => (
@@ -614,7 +615,7 @@ export default function TransitLeg({
 
           {routeNotifications}
 
-          {snapshot ? <LegAgencyInfoContent leg={leg} snapshot /> : <LegAgencyInfo leg={leg} />}
+          <LegAgencyInfo leg={leg} />
           {children}
           {intermediateStopCount > 1 && (
             <div className="intermediate-stops-button-container">
@@ -634,7 +635,7 @@ export default function TransitLeg({
               )}
             </div>
           )}
-          {!snapshot && renderFareDisclaimer()}
+          {liveData && renderFareDisclaimer()}
         </div>
 
         <span className="sr-only">{alertSeverityDescription}</span>
@@ -657,5 +658,4 @@ TransitLeg.propTypes = {
   tabIndex: PropTypes.number,
   usingOwnCarWholeTrip: PropTypes.bool,
   mobile: PropTypes.bool,
-  snapshot: PropTypes.bool,
 };

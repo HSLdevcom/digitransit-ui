@@ -1,24 +1,15 @@
 import PropTypes from 'prop-types';
 import cx from 'classnames';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { useMatch } from 'found';
 import { stopShape } from '../../utils/shapes';
 import Icon from '../Icon';
 import ItineraryMapAction from './ItineraryMapAction';
-import { parseLocation } from '../../../shared/utils/path';
 import { timeStr } from '../../utils/timeUtils';
 import { getValidatedLegName } from '../../utils/legUtils';
 
 export default function EndLeg(props) {
-  const match = useMatch();
   const intl = useIntl();
-  const parsedAddress = props.snapshot ? undefined : parseLocation(match.params.to).address;
   const [address, place] = getValidatedLegName(props.to.name, intl, false).split(/, (.+)/);
-  // Below check is needed for unit tests
-  const [addressFromUrl, placeFromUrl] = !parsedAddress
-    ? [address, place]
-    : parsedAddress.split(/, (.+)/);
-  const { stop } = props.to;
   const modeClassName = 'end';
   const time = timeStr(props.endTime);
 
@@ -48,8 +39,8 @@ export default function EndLeg(props) {
         </span>
         <div className="itinerary-leg-first-row">
           <div className="address-container">
-            <div className="address">{!stop ? address : addressFromUrl}</div>
-            <div className="place">{place || placeFromUrl}</div>
+            <div className="address">{address}</div>
+            <div className="place">{place}</div>
           </div>
           <ItineraryMapAction target={props.to.name} focusAction={props.focusAction} />
         </div>
@@ -63,5 +54,4 @@ EndLeg.propTypes = {
   to: stopShape.isRequired,
   index: PropTypes.number.isRequired,
   focusAction: PropTypes.func.isRequired,
-  snapshot: PropTypes.bool,
 };

@@ -4,6 +4,7 @@ import { createTestConfig } from '../../../helpers/mock-context';
 import createSnapshot from '../../../helpers/sharedItineraryFixture';
 import ItineraryDetails from '../../../../../src/client/component/itinerary/ItineraryDetails';
 import ItineraryDetailsPresentation from '../../../../../src/client/component/itinerary/ItineraryDetailsPresentation';
+import { ItineraryLiveDataProvider } from '../../../../../src/client/component/itinerary/ItineraryLiveDataContext';
 import dt2831 from '../../../test-data/dt2831';
 
 const itinerary = {
@@ -123,32 +124,31 @@ describe('<ItineraryDetails />', () => {
     const snapshot = JSON.parse(JSON.stringify(createSnapshot()));
     const { container, getByRole, queryByRole } = renderWithProviders(
       <ReactRelayContext.Provider value={null}>
-        <ItineraryDetailsPresentation
-          itinerary={snapshot.itinerary}
-          focusToPoint={props.focusToPoint}
-          focusToLeg={props.focusToLeg}
-          isMobile={false}
-          tabIndex={0}
-          openSettings={props.openSettings}
-          itineraryIndex={2}
-          shouldShowDisclaimer={false}
-          viaPoints={snapshot.via}
-          snapshot
-          snapshotFrom={snapshot.from}
-          snapshotTo={snapshot.to}
-        />
+        <ItineraryLiveDataProvider live={false}>
+          <ItineraryDetailsPresentation
+            itinerary={snapshot.itinerary}
+            focusToPoint={props.focusToPoint}
+            focusToLeg={props.focusToLeg}
+            isMobile={false}
+            tabIndex={0}
+            openSettings={props.openSettings}
+            itineraryIndex={2}
+            shouldShowDisclaimer={false}
+            viaPoints={snapshot.via}
+          />
+        </ItineraryLiveDataProvider>
       </ReactRelayContext.Provider>,
     );
 
     expect(container.textContent).toContain('Origin');
     expect(container.textContent).toContain('Destination');
-    expect(container.querySelector('[role="status"]')).not.toBeNull();
+    expect(container.querySelector('[role="status"]')).toBeNull();
     expect(container.querySelector('.itinerary-profile-container button')).toBeNull();
     expect(getByRole('button', { name: 'Print' })).not.toBeNull();
     expect(queryByRole('button', { name: 'Share journey' })).toBeNull();
   });
 
-  it('hides fare, feedback and agency link actions in a transit snapshot', () => {
+  it('hides fares and feedback but keeps stored agency information in a shared itinerary', () => {
     const snapshot = createSnapshot();
     const stop = (id, name, lat) => ({ gtfsId: `HSL:${id}`, name, lat, lon: 24.94, zoneId: 'A' });
     const boardingStop = stop('1', 'Boarding stop', 60.17);
@@ -191,22 +191,21 @@ describe('<ItineraryDetails />', () => {
 
     const { container } = renderWithProviders(
       <ReactRelayContext.Provider value={null}>
-        <ItineraryDetailsPresentation
-          itinerary={snapshot.itinerary}
-          focusToPoint={props.focusToPoint}
-          focusToLeg={props.focusToLeg}
-          isMobile={false}
-          tabIndex={0}
-          openSettings={props.openSettings}
-          itineraryIndex={2}
-          shouldShowDisclaimer={false}
-          viaPoints={snapshot.via}
-          snapshot
-          snapshotFrom={snapshot.from}
-          snapshotTo={snapshot.to}
-          feedback
-          giveFeedback={() => {}}
-        />
+        <ItineraryLiveDataProvider live={false}>
+          <ItineraryDetailsPresentation
+            itinerary={snapshot.itinerary}
+            focusToPoint={props.focusToPoint}
+            focusToLeg={props.focusToLeg}
+            isMobile={false}
+            tabIndex={0}
+            openSettings={props.openSettings}
+            itineraryIndex={2}
+            shouldShowDisclaimer={false}
+            viaPoints={snapshot.via}
+            feedback
+            giveFeedback={() => {}}
+          />
+        </ItineraryLiveDataProvider>
       </ReactRelayContext.Provider>,
       { config },
     );
@@ -215,7 +214,9 @@ describe('<ItineraryDetails />', () => {
     expect(container.querySelector('.itinerary-ticket-information')).toBeNull();
     expect(container.querySelector('.unknown-fare-disclaimer__leg')).toBeNull();
     expect(container.querySelector('.itinerary-ticket-information-purchase')).toBeNull();
-    expect(container.querySelector('.itinerary-leg-agency a')).toBeNull();
+    expect(container.querySelector('.itinerary-leg-agency a')?.getAttribute('href')).toBe(
+      'https://example.com',
+    );
     expect(container.textContent).toContain('Test agency');
   });
 

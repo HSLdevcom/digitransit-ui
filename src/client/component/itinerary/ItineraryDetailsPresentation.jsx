@@ -27,7 +27,6 @@ import {
 import { itineraryShape, locationShape } from '../../utils/shapes';
 import { getFutureText } from '../../utils/timeUtils';
 import { BreakpointConsumer } from '../../hooks/BreakpointContext';
-import { getSettings } from '../../utils/planParamUtil';
 import BackButton from '../BackButton';
 import Emissions from './Emissions';
 import EmissionsInfo from './EmissionsInfo';
@@ -42,23 +41,23 @@ import StartNavi from './StartNavi';
 import TicketInformation from './TicketInformation';
 import VehicleRentalDurationInfo from './VehicleRentalDurationInfo';
 import { useConfigContext } from '../../hooks/ConfigContext';
-import getSnapshotPresentationItinerary from '../../utils/snapshotPresentation';
 import { areNavigationModesSupported } from './ItineraryPageUtils';
+import { useItineraryLiveData } from './ItineraryLiveDataContext';
 
 const noop = () => {};
 const EMPTY_FARES = [];
 
-function getExtraProps(itinerary, intl, snapshot, timeZone) {
-  const compressedItinerary = { ...itinerary, legs: compressLegs(itinerary.legs) };
+function getExtraProps(itinerary, compressedLegs, intl, liveData, timeZone) {
+  const compressedItinerary = { ...itinerary, legs: compressedLegs };
   const walkingDistance = getTotalWalkingDistance(compressedItinerary);
   const walkingDuration = getTotalWalkingDuration(compressedItinerary);
   const bikingDistance = getTotalBikingDistance(compressedItinerary);
   const bikingDuration = getTotalBikingDuration(compressedItinerary);
   const drivingDuration = getTotalDrivingDuration(compressedItinerary);
   const drivingDistance = getTotalDrivingDistance(compressedItinerary);
-  const futureText = snapshot
-    ? getFutureText(itinerary.start, intl, timeZone, 'dd.LL')
-    : getFutureText(itinerary.start, intl);
+  const futureText = liveData
+    ? getFutureText(itinerary.start, intl)
+    : getFutureText(itinerary.start, intl, timeZone, 'dd.LL');
   const isMultiRow =
     walkingDistance > 0 && (bikingDistance > 0 || drivingDistance > 0) && futureText !== '';
   return {
@@ -86,41 +85,32 @@ export default function ItineraryDetailsPresentation({
   openSettings,
   startNavigation,
   viaPoints,
-  snapshot = false,
-  snapshotFrom,
-  snapshotTo,
   bikePublicItineraryCount = 0,
   carPublicItineraryCount = 0,
   recommended = false,
   feedback,
   giveFeedback,
+  shouldShowFeedback = false,
 }) {
   const config = useConfigContext();
+  const liveData = useItineraryLiveData();
   const intl = useIntl();
   const { locale: language } = intl;
-  const presentationItinerary = snapshot
-    ? getSnapshotPresentationItinerary(itinerary, snapshotFrom, snapshotTo)
-    : itinerary;
+  const presentationItinerary = itinerary;
   if (!presentationItinerary?.legs[0]) {
     return null;
   }
 
-  const shouldShowFeedback =
-    !snapshot &&
-    presentationItinerary.legs.some(l => l.transitLeg) &&
-    config.personalization &&
-    getSettings(config).personalization; // user has not turned it off
-
-  const fares = snapshot ? EMPTY_FARES : getFaresFromLegs(presentationItinerary.legs, config);
-  const extraProps = getExtraProps(presentationItinerary, intl, snapshot, config.timeZone);
-  const { biking, walking, driving, futureText, isMultiRow } = extraProps;
-  // This does not take into account if the user is using a car at the time of using transit,
-  // instead this just calculates if the car is used for the whole trip.
-  // A smarter approach would be to store the current personal mode of transport (walk, bike, car)
-  // this could then be used to set the waiting icon legs that need it.
-  const usingOwnCarWholeTrip =
-    walking.distance === 0 && biking.distance === 0 && driving.distance > 0;
+  const fares = liveData ? getFaresFromLegs(presentationItinerary.legs, config) : EMPTY_FARES;
   const compressedLegs = compressLegs(presentationItinerary.legs);
+  const extraProps = getExtraProps(
+    presentationItinerary,
+    compressedLegs,
+    intl,
+    liveData,
+    config.timeZone,
+  );
+  const { biking, walking, driving, futureText, isMultiRow } = extraProps;
   const legsWithRentalBike = compressedLegs.filter(leg => isBikeRentalLeg(leg));
   const legswithBikePark = compressedLegs.filter(leg => isBikeParkLeg(leg));
   const hasLegsWithTaxi = hasTaxiLegs({ legs: compressedLegs });
@@ -133,7 +123,7 @@ export default function ItineraryDetailsPresentation({
   const showCarBoardingInformation = containsDriving && carPublicItineraryCount > 0;
   const rentalBikeNetworks = new Set();
   let showRentalBikeDurationWarning = false;
-  if (legsWithRentalBike.length > 0) {
+  if (liveData && legsWithRentalBike.length > 0) {
     for (let i = 0; i < legsWithRentalBike.length; i++) {
       const leg = legsWithRentalBike[i];
       const network = leg.from.vehicleRentalStation?.rentalNetwork.networkId;
@@ -154,7 +144,7 @@ export default function ItineraryDetailsPresentation({
   const disclaimers = [];
   const externalOperatorJourneys = hasLegsWithScooter || hasLegsWithTaxi;
   if (
-    !snapshot &&
+    liveData &&
     shouldShowFareInfo(config, presentationItinerary.legs, fares) &&
     (fares.some(fare => fare.isUnknown) || externalOperatorJourneys)
   ) {
@@ -209,7 +199,7 @@ export default function ItineraryDetailsPresentation({
     }
   }
 
-  if (!snapshot && config.replacementBusNotification) {
+  if (liveData && config.replacementBusNotification) {
     presentationItinerary.legs.forEach(({ route, trip }) => {
       const isReplacementRoute =
         route &&
@@ -257,7 +247,7 @@ export default function ItineraryDetailsPresentation({
       </h2>
       <BreakpointConsumer>
         {breakpoint => [
-          breakpoint === 'large' && !snapshot && !hideTitle && (
+          breakpoint === 'large' && !hideTitle && (
             <div className="desktop-title" key="header">
               <BackButton
                 title={
@@ -280,7 +270,7 @@ export default function ItineraryDetailsPresentation({
             isMultiRow={isMultiRow}
             isMobile={isMobile}
             hideBottomDivider={
-              !snapshot && isMobile && shouldShowFarePurchaseInfo(config, breakpoint, fares)
+              liveData && isMobile && shouldShowFarePurchaseInfo(config, breakpoint, fares)
             }
           />,
           afterSummary && <div key="after-summary">{afterSummary}</div>,
@@ -291,7 +281,7 @@ export default function ItineraryDetailsPresentation({
               config={config}
             />
           ),
-          !snapshot &&
+          liveData &&
             shouldShowFareInfo(config, presentationItinerary.legs, fares) &&
             (shouldShowFarePurchaseInfo(config, breakpoint, fares) ? (
               <MobileTicketPurchaseInformation
@@ -309,11 +299,6 @@ export default function ItineraryDetailsPresentation({
               />
             )),
 
-          snapshot && (
-            <div className="itinerary-disclaimer" key="snapshot-current-info" role="status">
-              <FormattedMessage id="itinerary-snapshot-current-info-unavailable" />
-            </div>
-          ),
           showStartNavi && <StartNavi key="navigation" startNavigation={startNavigation} />,
           config.showCO2InItinerarySummary && !hasLegsWithScooter && (
             <EmissionsInfo
@@ -341,10 +326,8 @@ export default function ItineraryDetailsPresentation({
                 tabIndex={tabIndex}
                 openSettings={openSettings}
                 viaPoints={viaPoints}
-                snapshot={snapshot}
                 showBikeBoardingInformation={showBikeBoardingInformation}
                 showCarBoardingInformation={showCarBoardingInformation}
-                usingOwnCarWholeTrip={usingOwnCarWholeTrip}
               />
             </div>
             {config.showCO2InItinerarySummary && !hasLegsWithScooter && (
@@ -400,12 +383,10 @@ ItineraryDetailsPresentation.propTypes = {
   openSettings: PropTypes.func.isRequired,
   startNavigation: PropTypes.func,
   viaPoints: PropTypes.arrayOf(locationShape),
-  snapshot: PropTypes.bool,
-  snapshotFrom: locationShape,
-  snapshotTo: locationShape,
   bikePublicItineraryCount: PropTypes.number,
   carPublicItineraryCount: PropTypes.number,
   recommended: PropTypes.bool,
   feedback: PropTypes.bool,
   giveFeedback: PropTypes.func,
+  shouldShowFeedback: PropTypes.bool,
 };

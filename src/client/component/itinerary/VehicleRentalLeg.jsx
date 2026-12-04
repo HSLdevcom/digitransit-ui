@@ -22,6 +22,7 @@ import ScooterLinkContainer from './ScooterLinkContainer';
 import IconBadge from '../icon/IconBadge';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { splitGtfsId } from '../../../shared/utils/gtfs';
+import { useItineraryLiveData } from './ItineraryLiveDataContext';
 
 export default function VehicleRentalLeg({
   stationName,
@@ -31,11 +32,11 @@ export default function VehicleRentalLeg({
   rentalVehicle,
   nextLegMode,
   nearestScooters = [],
-  snapshot = false,
 }) {
   const breakpoint = useBreakpoint();
   const intl = useIntl();
   const config = useConfigContext();
+  const liveData = useItineraryLiveData();
   const { locale } = intl;
 
   if (!vehicleRentalStation && !isScooter) {
@@ -61,7 +62,7 @@ export default function VehicleRentalLeg({
   const networkConfig = getRentalNetworkConfig(network, config);
   const vehicleIcon = getRentalNetworkIcon(networkConfig);
 
-  const availableVehicles = snapshot ? undefined : vehicleRentalStation?.availableVehicles?.total;
+  const availableVehicles = liveData ? vehicleRentalStation?.availableVehicles?.total : undefined;
   const hasVehicleAvailability = typeof availableVehicles === 'number';
   const availabilityIndicatorColor = hasVehicleAvailability
     ? getVehicleAvailabilityIndicatorColor(availableVehicles, config)
@@ -145,7 +146,7 @@ export default function VehicleRentalLeg({
         </div>
       )}
 
-      {rentalVehicle && !returnBike && isScooter && !snapshot && (
+      {rentalVehicle && !returnBike && isScooter && liveData && (
         <ScooterLinkContainer
           rentalVehicle={rentalVehicle}
           language={locale}
@@ -176,5 +177,4 @@ VehicleRentalLeg.propTypes = {
   rentalVehicle: rentalVehicleShape,
   nextLegMode: PropTypes.string,
   nearestScooters: PropTypes.arrayOf(rentalVehicleShape),
-  snapshot: PropTypes.bool,
 };

@@ -45,7 +45,6 @@ export default function Legs({
   showBikeBoardingInformation,
   showCarBoardingInformation,
   usingOwnCarWholeTrip,
-  snapshot = false,
   viaPoints,
 }) {
   const config = useConfigContext();
@@ -116,7 +115,6 @@ export default function Legs({
       changeHash,
       tabIndex,
       usingOwnCarWholeTrip,
-      snapshot,
     };
 
     let waitLeg;
@@ -227,7 +225,6 @@ export default function Legs({
           bicycleWalkLeg={bicycleWalkLeg}
           openSettings={openSettings}
           nextLegMode={nextLeg?.mode}
-          snapshot={snapshot}
         />,
       );
     } else if (leg.mode === 'CAR') {
@@ -270,7 +267,6 @@ export default function Legs({
       endTime={itinerary.end}
       focusAction={focus(lastLeg.to)}
       to={lastLeg.to}
-      snapshot={snapshot}
     />,
   );
 
@@ -303,6 +299,5 @@ Legs.propTypes = {
   showBikeBoardingInformation: PropTypes.bool,
   showCarBoardingInformation: PropTypes.bool,
   usingOwnCarWholeTrip: PropTypes.bool,
-  snapshot: PropTypes.bool,
   viaPoints: PropTypes.arrayOf(locationShape),
 };
