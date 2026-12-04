@@ -17,8 +17,8 @@ The feature has two user flows:
 - Otherwise, it renders overview disruptions (`Disruptions`) inside `FilterContextProvider`.
 
 ### Overview flow
-1. `Disruptions.js` loads alerts with `AlertsQuery` and cancellations with `CanceledTripsOverviewQuery`
-   (both via `useLazyLoadQuery`, one request each - no pagination).
+1. `Disruptions.js` loads alerts with `AlertsQuery` and cancellation card metadata with
+   `CanceledTripsOverviewQuery` (both via `useLazyLoadQuery`, one request each - no pagination).
 2. Alerts are filtered and sorted by `filterAndSortAlerts` from `filters/filterUtils.js`.
 3. Each alert is split into one card per affected transport mode by `buildDisruptionCards`
    (in `utils.js`) - an alert covering multiple modes yields multiple cards.
@@ -54,12 +54,14 @@ The feature has two user flows:
 - FERRY
 
 Each mode query is conditionally included with `@include` booleans from available config modes.
+Only route identity/counts and pattern codes are loaded. A single-route card lazy-loads the inline
+departure preview; cards with multiple routes load no cancellation details in the overview.
 
 ### Canceled trips mode details
 `queries/CanceledTripsForModeQuery.js` fetches route and pattern identifiers for one mode.
 `queries/CanceledTripsForRouteQuery.js` separately loads each visible route's patterns, headsigns,
-stops and departures. The overview flow still uses `CanceledDeparturesFragment` for its inline
-single-route card preview.
+stops and departures. The same query powers the overview's single-route inline preview and the
+detail view's revealed routes.
 
 ## Card Types and Grouping Rules
 
