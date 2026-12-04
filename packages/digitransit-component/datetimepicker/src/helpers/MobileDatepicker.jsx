@@ -1,9 +1,11 @@
 import PropTypes from 'prop-types';
-import { DateTime, Settings } from 'luxon';
+import { useIntl } from 'react-intl';
+import { DateTime } from 'luxon';
 import { useSelect } from 'downshift';
 import cx from 'classnames';
 import styles from './styles.module.scss';
 import { isAndroid } from './mobileDetection';
+import { getDateDisplay } from './utils';
 
 const AndroidSelect = ({ value, dateChoices, id, getDisplay, onChange, labelId, inputId }) => {
   const items = dateChoices.map(date => ({ value: date, label: getDisplay(date) }));
@@ -61,16 +63,16 @@ AndroidSelect.propTypes = {
  */
 export default function MobileDatepicker({
   value,
-  getDisplay,
   onChange,
   itemCount,
   startTime,
   id,
   label,
   icon,
-  timeZone = 'Europe/Helsinki',
 }) {
-  Settings.defaultZone = timeZone;
+  const { formatMessage } = useIntl();
+  const t = messageId => formatMessage({ id: messageId });
+  const getDisplay = date => getDateDisplay(date, t);
   const dateChoices = Array(itemCount)
     .fill()
     .map((_, i) => DateTime.fromMillis(startTime).plus({ days: i }).toMillis());
@@ -107,12 +109,10 @@ export default function MobileDatepicker({
 }
 MobileDatepicker.propTypes = {
   value: PropTypes.number.isRequired,
-  getDisplay: PropTypes.func.isRequired,
   onChange: PropTypes.func.isRequired,
   itemCount: PropTypes.number.isRequired,
   startTime: PropTypes.number.isRequired,
   id: PropTypes.string.isRequired,
   label: PropTypes.string.isRequired,
   icon: PropTypes.node,
-  timeZone: PropTypes.string,
 };
