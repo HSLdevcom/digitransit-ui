@@ -23,6 +23,7 @@ import PlatformNumber from '../PlatformNumber';
 import useNearestScooters from './useNearestScooters';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import LegPlaceLink from './LegPlaceLink';
+import AddressPlace from './AddressPlace';
 import BicycleWalkNote from './BicycleWalkNote';
 import ScooterSettingsPrompt from './ScooterSettingsPrompt';
 
@@ -112,6 +113,10 @@ export default function BicycleLeg({
       : address;
   const destination = bicycleWalkLeg?.to.stop ? bicycleWalkLeg?.to.name : leg.to.name;
 
+  // The leg starts from a known place: the itinerary origin, a via point or a stop that the
+  // bicycle is walked from after transit. Otherwise it starts from a rental station or vehicle.
+  const startsFromPlace = index === 0 || !!bicycleWalkLeg?.from.stop || !!leg.from.viaLocationType;
+
   const srDescription = (
     <span className="sr-only">
       {leg.rentedBike && (
@@ -151,13 +156,13 @@ export default function BicycleLeg({
           mode.toLowerCase(),
         )}
       >
-        {index === 0 || bicycleWalkLeg?.from.stop || leg.from.viaLocationType ? (
+        {startsFromPlace ? (
           <>
             {leg.from.viaLocationType ? <div className="divider" /> : null}
-            <div className={cx('itinerary-leg-first-row', 'bicycle', 'first')}>
-              <div className="address-container">
-                <div className="address">
-                  {fromStop ? (
+            <div className="itinerary-leg-first-row bicycle first">
+              <AddressPlace
+                address={
+                  fromStop ? (
                     <LegPlaceLink
                       to={stopPagePath(false, fromStop.gtfsId)}
                       isViaPoint={leg.isViaPoint}
@@ -166,20 +171,22 @@ export default function BicycleLeg({
                     </LegPlaceLink>
                   ) : (
                     address
-                  )}
-                </div>
-                {bicycleWalkLeg?.from.stop?.code && (
-                  <>
-                    <StopCode code={bicycleWalkLeg.from.stop.code} />
-                    <PlatformNumber
-                      number={bicycleWalkLeg.from.stop.platformCode}
-                      short
-                      mode={bicycleWalkLeg.from.stop.vehicleMode}
-                    />
-                  </>
-                )}
-                <div className="place">{place}</div>
-              </div>
+                  )
+                }
+                place={place}
+                details={
+                  bicycleWalkLeg?.from.stop?.code && (
+                    <>
+                      <StopCode code={bicycleWalkLeg.from.stop.code} />
+                      <PlatformNumber
+                        number={bicycleWalkLeg.from.stop.platformCode}
+                        short
+                        mode={bicycleWalkLeg.from.stop.vehicleMode}
+                      />
+                    </>
+                  )
+                }
+              />
               <ShowOnMapButton target={leg.from.name || ''} focusAction={focusAction} />
             </div>
           </>
