@@ -537,6 +537,26 @@ describe('DesktopDatetimepicker', () => {
         expect(getTimeDisplay(onChange.mock.calls[0][0])).toBe(label);
       });
 
+      it('reports the current option after invalid text and clears the error', () => {
+        const { container, input, onChange } = renderField();
+        fireEvent.focus(input);
+        typeInto(input, '25:');
+        expect(container.querySelector('.datetimepicker-invalid-input')).not.toBeNull();
+        fireEvent.click(screen.getByRole('option', { name: '12:00' }));
+        fireEvent.blur(input);
+        expect(onChange).toHaveBeenCalledTimes(1);
+        expect(onChange).toHaveBeenCalledWith(NOON);
+        expect(container.querySelector('.datetimepicker-invalid-input')).toBeNull();
+      });
+
+      it('reports the selected option as a numeric timestamp after typing a complete time', () => {
+        const { input, onChange } = renderField();
+        fireEvent.focus(input);
+        typeInto(input, '13:37');
+        fireEvent.click(screen.getByRole('option', { name: '13:37' }));
+        expect(onChange).toHaveBeenCalledWith(NOON + 97 * 60 * 1000);
+      });
+
       it('does not commit typed text when the list is browsed with the arrow keys', () => {
         const { input, onChange } = renderField();
         typeInto(input, '13:30');

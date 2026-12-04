@@ -166,25 +166,9 @@ export default function DesktopDatetimepicker({
         options={options}
         inputId={inputId}
         onChange={time => {
-          const currentTime = getTimeDisplay(value);
-          const ts = getTs(displayValue, value);
           if (typing) {
-            if (ts !== null) {
-              if (currentTime !== displayValue && time.value === value) {
-                handleTimestamp(ts);
-              } else {
-                handleTimestamp(time.value);
-              }
-              setTyping(false);
-            } else {
-              if (time.value !== value) {
-                handleTimestamp(time.value);
-              } else {
-                // reset value
-                changeDisplayValue(getDisplay(value));
-              }
-              setTyping(false);
-            }
+            handleTimestamp(time.value);
+            setTyping(false);
             if (!datePicker) {
               setinvalidInput(false);
             }
@@ -224,11 +208,10 @@ export default function DesktopDatetimepicker({
             const validated = getTs(displayValue, value);
             if (validated !== null) {
               handleTimestamp(validated);
-              setTyping(false);
             } else {
               changeDisplayValue(getDisplay(value));
-              setTyping(false);
             }
+            setTyping(false);
           }
           if (!datePicker) {
             setinvalidInput(false);
