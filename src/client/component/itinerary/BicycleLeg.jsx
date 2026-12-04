@@ -112,31 +112,35 @@ export default function BicycleLeg({
       : address;
   const destination = bicycleWalkLeg?.to.stop ? bicycleWalkLeg?.to.name : leg.to.name;
 
+  const srDescription = (
+    <span className="sr-only">
+      {leg.rentedBike && (
+        <>
+          <FormattedMessage
+            id={isScooter ? 'rent-e-scooter-at' : 'rent-cycle-at'}
+            values={{ station: leg.from.name }}
+          />
+          .{' '}
+        </>
+      )}
+      {isWalking && <>{stopsDescription}. </>}
+      <FormattedMessage
+        id={isScooter ? 'itinerary-details.scooter-leg' : 'itinerary-details.biking-leg'}
+        values={{
+          time,
+          to: legDestination(intl, leg, bicycleWalkLeg?.to),
+          distance,
+          origin: isScooter ? intl.formatMessage({ id: 'from-scooter-location' }) : origin,
+          destination,
+          duration,
+        }}
+      />
+    </span>
+  );
+
   return (
     <div className="row itinerary-row">
-      <span className="sr-only">
-        {leg.rentedBike && (
-          <>
-            <FormattedMessage
-              id={isScooter ? 'rent-e-scooter-at' : 'rent-cycle-at'}
-              values={{ station: leg.from.name }}
-            />
-            .{' '}
-          </>
-        )}
-        {isWalking && <>{stopsDescription}. </>}
-        <FormattedMessage
-          id={isScooter ? 'itinerary-details.scooter-leg' : 'itinerary-details.biking-leg'}
-          values={{
-            time,
-            to: legDestination(intl, leg, bicycleWalkLeg?.to),
-            distance,
-            origin: isScooter ? intl.formatMessage({ id: 'from-scooter-location' }) : origin,
-            destination,
-            duration,
-          }}
-        />
-      </span>
+      {srDescription}
       <LegTimeColumn time={time} />
       {getCircleLine()}
 
