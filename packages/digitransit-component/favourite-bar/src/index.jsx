@@ -374,7 +374,7 @@ export default function FavouriteBar({
   colors = defaultColors,
 }) {
   return (
-    <IntlProvider locale={lang} messages={translations[lang]?.translation}>
+    <IntlProvider locale={lang} messages={translations[lang]}>
       <FavouriteBarContent
         favourites={favourites}
         onClickFavourite={onClickFavourite}

@@ -117,7 +117,7 @@ NearStopsAndRoutesContent.propTypes = nearStopsAndRoutesContentPropTypes;
 
 export default function NearStopsAndRoutes({ language = 'fi', ...props }) {
   return (
-    <IntlProvider locale={language} messages={translations[language]?.translation}>
+    <IntlProvider locale={language} messages={translations[language]}>
       <NearStopsAndRoutesContent {...props} />
     </IntlProvider>
   );

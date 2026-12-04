@@ -607,7 +607,7 @@ DTAutosuggestPanelContent.propTypes = autosuggestPanelContentPropTypes;
 
 export default function DTAutosuggestPanel({ lang, ...props }) {
   return (
-    <IntlProvider locale={lang} messages={translations[lang]?.translation}>
+    <IntlProvider locale={lang} messages={translations[lang]}>
       <DTAutosuggestPanelContent {...props} />
     </IntlProvider>
   );

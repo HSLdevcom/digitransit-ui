@@ -1,7 +1,8 @@
 import PropTypes from 'prop-types';
 import { IntlProvider, useIntl } from 'react-intl';
 import { Modal, ModalContent } from '@hsl-fi/dialog';
-import translations, { hslfiLocales } from './helpers/translations';
+import translations from './helpers/translations';
+import hslfiLocales from './helpers/hslfiLocales';
 import FavouriteForm from './helpers/FavouriteForm';
 import styles from './helpers/styles.module.scss';
 
@@ -141,7 +142,7 @@ export default function FavouriteModal({
   onCloseAutoFocus,
 }) {
   return (
-    <IntlProvider locale={lang} messages={translations[lang]?.translation}>
+    <IntlProvider locale={lang} messages={translations[lang]}>
       <FavouriteModalContent
         isModalOpen={isModalOpen}
         handleClose={handleClose}

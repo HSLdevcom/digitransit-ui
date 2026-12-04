@@ -9,7 +9,8 @@ import { Spinner } from '@hsl-fi/loading-indicators';
 import { Modal, ModalContent } from '@hsl-fi/dialog';
 import DialogModal from '@digitransit-component/digitransit-component-dialog-modal';
 import FavouriteListItem from './helpers/FavouriteListItem';
-import translations, { hslfiLocales } from './helpers/translations';
+import translations from './helpers/translations';
+import hslfiLocales from './helpers/hslfiLocales';
 import styles from './helpers/styles.module.scss';
 
 function FavouriteEditingModalContent({
@@ -222,7 +223,7 @@ export default function FavouriteEditingModal({
   onCloseAutoFocus,
 }) {
   return (
-    <IntlProvider locale={lang} messages={translations[lang]?.translation}>
+    <IntlProvider locale={lang} messages={translations[lang]}>
       <FavouriteEditingModalContent
         isModalOpen={isModalOpen}
         handleClose={handleClose}

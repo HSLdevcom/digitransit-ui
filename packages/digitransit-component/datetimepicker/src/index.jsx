@@ -161,7 +161,7 @@ export default function DatetimepickerStateContainer({
   };
 
   return (
-    <IntlProvider locale={lang} messages={translations[lang]?.translation}>
+    <IntlProvider locale={lang} messages={translations[lang]}>
       <Datetimepicker
         timestamp={timestamp}
         onTimeChange={timeChanged}

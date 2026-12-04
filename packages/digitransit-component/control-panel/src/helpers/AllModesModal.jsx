@@ -3,7 +3,7 @@ import { useIntl } from 'react-intl';
 import { Modal, ModalContent } from '@hsl-fi/dialog';
 import { Text } from '@hsl-fi/layout-primitives';
 import styles from './styles.module.scss';
-import { hslfiLocales } from './translations';
+import hslfiLocales from './hslfiLocales';
 
 export default function AllModesModal({ modalOpen, closeModal, children }) {
   const { formatMessage, locale } = useIntl();

@@ -778,7 +778,7 @@ DTAutosuggest.propTypes = autosuggestContentPropTypes;
 
 export default function Autosuggest({ lang = 'fi', ...props }) {
   return (
-    <IntlProvider locale={lang} messages={translations[lang]?.translation}>
+    <IntlProvider locale={lang} messages={translations[lang]}>
       <DTAutosuggest {...props} />
     </IntlProvider>
   );
