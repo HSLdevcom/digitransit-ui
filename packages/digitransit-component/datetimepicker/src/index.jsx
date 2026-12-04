@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
-import { useContext, useEffect, useMemo, useState } from 'react';
-import { IntlContext, IntlProvider } from 'react-intl';
+import { useEffect, useState } from 'react';
+import { IntlProvider } from 'react-intl';
 import { Settings, DateTime } from 'luxon';
 import debounce from 'lodash/debounce';
 import Datetimepicker from './helpers/Datetimepicker';
@@ -159,15 +159,9 @@ export default function DatetimepickerStateContainer({
     changeDepartureOrArrival(mode);
     onTimeChange(Math.round(time / 1000), mode === 'arrival', true);
   };
-  const parentMessages = useContext(IntlContext)?.messages;
-  const packageMessages = translations[lang]?.translation;
-  const messages = useMemo(
-    () => ({ ...parentMessages, ...packageMessages }),
-    [parentMessages, packageMessages],
-  );
 
   return (
-    <IntlProvider locale={lang} messages={messages}>
+    <IntlProvider locale={lang} messages={translations[lang]?.translation}>
       <Datetimepicker
         timestamp={timestamp}
         onTimeChange={timeChanged}

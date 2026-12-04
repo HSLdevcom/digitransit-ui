@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { IntlContext, IntlProvider, useIntl } from 'react-intl';
+import { useEffect, useRef, useState } from 'react';
+import { IntlProvider, useIntl } from 'react-intl';
 import cx from 'classnames';
 import Shimmer from '@hsl-fi/shimmer';
 import SuggestionItem from '@digitransit-component/digitransit-component-suggestion-item';
@@ -373,15 +373,8 @@ export default function FavouriteBar({
   isLoading = false,
   colors = defaultColors,
 }) {
-  const parentMessages = useContext(IntlContext)?.messages;
-  const packageMessages = translations[lang]?.translation;
-  const messages = useMemo(
-    () => ({ ...parentMessages, ...packageMessages }),
-    [parentMessages, packageMessages],
-  );
-
   return (
-    <IntlProvider locale={lang} messages={messages}>
+    <IntlProvider locale={lang} messages={translations[lang]?.translation}>
       <FavouriteBarContent
         favourites={favourites}
         onClickFavourite={onClickFavourite}

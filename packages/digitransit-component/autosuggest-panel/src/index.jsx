@@ -1,7 +1,7 @@
 import cx from 'classnames';
 import PropTypes from 'prop-types';
-import { useContext, useMemo, useReducer, useRef, useState } from 'react';
-import { IntlContext, IntlProvider, useIntl } from 'react-intl';
+import { useReducer, useRef, useState } from 'react';
+import { IntlProvider, useIntl } from 'react-intl';
 import { DragDropProvider } from '@dnd-kit/react';
 import DTAutoSuggest from '@digitransit-component/digitransit-component-autosuggest';
 import Icon, { defaultColors } from '@digitransit-component/digitransit-component-icon';
@@ -606,15 +606,8 @@ const autosuggestPanelContentPropTypes = {
 DTAutosuggestPanelContent.propTypes = autosuggestPanelContentPropTypes;
 
 export default function DTAutosuggestPanel({ lang, ...props }) {
-  const parentMessages = useContext(IntlContext)?.messages;
-  const packageMessages = translations[lang]?.translation;
-  const messages = useMemo(
-    () => ({ ...parentMessages, ...packageMessages }),
-    [parentMessages, packageMessages],
-  );
-
   return (
-    <IntlProvider locale={lang} messages={messages}>
+    <IntlProvider locale={lang} messages={translations[lang]?.translation}>
       <DTAutosuggestPanelContent {...props} />
     </IntlProvider>
   );

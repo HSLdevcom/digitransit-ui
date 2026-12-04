@@ -1,4 +1,4 @@
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 import PropTypes from 'prop-types';
 import SearchAutosuggest from '../../SearchAutosuggest';
 import { useConfigContext } from '../../../hooks/ConfigContext';
@@ -7,6 +7,7 @@ import { useFilterContext } from './FiltersContext';
 const searchSources = ['Favourite', 'History', 'Datasource'];
 
 export default function EntitySearch({ filterId }) {
+  const intl = useIntl();
   const {
     getAutoSuggestIcons,
     colors: { iconColors },
@@ -36,6 +37,7 @@ export default function EntitySearch({ filterId }) {
         id="entity-search"
         externalLabelId="entity-search-label"
         inputClassName="traffic-now__filters-entity-search--input"
+        mobileLabel={intl.formatMessage({ id: 'traffic-now_filters_entity-search' })}
         placeholder="traffic-now_filters_entity-search--placeholder"
         geocodingSize={40}
         sources={searchSources}

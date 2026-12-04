@@ -1,6 +1,6 @@
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { IntlContext, IntlProvider, useIntl } from 'react-intl';
+import { IntlProvider, useIntl } from 'react-intl';
 import { DragDropProvider } from '@dnd-kit/react';
 import isEmpty from 'lodash/isEmpty';
 import isEqual from 'lodash/isEqual';
@@ -221,15 +221,8 @@ export default function FavouriteEditingModal({
   lang = 'fi',
   onCloseAutoFocus,
 }) {
-  const parentMessages = useContext(IntlContext)?.messages;
-  const packageMessages = translations[lang]?.translation;
-  const messages = useMemo(
-    () => ({ ...parentMessages, ...packageMessages }),
-    [parentMessages, packageMessages],
-  );
-
   return (
-    <IntlProvider locale={lang} messages={messages}>
+    <IntlProvider locale={lang} messages={translations[lang]?.translation}>
       <FavouriteEditingModalContent
         isModalOpen={isModalOpen}
         handleClose={handleClose}

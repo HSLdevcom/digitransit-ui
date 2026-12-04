@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
-import { useCallback, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
-import { IntlContext, IntlProvider, useIntl } from 'react-intl';
+import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
+import { IntlProvider, useIntl } from 'react-intl';
 import cx from 'classnames';
 import { executeSearch } from '@digitransit-search-util/digitransit-search-util-execute-search-immediate';
 import { useCombobox } from 'downshift';
@@ -777,15 +777,8 @@ const autosuggestContentPropTypes = {
 DTAutosuggest.propTypes = autosuggestContentPropTypes;
 
 export default function Autosuggest({ lang = 'fi', ...props }) {
-  const parentMessages = useContext(IntlContext)?.messages;
-  const packageMessages = translations[lang]?.translation;
-  const messages = useMemo(
-    () => ({ ...parentMessages, ...packageMessages }),
-    [parentMessages, packageMessages],
-  );
-
   return (
-    <IntlProvider locale={lang} messages={messages}>
+    <IntlProvider locale={lang} messages={translations[lang]?.translation}>
       <DTAutosuggest {...props} />
     </IntlProvider>
   );

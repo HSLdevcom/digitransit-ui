@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { IntlContext, IntlProvider, useIntl } from 'react-intl';
+import { useEffect, useRef, useState } from 'react';
+import { IntlProvider, useIntl } from 'react-intl';
 import { defaultColors } from '@digitransit-component/digitransit-component-icon';
 import AllModesModal from './AllModesModal';
 import ModeButton from './ModeButton';
@@ -116,15 +116,8 @@ const nearStopsAndRoutesContentPropTypes = {
 NearStopsAndRoutesContent.propTypes = nearStopsAndRoutesContentPropTypes;
 
 export default function NearStopsAndRoutes({ language = 'fi', ...props }) {
-  const parentMessages = useContext(IntlContext)?.messages;
-  const packageMessages = translations[language]?.translation;
-  const messages = useMemo(
-    () => ({ ...parentMessages, ...packageMessages }),
-    [parentMessages, packageMessages],
-  );
-
   return (
-    <IntlProvider locale={language} messages={messages}>
+    <IntlProvider locale={language} messages={translations[language]?.translation}>
       <NearStopsAndRoutesContent {...props} />
     </IntlProvider>
   );

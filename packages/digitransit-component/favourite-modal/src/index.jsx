@@ -1,6 +1,5 @@
 import PropTypes from 'prop-types';
-import { useContext, useMemo } from 'react';
-import { IntlContext, IntlProvider, useIntl } from 'react-intl';
+import { IntlProvider, useIntl } from 'react-intl';
 import { Modal, ModalContent } from '@hsl-fi/dialog';
 import translations, { hslfiLocales } from './helpers/translations';
 import FavouriteForm from './helpers/FavouriteForm';
@@ -141,15 +140,8 @@ export default function FavouriteModal({
   lang = 'fi',
   onCloseAutoFocus,
 }) {
-  const parentMessages = useContext(IntlContext)?.messages;
-  const packageMessages = translations[lang]?.translation;
-  const messages = useMemo(
-    () => ({ ...parentMessages, ...packageMessages }),
-    [parentMessages, packageMessages],
-  );
-
   return (
-    <IntlProvider locale={lang} messages={messages}>
+    <IntlProvider locale={lang} messages={translations[lang]?.translation}>
       <FavouriteModalContent
         isModalOpen={isModalOpen}
         handleClose={handleClose}

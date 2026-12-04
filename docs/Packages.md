@@ -183,9 +183,15 @@ Some `digitransit-component` packages ship their own React Intl message
 bundle (`src/helpers/translations.js` or `src/utils/translations.js`) — one
 file per package holding every locale, each nested under a `translation` key
 and selected by the package's exported component before creating its local
-`IntlProvider`. Each package uses only the requested locale's messages;
-missing messages use React Intl's normal behavior: report the missing
-translation and render the message ID. This is a different shape from
+`IntlProvider`. Each package uses only the requested locale's messages, never
+the app's; missing messages use React Intl's normal behavior: report the
+missing translation and render the message ID. Elements passed in as props
+(`embedWhenClosed`, `autosuggestComponent`, …) render inside the package's
+provider, so a consumer whose elements use its own React Intl messages wraps
+them in `RawIntlProvider` with its `intl` (the app does this at the call
+sites). Message IDs given to a package (`placeholder`, …) must come from that
+package's catalog.
+This is a different shape from
 `src/client/translations/*.js` (one locale per file, no nested
 `translation` key), so it has its own tooling, separate from the root
 `sort-translations` script:
