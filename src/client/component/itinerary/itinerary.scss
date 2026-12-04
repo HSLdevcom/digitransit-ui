@@ -1979,7 +1979,8 @@
       margin-left: -24px;
     }
 
-    button.alternative-legs-info-container {
+    button.alternative-legs-info-container,
+    button.intermediate-stops-clickable {
       display: block;
       width: 100%;
       text-align: left;
@@ -2964,8 +2965,7 @@ span.itinerary-stop-code {
   }
 }
 
-.intermediate-steps-message-no-steps,
-.intermediate-stop-no-stops {
+.intermediate-steps-message-no-steps {
   color: $gray;
   font-weight: $font-weight-book;
   padding-right: 5px;
