@@ -206,7 +206,6 @@ export default () => {
           [
             'sass',
             {
-              quietDeps: true,
               // Resolves bare package imports such as `@use '@hsl-fi/design-tokens/...'`.
               includePaths: [path.resolve(import.meta.dirname, '../../../node_modules')],
             },
