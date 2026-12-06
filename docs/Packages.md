@@ -314,7 +314,7 @@ in `package.json` as:
 - **`peerDependencies`** — anything the *host application* is expected to
   already provide a single shared instance of. This includes `react`,
   `react-dom`, and **every `@hsl-fi/*` package** — regardless of whether it's
-  imported directly or only used in an SCSS `@import` (e.g. `@hsl-fi/sass`).
+  imported from JavaScript or only from SCSS.
   The one exception is `@hsl-fi/hooks`, a stateless helper with no peers of
   its own, which `autosuggest` keeps as a plain `dependency`.
   Use a caret range of the version the root `package.json` installs (e.g.

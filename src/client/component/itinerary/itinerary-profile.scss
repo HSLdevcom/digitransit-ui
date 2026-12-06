@@ -1,5 +1,4 @@
 @use '../../../styles/abstracts' as *;
-@use '@hsl-fi/sass/mixins/screen';
 
 .itinerary-profile-container {
   display: flex;
@@ -35,7 +34,7 @@
   button {
     display: none;
 
-    @include screen.min-width(tablet) {
+    @media screen and (min-width: 768px) {
       display: flex;
     }
   }

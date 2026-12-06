@@ -1,7 +1,3 @@
-@import '~@hsl-fi/sass/colors';
-@import '~@hsl-fi/sass/mixins/screen';
-@import '~@hsl-fi/sass/mixins/text';
-
 $from-color: #4ea700;
 $to-color: #ec5188;
 $search-result-text-highlight-background-color: #f2f5f7;
@@ -58,7 +54,7 @@ input[type='text'] {
       box-shadow: 0 0 2px 1px var(--hover-color);
     }
 
-    @include min-width(tablet) {
+    @media screen and (min-width: 768px) {
       font-size: 15px;
       height: 44px;
       padding-left: 49px;

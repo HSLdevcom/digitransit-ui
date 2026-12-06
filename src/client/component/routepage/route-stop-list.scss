@@ -2,7 +2,6 @@
 // location-details layout used for each stop item.
 
 @use '../../../styles/abstracts' as *;
-@use '@hsl-fi/sass/mixins/screen';
 
 // Address text style for .route-stop-address-row.
 %route-address-text {
@@ -77,7 +76,7 @@
     z-index: 4;
     left: 12px;
 
-    @include screen.min-width(tablet) {
+    @media screen and (min-width: 768px) {
       // Fixed 45px: aligns with the wider left gutter on tablet+
       left: 45px;
     }
@@ -87,7 +86,7 @@
       // -44px: vehicle halfway above the stop row at arrival
       top: -44px;
 
-      @include screen.min-width(tablet) {
+      @media screen and (min-width: 768px) {
         // -49px: slightly higher on tablet due to taller row padding
         top: -49px;
       }
@@ -104,7 +103,7 @@
       // 16px: vehicle below the stop row after departure
       top: 16px;
 
-      @include screen.min-width(tablet) {
+      @media screen and (min-width: 768px) {
         top: 12px;
       }
     }
@@ -141,7 +140,7 @@
       top: 11px;
       left: 4px;
 
-      @include screen.min-width(tablet) {
+      @media screen and (min-width: 768px) {
         left: 4.25px;
       }
     }

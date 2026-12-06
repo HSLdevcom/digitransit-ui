@@ -1,6 +1,4 @@
 @use '../../../styles/abstracts' as *;
-@use '@hsl-fi/sass/animations/fade';
-@use '@hsl-fi/sass/mixins/screen';
 
 .desktop .itinerary-summary-row::before {
   content: '';
@@ -447,7 +445,7 @@
                 margin-left: 2px;
                 padding-bottom: 2px;
 
-                @include screen.min-width(tablet) {
+                @media screen and (min-width: 768px) {
                   padding-bottom: 0;
                 }
               }

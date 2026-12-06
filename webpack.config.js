@@ -206,7 +206,6 @@ export default {
                   // No BOM/@charset: Sass adds one to non-ASCII output, and a
                   // BOM mid-bundle invalidates the selector that follows it.
                   charset: false,
-                  quietDeps: true,
                   ...(theme ? { functions: sassConfigFunctions(theme) } : {}),
                 };
               },

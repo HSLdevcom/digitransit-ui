@@ -2297,7 +2297,6 @@ __metadata:
     "@digitransit-component/digitransit-component-autosuggest": "workspace:^"
     "@digitransit-component/digitransit-component-icon": "workspace:^"
     "@dnd-kit/react": ^0.5.3
-    "@hsl-fi/sass": ^1.0.0
     classnames: ^2.5.1
     downshift: ^9.4.0
     lodash: ^4.18.1
@@ -2321,7 +2320,6 @@ __metadata:
     "@digitransit-component/digitransit-component-dialog-modal": "workspace:^"
     "@digitransit-component/digitransit-component-icon": "workspace:^"
     "@digitransit-component/digitransit-component-suggestion-item": "workspace:^"
-    "@hsl-fi/sass": ^1.0.0
     classnames: ^2.5.1
     downshift: ^9.4.0
     luxon: ^3.7.2
@@ -2341,7 +2339,6 @@ __metadata:
     "@digitransit-component/digitransit-component-icon": "workspace:^"
     "@hsl-fi/dialog": ^3.2.0
     "@hsl-fi/layout-primitives": ^4.10.0
-    "@hsl-fi/sass": ^1.0.0
     "@hsl-fi/shimmer": ^0.1.2
     prop-types: ^15.8.1
     react: ^18.3.1
@@ -2356,7 +2353,6 @@ __metadata:
     "@digitransit-ui/rollup-config": "workspace:^"
   peerDependencies:
     "@digitransit-component/digitransit-component-icon": "workspace:^"
-    "@hsl-fi/sass": ^1.0.0
     classnames: ^2.5.1
     downshift: ^9.4.0
     lodash: ^4.18.1
@@ -2390,7 +2386,6 @@ __metadata:
   peerDependencies:
     "@digitransit-component/digitransit-component-icon": "workspace:^"
     "@digitransit-component/digitransit-component-suggestion-item": "workspace:^"
-    "@hsl-fi/sass": ^1.0.0
     "@hsl-fi/shimmer": ^0.1.2
     classnames: ^2.5.1
     prop-types: ^15.8.1
@@ -2454,7 +2449,6 @@ __metadata:
     "@digitransit-ui/rollup-config": "workspace:^"
   peerDependencies:
     "@digitransit-component/digitransit-component-icon": "workspace:^"
-    "@hsl-fi/sass": ^1.0.0
     classnames: ^2.5.1
     prop-types: ^15.8.1
     react: ^18.3.1
@@ -3614,21 +3608,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hsl-fi/sass@npm:1.0.0, @hsl-fi/sass@npm:^1.0.0":
-  version: 1.0.0
-  resolution: "@hsl-fi/sass@npm:1.0.0"
-  peerDependencies:
-    sass: ^1.37.2
-  checksum: 10/f85a5e30ddb15e69a2f4445327b548df56e7d26aedab67c69e402fca410462a5d31801e59b7225d2ec7c02ec14b66616c6858f96bc3157c4ef64ff34d2a94e9a
-  languageName: node
-  linkType: hard
-
 "@hsl-fi/sass@npm:^0.2.0":
   version: 0.2.0
   resolution: "@hsl-fi/sass@npm:0.2.0"
   peerDependencies:
     sass: ^1.37.2
   checksum: 10/bb5d420acc31e62cea9ab57fce45978b40530dd6a532d1e9d0ad722128cf4f45975c41d0716987037af9105c57cf3e4736460beba96e1348c4aa5b4a78cc6010
+  languageName: node
+  linkType: hard
+
+"@hsl-fi/sass@npm:^1.0.0":
+  version: 1.0.0
+  resolution: "@hsl-fi/sass@npm:1.0.0"
+  peerDependencies:
+    sass: ^1.37.2
+  checksum: 10/f85a5e30ddb15e69a2f4445327b548df56e7d26aedab67c69e402fca410462a5d31801e59b7225d2ec7c02ec14b66616c6858f96bc3157c4ef64ff34d2a94e9a
   languageName: node
   linkType: hard
 
@@ -10667,7 +10661,6 @@ __metadata:
     "@hsl-fi/modal": "npm:^0.3.2"
     "@hsl-fi/navigation": "npm:^3.4.0"
     "@hsl-fi/notifications": "npm:^4.2.0"
-    "@hsl-fi/sass": "npm:1.0.0"
     "@hsl-fi/shimmer": "npm:0.1.2"
     "@hsl-fi/site-footer": "npm:^6.0.2"
     "@hsl-fi/site-header": "npm:6.5.2"

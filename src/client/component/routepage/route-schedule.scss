@@ -2,7 +2,6 @@
 // and print-specific overrides.
 
 @use '../../../styles/abstracts' as *;
-@use '@hsl-fi/sass/mixins/screen';
 
 // ─── Timetable tabpanel (flex column root for the schedule view) ─────────────
 
@@ -196,7 +195,7 @@
 .after-scrollable-area {
   display: none;
 
-  @include screen.min-width(tablet) {
+  @media screen and (min-width: 768px) {
     display: block;
   }
 

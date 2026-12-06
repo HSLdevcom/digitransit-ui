@@ -1,7 +1,3 @@
-@import '~@hsl-fi/sass/colors';
-@import '~@hsl-fi/sass/mixins/screen';
-@import '~@hsl-fi/sass/mixins/text';
-
 $zindex:
   base, map-container, map-gradient, map-fullscreen-toggle, map-buttons, context-panel,
   search-panel, search-overlay, stop-route-station-input, destination-input, viapoint-input-5,
@@ -57,7 +53,10 @@ $zindex:
       margin: 4px 0 6px 18px;
     }
 
-    @include max-width(mobile-small) {
+    // This used to be @include max-width(mobile-small) {
+    // Meant for 320px-wide phones, but it only applies below 320px, which almost no device has.
+    // Delete it if it proves unnecessary.
+    @media screen and (max-width: 319px) {
       margin-left: 14px;
     }
 
@@ -114,7 +113,7 @@ $zindex:
     border: none;
     color: #666;
 
-    @include min-width(tablet) {
+    @media screen and (min-width: 768px) {
       margin-left: 14px;
     }
 

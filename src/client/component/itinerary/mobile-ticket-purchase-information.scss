@@ -1,5 +1,4 @@
 @use '../../../styles/abstracts' as *;
-@use '@hsl-fi/sass/mixins/screen';
 
 .itinerary-ticket-information-purchase {
   display: flex;
@@ -17,7 +16,7 @@
     margin: 11px 6px 9px 15px;
     max-width: 50%;
 
-    @include screen.min-width(tablet) {
+    @media screen and (min-width: 768px) {
       margin-right: 15px;
     }
 
