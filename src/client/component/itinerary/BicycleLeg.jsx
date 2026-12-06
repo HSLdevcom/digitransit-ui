@@ -208,7 +208,7 @@ export default function BicycleLeg({
     makeNearestScooterQuery(leg.from);
   }
   return (
-    <div key={index} className="row itinerary-row">
+    <div key={index} className="itinerary-row">
       <span className="sr-only">
         {leg.rentedBike === true && <>{legDescription}. </>}
         {(leg.mode === 'WALK' || leg.mode === 'BICYCLE_WALK') && <>{stopsDescription}. </>}
@@ -224,14 +224,12 @@ export default function BicycleLeg({
           }}
         />
       </span>
-      <div className="small-2 columns itinerary-time-column" aria-hidden="true">
+      <div className="itinerary-time-column" aria-hidden="true">
         <div className="itinerary-time-column-time">{time}</div>
       </div>
       {circleLine}
 
-      <div
-        className={`small-9 columns itinerary-instruction-column ${firstLegClassName} ${mode.toLowerCase()}`}
-      >
+      <div className={`itinerary-instruction-column ${firstLegClassName} ${mode.toLowerCase()}`}>
         <span className="sr-only">
           <FormattedMessage
             id="itinerary-summary.show-on-map"

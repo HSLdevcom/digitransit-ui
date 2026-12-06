@@ -42,7 +42,7 @@ export default function CarLeg({ leg, index, focusAction, focusToLeg, children, 
   const address = leg.from.viaLocationType && leg.viaAddress ? leg.viaAddress : name;
 
   return (
-    <div key={index} className="row itinerary-row">
+    <div key={index} className="itinerary-row">
       <span className="sr-only">
         <FormattedMessage
           id="itinerary-details.car-leg"
@@ -56,12 +56,12 @@ export default function CarLeg({ leg, index, focusAction, focusToLeg, children, 
           }}
         />
       </span>
-      <div className="small-2 columns itinerary-time-column" aria-hidden="true">
+      <div className="itinerary-time-column" aria-hidden="true">
         <div className="itinerary-time-column-time">{legTimeStr(leg.start)}</div>
       </div>
       {circleLine}
       <div
-        className={`small-9 columns itinerary-instruction-column ${firstLegClassName} ${leg.mode.toLowerCase()}`}
+        className={`itinerary-instruction-column ${firstLegClassName} ${leg.mode.toLowerCase()}`}
       >
         <div className={`itinerary-leg-first-row ${firstLegClassName}`}>
           <div className="address-container">

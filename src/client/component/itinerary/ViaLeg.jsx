@@ -53,7 +53,7 @@ export default function ViaLeg({ leg, arrival, index, children, focusAction, foc
   const duration = durationToString(intl, leg.duration * 1000);
   const stayDuration = legTime(leg.start) - arrivalMs;
   return (
-    <div key={index} className="row itinerary-row">
+    <div key={index} className="itinerary-row">
       <span className="sr-only">
         <FormattedMessage
           id="itinerary-details.via-leg"
@@ -81,7 +81,7 @@ export default function ViaLeg({ leg, arrival, index, children, focusAction, foc
           }}
         />
       </span>
-      <div className="small-2 columns itinerary-time-column via-time-column" aria-hidden="true">
+      <div className="itinerary-time-column via-time-column" aria-hidden="true">
         <div className="itinerary-time-column-time via-arrival-time">{arrivalTime}</div>
         <div className="itinerary-time-column-time via-divider">
           <div className="via-divider-line" />
@@ -94,7 +94,7 @@ export default function ViaLeg({ leg, arrival, index, children, focusAction, foc
         index={index}
         modeClassName={leg.mode.toLowerCase()}
       />
-      <div className="small-9 columns itinerary-instruction-column via">
+      <div className="itinerary-instruction-column via">
         <span className="sr-only">
           <FormattedMessage
             id="itinerary-summary.show-on-map"

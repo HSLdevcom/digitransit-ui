@@ -6,7 +6,7 @@
 src/styles/
   main.scss        entry: lists the stylesheets that emit CSS, in cascade order
   abstracts/       Sass variables, mixins and functions; must not emit CSS
-  base/            global CSS: reset, grid, elements, helper classes
+  base/            global CSS: reset, elements, helper classes
   images/          images used by stylesheets
   themes/<theme>/  theme.scss, the theme's custom property values
 src/client/component/**   component stylesheets, next to their components

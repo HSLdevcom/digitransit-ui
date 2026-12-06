@@ -19,7 +19,7 @@ export default function BikeParkLeg({ leg, index, focusAction, bikePark }) {
   const duration = durationToString(intl, leg.duration * 1000);
   const time = legTimeStr(leg.start);
   return (
-    <div key={index} className="row itinerary-row">
+    <div key={index} className="itinerary-row">
       <span className="sr-only">
         <FormattedMessage
           id="itinerary-details.walk-leg"
@@ -33,7 +33,7 @@ export default function BikeParkLeg({ leg, index, focusAction, bikePark }) {
           }}
         />
       </span>
-      <div className="small-2 columns itinerary-time-column" aria-hidden="true">
+      <div className="itinerary-time-column" aria-hidden="true">
         <div className="itinerary-time-column-time">{time}</div>
       </div>
       <ItineraryCircleLineWithIcon
@@ -43,7 +43,7 @@ export default function BikeParkLeg({ leg, index, focusAction, bikePark }) {
         viaType={leg.from.viaLocationType}
         isStop={!!leg.from.stop}
       />
-      <div className="small-9 columns itinerary-instruction-column">
+      <div className="itinerary-instruction-column">
         <div className={cx('itinerary-leg-first-row', 'bicycle')}>
           <div className="address-container">
             <Link

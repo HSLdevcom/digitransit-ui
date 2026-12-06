@@ -1105,13 +1105,12 @@
   fill: white;
 }
 
-.row.itinerary-row {
+.itinerary-row {
   font-size: 15px;
   position: relative;
   line-height: 1.1;
   color: #aaa;
   width: 100%;
-  max-width: 100%;
   display: flex;
 
   &.padding-top {
@@ -1122,6 +1121,10 @@
     min-width: 25px;
     max-width: 25px;
     position: relative;
+
+    &.indoor-step {
+      margin-left: calc(100% / 6);
+    }
 
     &.first-leg {
       .leg-before-line.bicycle:not(.bottom) {
@@ -1648,6 +1651,8 @@
 
   .itinerary-time-column {
     position: relative;
+    width: calc(100% / 6);
+    padding-inline: 0.625rem;
     font-size: 1em;
     text-align: center;
     color: $dark-gray;
@@ -1659,12 +1664,16 @@
     min-width: 0;
     top: 10px;
 
+    @media print, (min-width: 40em) {
+      padding-inline: 0.9375rem;
+    }
+
     // tighten alignment for every leg's time in an itinerary that has a call agency leg,
     // so times line up even on rows without their own estimate label
     .itinerary-list-container.has-call-agency-leg & {
       text-align: right;
 
-      // The grid column's gutter adds ~10-15px of padding-right, but estimate text needs more space.
+      // The gutter adds 10-15px of padding-right, but estimate text needs more space.
       padding-right: 4px;
     }
 
@@ -1869,6 +1878,7 @@
   .itinerary-instruction-column {
     @include font-book;
 
+    width: 75%;
     padding-left: 0.5em;
     min-height: 4.15em;
     padding-right: 0;
@@ -2691,13 +2701,11 @@
   }
 }
 
-.bp-large .row.itinerary-row .itinerary-instruction-column:not(.to)::after {
+.bp-large .itinerary-row .itinerary-instruction-column:not(.to)::after {
   left: 3px;
 }
 
-.bp-large .row.itinerary-row {
-  margin-left: 0;
-
+.bp-large .itinerary-row {
   .itinerary-time-column {
     @include font-medium;
 

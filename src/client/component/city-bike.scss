@@ -40,7 +40,9 @@ $citybike-not-available-color: $light-gray;
     float: left;
   }
 
-  .row {
+  .availability-bar {
+    display: flow-root;
+
     .available-fewer {
       background: $slider-severe-color;
     }

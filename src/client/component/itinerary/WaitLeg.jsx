@@ -29,14 +29,14 @@ export default function WaitLeg({
   const [address, place] = splitStringToAddressAndPlace(legName);
 
   return (
-    <div className="row itinerary-row">
+    <div className="itinerary-row">
       <span className="sr-only">
         <FormattedMessage
           id="wait-amount-of-time"
           values={{ duration: durationToString(intl, waitTime) }}
         />
       </span>
-      <div className="small-2 columns itinerary-time-column" aria-hidden="true">
+      <div className="itinerary-time-column" aria-hidden="true">
         <div className="itinerary-time-column-time">{legTimeStr(start)}</div>
       </div>
       <ItineraryCircleLineWithIcon
@@ -46,7 +46,7 @@ export default function WaitLeg({
         isNotFirstLeg
         hasPreviousTransitLeg={hasPreviousTransitLeg}
       />
-      <div className="small-9 columns itinerary-instruction-column wait">
+      <div className="itinerary-instruction-column wait">
         <span className="sr-only">
           <FormattedMessage id="itinerary-summary.show-on-map" values={{ target: legName || '' }} />
         </span>

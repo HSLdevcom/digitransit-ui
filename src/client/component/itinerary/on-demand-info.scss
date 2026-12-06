@@ -44,11 +44,11 @@
     margin: var(--space-s) 0;
 
     &.top {
-      margin: 0 0 var(--space-s) 0;
+      margin: 0 0 var(--space-fixed-xs);
     }
 
     &.invisible {
-      margin: var(--space-s) 0;
+      margin: var(--space-s) 0 var(--space-fixed-xs);
       border-color: transparent;
     }
   }

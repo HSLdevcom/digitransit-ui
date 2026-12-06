@@ -75,7 +75,7 @@ export default function IntermediateLeg({
     <div
       style={{ width: '100%', position: 'relative' }}
       className={cx(
-        'row itinerary-row',
+        'itinerary-row',
         showZoneLimits && {
           'zone-dual': isDualZone && !isTripleZone,
           'zone-triple': isTripleZone,
@@ -84,7 +84,7 @@ export default function IntermediateLeg({
         },
       )}
     >
-      <div className="small-2 columns itinerary-time-column">
+      <div className="itinerary-time-column">
         {showZoneLimits &&
           currentZoneId &&
           gtfsId &&
@@ -131,7 +131,7 @@ export default function IntermediateLeg({
 
       <div
         style={zoneNamesStyle()}
-        className={`small-9 columns itinerary-instruction-column intermediate ${modeClassName}`}
+        className={`itinerary-instruction-column intermediate ${modeClassName}`}
       >
         <Link
           onClick={e => {

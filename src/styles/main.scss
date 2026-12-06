@@ -1,6 +1,5 @@
 // Layer order is declared in themes/default/theme.scss, which loads first.
 @use 'base/reset';
-@use 'base/grid';
 @use 'base/base';
 @use 'base/form';
 @use 'base/helper-classes';
