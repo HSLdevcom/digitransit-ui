@@ -208,6 +208,8 @@ export default () => {
             {
               quietDeps: true,
               silenceDeprecations: ['import', 'global-builtin', 'color-functions'],
+              // Resolves bare package imports such as `@use '@hsl-fi/design-tokens/...'`.
+              includePaths: [path.resolve(import.meta.dirname, '../../../node_modules')],
             },
           ],
         ],

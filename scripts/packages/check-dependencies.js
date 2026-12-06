@@ -94,8 +94,8 @@ function collectJsSpecifiers(node, specifiers) {
   );
 }
 
-// Returns import specifiers, with SCSS ones normalized to JS conventions:
-// `~pkg/...` -> `pkg/...`, anything else -> relative.
+// Returns import specifiers, with SCSS ones normalized to JS conventions: like Sass, a bare
+// specifier is relative if it resolves next to the file, and a package import otherwise.
 function importSpecifiers(file) {
   const source = fs.readFileSync(file, 'utf8');
   if (file.endsWith('.scss')) {
@@ -104,9 +104,12 @@ function importSpecifiers(file) {
       .flatMap(([, list]) => [...list.matchAll(/['"]([^'"]+)['"]/g)])
       .map(([, specifier]) => specifier)
       .filter(specifier => !specifier.startsWith('sass:'))
-      .map(specifier =>
-        specifier.startsWith('~') ? specifier.slice(1) : `./${specifier.replace(/^\.\//, '')}`,
-      );
+      .map(specifier => {
+        if (specifier.startsWith('.')) {
+          return specifier;
+        }
+        return resolveRelative(file, `./${specifier}`) ? `./${specifier}` : specifier;
+      });
   }
   const ast = parseSync(source, {
     filename: file,

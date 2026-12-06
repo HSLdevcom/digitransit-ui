@@ -68,7 +68,7 @@ Use the design system's values wherever one fits, and write a literal only where
 - In declarations, use its custom properties, such as `--space-fixed-s` and `--radius-m`. An
   undefined `var()` fails silently, so check that a token exists.
 - In media queries, use its Sass variables: `@use '@hsl-fi/design-tokens/css/breakpoints' as bp;`,
-  then e.g. `(min-width: bp.$tablet-min)`. Packages import it with a `~` prefix.
+  then e.g. `(min-width: bp.$tablet-min)`.
 
 ## Removing or changing CSS
 

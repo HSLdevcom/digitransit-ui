@@ -103,7 +103,8 @@ Checks each package's `dependencies`/`peerDependencies` against the code it publ
 a relative import that doesn't resolve fails the check). Wired into `yarn lint`; the rules are
 documented in `docs/Packages.md` ("Dependency Classification"):
 
-1. Every imported package (JS/JSX, and `~`-prefixed SCSS imports) is declared.
+1. Every imported package (JS/JSX, and SCSS `@use`/`@import`s that don't resolve to a local file)
+   is declared.
 2. Every declared dependency/peer is imported, except peers passed through for a sibling
    `@digitransit-*` dependency's own peers (the bundle packages).
 3. Every peer of a sibling `@digitransit-*` dependency is declared too (passed through).
