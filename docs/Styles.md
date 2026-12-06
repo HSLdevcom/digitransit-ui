@@ -50,7 +50,7 @@ The layer order is declared once, at the top of `src/styles/themes/default/theme
 
 Later layers win regardless of specificity, and unlayered CSS beats every layer:
 
-- `reset`: element defaults (`src/styles/base/_reset.scss`).
+- `reset`: modern-normalize and the element defaults in `src/styles/base/_reset.scss`.
 - `vendor`: third-party CSS, currently Leaflet.
 - `tokens`: default values from `@hsl-fi/design-system-core`.
 - `theme`: the values in each `theme.scss`.
