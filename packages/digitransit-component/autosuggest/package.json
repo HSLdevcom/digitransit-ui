@@ -53,6 +53,7 @@
     "@digitransit-component/digitransit-component-dialog-modal": "workspace:^",
     "@digitransit-component/digitransit-component-icon": "workspace:^",
     "@digitransit-component/digitransit-component-suggestion-item": "workspace:^",
+    "@hsl-fi/design-tokens": "^1.25.0",
     "classnames": "^2.5.1",
     "downshift": "^9.4.0",
     "luxon": "^3.7.2",

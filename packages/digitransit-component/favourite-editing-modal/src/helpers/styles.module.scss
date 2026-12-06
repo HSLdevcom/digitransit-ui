@@ -1,3 +1,5 @@
+@use '~@hsl-fi/design-tokens/css/breakpoints' as bp;
+
 // Colors, radii and spacing come from the HSL design-system tokens, so the
 // modal follows the active deployment's theme. The fallbacks only matter
 // when the tokens are not loaded by the host application.
@@ -16,11 +18,11 @@ $icon-size-small: 18px;
   position: relative;
   width: 100%;
 
-  @media (max-width: 499px) {
+  @media (max-width: bp.$phone-small-max) {
     margin-top: 24px;
   }
 
-  @media (min-width: 500px) {
+  @media (min-width: bp.$phone-large-min) {
     min-height: 286px;
   }
 }

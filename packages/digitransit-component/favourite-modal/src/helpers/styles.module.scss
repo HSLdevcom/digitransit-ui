@@ -1,3 +1,5 @@
+@use '~@hsl-fi/design-tokens/css/breakpoints' as bp;
+
 // Colors, radii and spacing come from the HSL design-system tokens, so the
 // modal follows the active deployment's theme. The fallbacks only matter
 // when the tokens are not loaded by the host application.
@@ -14,7 +16,7 @@ $icon-size-small: 18px;
 
   // The dialog sheet clips its content on desktop, which would cut off the
   // autosuggest dropdown. The doubled selector wins regardless of CSS load order.
-  @media (min-width: 500px) {
+  @media (min-width: bp.$phone-large-min) {
     overflow: visible;
   }
 }
@@ -25,7 +27,7 @@ $icon-size-small: 18px;
   gap: 24px;
   text-align: left;
 
-  @media (max-width: 499px) {
+  @media (max-width: bp.$phone-small-max) {
     margin-top: 24px;
   }
 }

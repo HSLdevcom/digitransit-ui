@@ -1,5 +1,6 @@
 @use 'sass:list';
 @use '../../../styles/abstracts' as *;
+@use '@hsl-fi/design-tokens/css/breakpoints' as bp;
 
 .near-you-location-search {
   position: fixed;
@@ -541,7 +542,7 @@
 // silently reintroducing the clipping. Relying on specificity instead
 // of load order keeps this override correct in both cases.
 .location-modal-content.location-modal-content {
-  @media (min-width: 500px) {
+  @media (min-width: bp.$phone-large-min) {
     overflow: visible;
   }
 }

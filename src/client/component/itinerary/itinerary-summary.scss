@@ -1,4 +1,5 @@
 @use '../../../styles/abstracts' as *;
+@use '@hsl-fi/design-tokens/css/breakpoints' as bp;
 
 .desktop .itinerary-summary-row::before {
   content: '';
@@ -445,7 +446,7 @@
                 margin-left: 2px;
                 padding-bottom: 2px;
 
-                @media screen and (min-width: 768px) {
+                @media screen and (min-width: bp.$tablet-min) {
                   padding-bottom: 0;
                 }
               }

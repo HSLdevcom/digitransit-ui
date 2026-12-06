@@ -44,6 +44,7 @@
   },
   "peerDependencies": {
     "@digitransit-component/digitransit-component-icon": "workspace:^",
+    "@hsl-fi/design-tokens": "^1.25.0",
     "classnames": "^2.5.1",
     "downshift": "^9.4.0",
     "lodash": "^4.18.1",
