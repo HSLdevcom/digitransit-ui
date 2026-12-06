@@ -56,9 +56,7 @@ $zindex:
       margin: 4px 0 6px 18px;
     }
 
-    // This used to be @include max-width(mobile-small) {
-    // Meant for 320px-wide phones, but it only applies below 320px, which almost no device has.
-    // Delete it if it proves unnecessary.
+    // Only below 320px, narrower than almost any phone, so this may be unnecessary.
     @media screen and (max-width: 319px) {
       margin-left: 14px;
     }

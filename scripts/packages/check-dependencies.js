@@ -53,7 +53,7 @@ function resolveRelative(fromFile, specifier) {
     base,
     ...['.js', '.jsx', '.scss'].map(ext => base + ext),
     path.join(dir, `_${name}.scss`),
-    ...['index.js', 'index.jsx'].map(index => path.join(base, index)),
+    ...['index.js', 'index.jsx', '_index.scss', 'index.scss'].map(index => path.join(base, index)),
   ].find(
     candidate =>
       CODE_FILE.test(candidate) && fs.existsSync(candidate) && fs.statSync(candidate).isFile(),
