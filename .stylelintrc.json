@@ -4,7 +4,6 @@
     "selector-class-pattern": null,
     "no-descending-specificity": null,
     "scss/at-extend-no-missing-placeholder": null,
-    "scss/no-global-function-names": null,
     "custom-property-pattern": null,
     "scss/at-mixin-pattern": null,
     "number-max-precision": null,

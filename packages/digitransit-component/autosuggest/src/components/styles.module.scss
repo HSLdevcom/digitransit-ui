@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use '@hsl-fi/design-tokens/css/breakpoints' as bp;
 
 $from-color: #4ea700;
@@ -85,12 +86,12 @@ input[type='text'] {
   position: absolute;
   background-color: white;
   top: calc(3 * 0.875rem + 9px);
-  z-index: index($zindex, 'suggestion-container');
+  z-index: list.index($zindex, 'suggestion-container');
 }
 
 .suggestionsContainer {
   background-color: white;
-  z-index: index($zindex, 'suggestion-container');
+  z-index: list.index($zindex, 'suggestion-container');
 
   .suggestionsList {
     margin: 0;
@@ -114,7 +115,7 @@ input[type='text'] {
   overflow-x: hidden;
   overflow-y: hidden;
   white-space: nowrap;
-  z-index: index($zindex, 'suggestion-container');
+  z-index: list.index($zindex, 'suggestion-container');
 }
 
 .suggestionHighlighted {
@@ -129,15 +130,15 @@ input[type='text'] {
   width: 100%;
 
   &.origin {
-    z-index: index($zindex, origin-input);
+    z-index: list.index($zindex, origin-input);
   }
 
   &.destination {
-    z-index: index($zindex, destination-input);
+    z-index: list.index($zindex, destination-input);
   }
 
   &.stop-route-station {
-    z-index: index($zindex, stop-route-station-input);
+    z-index: list.index($zindex, stop-route-station-input);
   }
 }
 

@@ -61,6 +61,9 @@ Later layers win regardless of specificity, and unlayered CSS beats every layer:
 Use a custom property for values that vary by theme or at runtime, and a Sass variable for everything
 else. `var()` doesn't work in media queries or data URIs, and Sass color functions can't take it.
 
+Use the Sass module system: `@use`, not `@import`, and `sass:` modules such as `list.index()`
+instead of global functions.
+
 ## Design tokens
 
 Use the design system's values wherever one fits, and write a literal only where none does:

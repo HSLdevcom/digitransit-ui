@@ -195,7 +195,6 @@
   "peerDependencies": {
     "@octokit/core": ">=3",
     "@types/node": "^24",
-    "sass": "^1.37.2",
     "typescript": ">2.7"
   },
   "devDependencies": {
@@ -262,7 +261,7 @@
     "rollup": "4.67.4",
     "rollup-plugin-peer-deps-external": "2.2.4",
     "rollup-plugin-postcss": "4.0.2",
-    "sass": "^1.107.1",
+    "sass": "1.108.2",
     "sass-loader": "17.1.0",
     "style-loader": "^4.0.0",
     "stylelint": "15.11.0",
