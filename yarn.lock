@@ -3372,18 +3372,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hsl-fi/button@npm:^1.2.4":
-  version: 1.2.4
-  resolution: "@hsl-fi/button@npm:1.2.4"
-  dependencies:
-    "@hsl-fi/content-delivery-api-types": "npm:^1.0.1"
-    "@hsl-fi/hsl-link": "npm:^1.1.0"
-    "@hsl-fi/sass": "npm:^0.2.0"
-    "@hsl-fi/utilities": "npm:^0.3.2"
-  checksum: 10/d32d8b60fb8ccf3c7ee6fcfe9a8c60f15ad14520c788182901280106fd4987b97f5c197e8e1a6bd388e87c1fda572a749a586691ebb5b7e50eb03ca3a214270e
-  languageName: node
-  linkType: hard
-
 "@hsl-fi/content-delivery-api-types@npm:^1.0.1":
   version: 1.0.2
   resolution: "@hsl-fi/content-delivery-api-types@npm:1.0.2"
@@ -3470,18 +3458,6 @@ __metadata:
   version: 1.2.4
   resolution: "@hsl-fi/hooks@npm:1.2.4"
   checksum: 10/4eb1ad29a5695cbd556cd228577447c0e09c7f9ed22fa971d77d7b1650c4edb392cb965216928526ca5d6ad567f92c2728268fc732822706eb9502cfe0379ce0
-  languageName: node
-  linkType: hard
-
-"@hsl-fi/hsl-link@npm:^1.1.0":
-  version: 1.1.0
-  resolution: "@hsl-fi/hsl-link@npm:1.1.0"
-  peerDependencies:
-    next: ^10.0.6 || ^13.0.0
-  peerDependenciesMeta:
-    next:
-      optional: true
-  checksum: 10/8bfbecd81468ecde343c045f270d3f5adf191aded363024175e6657efa88ff1b9b1afed8caff7a0b1268ddf4d965bcf1da6828dca7c82324297ae97d9cd488e4
   languageName: node
   linkType: hard
 
@@ -3692,17 +3668,6 @@ __metadata:
     "@hsl-fi/icon-config": "npm:^0.1.4"
     "@hsl-fi/icons": "npm:^1.0.6"
   checksum: 10/a6b44ed2f52825c032eff80386599992a56e65eab2352f2d6b47971fc8a30cd4b6414c7b9448b7f43ec7ca176cef60f26b8a4a4a5ae282f2b8c479c2361f5f19
-  languageName: node
-  linkType: hard
-
-"@hsl-fi/utilities@npm:^0.3.2":
-  version: 0.3.2
-  resolution: "@hsl-fi/utilities@npm:0.3.2"
-  dependencies:
-    "@hsl-fi/content-delivery-api-types": "npm:^1.0.1"
-    "@hsl-fi/icon-config": "npm:^0.1.4"
-    "@hsl-fi/icons": "npm:^1.0.6"
-  checksum: 10/7f34145c83beadf0fe5507de24a830180a85b1c2b51fe085321c3ad054f2d9474e556a048fd758883ca673f35e3580cd81c41030d76936248cbe50098e8dd8df
   languageName: node
   linkType: hard
 
@@ -10657,7 +10622,6 @@ __metadata:
     "@changesets/cli": "npm:3.0.3"
     "@dnd-kit/react": "npm:0.5.3"
     "@graphql-eslint/eslint-plugin": "npm:3.20.1"
-    "@hsl-fi/button": "npm:^1.2.4"
     "@hsl-fi/design-system-core": "npm:^2.7.2"
     "@hsl-fi/design-tokens": "npm:^1.25.0"
     "@hsl-fi/dialog": "npm:^3.2.0"

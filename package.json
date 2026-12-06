@@ -126,7 +126,6 @@
   "dependencies": {
     "@azure/cosmos": "^4.10.1",
     "@dnd-kit/react": "0.5.3",
-    "@hsl-fi/button": "^1.2.4",
     "@hsl-fi/design-system-core": "^2.7.2",
     "@hsl-fi/design-tokens": "^1.25.0",
     "@hsl-fi/dialog": "^3.2.0",

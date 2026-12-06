@@ -260,16 +260,15 @@ Both dev and prod also always get:
   references the bare `process`/`Buffer` global (not just the specific
   `process.env.NODE_ENV` expression, which webpack5's `mode`-driven
   `DefinePlugin` still substitutes automatically) throws a
-  `ReferenceError` at runtime. Two confirmed real cases, both in
-  transitive dependencies we don't control the source of:
-  - `process` — `@hsl-fi/hsl-link` (a transitive dependency of
-    `@hsl-fi/button`, used by the itinerary navigator UI) bundles inlined
-    Next.js router internals reading `process.env.__NEXT_*` flags with no
-    guard.
-  - `Buffer` — `mqtt-packet` (required by the `mqtt` package,
-    dynamically imported by `src/client/utils/mqttClient.js` for real-time
-    vehicle-position streaming) calls bare `Buffer.from`/`Buffer.alloc`
-    at module-init time with no guard.
+  `ReferenceError` at runtime. Both are needed by the `mqtt` package
+  (dynamically imported by `src/client/utils/mqttClient.js` for real-time
+  vehicle-position streaming) and its dependencies, which we don't control
+  the source of:
+  - `process` — mqtt's client and `readable-stream` read
+    `process.nextTick`, `process.browser` and `process.version` at
+    module-init time with no guard.
+  - `Buffer` — `mqtt-packet` calls bare `Buffer.from`/`Buffer.alloc` at
+    module-init time with no guard.
 
   Both `process`/`buffer` npm packages are declared as direct
   `dependencies` (not `devDependencies`) since they ship inside the

@@ -257,18 +257,16 @@ export default {
     // at runtime unless we provide it ourselves. Needed in both dev and
     // prod. Our own client code doesn't need either of these (it reads
     // window.config instead of process.env client-side, and doesn't use
-    // Buffer at all), but:
-    // - @hsl-fi/hsl-link (a transitive dependency of @hsl-fi/button, used
-    //   by the itinerary navigator UI) bundles leftover Next.js router
-    //   internals that read process.env.__NEXT_* unconditionally, with no
-    //   guard - this crashes without the "process" shim. Note
-    //   process/browser's process.env is always {} (no real env values),
-    //   so this only prevents crashes; it doesn't expose actual
+    // Buffer at all), but mqtt (used by src/client/utils/mqttClient.js for
+    // real-time vehicle-position streaming) and its dependencies do:
+    // - mqtt's client and readable-stream read process.nextTick,
+    //   process.browser and process.version as bare, unguarded
+    //   module-top-level globals - this crashes without the "process" shim.
+    //   Note process/browser's process.env is always {} (no real env
+    //   values), so this only prevents crashes; it doesn't expose actual
     //   build-time environment variables to the browser.
-    // - mqtt-packet (a dependency of mqtt, used by src/client/utils/mqttClient.js
-    //   for real-time vehicle-position streaming) calls Buffer.from/
-    //   Buffer.alloc etc. as bare, unguarded module-top-level globals -
-    //   this crashes without the "Buffer" shim.
+    // - mqtt-packet calls Buffer.from/Buffer.alloc etc. the same way - this
+    //   crashes without the "Buffer" shim.
     new webpack.ProvidePlugin({
       process: require.resolve('process/browser'),
       Buffer: ['buffer', 'Buffer'],
