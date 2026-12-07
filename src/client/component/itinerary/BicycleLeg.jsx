@@ -197,6 +197,7 @@ export default function BicycleLeg({
           vehicleRentalStation={leg.from.vehicleRentalStation}
           rentalVehicle={leg.from.rentalVehicle}
           nearestScooters={nearestScooters}
+          focusAction={focusAction}
         />
       )}
       {boardingStop && (
@@ -234,6 +235,7 @@ export default function BicycleLeg({
           returnBike
           rentalVehicle={leg.from.rentalVehicle}
           nextLegMode={nextLegMode}
+          focusAction={focusEnd}
         />
       )}
     </LegRow>

@@ -212,6 +212,7 @@ export default function WalkLeg({
                         vehicleRentalStation={walkPlace.vehicleRentalStation}
                         returnBike
                         rentalVehicle={walkPlace.rentalVehicle}
+                        focusAction={focusAction}
                       />
                     </>
                   )}

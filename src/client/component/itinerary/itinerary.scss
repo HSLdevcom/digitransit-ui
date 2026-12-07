@@ -1892,6 +1892,13 @@
       margin-bottom: 8px;
     }
 
+    // the divider's margin already spaces a row that follows it
+    .divider + .itinerary-leg-first-row {
+      padding-top: 0;
+      padding-bottom: 0;
+      min-height: 40px;
+    }
+
     .interline-info-container {
       margin-top: 12px;
       border: 1px solid $light-gray;
@@ -2101,6 +2108,11 @@
 
       &.via {
         height: 78px;
+      }
+
+      // single-line rental header next to the map button
+      > .itinerary-leg-row-with-link {
+        align-self: center;
       }
 
       .itinerary-leg-row {
