@@ -1,5 +1,11 @@
 # @digitransit-component/digitransit-component-autosuggest
 
+## 11.2.1
+
+### Patch Changes
+
+- bfcafa2: Add a 1px frame to the highlighted suggestion in the mobile search view.
+
 ## 11.2.0
 
 ### Minor Changes

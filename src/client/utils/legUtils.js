@@ -783,7 +783,7 @@ export function getBoardingLeg(nextLeg, previousLeg, waitLeg, leg, boardingMode)
       duration: 0,
       start: leg.start,
       end: leg.start,
-      distance: -1,
+      boarding: true,
       rentedBike: leg.rentedBike,
       to,
       from,

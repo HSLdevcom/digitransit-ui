@@ -13,6 +13,7 @@ import {
 } from '../../../shared/utils/vehicleRentalUtils';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
 import Icon from '../Icon';
+import LegPlaceHeader from './LegPlaceHeader';
 import { PREFIX_BIKESTATIONS } from '../../../shared/utils/path';
 import {
   getVehicleAvailabilityTextColor,
@@ -31,6 +32,7 @@ export default function VehicleRentalLeg({
   rentalVehicle,
   nextLegMode,
   nearestScooters = [],
+  focusAction,
 }) {
   const breakpoint = useBreakpoint();
   const intl = useIntl();
@@ -67,23 +69,32 @@ export default function VehicleRentalLeg({
 
   const rentalStationLink = `/${PREFIX_BIKESTATIONS}/${vehicleRentalStation?.stationId}`;
 
+  const header = (
+    <div
+      className={cx(
+        'itinerary-leg-row-with-link',
+        !focusAction && (!isScooter || !returnBike) && 'withPadding',
+      )}
+    >
+      <span
+        className={cx('leg-header', returnBike && isScooter && 'scooter-return')}
+        aria-hidden={isScooter} // scooter screen reader message is already defined elsewhere
+      >
+        <FormattedMessage id={id} />
+      </span>
+    </div>
+  );
+
   return (
     <>
-      {(!isScooter || nextLegMode !== 'WALK') && (
-        <div
-          className={cx(
-            'itinerary-leg-row-with-link',
-            (!isScooter || !returnBike) && 'withPadding',
-          )}
-        >
-          <span
-            className={cx('leg-header', returnBike && isScooter && 'scooter-return')}
-            aria-hidden={isScooter} // scooter screen reader message is already defined elsewhere
-          >
-            <FormattedMessage id={id} />
-          </span>
-        </div>
-      )}
+      {(!isScooter || nextLegMode !== 'WALK') &&
+        (focusAction ? (
+          <LegPlaceHeader noSeparator target={stationName} focusAction={focusAction}>
+            {header}
+          </LegPlaceHeader>
+        ) : (
+          header
+        ))}
 
       {vehicleRentalStation && (
         <div className="itinerary-transit-leg-route-with-link">
@@ -165,4 +176,6 @@ VehicleRentalLeg.propTypes = {
   rentalVehicle: rentalVehicleShape,
   nextLegMode: PropTypes.string,
   nearestScooters: PropTypes.arrayOf(rentalVehicleShape),
+  /** Adds a button that focuses the map on the station or vehicle. */
+  focusAction: PropTypes.func,
 };

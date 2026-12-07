@@ -1,7 +1,6 @@
 import PropTypes from 'prop-types';
 import cx from 'classnames';
 import { FormattedMessage } from 'react-intl';
-import { isKeyboardSelectionEvent } from '../../../shared/utils/browser';
 import Icon from '../Icon';
 import { useConfigContext } from '../../hooks/ConfigContext';
 
@@ -14,41 +13,34 @@ export default function IndoorInfo({
   const message = (showIntermediateSteps && (
     <FormattedMessage id="itinerary-hide-indoor-route" defaultMessage="Hide indoor route" />
   )) || <FormattedMessage id="itinerary-indoor-route" defaultMessage="Indoor route" />;
+  if (intermediateStepCount === 0) {
+    return (
+      <div className="intermediate-steps-clickable">
+        <div className="intermediate-step-info-container">
+          <span className="intermediate-steps-message-no-steps">{message}</span>
+        </div>
+      </div>
+    );
+  }
   return (
-    <div
-      role="button"
-      tabIndex="0"
-      className={cx('intermediate-steps-clickable', {
-        'cursor-pointer': intermediateStepCount > 0,
-      })}
+    <button
+      type="button"
+      aria-expanded={showIntermediateSteps}
+      className="intermediate-steps-clickable cursor-pointer"
       onClick={e => {
         e.stopPropagation();
-        if (intermediateStepCount > 0) {
-          toggleFunction();
-        }
-      }}
-      onKeyPress={e => {
-        if (isKeyboardSelectionEvent(e)) {
-          e.stopPropagation();
-          toggleFunction();
-        }
+        toggleFunction();
       }}
     >
-      <div className={cx('intermediate-step-info-container', { open: showIntermediateSteps })}>
-        {intermediateStepCount === 0 ? (
-          <span className="intermediate-steps-message-no-steps">{message}</span>
-        ) : (
-          <span className="intermediate-steps-message">{message}</span>
-        )}{' '}
-        {intermediateStepCount !== 0 && (
-          <Icon
-            img="icon_arrow-collapse--right"
-            className="itinerary-search-icon"
-            color={config.colors.primary}
-          />
-        )}
-      </div>
-    </div>
+      <span className={cx('intermediate-step-info-container', { open: showIntermediateSteps })}>
+        <span className="intermediate-steps-message">{message}</span>{' '}
+        <Icon
+          img="icon_arrow-collapse--right"
+          className="itinerary-search-icon"
+          color={config.colors.primary}
+        />
+      </span>
+    </button>
   );
 }
 

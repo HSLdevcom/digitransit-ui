@@ -3,12 +3,13 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import cx from 'classnames';
 import { legShape, relayShape } from '../../utils/shapes';
 import { legTimeStr, legDestination, legPlaceAddress, rentalNetworkId } from '../../utils/legUtils';
-import ShowOnMapButton from './ShowOnMapButton';
+import LegPlaceHeader from './LegPlaceHeader';
 import LegDetails from './LegDetails';
 import { displayDistance } from '../../../shared/utils/geo-utils';
 import { durationToString } from '../../utils/timeUtils';
 import LegCircleLine from './LegCircleLine';
 import LegTimeColumn from './LegTimeColumn';
+import LegRow from './LegRow';
 import LegCircleLineLong from './LegCircleLineLong';
 import { stopPagePath } from '../../../shared/utils/path';
 import {
@@ -23,7 +24,8 @@ import PlatformNumber from '../PlatformNumber';
 import useNearestScooters from './useNearestScooters';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import LegPlaceLink from './LegPlaceLink';
-import BicycleWalkNote from './BicycleWalkNote';
+import AddressPlace from './AddressPlace';
+import TransitConnectionNote from './TransitConnectionNote';
 import ScooterSettingsPrompt from './ScooterSettingsPrompt';
 
 const rentedModes = { BICYCLE: 'CITYBIKE', WALK: 'CITYBIKE_WALK' };
@@ -33,6 +35,19 @@ function getStopsMessageId(isWalking, isScooter) {
     return isScooter ? 'scooterwalk-distance-duration' : 'cyclewalk-distance-duration';
   }
   return isScooter ? 'scooter-distance-duration' : 'cycle-distance-duration';
+}
+
+/** Mode of the leg, the css class of its mode and whether the bicycle is walked. */
+function getLegModeInfo(leg) {
+  const isWalking = leg.mode === 'WALK' || leg.mode === 'BICYCLE_WALK';
+  const mode = (leg.rentedBike && rentedModes[leg.mode]) || leg.mode;
+  let modeClassName = 'bicycle';
+  if (leg.rentedBike) {
+    modeClassName = 'citybike';
+  } else if (isWalking) {
+    modeClassName = leg.mode.toLowerCase();
+  }
+  return { isWalking, mode, modeClassName };
 }
 
 export default function BicycleLeg({
@@ -51,22 +66,19 @@ export default function BicycleLeg({
   const distance = displayDistance(leg.distance, config, intl.formatNumber);
   const duration = durationToString(intl, leg.duration * 1000);
   const time = legTimeStr(leg.start); // hh:mm
-  const isWalking = leg.mode === 'WALK' || leg.mode === 'BICYCLE_WALK';
-  const mode = (leg.rentedBike && rentedModes[leg.mode]) || leg.mode;
-  const walkingClassName = isWalking ? leg.mode.toLowerCase() : 'bicycle';
-  const modeClassName = leg.rentedBike ? 'citybike' : walkingClassName;
+  const { isWalking, mode, modeClassName } = getLegModeInfo(leg);
   const [address, place] = legPlaceAddress(intl, leg);
   const rentalVehicleNetwork = rentalNetworkId(leg.from);
   const networkConfig =
     leg.rentedBike && rentalVehicleNetwork && getRentalNetworkConfig(rentalVehicleNetwork, config);
-  const isScooter = networkConfig && networkConfig.type === RentalNetworkType.Scooter;
+  const isScooter = networkConfig?.type === RentalNetworkType.Scooter;
   const settings = getSettings(config);
   const scooterSettingsOn = settings.scooterNetworks?.length > 0;
   const nearestScooters = useNearestScooters(
     relayEnvironment,
     leg.from,
     rentalVehicleNetwork,
-    !!isScooter,
+    isScooter,
   );
 
   const stopsDescription = (
@@ -105,129 +117,128 @@ export default function BicycleLeg({
     return <LegCircleLine {...circleLineProps} modeClassName={modeClassName} />;
   };
 
-  const fromStop = leg.from.stop || bicycleWalkLeg?.from.stop;
+  // Stops where the bicycle is walked from and to when the leg is next to a transit leg
+  const boardingStop = bicycleWalkLeg?.from.stop;
+  const alightingStop = bicycleWalkLeg?.to.stop;
+  const fromStop = leg.from.stop || boardingStop;
   const origin =
-    bicycleWalkLeg?.from.stop && !bicycleWalkLeg?.from.viaLocationType
-      ? bicycleWalkLeg.from.name
-      : address;
-  const destination = bicycleWalkLeg?.to.stop ? bicycleWalkLeg?.to.name : leg.to.name;
+    boardingStop && !bicycleWalkLeg.from.viaLocationType ? bicycleWalkLeg.from.name : address;
+  const destination = alightingStop ? bicycleWalkLeg.to.name : leg.to.name;
+
+  // The leg starts from a known place: the itinerary origin, a via point or a stop that the
+  // bicycle is walked from after transit. Otherwise it starts from a rental station or vehicle.
+  const startsFromPlace = index === 0 || !!boardingStop || !!leg.from.viaLocationType;
+
+  const srDescription = (
+    <>
+      {leg.rentedBike && (
+        <>
+          <FormattedMessage
+            id={isScooter ? 'rent-e-scooter-at' : 'rent-cycle-at'}
+            values={{ station: leg.from.name }}
+          />
+          .{' '}
+        </>
+      )}
+      {isWalking && <>{stopsDescription}. </>}
+      <FormattedMessage
+        id={isScooter ? 'itinerary-details.scooter-leg' : 'itinerary-details.biking-leg'}
+        values={{
+          time,
+          to: legDestination(intl, leg, bicycleWalkLeg?.to),
+          distance,
+          origin: isScooter ? intl.formatMessage({ id: 'from-scooter-location' }) : origin,
+          destination,
+          duration,
+        }}
+      />
+    </>
+  );
 
   return (
-    <div className="row itinerary-row">
-      <span className="sr-only">
-        {leg.rentedBike && (
-          <>
-            <FormattedMessage
-              id={isScooter ? 'rent-e-scooter-at' : 'rent-cycle-at'}
-              values={{ station: leg.from.name }}
-            />
-            .{' '}
-          </>
-        )}
-        {isWalking && <>{stopsDescription}. </>}
-        <FormattedMessage
-          id={isScooter ? 'itinerary-details.scooter-leg' : 'itinerary-details.biking-leg'}
-          values={{
-            time,
-            to: legDestination(intl, leg, bicycleWalkLeg?.to),
-            distance,
-            origin: isScooter ? intl.formatMessage({ id: 'from-scooter-location' }) : origin,
-            destination,
-            duration,
-          }}
+    <LegRow
+      srText={srDescription}
+      timeColumn={<LegTimeColumn time={time} />}
+      circleLine={getCircleLine()}
+      className={cx({ start: index === 0 }, mode.toLowerCase())}
+    >
+      {(!startsFromPlace || leg.from.viaLocationType) && <div className="divider" />}
+      {startsFromPlace ? (
+        <LegPlaceHeader noSeparator target={leg.from.name} focusAction={focusAction}>
+          <AddressPlace
+            address={
+              fromStop ? (
+                <LegPlaceLink to={stopPagePath(false, fromStop.gtfsId)} isViaPoint={leg.isViaPoint}>
+                  {origin}
+                </LegPlaceLink>
+              ) : (
+                address
+              )
+            }
+            place={place}
+            details={
+              boardingStop?.code && (
+                <>
+                  <StopCode code={boardingStop.code} />
+                  <PlatformNumber
+                    number={boardingStop.platformCode}
+                    short
+                    mode={boardingStop.vehicleMode}
+                  />
+                </>
+              )
+            }
+          />
+        </LegPlaceHeader>
+      ) : (
+        <VehicleRentalLeg
+          stationName={leg.from.name}
+          isScooter={isScooter}
+          vehicleRentalStation={leg.from.vehicleRentalStation}
+          rentalVehicle={leg.from.rentalVehicle}
+          nearestScooters={nearestScooters}
+          focusAction={focusAction}
         />
-      </span>
-      <LegTimeColumn time={time} />
-      {getCircleLine()}
-
-      <div
-        className={cx(
-          'small-9 columns itinerary-instruction-column',
-          { start: index === 0 },
-          mode.toLowerCase(),
-        )}
+      )}
+      {boardingStop && (
+        <TransitConnectionNote
+          connectingLeg={bicycleWalkLeg}
+          mode="bicycle"
+          direction="from"
+          target={leg.from.name}
+          focusAction={focusAction}
+        />
+      )}
+      {isScooter && !scooterSettingsOn && (
+        <ScooterSettingsPrompt focusToLeg={focusToLeg} openSettings={openSettings} />
+      )}
+      <LegDetails
+        ariaLabelId="itinerary-list-row.clickable-area-description"
+        focusAction={focusToLeg}
       >
-        {index === 0 || bicycleWalkLeg?.from.stop || leg.from.viaLocationType ? (
-          <>
-            {leg.from.viaLocationType ? <div className="divider" /> : null}
-            <div className={cx('itinerary-leg-first-row', 'bicycle', 'first')}>
-              <div className="address-container">
-                <div className="address">
-                  {fromStop ? (
-                    <LegPlaceLink
-                      to={stopPagePath(false, fromStop.gtfsId)}
-                      isViaPoint={leg.isViaPoint}
-                    >
-                      {origin}
-                    </LegPlaceLink>
-                  ) : (
-                    address
-                  )}
-                </div>
-                {bicycleWalkLeg?.from.stop?.code && (
-                  <>
-                    <StopCode code={bicycleWalkLeg.from.stop.code} />
-                    <PlatformNumber
-                      number={bicycleWalkLeg.from.stop.platformCode}
-                      short
-                      mode={bicycleWalkLeg.from.stop.vehicleMode}
-                    />
-                  </>
-                )}
-                <div className="place">{place}</div>
-              </div>
-              <ShowOnMapButton target={leg.from.name || ''} focusAction={focusAction} />
-            </div>
-          </>
-        ) : (
-          <div>
-            <div className="divider" />
-            <VehicleRentalLeg
-              stationName={leg.from.name}
-              isScooter={isScooter}
-              vehicleRentalStation={leg.from.vehicleRentalStation}
-              rentalVehicle={leg.from.rentalVehicle}
-              nearestScooters={nearestScooters}
-            />
-          </div>
-        )}
-        {bicycleWalkLeg?.from.stop && (
-          <BicycleWalkNote
-            walkLeg={bicycleWalkLeg}
-            direction="from"
-            target={leg.from.name || ''}
-            focusAction={focusAction}
-          />
-        )}
-        {isScooter && !scooterSettingsOn && (
-          <ScooterSettingsPrompt focusToLeg={focusToLeg} openSettings={openSettings} />
-        )}
-        <LegDetails
-          ariaLabelId="itinerary-list-row.clickable-area-description"
-          focusAction={focusToLeg}
-        >
-          {stopsDescription}
-        </LegDetails>
-        {bicycleWalkLeg?.to.stop && (
-          <BicycleWalkNote
-            walkLeg={bicycleWalkLeg}
-            direction="to"
-            target={leg.to.name || ''}
-            focusAction={focusEnd}
-          />
-        )}
-        {isScooter && (
-          <VehicleRentalLeg
-            stationName={leg.from.name}
-            isScooter={isScooter}
-            vehicleRentalStation={leg.from.vehicleRentalStation}
-            returnBike
-            rentalVehicle={leg.from.rentalVehicle}
-            nextLegMode={nextLegMode}
-          />
-        )}
-      </div>
-    </div>
+        {stopsDescription}
+      </LegDetails>
+      {alightingStop && (
+        <TransitConnectionNote
+          connectingLeg={bicycleWalkLeg}
+          mode="bicycle"
+          direction="to"
+          target={leg.to.name}
+          focusAction={focusEnd}
+        />
+      )}
+      {isScooter && (
+        <VehicleRentalLeg
+          stationName={leg.from.name}
+          isScooter={isScooter}
+          vehicleRentalStation={leg.from.vehicleRentalStation}
+          returnBike
+          rentalVehicle={leg.from.rentalVehicle}
+          nextLegMode={nextLegMode}
+          focusAction={focusEnd}
+        />
+      )}
+    </LegRow>
   );
 }
 

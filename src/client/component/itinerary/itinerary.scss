@@ -730,7 +730,7 @@
 
 .itinerary-icon-container {
   position: absolute;
-  width: 17px;
+  width: 18px;
   height: 17px;
   left: calc(-6px + 0.5rem);
   z-index: 10;
@@ -798,7 +798,7 @@
     font-size: $font-size-normal;
     width: 24px;
     height: 24px;
-    margin-left: -0.2em;
+    margin-left: -3px;
     background-color: $white;
   }
 
@@ -1892,6 +1892,13 @@
       margin-bottom: 8px;
     }
 
+    // the divider's margin already spaces a row that follows it
+    .divider + .itinerary-leg-first-row {
+      padding-top: 0;
+      padding-bottom: 0;
+      min-height: 40px;
+    }
+
     .interline-info-container {
       margin-top: 12px;
       border: 1px solid $light-gray;
@@ -1977,6 +1984,15 @@
     .itinerary-icon {
       font-size: 13px;
       margin-left: -24px;
+    }
+
+    button.alternative-legs-info-container,
+    button.intermediate-stops-clickable,
+    button.intermediate-steps-clickable,
+    button.itinerary-transit-leg-route-with-link {
+      display: block;
+      width: 100%;
+      text-align: left;
     }
 
     .alternative-legs-information {
@@ -2092,6 +2108,11 @@
 
       &.via {
         height: 78px;
+      }
+
+      // single-line rental header next to the map button
+      > .itinerary-leg-row-with-link {
+        align-self: center;
       }
 
       .itinerary-leg-row {
@@ -2958,8 +2979,7 @@ span.itinerary-stop-code {
   }
 }
 
-.intermediate-steps-message-no-steps,
-.intermediate-stop-no-stops {
+.intermediate-steps-message-no-steps {
   color: $gray;
   font-weight: $font-weight-book;
   padding-right: 5px;

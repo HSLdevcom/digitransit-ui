@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fetchQuery } from 'react-relay';
-import nearestQuery from './NearestQuery';
+import nearestQuery from './queries/NearestQuery';
 import { useConfigContext } from '../../hooks/ConfigContext';
 
 /**

@@ -1,10 +1,10 @@
 import PropTypes from 'prop-types';
-import { useState, useEffect } from 'react';
-import { I18nextProvider } from 'react-i18next';
+import { useEffect, useState } from 'react';
+import { IntlProvider } from 'react-intl';
 import { Settings, DateTime } from 'luxon';
 import debounce from 'lodash/debounce';
 import Datetimepicker from './helpers/Datetimepicker';
-import i18n from './helpers/i18n';
+import translations from './helpers/translations';
 
 /**
  * This component renders an input to choose a date and time. Renders separate input fields for date and time selection. Values for timestamp and arriveBy correspond to Digitransit query params time and arriveBy. This component will display a native date input on mobile and a custom one for desktop. Mobile detection is done by parsing user agent.
@@ -161,7 +161,7 @@ export default function DatetimepickerStateContainer({
   };
 
   return (
-    <I18nextProvider i18n={i18n}>
+    <IntlProvider locale={lang} messages={translations[lang]}>
       <Datetimepicker
         timestamp={timestamp}
         onTimeChange={timeChanged}
@@ -172,7 +172,6 @@ export default function DatetimepickerStateContainer({
         onArrivalClick={arrivalClicked}
         embedWhenClosed={embedWhenClosed}
         embedWhenOpen={embedWhenOpen}
-        lang={lang}
         color={color}
         timeZone={timeZone}
         onModalSubmit={onModalSubmit}
@@ -182,7 +181,7 @@ export default function DatetimepickerStateContainer({
         openPicker={openPicker}
         showUpdateInstructions={showUpdateInstructions}
       />
-    </I18nextProvider>
+    </IntlProvider>
   );
 }
 

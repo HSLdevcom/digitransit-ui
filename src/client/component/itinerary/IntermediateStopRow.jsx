@@ -8,6 +8,7 @@ import { stopPagePath } from '../../../shared/utils/path';
 import Icon from '../Icon';
 import { splitGtfsId } from '../../../shared/utils/gtfs';
 import { useConfigContext } from '../../hooks/ConfigContext';
+import LegRow from './LegRow';
 
 export default function IntermediateStopRow({
   placesCount = 0,
@@ -72,90 +73,94 @@ export default function IntermediateStopRow({
   };
 
   return (
-    <div
-      style={{ width: '100%', position: 'relative' }}
-      className={cx(
-        'row itinerary-row',
-        showZoneLimits && {
-          'zone-dual': isDualZone && !isTripleZone,
-          'zone-triple': isTripleZone,
-          'zone-previous': currentZoneId && previousZoneId,
-          'zone-single-stop': placesCount === 1,
-        },
-      )}
-    >
-      <div className="small-2 columns itinerary-time-column">
-        {showZoneLimits &&
-          currentZoneId &&
-          gtfsId &&
-          feedIds.includes(splitGtfsId(gtfsId).feedId) && (
-            <div className="time-column-zone-icons-container intermediate-leg">
-              {previousZoneId && <ZoneIcon zoneId={previousZoneId} />}
-              <ZoneIcon
-                zoneId={currentZoneId}
-                className={cx({
-                  'zone-delimiter': showCurrentZoneDelimiter || (previousZoneId && currentZoneId),
-                })}
-                showUnknown
-              />
-              {nextZoneId && (
-                <ZoneIcon zoneId={nextZoneId} className="zone-delimiter" showUnknown />
-              )}
-            </div>
-          )}
-      </div>
-
-      <div className={`leg-before ${modeClassName}`}>
-        <div
-          style={zonesCircleStyle()}
-          className={`leg-before-circle circle-fill ${modeClassName}`}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width={28}
-            height={28}
-            style={{ fill: '#fff', stroke: color }}
-          >
-            <circle strokeWidth="3" width={28} cx={11} cy={10} r={4} />
-          </svg>
+    <LegRow
+      rowClassName={
+        showZoneLimits
+          ? {
+              'zone-dual': isDualZone && !isTripleZone,
+              'zone-triple': isTripleZone,
+              'zone-previous': currentZoneId && previousZoneId,
+              'zone-single-stop': placesCount === 1,
+            }
+          : null
+      }
+      timeColumn={
+        <div className="small-2 columns itinerary-time-column">
+          {showZoneLimits &&
+            currentZoneId &&
+            gtfsId &&
+            feedIds.includes(splitGtfsId(gtfsId).feedId) && (
+              <div className="time-column-zone-icons-container intermediate-leg">
+                {previousZoneId && <ZoneIcon zoneId={previousZoneId} />}
+                <ZoneIcon
+                  zoneId={currentZoneId}
+                  className={cx({
+                    'zone-delimiter': showCurrentZoneDelimiter || (previousZoneId && currentZoneId),
+                  })}
+                  showUnknown
+                />
+                {nextZoneId && (
+                  <ZoneIcon zoneId={nextZoneId} className="zone-delimiter" showUnknown />
+                )}
+              </div>
+            )}
         </div>
-        <div style={{ color }} className={`leg-before-line ${modeClassName}`} />
-        {isLastPlace && (
-          <div className={`leg-before-circle circle ${modeClassName}`}>
-            <svg xmlns="http://www.w3.org/2000/svg" width={28} height={28} style={{ fill: '#fff' }}>
-              <circle strokeWidth="4" width={28} cx={11} cy={10} r={6} />
+      }
+      circleLine={
+        <div className={`leg-before ${modeClassName}`}>
+          <div
+            style={zonesCircleStyle()}
+            className={`leg-before-circle circle-fill ${modeClassName}`}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width={28}
+              height={28}
+              style={{ fill: '#fff', stroke: color }}
+            >
+              <circle strokeWidth="3" width={28} cx={11} cy={10} r={4} />
             </svg>
           </div>
-        )}
-      </div>
-
-      <div
-        style={zoneNamesStyle()}
-        className={`small-9 columns itinerary-instruction-column intermediate ${modeClassName}`}
-      >
-        <Link
-          onClick={e => {
-            e.stopPropagation();
-          }}
-          to={stopPagePath(false, gtfsId)}
-        >
-          <div className="itinerary-leg-row-intermediate" style={stationNameStyle()}>
-            <div className="itinerary-intermediate-stop-name">
-              <span className={cx({ realtime: realTime })}>
-                <span className={cx({ canceled: isCanceled })}>{legTimeStr(arrival)}</span>
-              </span>
-              {` ${name}`}
+          <div style={{ color }} className={`leg-before-line ${modeClassName}`} />
+          {isLastPlace && (
+            <div className={`leg-before-circle circle ${modeClassName}`}>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width={28}
+                height={28}
+                style={{ fill: '#fff' }}
+              >
+                <circle strokeWidth="4" width={28} cx={11} cy={10} r={6} />
+              </svg>
             </div>
-            {isViaPoint && <Icon img="icon_mapMarker" className="itinerary-mapmarker-icon" />}
-            <Icon
-              img="icon_arrow-collapse--right"
-              className="itinerary-arrow-icon"
-              color={colors.primary}
-            />
+          )}
+        </div>
+      }
+      style={zoneNamesStyle()}
+      className={`intermediate ${modeClassName}`}
+    >
+      <Link
+        onClick={e => {
+          e.stopPropagation();
+        }}
+        to={stopPagePath(false, gtfsId)}
+      >
+        <div className="itinerary-leg-row-intermediate" style={stationNameStyle()}>
+          <div className="itinerary-intermediate-stop-name">
+            <span className={cx({ realtime: realTime })}>
+              <span className={cx({ canceled: isCanceled })}>{legTimeStr(arrival)}</span>
+            </span>
+            {` ${name}`}
           </div>
-        </Link>
-      </div>
-    </div>
+          {isViaPoint && <Icon img="icon_mapMarker" className="itinerary-mapmarker-icon" />}
+          <Icon
+            img="icon_arrow-collapse--right"
+            className="itinerary-arrow-icon"
+            color={colors.primary}
+          />
+        </div>
+      </Link>
+    </LegRow>
   );
 }
 

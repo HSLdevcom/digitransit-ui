@@ -4,10 +4,11 @@ import { legShape, legTimeShape } from '../../utils/shapes';
 import { durationToString } from '../../utils/timeUtils';
 import { legTime, legTimeStr, legSummaryValues, legPlaceAddress } from '../../utils/legUtils';
 import LegCircleLineWithIcon from './LegCircleLineWithIcon';
-import ShowOnMapButton from './ShowOnMapButton';
+import LegPlaceHeader from './LegPlaceHeader';
 import LegDetails from './LegDetails';
 import AddressPlace from './AddressPlace';
 import { useConfigContext } from '../../hooks/ConfigContext';
+import LegRow from './LegRow';
 
 const DESCRIPTION_IDS = {
   BICYCLE_WALK: 'cyclewalk-distance-duration',
@@ -27,50 +28,53 @@ export default function ViaLeg({ leg, arrival, index, children, focusAction, foc
     values,
   );
   return (
-    <div className="row itinerary-row">
-      <span className="sr-only">
+    <LegRow
+      srText={
         <FormattedMessage
           id="itinerary-details.via-leg"
           values={{ arrivalTime, viaPoint: leg.from.name, leaveAction }}
         />
-      </span>
-      <div className="small-2 columns itinerary-time-column via-time-column" aria-hidden="true">
-        <div className="itinerary-time-column-time via-arrival-time">{arrivalTime}</div>
-        <div className="itinerary-time-column-time via-divider">
-          <div className="via-divider-line" />
-        </div>
-        <div className="itinerary-time-column-time via-departure-time">{startTime}</div>
-      </div>
-      <LegCircleLineWithIcon
-        viaType={leg.from.viaLocationType}
-        isStop={!!leg.from.stop}
-        index={index}
-        modeClassName={leg.mode.toLowerCase()}
-      />
-      <div className="small-9 columns itinerary-instruction-column via">
-        <div className="itinerary-leg-first-row via">
-          <div>
-            <AddressPlace address={address} place={place} />
-            {stayDuration > 0 && (
-              <div className="itinerary-via-leg-duration">
-                <FormattedMessage
-                  id="via-leg-stop-duration"
-                  values={{ stayDuration: durationToString(intl, stayDuration) }}
-                />
-              </div>
-            )}
-            {children}
+      }
+      timeColumn={
+        <div className="small-2 columns itinerary-time-column via-time-column" aria-hidden="true">
+          <div className="itinerary-time-column-time via-arrival-time">{arrivalTime}</div>
+          <div className="itinerary-time-column-time via-divider">
+            <div className="via-divider-line" />
           </div>
-          <ShowOnMapButton target={leg.from.name || ''} focusAction={focusAction} />
+          <div className="itinerary-time-column-time via-departure-time">{startTime}</div>
         </div>
-        <LegDetails focusAction={focusToLeg}>
-          <FormattedMessage
-            id={DESCRIPTION_IDS[leg.mode] || 'walk-distance-duration'}
-            values={{ distance, duration }}
-          />
-        </LegDetails>
-      </div>
-    </div>
+      }
+      circleLine={
+        <LegCircleLineWithIcon
+          viaType={leg.from.viaLocationType}
+          isStop={!!leg.from.stop}
+          index={index}
+          modeClassName={leg.mode.toLowerCase()}
+        />
+      }
+      className="via"
+    >
+      <LegPlaceHeader via target={leg.from.name} focusAction={focusAction}>
+        <div>
+          <AddressPlace address={address} place={place} />
+          {stayDuration > 0 && (
+            <div className="itinerary-via-leg-duration">
+              <FormattedMessage
+                id="via-leg-stop-duration"
+                values={{ stayDuration: durationToString(intl, stayDuration) }}
+              />
+            </div>
+          )}
+          {children}
+        </div>
+      </LegPlaceHeader>
+      <LegDetails focusAction={focusToLeg}>
+        <FormattedMessage
+          id={DESCRIPTION_IDS[leg.mode] || 'walk-distance-duration'}
+          values={{ distance, duration }}
+        />
+      </LegDetails>
+    </LegRow>
   );
 }
 

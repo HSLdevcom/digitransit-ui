@@ -1,12 +1,12 @@
 import PropTypes from 'prop-types';
-import { useTranslation } from 'react-i18next';
+import { useIntl } from 'react-intl';
 import { Modal, ModalContent } from '@hsl-fi/dialog';
 import { Text } from '@hsl-fi/layout-primitives';
-import styles from './styles.scss';
-import { hslfiLocales } from './translations';
+import styles from './styles.module.scss';
+import hslfiLocales from './hslfiLocales';
 
-export default function AllModesModal({ modalOpen, closeModal, language, children }) {
-  const [t] = useTranslation();
+export default function AllModesModal({ modalOpen, closeModal, children }) {
+  const { formatMessage, locale } = useIntl();
 
   return (
     <Modal
@@ -18,15 +18,15 @@ export default function AllModesModal({ modalOpen, closeModal, language, childre
       }}
     >
       <ModalContent
-        lang={hslfiLocales[language] ?? language}
-        title={t('title', { lng: language })}
+        lang={hslfiLocales[locale] ?? locale}
+        title={formatMessage({ id: 'title' })}
         description={
           <Text variant="paragraph-small" fixedSize="desktop" color="default">
-            {t('description', { lng: language })}
+            {formatMessage({ id: 'description' })}
           </Text>
         }
         buttons={[
-          { children: t('close', { lng: language }), variant: 'primary', onClick: closeModal },
+          { children: formatMessage({ id: 'close' }), variant: 'primary', onClick: closeModal },
         ]}
       >
         <div className={`${styles['near-you-container']} ${styles['modal-rows']}`}>
@@ -38,7 +38,6 @@ export default function AllModesModal({ modalOpen, closeModal, language, childre
 }
 
 AllModesModal.propTypes = {
-  language: PropTypes.string.isRequired,
   modalOpen: PropTypes.bool.isRequired,
   closeModal: PropTypes.func.isRequired,
   children: PropTypes.arrayOf(PropTypes.node).isRequired,

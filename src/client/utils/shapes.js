@@ -205,6 +205,7 @@ export const legShape = PropTypes.shape({
   end: legTimeShape,
   duration: PropTypes.number,
   distance: PropTypes.number,
+  boarding: PropTypes.bool,
   mode: PropTypes.string,
   realtimeState: PropTypes.string,
   realTime: PropTypes.bool,

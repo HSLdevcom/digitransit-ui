@@ -19,6 +19,7 @@ import ShowOnMapButton from './ShowOnMapButton';
 import LegCircleLine from './LegCircleLine';
 import LegCircleLineWithIcon from './LegCircleLineWithIcon';
 import LegTimeColumn from './LegTimeColumn';
+import LegRow from './LegRow';
 import PlatformNumber from '../PlatformNumber';
 import WalkLegDetails from './WalkLegDetails';
 import ServiceAlertIcon from '../ServiceAlertIcon';
@@ -125,138 +126,141 @@ export default function WalkLeg({
 
   return (
     <>
-      <div className="row itinerary-row">
-        <span className="sr-only">
-          {returnNotice}{' '}
-          <FormattedMessage
-            id="itinerary-details.walk-leg"
-            values={{
-              time: legTimeStr(leg.start),
-              to: legDestination(intl, leg),
-              distance,
-              duration,
-              origin: validatedLegName,
-              destination: destinationLabel,
-            }}
+      <LegRow
+        srText={
+          <>
+            {returnNotice}{' '}
+            <FormattedMessage
+              id="itinerary-details.walk-leg"
+              values={{
+                time: legTimeStr(leg.start),
+                to: legDestination(intl, leg),
+                distance,
+                duration,
+                origin: validatedLegName,
+                destination: destinationLabel,
+              }}
+            />
+          </>
+        }
+        timeColumn={
+          <LegTimeColumn
+            time={isWalk ? legTimeStr(leg.start) : legTimeStr(leg.end)}
+            estimate={!!previousLeg && isCallAgencyLeg(previousLeg)}
+            realTime={!!previousLeg?.realTime}
           />
-        </span>
-        <LegTimeColumn
-          time={isWalk ? legTimeStr(leg.start) : legTimeStr(leg.end)}
-          estimate={!!previousLeg && isCallAgencyLeg(previousLeg)}
-          realTime={!!previousLeg?.realTime}
-        />
-        {noWalk ? (
-          <LegCircleLine
-            index={index}
-            modeClassName="walk"
-            appendClass="taxi"
-            className={cx('no-walk', { 'to-bottom': returnNotice })}
-            viaType={leg.isViaPoint ? leg.from.viaLocationType : null}
-          />
-        ) : (
-          <LegCircleLineWithIcon
-            appendClass={appendClass}
-            index={index}
-            modeClassName="walk"
-            viaType={leg.isViaPoint ? leg.from.viaLocationType : null}
-            isStop={!!leg.from.stop}
-            indoorLegType={indoorLegType}
-            showIntermediateSteps={showIntermediateSteps}
-            indoorStepsLength={indoorSteps.length}
-          />
-        )}
-        <div
-          className={cx('small-9 columns itinerary-instruction-column', leg.mode.toLowerCase(), {
-            'no-walk': compactRow,
-          })}
-        >
-          {index === 0 ? (
-            <WalkLegOrigin
-              address={address}
-              place={place}
-              showArrow={!!walkPlace.stop && !isFlexArrival}
-              target={validatedLegName || ''}
-              focusAction={focusAction}
+        }
+        circleLine={
+          noWalk ? (
+            <LegCircleLine
+              index={index}
+              modeClassName="walk"
+              appendClass="taxi"
+              className={cx('no-walk', { 'to-bottom': returnNotice })}
+              viaType={leg.isViaPoint ? leg.from.viaLocationType : null}
             />
           ) : (
-            <div
-              className={cx(
-                returnNotice ? 'itinerary-leg-first-row-return-bike' : 'itinerary-leg-first-row',
-                isScooter && 'scooter',
-                alightNotice && 'alight',
-                compactRow && 'no-walk',
-              )}
-            >
-              <div className="itinerary-leg-row">
-                {showStopLink ? (
-                  <LegPlaceLink
-                    to={`/${PREFIX_STOPS}/${walkPlace.stop.gtfsId}`}
-                    isViaPoint={leg.isViaPoint}
-                    trailing={alertIcon}
-                  >
-                    {returnNotice || validatedLegName}
-                  </LegPlaceLink>
-                ) : (
-                  <div>
-                    {isFlexArrival && <AddressPlace address={address} place={place} />}
-                    {returnNotice && (
-                      <>
-                        <div className="divider" />
-                        <VehicleRentalLeg
-                          isScooter={isScooter}
-                          stationName={validatedLegName}
-                          vehicleRentalStation={walkPlace.vehicleRentalStation}
-                          returnBike
-                          rentalVehicle={walkPlace.rentalVehicle}
-                        />
-                      </>
-                    )}
-                    {alightNotice && (
-                      <div className="itinerary-leg-action-content">
-                        <FormattedMessage id="get-off-the-ride" />
-                      </div>
-                    )}
-                    {showPlainName && (leg.viaAddress || validatedLegName)}
-                    {alertIcon}
-                  </div>
-                )}
-                {!isScooter && (
-                  <div className="stop-code-container">
-                    {children}
-                    {walkPlace.stop && (
-                      <PlatformNumber number={walkPlace.stop.platformCode} short mode={fromMode} />
-                    )}
-                  </div>
-                )}
-              </div>
-              {!returnNotice && (
-                <ShowOnMapButton target={validatedLegName || ''} focusAction={focusAction} />
-              )}
-            </div>
-          )}
-          {!noWalk && (
-            <WalkLegDetails
-              distance={distance}
-              duration={duration}
-              showWalkInfo={showWalkInfo}
-              showSubwayExit={showSubwayExit}
-              showSubwayEntrance={showSubwayEntrance}
-              entranceName={entranceName}
-              entranceAccessible={entranceAccessible}
-              focusToLeg={focusToLeg}
+            <LegCircleLineWithIcon
+              appendClass={appendClass}
+              index={index}
+              modeClassName="walk"
+              viaType={leg.isViaPoint ? leg.from.viaLocationType : null}
+              isStop={!!leg.from.stop}
+              indoorLegType={indoorLegType}
+              showIntermediateSteps={showIntermediateSteps}
+              indoorStepsLength={indoorSteps.length}
             />
-          )}
-          {indoorLegType !== IndoorLegType.NoStepsInside && indoorSteps.length > 1 ? (
-            <div className="itinerary-leg-indoor-button-container">
-              <IndoorInfo
-                intermediateStepCount={indoorSteps.length}
-                showIntermediateSteps={showIntermediateSteps}
-                toggleFunction={() => setShowIntermediateSteps(!showIntermediateSteps)}
-              />
+          )
+        }
+        className={cx(leg.mode.toLowerCase(), { 'no-walk': compactRow })}
+      >
+        {index === 0 ? (
+          <WalkLegOrigin
+            address={address}
+            place={place}
+            showArrow={!!walkPlace.stop && !isFlexArrival}
+            target={validatedLegName}
+            focusAction={focusAction}
+          />
+        ) : (
+          <div
+            className={cx(
+              returnNotice ? 'itinerary-leg-first-row-return-bike' : 'itinerary-leg-first-row',
+              isScooter && 'scooter',
+              alightNotice && 'alight',
+              compactRow && 'no-walk',
+            )}
+          >
+            <div className="itinerary-leg-row">
+              {showStopLink ? (
+                <LegPlaceLink
+                  to={`/${PREFIX_STOPS}/${walkPlace.stop.gtfsId}`}
+                  isViaPoint={leg.isViaPoint}
+                  trailing={alertIcon}
+                >
+                  {returnNotice || validatedLegName}
+                </LegPlaceLink>
+              ) : (
+                <div>
+                  {isFlexArrival && <AddressPlace address={address} place={place} />}
+                  {returnNotice && (
+                    <>
+                      <div className="divider" />
+                      <VehicleRentalLeg
+                        isScooter={isScooter}
+                        stationName={validatedLegName}
+                        vehicleRentalStation={walkPlace.vehicleRentalStation}
+                        returnBike
+                        rentalVehicle={walkPlace.rentalVehicle}
+                        focusAction={focusAction}
+                      />
+                    </>
+                  )}
+                  {alightNotice && (
+                    <div className="itinerary-leg-action-content">
+                      <FormattedMessage id="get-off-the-ride" />
+                    </div>
+                  )}
+                  {showPlainName && (leg.viaAddress || validatedLegName)}
+                  {alertIcon}
+                </div>
+              )}
+              {!isScooter && (
+                <div className="stop-code-container">
+                  {children}
+                  {walkPlace.stop && (
+                    <PlatformNumber number={walkPlace.stop.platformCode} short mode={fromMode} />
+                  )}
+                </div>
+              )}
             </div>
-          ) : null}
-        </div>
-      </div>
+            {!returnNotice && (
+              <ShowOnMapButton target={validatedLegName} focusAction={focusAction} />
+            )}
+          </div>
+        )}
+        {!noWalk && (
+          <WalkLegDetails
+            distance={distance}
+            duration={duration}
+            showWalkInfo={showWalkInfo}
+            showSubwayExit={showSubwayExit}
+            showSubwayEntrance={showSubwayEntrance}
+            entranceName={entranceName}
+            entranceAccessible={entranceAccessible}
+            focusToLeg={focusToLeg}
+          />
+        )}
+        {indoorLegType !== IndoorLegType.NoStepsInside && indoorSteps.length > 1 ? (
+          <div className="itinerary-leg-indoor-button-container">
+            <IndoorInfo
+              intermediateStepCount={indoorSteps.length}
+              showIntermediateSteps={showIntermediateSteps}
+              toggleFunction={() => setShowIntermediateSteps(!showIntermediateSteps)}
+            />
+          </div>
+        ) : null}
+      </LegRow>
       {showIntermediateSteps && (
         <IndoorSteps
           steps={indoorSteps}

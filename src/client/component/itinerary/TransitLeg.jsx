@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import LegAgencyInfo from './LegAgencyInfo';
 import LegCircleLine from './LegCircleLine';
-import ShowOnMapButton from './ShowOnMapButton';
+import LegPlaceHeader from './LegPlaceHeader';
+import PlaceWithStopCode from './PlaceWithStopCode';
 import PlatformNumber from '../PlatformNumber';
 import ServiceAlertIcon from '../ServiceAlertIcon';
 import StopCode from '../StopCode';
@@ -41,6 +42,7 @@ import useCanceledStopIds from './useCanceledStopIds';
 import LegNotification from './LegNotification';
 import LegOrigin from './LegOrigin';
 import LegTimeColumn from './LegTimeColumn';
+import LegRow from './LegRow';
 import LegAlertLink from './LegAlertLink';
 import AlertSeverityDescription from './AlertSeverityDescription';
 import ZoneChange from './ZoneChange';
@@ -70,18 +72,18 @@ export default function TransitLeg({
   omitDivider,
   changeHash,
   tabIndex,
-  usingOwnCarWholeTrip,
+  usingOwnCarWholeTrip = false,
   mobile,
 }) {
   const intl = useIntl();
   const config = useConfigContext();
 
-  const [showIntermediateStops, setShowIntermediateStops] = useState(() => {
-    if (interliningLegs.length >= 1) {
-      return interliningLegs.reduce((sum, l) => sum + l.intermediatePlaces.length, 0) < 2;
-    }
-    return leg.intermediatePlaces.length < 2;
-  });
+  const intermediateStopCount = interliningLegs.reduce(
+    (prev, curr) => prev + curr.intermediatePlaces.length + 1,
+    leg.intermediatePlaces.length,
+  );
+
+  const [showIntermediateStops, setShowIntermediateStops] = useState(intermediateStopCount < 2);
   const [showAlternativeLegs, setShowAlternativeLegs] = useState(false);
 
   const canceledStopIds = useCanceledStopIds([leg, ...interliningLegs], showIntermediateStops);
@@ -101,10 +103,6 @@ export default function TransitLeg({
   const alert = [...alerts].sort(alertSeverityCompare)[0];
   const alertSeverityLevel = getMaximumAlertSeverityLevel(alerts);
   const headsign = getLegHeadsign(leg);
-  const intermediateStopCount = interliningLegs.reduce(
-    (prev, curr) => prev + curr.intermediatePlaces.length + 1,
-    leg.intermediatePlaces.length,
-  );
   const notifications = getLegNotifications(leg, config);
 
   const toggleShowIntermediateStops = () => {
@@ -144,47 +142,44 @@ export default function TransitLeg({
 
   return (
     <>
-      <div className="row itinerary-row">
-        <span className="sr-only">{textVersionBeforeLink}</span>
-        <span className="sr-only">
-          {`${intl.formatMessage({
-            id: modeToTranslationId(mode, config),
-          })} ${leg.route.shortName || ''} ${headsign || ''}`}
-        </span>
-        <LegTimeColumn time={time} estimate={isCallAgency} realTime={leg.realTime}>
-          <ZoneChange leg={leg} showIntermediateStops={showIntermediateStops} />
-        </LegTimeColumn>
-
-        <span className="sr-only">{textVersionAfterLink}</span>
-
-        <LegCircleLine
-          index={index}
-          modeClassName={modeClassName}
-          color={routeColor}
-          renderBottomMarker={!showIntermediateStops || intermediateStopCount === 0}
-          viaType={leg.from.viaLocationType}
-          isStop
-          appendClass={isLocalCallAgency(leg, config) ? 'call-local' : ''}
-        />
-
-        <div
-          style={{ color: routeColor }}
-          className={cx(
-            'small-9 columns itinerary-instruction-column',
-            { first: index === 0 },
-            modeClassName,
-          )}
+      <LegRow
+        srText={
+          <>
+            {textVersionBeforeLink}{' '}
+            {`${intl.formatMessage({
+              id: modeToTranslationId(mode, config),
+            })} ${leg.route.shortName || ''} ${headsign || ''}`}{' '}
+            {textVersionAfterLink}
+          </>
+        }
+        timeColumn={
+          <LegTimeColumn time={time} estimate={isCallAgency} realTime={leg.realTime}>
+            <ZoneChange leg={leg} showIntermediateStops={showIntermediateStops} />
+          </LegTimeColumn>
+        }
+        circleLine={
+          <LegCircleLine
+            index={index}
+            modeClassName={modeClassName}
+            color={routeColor}
+            renderBottomMarker={!showIntermediateStops || intermediateStopCount === 0}
+            viaType={leg.from.viaLocationType}
+            isStop
+            appendClass={isLocalCallAgency(leg, config) ? 'call-local' : ''}
+          />
+        }
+        style={{ color: routeColor }}
+        className={cx({ first: index === 0 }, modeClassName)}
+        after={<AlertSeverityDescription severityLevel={alertSeverityLevel} />}
+      >
+        <LegPlaceHeader
+          noSeparator={index === 0}
+          target={validatedFromLegName}
+          focusAction={focusAction}
         >
-          <div className={cx('itinerary-leg-first-row', 'transit', { first: index === 0 })}>
-            <div className="itinerary-leg-row">
-              <LegOrigin leg={leg} mode={mode} index={index} name={validatedFromLegName} />
-
-              <ServiceAlertIcon
-                className="inline-icon"
-                severityLevel={getActiveAlertSeverityLevel(leg.from.stop.alerts, startMs / 1000)}
-              />
-
-              <div className="stop-code-container">
+          <PlaceWithStopCode
+            stopCode={
+              <>
                 {stopCode(leg.from.stop.code)}
                 <PlatformNumber
                   number={leg.from.stop.platformCode}
@@ -192,86 +187,87 @@ export default function TransitLeg({
                   mode={mode}
                   updated={platformChanged}
                 />
-              </div>
-            </div>
+              </>
+            }
+          >
+            <LegOrigin leg={leg} mode={mode} index={index} name={validatedFromLegName} />
 
-            <ShowOnMapButton target={validatedFromLegName || ''} focusAction={focusAction} />
-          </div>
-
-          <LegInfo
-            leg={leg}
-            headsign={headsign}
-            alertSeverityLevel={alertSeverityLevel}
-            isAlternativeLeg={false}
-            displayTime={displayAlternativeLegs}
-            changeHash={changeHash}
-            tabIndex={tabIndex}
-            isCallAgency={isCallAgency}
-            mobile={mobile}
-            isTransitLeg
-          />
-
-          {showAlternativeLegs &&
-            nextLegs.map(l => (
-              <LegInfo
-                key={`${l.trip.gtfsId}-${legTime(l.start)}`}
-                leg={l}
-                headsign={getLegHeadsign(l)}
-                isAlternativeLeg
-                alertSeverityLevel={getActiveLegAlertSeverityLevel(l)}
-                displayTime
-                isCallAgency={isCallAgency}
-                mobile={mobile}
-                isTransitLeg
-              />
-            ))}
-
-          {displayAlternativeLegs && (
-            <AlternativeLegsInfo
-              legs={nextLegs}
-              showAlternativeLegs={showAlternativeLegs}
-              toggle={() => setShowAlternativeLegs(prev => !prev)}
+            <ServiceAlertIcon
+              className="inline-icon"
+              severityLevel={getActiveAlertSeverityLevel(leg.from.stop.alerts, startMs / 1000)}
             />
-          )}
+          </PlaceWithStopCode>
+        </LegPlaceHeader>
 
-          <LegAlertLink leg={leg} alert={alert} severityLevel={alertSeverityLevel} />
+        <LegInfo
+          leg={leg}
+          headsign={headsign}
+          alertSeverityLevel={alertSeverityLevel}
+          isAlternativeLeg={false}
+          displayTime={displayAlternativeLegs}
+          changeHash={changeHash}
+          tabIndex={tabIndex}
+          isCallAgency={isCallAgency}
+          mobile={mobile}
+          isTransitLeg
+        />
 
-          {interliningLegs.length > 0 ? (
-            <InterlineInfo
-              legs={interliningLegs}
-              leg={leg}
-              usingOwnCarWholeTrip={usingOwnCarWholeTrip}
+        {showAlternativeLegs &&
+          nextLegs.map(l => (
+            <LegInfo
+              key={`${l.trip.gtfsId}-${legTime(l.start)}`}
+              leg={l}
+              headsign={getLegHeadsign(l)}
+              isAlternativeLeg
+              alertSeverityLevel={getActiveLegAlertSeverityLevel(l)}
+              displayTime
+              isCallAgency={isCallAgency}
+              mobile={mobile}
+              isTransitLeg
             />
-          ) : (
-            !omitDivider &&
-            notifications.length === 0 &&
-            intermediateStopCount > 1 && <div className="divider" />
-          )}
-
-          {notifications.map(notification => (
-            <LegNotification key={notification.id} notification={notification} />
           ))}
 
-          <LegAgencyInfo leg={leg} />
-          {children}
-          {intermediateStopCount > 1 && (
-            <div className="intermediate-stops-button-container">
-              {(leg.intermediatePlaces.length >= 2 || interliningLegs.length >= 2) && (
-                <StopInfo
-                  toggleFunction={toggleShowIntermediateStops}
-                  leg={leg}
-                  intermediateStopCount={intermediateStopCount}
-                  duration={legTime((interliningLegs.at(-1) ?? leg).end) - startMs}
-                  showIntermediateStops={showIntermediateStops}
-                />
-              )}
-            </div>
-          )}
-          <LegFareDisclaimer leg={leg} mode={mode} />
-        </div>
+        {displayAlternativeLegs && (
+          <AlternativeLegsInfo
+            legs={nextLegs}
+            showAlternativeLegs={showAlternativeLegs}
+            toggle={() => setShowAlternativeLegs(prev => !prev)}
+          />
+        )}
 
-        <AlertSeverityDescription severityLevel={alertSeverityLevel} />
-      </div>
+        <LegAlertLink leg={leg} alert={alert} severityLevel={alertSeverityLevel} />
+
+        {interliningLegs.length > 0 ? (
+          <InterlineInfo
+            legs={interliningLegs}
+            leg={leg}
+            usingOwnCarWholeTrip={usingOwnCarWholeTrip}
+          />
+        ) : (
+          !omitDivider &&
+          notifications.length === 0 &&
+          intermediateStopCount > 1 && <div className="divider" />
+        )}
+
+        {notifications.map(notification => (
+          <LegNotification key={notification.id} notification={notification} />
+        ))}
+
+        <LegAgencyInfo leg={leg} />
+        {children}
+        {intermediateStopCount > 1 && (
+          <div className="intermediate-stops-button-container">
+            <StopInfo
+              toggleFunction={toggleShowIntermediateStops}
+              leg={leg}
+              intermediateStopCount={intermediateStopCount}
+              duration={legTime((interliningLegs.at(-1) ?? leg).end) - startMs}
+              showIntermediateStops={showIntermediateStops}
+            />
+          </div>
+        )}
+        <LegFareDisclaimer leg={leg} mode={mode} />
+      </LegRow>
 
       {showIntermediateStops && (
         <IntermediateStops

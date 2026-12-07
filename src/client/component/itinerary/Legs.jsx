@@ -9,8 +9,7 @@ import WalkLeg from './WalkLeg';
 import WaitLeg from './WaitLeg';
 import BicycleLeg from './BicycleLeg';
 import EndLeg from './EndLeg';
-import AirportCheckInLeg from './AirportCheckInLeg';
-import AirportCollectLuggageLeg from './AirportCollectLuggageLeg';
+import AirportLeg from './AirportLeg';
 import StopCode from '../StopCode';
 import CarLeg from './CarLeg';
 import ParkLeg from './ParkLeg';
@@ -180,11 +179,11 @@ export default function Legs({
         </WalkLeg>,
       );
     } else if (leg.mode === LegMode.Airplane) {
-      legs.push(
-        <AirportCheckInLeg index={j - 0.5} leg={leg} start={startTime} focusAction={focusFrom} />,
-      );
+      legs.push(<AirportLeg index={j - 0.5} leg={leg} time={startTime} focusAction={focusFrom} />);
       legs.push(<TransitLeg mode="airplane" omitDivider {...transitLegProps} />);
-      legs.push(<AirportCollectLuggageLeg index={j + 0.5} leg={leg} focusAction={focus(leg.to)} />);
+      legs.push(
+        <AirportLeg arrival index={j + 0.5} leg={leg} time={leg.end} focusAction={focus(leg.to)} />,
+      );
     } else if (leg.transitLeg && !leg.interlineWithPreviousLeg) {
       const mode = getTripOrRouteMode(
         leg.trip,
