@@ -12,7 +12,7 @@ import { legSummaryValues, legPlaceAddress } from '../../utils/legUtils';
 import LegCircleLineLong from './LegCircleLineLong';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import LegArrowIcon from './LegArrowIcon';
-import { getFromLocalizedMode, getToLocalizedMode } from '../../utils/modeUtils';
+import TransitConnectionNote from './TransitConnectionNote';
 
 export default function CarLeg({ leg, index, focusAction, focusToLeg, children, carBoardingLeg }) {
   const intl = useIntl();
@@ -55,14 +55,13 @@ export default function CarLeg({ leg, index, focusAction, focusToLeg, children, 
         <div>{children}</div>
       </LegPlaceHeader>
       {carBoardingLeg?.from.stop && (
-        <LegDetails target={leg.from.name} focusAction={focusAction}>
-          <FormattedMessage
-            id="car-drive-from-transit-no-duration"
-            values={{
-              transportMode: getFromLocalizedMode(carBoardingLeg.from.stop.vehicleMode, intl),
-            }}
-          />
-        </LegDetails>
+        <TransitConnectionNote
+          connectingLeg={carBoardingLeg}
+          mode="car"
+          direction="from"
+          target={leg.from.name}
+          focusAction={focusAction}
+        />
       )}
       <LegDetails target={leg.from.name} focusAction={focusToLeg}>
         <FormattedMessage
@@ -73,12 +72,13 @@ export default function CarLeg({ leg, index, focusAction, focusToLeg, children, 
         />
       </LegDetails>
       {carBoardingLeg?.to.stop && (
-        <LegDetails target={leg.from.name} focusAction={focusAction}>
-          <FormattedMessage
-            id="car-drive-to-transit-no-duration"
-            values={{ transportMode: getToLocalizedMode(carBoardingLeg.to.stop.vehicleMode, intl) }}
-          />
-        </LegDetails>
+        <TransitConnectionNote
+          connectingLeg={carBoardingLeg}
+          mode="car"
+          direction="to"
+          target={leg.from.name}
+          focusAction={focusAction}
+        />
       )}
     </LegRow>
   );
