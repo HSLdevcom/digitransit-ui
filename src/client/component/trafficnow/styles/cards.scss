@@ -41,6 +41,12 @@
     }
 
     .canceled-trips {
+      &__placeholder {
+        position: relative;
+        min-height: 120px;
+        width: 100%;
+      }
+
       &__body {
         width: 100%;
         overflow: auto;

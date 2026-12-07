@@ -39,4 +39,15 @@ describe('<CanceledTrips />', () => {
 
     expect(queriedRoutes.size).toBeGreaterThan(initiallyVisibleRoutes);
   });
+
+  it('shows a placeholder per card while its details load', () => {
+    relayMock.query(CanceledTripsForRouteQuery, relayMock.pending);
+
+    const { container } = renderWithProviders(
+      <CanceledTrips canceledRoutes={routes.slice(0, 2)} mode="bus" dateTime={dateTime} />,
+    );
+
+    expect(container.querySelectorAll('.canceled-trips__placeholder')).toHaveLength(2);
+    expect(container.querySelector('.canceled-trips__footer')).not.toBeNull();
+  });
 });

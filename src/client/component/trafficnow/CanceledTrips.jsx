@@ -1,9 +1,10 @@
-import { useState, Fragment } from 'react';
+import { useState, Fragment, Suspense } from 'react';
 import { Button, Text } from '@hsl-fi/layout-primitives';
 import PropTypes from 'prop-types';
 import { useIntl } from 'react-intl';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import Card from '../Card';
+import Loading from '../Loading';
 import CancellationContainer from './components/CancellationContainer';
 import ResultsProgressBar from './components/ResultsProgressBar';
 import { patternShape, routeShape } from '../../utils/shapes';
@@ -25,14 +26,22 @@ export default function CanceledTrips({ canceledRoutes = [], mode, isMobile = fa
       <div className="canceled-trips__body">
         {canceledRoutes.slice(0, showAmount).map((routeSummary, i) => {
           const cancellationContainer = (
-            <CancellationContainer
-              routeSummary={routeSummary}
-              mode={mode.toLowerCase()}
-              isMobile={isMobile}
-              colors={colors}
-              separator={!isMobile && i + 1 < canceledRoutes.length}
-              dateTime={dateTime}
-            />
+            <Suspense
+              fallback={
+                <div className="canceled-trips__placeholder">
+                  <Loading />
+                </div>
+              }
+            >
+              <CancellationContainer
+                routeSummary={routeSummary}
+                mode={mode.toLowerCase()}
+                isMobile={isMobile}
+                colors={colors}
+                separator={!isMobile && i + 1 < canceledRoutes.length}
+                dateTime={dateTime}
+              />
+            </Suspense>
           );
 
           return isMobile ? (

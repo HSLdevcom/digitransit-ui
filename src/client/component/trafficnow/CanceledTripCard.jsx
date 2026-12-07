@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { useRouter } from 'found';
 import PropTypes from 'prop-types';
 import { useLazyLoadQuery } from 'react-relay/hooks';
@@ -89,11 +90,13 @@ export default function CanceledTripCard({ mode, routes, cardKey, isMobile = fal
             }))}
           renderRouteSuffix={() =>
             routes.length === 1 ? (
-              <InlineCanceledDepartures
-                mode={mode}
-                dateTime={dateTime}
-                patterns={routes[0].patterns}
-              />
+              <Suspense fallback={null}>
+                <InlineCanceledDepartures
+                  mode={mode}
+                  dateTime={dateTime}
+                  patterns={routes[0].patterns}
+                />
+              </Suspense>
             ) : null
           }
           renderSuffix={
