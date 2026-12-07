@@ -1,3 +1,5 @@
+@use '@hsl-fi/design-tokens/css/breakpoints' as bp;
+
 // The design system's Modal is a compact, content-sized card
 // (centered, max-width 560px on desktop; a padded bottom sheet on mobile).
 // On mobile, the map picker needs to fill essentially the whole viewport
@@ -14,7 +16,7 @@
   padding: 0;
   place-items: stretch;
 
-  @media (min-width: 500px) {
+  @media (min-width: bp.$phone-large-min) {
     padding: var(--space-l);
     place-items: center;
   }
@@ -25,7 +27,7 @@
   width: 100%;
   height: 100%;
 
-  @media (min-width: 500px) {
+  @media (min-width: bp.$phone-large-min) {
     max-width: min(90vw, 960px);
     width: min(90vw, 960px);
     height: min(80vh, 800px);
@@ -38,7 +40,7 @@
   border-radius: 0;
   overflow: hidden;
 
-  @media (min-width: 500px) {
+  @media (min-width: bp.$phone-large-min) {
     border-radius: var(--radius-l);
   }
 

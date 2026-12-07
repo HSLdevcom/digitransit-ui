@@ -399,13 +399,9 @@ export default function TransitLeg({
 
   return (
     <>
-      <div key={index} className="row itinerary-row">
+      <div key={index} className="itinerary-row">
         <span className="sr-only">{textVersionBeforeLink}</span>
-        <div
-          className={cx('small-2', 'columns', 'itinerary-time-column', {
-            'has-estimate': isCallAgency,
-          })}
-        >
+        <div className={cx('itinerary-time-column', { 'has-estimate': isCallAgency })}>
           <span className="sr-only">
             {`${intl.formatMessage({
               id: modeToTranslationId(mode, config),
@@ -448,11 +444,7 @@ export default function TransitLeg({
 
         <div
           style={{ color: leg.route?.color ? `#${leg.route.color}` : undefined }}
-          className={cx(
-            'small-9 columns itinerary-instruction-column',
-            { first: index === 0 },
-            modeClassName,
-          )}
+          className={cx('itinerary-instruction-column', { first: index === 0 }, modeClassName)}
         >
           <span className="sr-only">
             <FormattedMessage

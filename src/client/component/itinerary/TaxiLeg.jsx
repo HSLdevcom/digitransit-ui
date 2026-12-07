@@ -50,8 +50,8 @@ export default function TaxiLeg(props) {
   return (
     <>
       {isFirstLeg(index) && (
-        <div key="taxi-start" className="row itinerary-row">
-          <div className="small-2 columns itinerary-time-column" aria-hidden="true">
+        <div key="taxi-start" className="itinerary-row">
+          <div className="itinerary-time-column" aria-hidden="true">
             <div className="itinerary-time-column-time">{legTimeStr(props.leg.start)}</div>
           </div>
           <ItineraryCircleLine
@@ -60,9 +60,7 @@ export default function TaxiLeg(props) {
             appendClass="taxi"
             viaType={props.leg.from.viaLocationType}
           />
-          <div
-            className={`small-9 columns itinerary-instruction-column ${firstLegClassName} ${lowerCaseLegMode}`}
-          >
+          <div className={`itinerary-instruction-column ${firstLegClassName} ${lowerCaseLegMode}`}>
             <div className={cx('itinerary-leg-first-row', 'walk', 'first')}>
               <div className="address-container">
                 <div className="address">
@@ -83,7 +81,7 @@ export default function TaxiLeg(props) {
         </div>
       )}
 
-      <div key={props.index} className="row itinerary-row">
+      <div key={props.index} className="itinerary-row">
         <span className="sr-only">
           <FormattedMessage
             id="itinerary-details.taxi-leg"
@@ -97,7 +95,7 @@ export default function TaxiLeg(props) {
             }}
           />
         </span>
-        <div className="small-2 columns itinerary-time-column" aria-hidden="true">
+        <div className="itinerary-time-column" aria-hidden="true">
           <div className="itinerary-time-column-time">{legTimeStr(props.leg.start)}</div>
         </div>
         <ItineraryCircleLineWithIcon
@@ -108,9 +106,7 @@ export default function TaxiLeg(props) {
           isNotFirstLeg
           viaType={props.leg.from.viaLocationType}
         />
-        <div
-          className={`small-9 columns itinerary-instruction-column ${firstLegClassName} ${lowerCaseLegMode}`}
-        >
+        <div className={`itinerary-instruction-column ${firstLegClassName} ${lowerCaseLegMode}`}>
           <div className={`itinerary-leg-first-row ${firstLegClassName}`}>
             <div className="itinerary-leg-row-with-link">{legDescription}</div>
             <ItineraryMapAction

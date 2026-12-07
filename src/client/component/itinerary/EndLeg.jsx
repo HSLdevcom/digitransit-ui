@@ -1,5 +1,4 @@
 import PropTypes from 'prop-types';
-import cx from 'classnames';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useMatch } from 'found';
 import { stopShape } from '../../utils/shapes';
@@ -23,14 +22,14 @@ export default function EndLeg(props) {
   const time = timeStr(props.endTime);
 
   return (
-    <div key={props.index} className={cx('row', 'itinerary-row')}>
+    <div key={props.index} className="itinerary-row">
       <span className="sr-only">
         <FormattedMessage
           id="itinerary-details.end-leg"
           values={{ time, destination: props.to.name }}
         />
       </span>
-      <div className="small-2 columns itinerary-time-column" aria-hidden="true">
+      <div className="itinerary-time-column" aria-hidden="true">
         <div className="itinerary-time-column-time">{time}</div>
       </div>
       <div className={`leg-before ${modeClassName}`} aria-hidden="true">
@@ -39,7 +38,7 @@ export default function EndLeg(props) {
           <Icon img="icon_mapMarker" className="itinerary-icon to to-it" />
         </div>
       </div>
-      <div className="small-9 columns itinerary-instruction-column to end">
+      <div className="itinerary-instruction-column to end">
         <span className="sr-only">
           <FormattedMessage
             id="itinerary-summary.show-on-map"

@@ -21,8 +21,8 @@ export default function IndoorStep({
   const indoorTranslationId = getIndoorTranslationId(type, verticalDirection, toLevelName);
 
   return (
-    <div style={{ width: '100%', position: 'relative' }} className="row itinerary-row">
-      <div className="small-offset-2 leg-before indoor-step">
+    <div style={{ width: '100%', position: 'relative' }} className="itinerary-row">
+      <div className="leg-before indoor-step">
         <div
           className={cx('leg-before-circle', 'circle-fill', 'indoor-step', {
             'only-one-step': onlyOneStep,
@@ -50,7 +50,7 @@ export default function IndoorStep({
           )}
         />
       </div>
-      <div className="small-9 columns itinerary-instruction-column intermediate indoor-step">
+      <div className="itinerary-instruction-column intermediate indoor-step">
         <div
           className={cx('itinerary-leg-row-intermediate-indoor-step', {
             'only-one-step': onlyOneStep,

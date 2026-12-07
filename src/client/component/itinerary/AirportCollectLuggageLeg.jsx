@@ -15,15 +15,12 @@ export default function AirportCollectLuggageLeg({ index, leg, focusAction, chil
   const modeClassName = 'airport-wait';
   const { name } = leg.to;
   return (
-    <div className="row itinerary-row">
-      <div className="small-2 columns itinerary-time-column">
+    <div className="itinerary-row">
+      <div className="itinerary-time-column">
         <div className="itinerary-time-column-time">{legTimeStr(leg.end)}</div>
       </div>
       <ItineraryCircleLine index={index} modeClassName={modeClassName} />
-      <div
-        onClick={focusAction}
-        className="small-9 columns itinerary-instruction-column airport-wait"
-      >
+      <div onClick={focusAction} className="itinerary-instruction-column airport-wait">
         <div className="itinerary-leg-first-row">
           <div className="itinerary-leg-row">
             <Link

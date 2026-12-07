@@ -6,7 +6,7 @@
 src/styles/
   main.scss        entry: lists the stylesheets that emit CSS, in cascade order
   abstracts/       Sass variables, mixins and functions; must not emit CSS
-  base/            global CSS: reset, grid, elements, helper classes
+  base/            global CSS: reset, elements, helper classes
   images/          images used by stylesheets
   themes/<theme>/  theme.scss, the theme's custom property values
 src/client/component/**   component stylesheets, next to their components
@@ -50,7 +50,7 @@ The layer order is declared once, at the top of `src/styles/themes/default/theme
 
 Later layers win regardless of specificity, and unlayered CSS beats every layer:
 
-- `reset`: element defaults (`src/styles/base/_reset.scss`).
+- `reset`: modern-normalize and the element defaults in `src/styles/base/_reset.scss`.
 - `vendor`: third-party CSS, currently Leaflet.
 - `tokens`: default values from `@hsl-fi/design-system-core`.
 - `theme`: the values in each `theme.scss`.
@@ -60,6 +60,18 @@ Later layers win regardless of specificity, and unlayered CSS beats every layer:
 
 Use a custom property for values that vary by theme or at runtime, and a Sass variable for everything
 else. `var()` doesn't work in media queries or data URIs, and Sass color functions can't take it.
+
+Use the Sass module system: `@use`, not `@import`, and `sass:` modules such as `list.index()`
+instead of global functions.
+
+## Design tokens
+
+Use the design system's values wherever one fits, and write a literal only where none does:
+
+- In declarations, use its custom properties, such as `--space-fixed-s` and `--radius-m`. An
+  undefined `var()` fails silently, so check that a token exists.
+- In media queries, use its Sass variables: `@use '@hsl-fi/design-tokens/css/breakpoints' as bp;`,
+  then e.g. `(min-width: bp.$tablet-min)`.
 
 ## Removing or changing CSS
 

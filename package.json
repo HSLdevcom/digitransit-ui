@@ -126,7 +126,6 @@
   "dependencies": {
     "@azure/cosmos": "^4.10.1",
     "@dnd-kit/react": "0.5.3",
-    "@hsl-fi/button": "^1.2.4",
     "@hsl-fi/design-system-core": "^2.7.2",
     "@hsl-fi/design-tokens": "^1.25.0",
     "@hsl-fi/dialog": "^3.2.0",
@@ -137,7 +136,6 @@
     "@hsl-fi/modal": "^0.3.2",
     "@hsl-fi/navigation": "^3.4.0",
     "@hsl-fi/notifications": "^4.2.0",
-    "@hsl-fi/sass": "1.0.0",
     "@hsl-fi/shimmer": "0.1.2",
     "@hsl-fi/site-footer": "^6.0.2",
     "@hsl-fi/site-header": "6.5.2",
@@ -164,6 +162,7 @@
     "lodash-es": "4.18.1",
     "lru-cache": "6.0.0",
     "luxon": "^3.7.2",
+    "modern-normalize": "3.0.1",
     "morgan": "1.12.1",
     "mqtt": "4.3.8",
     "openid-client": "5.6.4",
@@ -196,7 +195,6 @@
   "peerDependencies": {
     "@octokit/core": ">=3",
     "@types/node": "^24",
-    "sass": "^1.37.2",
     "typescript": ">2.7"
   },
   "devDependencies": {
@@ -263,7 +261,7 @@
     "rollup": "4.67.4",
     "rollup-plugin-peer-deps-external": "2.2.4",
     "rollup-plugin-postcss": "4.0.2",
-    "sass": "^1.107.1",
+    "sass": "1.108.2",
     "sass-loader": "17.1.0",
     "style-loader": "^4.0.0",
     "stylelint": "15.11.0",

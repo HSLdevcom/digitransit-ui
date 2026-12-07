@@ -5,6 +5,7 @@
 
 @use '../../../../styles/abstracts' as *;
 @use 'tokens';
+@use '@hsl-fi/design-tokens/css/breakpoints' as bp;
 
 .traffic-now__link {
   text-decoration: none;
@@ -39,7 +40,7 @@
       font-style: normal;
 
       h2 {
-        @media (min-width: tokens.$bp-typography-tablet) {
+        @media (min-width: bp.$tablet-min) {
           font-size: 1.25em;
         }
 

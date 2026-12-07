@@ -1,5 +1,5 @@
 @use '../../styles/abstracts' as *;
-@use '@hsl-fi/sass/mixins/text';
+@use '@hsl-fi/design-tokens/css/breakpoints' as bp;
 
 $banner-major-level-color: #dc0451;
 $banner-neutral-level-color: $dark-gray;
@@ -13,22 +13,31 @@ $banner-neutral-level-color: $dark-gray;
     display: flex;
     justify-content: center;
     align-items: center;
-
-    @include text.text-typography(small);
-
-    font-family: text.$font-stack;
+    font-family: $font-family;
+    font-size: 14px;
     font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: -0.3px;
     color: $white;
     margin: 0;
 
+    @media screen and (min-width: bp.$tablet-min) {
+      font-size: 16px;
+    }
+
     a,
     p {
-      @include text.text-typography(small);
-
-      font-family: text.$font-stack;
+      font-family: $font-family;
+      font-size: 14px;
       font-weight: 500;
+      line-height: 1.5;
+      letter-spacing: -0.3px;
       color: $white;
       margin: 0;
+
+      @media screen and (min-width: bp.$tablet-min) {
+        font-size: 16px;
+      }
     }
 
     &.crisis-banners-banner-primary {

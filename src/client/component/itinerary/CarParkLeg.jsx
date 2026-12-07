@@ -21,7 +21,7 @@ export default function CarParkLeg({ leg, index, focusAction, children, carPark,
   const firstLegClassName = index === 0 ? 'first' : '';
 
   return (
-    <div key={index} className="row itinerary-row">
+    <div key={index} className="itinerary-row">
       <span className="sr-only">
         {!noWalk && (
           <FormattedMessage
@@ -37,7 +37,7 @@ export default function CarParkLeg({ leg, index, focusAction, children, carPark,
           />
         )}
       </span>
-      <div className="small-2 columns itinerary-time-column" aria-hidden="true">
+      <div className="itinerary-time-column" aria-hidden="true">
         <div className="itinerary-time-column-time">{legTimeStr(leg.start)}</div>
       </div>
       {noWalk ? (
@@ -57,7 +57,7 @@ export default function CarParkLeg({ leg, index, focusAction, children, carPark,
       )}
 
       <div
-        className={`small-9 columns itinerary-instruction-column ${firstLegClassName} ${leg.mode.toLowerCase()}`}
+        className={`itinerary-instruction-column ${firstLegClassName} ${leg.mode.toLowerCase()}`}
       >
         <div className={`itinerary-leg-first-row ${firstLegClassName}`}>
           <div className="address-container">

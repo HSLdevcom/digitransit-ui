@@ -15,15 +15,12 @@ export default function AirportCheckInLeg({ leg, start, focusAction, index, chil
   const modeClassName = 'airport-wait';
   const { name } = leg.from;
   return (
-    <div className="row itinerary-row">
-      <div className="small-2 columns itinerary-time-column">
+    <div className="itinerary-row">
+      <div className="itinerary-time-column">
         <div className="itinerary-time-column-time">{legTimeStr(start)}</div>
       </div>
       <ItineraryCircleLine index={index} modeClassName={modeClassName} />
-      <div
-        onClick={focusAction}
-        className="small-9 columns itinerary-instruction-column airport-wait"
-      >
+      <div onClick={focusAction} className="itinerary-instruction-column airport-wait">
         <div className="itinerary-leg-first-row">
           <div className="itinerary-leg-row">
             <Link

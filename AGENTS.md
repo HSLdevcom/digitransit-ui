@@ -138,12 +138,16 @@ sets CSS custom properties.
     `abstracts/_variables.scss`, and any overrides in `themes/<theme>/theme.scss`.
   - Values that don't vary stay plain Sass variables.
   - `var()` doesn't work in media queries or data URIs.
+- **Design tokens:**
+  - Use the design system's values wherever one fits, and write a literal only where none does.
+  - In declarations, use its custom properties, such as `--space-fixed-s` and `--radius-m`. An
+    undefined `var()` fails silently, so check that a token exists.
+  - In media queries, use the Sass variables in `@hsl-fi/design-tokens/css/breakpoints`
+    (`bp.$tablet-min`).
 - **Colors:**
   - Colors that JS uses belong in the config's `colors`. CSS reads them with `config('colors.x')`, so
     don't repeat them in `theme.scss`.
-  - Use palette variables from `abstracts` instead of hex values, and design tokens such as
-    `--space-fixed-s` and `--radius-m`. An undefined `var()` fails silently, so check that a token
-    exists.
+  - Use palette variables from `abstracts` instead of hex values.
 - **Layers and z-index:**
   - The cascade layers are `reset, vendor, tokens, theme`, declared in `themes/default/theme.scss`.
   - App CSS is unlayered. Avoid `!important`.

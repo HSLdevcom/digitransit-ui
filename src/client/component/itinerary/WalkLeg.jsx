@@ -116,7 +116,7 @@ export default function WalkLeg({
     (nextLeg?.mode === 'SUBWAY' || previousLeg?.mode === 'SUBWAY') && !hideSubwayEntrances;
 
   const getMainRow = () => (
-    <div key={index} className="row itinerary-row">
+    <div key={index} className="itinerary-row">
       <span className="sr-only">
         {returnNotice}{' '}
         <FormattedMessage
@@ -132,7 +132,7 @@ export default function WalkLeg({
         />
       </span>
       <div
-        className={cx('small-2', 'columns', 'itinerary-time-column', {
+        className={cx('itinerary-time-column', {
           'has-estimate': previousLeg && isCallAgencyLeg(previousLeg),
         })}
         aria-hidden="true"
@@ -165,7 +165,7 @@ export default function WalkLeg({
         showIntermediateSteps={showIntermediateSteps}
         indoorStepsLength={indoorSteps.length}
       />
-      <div className={`small-9 columns itinerary-instruction-column ${leg.mode.toLowerCase()}`}>
+      <div className={`itinerary-instruction-column ${leg.mode.toLowerCase()}`}>
         <span className="sr-only">
           <FormattedMessage
             id="itinerary-summary.show-on-map"
