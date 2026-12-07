@@ -1980,7 +1980,9 @@
     }
 
     button.alternative-legs-info-container,
-    button.intermediate-stops-clickable {
+    button.intermediate-stops-clickable,
+    button.intermediate-steps-clickable,
+    button.itinerary-transit-leg-route-with-link {
       display: block;
       width: 100%;
       text-align: left;

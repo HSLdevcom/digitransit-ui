@@ -1,6 +1,5 @@
 import PropTypes from 'prop-types';
 import { useIntl } from 'react-intl';
-import { isKeyboardSelectionEvent } from '../../../shared/utils/browser';
 import Icon from '../Icon';
 
 export default function ShowOnMapButton({
@@ -10,16 +9,14 @@ export default function ShowOnMapButton({
 }) {
   const intl = useIntl();
   return (
-    <div
+    <button
+      type="button"
       className="itinerary-map-action"
       onClick={focusAction}
-      onKeyPress={e => isKeyboardSelectionEvent(e) && focusAction(e)}
-      role="button"
-      tabIndex="0"
       aria-label={intl.formatMessage({ id: ariaLabelId }, { target: target || '' })}
     >
       <Icon img="icon_show-on-map" className="itinerary-search-icon" />
-    </div>
+    </button>
   );
 }
 

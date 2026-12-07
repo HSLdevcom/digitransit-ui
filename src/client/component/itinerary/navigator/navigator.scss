@@ -441,6 +441,8 @@
 
         .indoor-container-clickable {
           display: flex;
+          width: 100%;
+          text-align: left;
           margin-top: 10px;
           margin-bottom: 10px;
 
@@ -479,6 +481,12 @@
             display: flex;
             flex: 1;
             font-size: 0.9375rem;
+
+            .navi-indoor-step-main {
+              display: flex;
+              flex: 1;
+              text-align: left;
+            }
 
             .navi-indoor-step-icon {
               width: 24px;
@@ -525,6 +533,12 @@
                 display: flex;
                 font-size: 0.9375rem;
                 max-height: 36px;
+
+                .navi-indoor-step-main {
+                  display: flex;
+                  flex: 1;
+                  text-align: left;
+                }
 
                 .navi-indoor-step-icon {
                   width: 24px;
