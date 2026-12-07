@@ -49,13 +49,13 @@ describe('<AirportCheckInLeg />', () => {
     expect(container.querySelector('.stop-code-container').textContent).toBe('');
   });
 
-  it('calls focusAction when the leg row is clicked', () => {
+  it('calls focusAction when the show on map button is clicked', () => {
     const focusAction = vi.fn();
     const { container } = renderWithProviders(
       <AirportCheckInLeg {...baseProps} focusAction={focusAction} />,
       { config: baseConfig },
     );
-    fireEvent.click(container.querySelector('.itinerary-instruction-column'));
+    fireEvent.click(container.querySelector('.itinerary-map-action'));
     expect(focusAction).toHaveBeenCalledTimes(1);
   });
 });

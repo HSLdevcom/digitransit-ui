@@ -4,38 +4,35 @@ import { legShape } from '../../utils/shapes';
 import { legTimeStr } from '../../utils/legUtils';
 import Icon from '../Icon';
 import LegCircleLine from './LegCircleLine';
+import LegRow from './LegRow';
 import LegTimeColumn from './LegTimeColumn';
 import ShowOnMapButton from './ShowOnMapButton';
 import { stopPagePath } from '../../../shared/utils/path';
 import LegPlaceLink from './LegPlaceLink';
 
-/* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */
 export default function AirportCollectLuggageLeg({ index, leg, focusAction, children }) {
   const modeClassName = 'airport-wait';
   const { name } = leg.to;
   return (
-    <div className="row itinerary-row">
-      <span className="sr-only">{legTimeStr(leg.end)}</span>
-      <LegTimeColumn time={legTimeStr(leg.end)} />
-      <LegCircleLine index={index} modeClassName={modeClassName} />
-      <div
-        onClick={focusAction}
-        className="small-9 columns itinerary-instruction-column airport-wait"
-      >
-        <div className="itinerary-leg-first-row">
-          <div className="itinerary-leg-row">
-            <LegPlaceLink to={stopPagePath(false, leg.to.stop.gtfsId)}>{name}</LegPlaceLink>
-            <div className="stop-code-container">{children}</div>
-          </div>
-          <ShowOnMapButton target={name || ''} focusAction={focusAction} />
+    <LegRow
+      srText={legTimeStr(leg.end)}
+      timeColumn={<LegTimeColumn time={legTimeStr(leg.end)} />}
+      circleLine={<LegCircleLine index={index} modeClassName={modeClassName} />}
+      className="airport-wait"
+    >
+      <div className="itinerary-leg-first-row">
+        <div className="itinerary-leg-row">
+          <LegPlaceLink to={stopPagePath(false, leg.to.stop.gtfsId)}>{name}</LegPlaceLink>
+          <div className="stop-code-container">{children}</div>
         </div>
-
-        <div className="info-message">
-          <Icon img="icon_info" />
-          <FormattedMessage id="airport-collect-luggage" />
-        </div>
+        <ShowOnMapButton target={name || ''} focusAction={focusAction} />
       </div>
-    </div>
+
+      <div className="info-message">
+        <Icon img="icon_info" />
+        <FormattedMessage id="airport-collect-luggage" />
+      </div>
+    </LegRow>
   );
 }
 

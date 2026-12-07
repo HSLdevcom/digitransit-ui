@@ -9,6 +9,7 @@ import { parseLocation, PREFIX_STOPS } from '../../../shared/utils/path';
 import { timeStr } from '../../utils/timeUtils';
 import { getValidatedLegName } from '../../utils/legUtils';
 import LegTimeColumn from './LegTimeColumn';
+import LegRow from './LegRow';
 import AddressPlace from './AddressPlace';
 import LegPlaceLink from './LegPlaceLink';
 import PlatformNumber from '../PlatformNumber';
@@ -31,53 +32,48 @@ export default function EndLeg(props) {
   const time = timeStr(props.endTime);
 
   return (
-    <div className="row itinerary-row">
-      <span className="sr-only">
+    <LegRow
+      srText={
         <FormattedMessage
           id="itinerary-details.end-leg"
           values={{ time, destination: props.to.name }}
         />
-      </span>
-      <LegTimeColumn time={time} />
-      <div
-        className={cx('leg-before', modeClassName, { 'after-transit': props.afterTransit })}
-        aria-hidden="true"
-      >
-        {props.afterTransit && (
-          <div className="leg-before-line end-connector walk default-dotted-line" />
-        )}
-        <div className={`leg-before-circle circle ${modeClassName}`} />
-        <div className="itinerary-icon-container">
-          <Icon img="icon_mapMarker" className="itinerary-icon to to-it" />
-        </div>
-      </div>
-      <div
-        className={cx('small-9 columns itinerary-instruction-column to end', {
-          'after-transit': props.afterTransit,
-        })}
-      >
-        <div className="itinerary-leg-first-row">
-          {props.atStop ? (
-            <div>
-              <div className="itinerary-leg-row">
-                <LegPlaceLink to={`/${PREFIX_STOPS}/${stop.gtfsId}`}>{address}</LegPlaceLink>
-                <div className="stop-code-container">
-                  {props.children}
-                  <PlatformNumber number={stop.platformCode} short mode={stop.vehicleMode || ''} />
-                </div>
-              </div>
-              <div className="place">{place || placeFromUrl}</div>
-            </div>
-          ) : (
-            <AddressPlace
-              address={!stop ? address : addressFromUrl}
-              place={place || placeFromUrl}
-            />
+      }
+      timeColumn={<LegTimeColumn time={time} />}
+      circleLine={
+        <div
+          className={cx('leg-before', modeClassName, { 'after-transit': props.afterTransit })}
+          aria-hidden="true"
+        >
+          {props.afterTransit && (
+            <div className="leg-before-line end-connector walk default-dotted-line" />
           )}
-          <ShowOnMapButton target={props.to.name} focusAction={props.focusAction} />
+          <div className={`leg-before-circle circle ${modeClassName}`} />
+          <div className="itinerary-icon-container">
+            <Icon img="icon_mapMarker" className="itinerary-icon to to-it" />
+          </div>
         </div>
+      }
+      className={cx('to end', { 'after-transit': props.afterTransit })}
+    >
+      <div className="itinerary-leg-first-row">
+        {props.atStop ? (
+          <div>
+            <div className="itinerary-leg-row">
+              <LegPlaceLink to={`/${PREFIX_STOPS}/${stop.gtfsId}`}>{address}</LegPlaceLink>
+              <div className="stop-code-container">
+                {props.children}
+                <PlatformNumber number={stop.platformCode} short mode={stop.vehicleMode || ''} />
+              </div>
+            </div>
+            <div className="place">{place || placeFromUrl}</div>
+          </div>
+        ) : (
+          <AddressPlace address={!stop ? address : addressFromUrl} place={place || placeFromUrl} />
+        )}
+        <ShowOnMapButton target={props.to.name} focusAction={props.focusAction} />
       </div>
-    </div>
+    </LegRow>
   );
 }
 

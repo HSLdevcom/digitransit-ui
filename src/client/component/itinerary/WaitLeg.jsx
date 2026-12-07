@@ -11,6 +11,7 @@ import { legTimeStr, getValidatedLegName, isCallAgencyLeg } from '../../utils/le
 import { splitStringToAddressAndPlace } from '../../../shared/utils/otpStrings';
 import { ViaLocationType } from '../../../shared/utils/constants';
 import LegTimeColumn from './LegTimeColumn';
+import LegRow from './LegRow';
 import LegPlaceLink from './LegPlaceLink';
 
 export default function WaitLeg({
@@ -29,40 +30,40 @@ export default function WaitLeg({
   const [address, place] = splitStringToAddressAndPlace(legName);
 
   return (
-    <div className="row itinerary-row">
-      <span className="sr-only">
-        <FormattedMessage id="wait-amount-of-time" values={{ duration }} />
-      </span>
-      <LegTimeColumn time={legTimeStr(start)} />
-      <LegCircleLineWithIcon
-        modeClassName="wait"
-        index={index}
-        icon={icon}
-        isNotFirstLeg
-        hasPreviousTransitLeg={hasPreviousTransitLeg}
-      />
-      <div className="small-9 columns itinerary-instruction-column wait">
-        <div className="itinerary-leg-first-row wait">
-          <div className="itinerary-leg-row">
-            {isCallAgencyLeg(leg) ? (
-              <AddressPlace address={address} place={place} />
-            ) : (
-              <LegPlaceLink
-                to={`/${PREFIX_STOPS}/${leg.to.stop.gtfsId}`}
-                isViaPoint={leg.from.viaLocationType === ViaLocationType.PassThrough}
-              >
-                {legName}
-              </LegPlaceLink>
-            )}
-            <div className="stop-code-container">{children}</div>
-          </div>
-          <ShowOnMapButton target={legName} focusAction={focusAction} />
+    <LegRow
+      srText={<FormattedMessage id="wait-amount-of-time" values={{ duration }} />}
+      timeColumn={<LegTimeColumn time={legTimeStr(start)} />}
+      circleLine={
+        <LegCircleLineWithIcon
+          modeClassName="wait"
+          index={index}
+          icon={icon}
+          isNotFirstLeg
+          hasPreviousTransitLeg={hasPreviousTransitLeg}
+        />
+      }
+      className="wait"
+    >
+      <div className="itinerary-leg-first-row wait">
+        <div className="itinerary-leg-row">
+          {isCallAgencyLeg(leg) ? (
+            <AddressPlace address={address} place={place} />
+          ) : (
+            <LegPlaceLink
+              to={`/${PREFIX_STOPS}/${leg.to.stop.gtfsId}`}
+              isViaPoint={leg.from.viaLocationType === ViaLocationType.PassThrough}
+            >
+              {legName}
+            </LegPlaceLink>
+          )}
+          <div className="stop-code-container">{children}</div>
         </div>
-        <LegDetails focusAction={focusAction}>
-          <FormattedMessage id="wait-amount-of-time" values={{ duration: `(${duration})` }} />
-        </LegDetails>
+        <ShowOnMapButton target={legName} focusAction={focusAction} />
       </div>
-    </div>
+      <LegDetails focusAction={focusAction}>
+        <FormattedMessage id="wait-amount-of-time" values={{ duration: `(${duration})` }} />
+      </LegDetails>
+    </LegRow>
   );
 }
 

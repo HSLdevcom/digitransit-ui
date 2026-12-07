@@ -9,6 +9,7 @@ import { legSummaryValues, legPlaceAddress } from '../../utils/legUtils';
 import TaxiLinkContainer from './TaxiLinkContainer';
 import LegCircleLine from './LegCircleLine';
 import LegTimeColumn from './LegTimeColumn';
+import LegRow from './LegRow';
 import LegArrowIcon from './LegArrowIcon';
 import AddressPlace from './AddressPlace';
 import LegDetails from './LegDetails';
@@ -44,70 +45,68 @@ export default function TaxiLeg({ leg, index, focusAction, focusToLeg }) {
   return (
     <>
       {index === 0 && (
-        <div className="row itinerary-row">
-          <LegTimeColumn time={time} />
-          <LegCircleLine
-            index={index}
-            modeClassName="walk"
-            appendClass="taxi"
-            viaType={leg.from.viaLocationType}
-          />
-          <div
-            className={`small-9 columns itinerary-instruction-column ${firstLegClassName} ${lowerCaseLegMode}`}
-          >
-            <div className={cx('itinerary-leg-first-row', 'walk', 'first')}>
-              <AddressPlace address={address} place={place}>
-                {leg.from.stop && <LegArrowIcon />}
-              </AddressPlace>
-            </div>
-            <div className="divider" />
+        <LegRow
+          timeColumn={<LegTimeColumn time={time} />}
+          circleLine={
+            <LegCircleLine
+              index={index}
+              modeClassName="walk"
+              appendClass="taxi"
+              viaType={leg.from.viaLocationType}
+            />
+          }
+          className={`${firstLegClassName} ${lowerCaseLegMode}`}
+        >
+          <div className={cx('itinerary-leg-first-row', 'walk', 'first')}>
+            <AddressPlace address={address} place={place}>
+              {leg.from.stop && <LegArrowIcon />}
+            </AddressPlace>
           </div>
-        </div>
+          <div className="divider" />
+        </LegRow>
       )}
 
-      <div className="row itinerary-row">
-        <span className="sr-only">
-          <FormattedMessage id="itinerary-details.taxi-leg" values={values} />
-        </span>
-        <LegTimeColumn time={time} />
-        <LegCircleLineWithIcon
-          index={index}
-          modeClassName={modeClassName}
-          taxi
-          style={style}
-          isNotFirstLeg
-          viaType={leg.from.viaLocationType}
-        />
-        <div
-          className={`small-9 columns itinerary-instruction-column ${firstLegClassName} ${lowerCaseLegMode}`}
-        >
-          <div className={`itinerary-leg-first-row ${firstLegClassName}`}>
-            <div className="itinerary-leg-row-with-link">{legDescription}</div>
-            <ShowOnMapButton target={leg.from.name || ''} focusAction={focusAction} />
-          </div>
-          <TaxiLinkContainer
-            operatorName={leg.route.agency.name}
-            infoUrl={infoUrl}
-            bookingUrl={bookingUrl}
-            icon={config.flex.taxiExternalIcon}
+      <LegRow
+        srText={<FormattedMessage id="itinerary-details.taxi-leg" values={values} />}
+        timeColumn={<LegTimeColumn time={time} />}
+        circleLine={
+          <LegCircleLineWithIcon
+            index={index}
+            modeClassName={modeClassName}
+            taxi
+            style={style}
+            isNotFirstLeg
+            viaType={leg.from.viaLocationType}
           />
-          {alternativeOperators &&
-            alternativeOperators.map(operator => {
-              return (
-                <TaxiLinkContainer
-                  key={operator.name}
-                  operatorName={operator.name}
-                  infoUrl={infoUrl}
-                  bookingUrl={bookingUrl}
-                  icon={config.flex.taxiExternalIcon}
-                />
-              );
-            })}
-          <LegDetails focusAction={focusToLeg} target={leg.from.name}>
-            <FormattedMessage id="taxi-distance-duration" values={{ distance, duration }} />
-          </LegDetails>
+        }
+        className={`${firstLegClassName} ${lowerCaseLegMode}`}
+      >
+        <div className={`itinerary-leg-first-row ${firstLegClassName}`}>
+          <div className="itinerary-leg-row-with-link">{legDescription}</div>
+          <ShowOnMapButton target={leg.from.name || ''} focusAction={focusAction} />
         </div>
-      </div>
+        <TaxiLinkContainer
+          operatorName={leg.route.agency.name}
+          infoUrl={infoUrl}
+          bookingUrl={bookingUrl}
+          icon={config.flex.taxiExternalIcon}
+        />
+        {alternativeOperators &&
+          alternativeOperators.map(operator => {
+            return (
+              <TaxiLinkContainer
+                key={operator.name}
+                operatorName={operator.name}
+                infoUrl={infoUrl}
+                bookingUrl={bookingUrl}
+                icon={config.flex.taxiExternalIcon}
+              />
+            );
+          })}
+        <LegDetails focusAction={focusToLeg} target={leg.from.name}>
+          <FormattedMessage id="taxi-distance-duration" values={{ distance, duration }} />
+        </LegDetails>
+      </LegRow>
     </>
   );
 }
