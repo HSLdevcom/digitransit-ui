@@ -1,6 +1,7 @@
 // Styles for RouteControlPanel: navigation tab strip and its container.
 
 @use '../../../styles/abstracts' as *;
+@use '@hsl-fi/design-tokens/css/breakpoints' as bp;
 
 // ─── Tab container ───────────────────────────────────────────────────────────
 
@@ -47,7 +48,7 @@
     color: $link-color;
     font-weight: $font-weight-medium;
 
-    @media (min-width: 768px) {
+    @media (min-width: bp.$tablet-min) {
       height: 40px;
     }
 

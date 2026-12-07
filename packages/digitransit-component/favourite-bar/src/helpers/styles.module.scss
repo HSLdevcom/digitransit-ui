@@ -1,6 +1,4 @@
-@import '~@hsl-fi/sass/colors';
-@import '~@hsl-fi/sass/mixins/screen';
-@import '~@hsl-fi/sass/mixins/text';
+@use 'sass:list';
 
 $zindex:
   base, map-container, map-gradient, map-fullscreen-toggle, map-buttons, context-panel,
@@ -204,7 +202,7 @@ $favourite-highlight-background-color: #f2f5f7;
     list-style-type: none;
     padding: 0;
     position: absolute;
-    z-index: index($zindex, autosuggest-suggestion-container);
+    z-index: list.index($zindex, autosuggest-suggestion-container);
     width: 100%;
     margin: 0 auto;
     border-radius: 5px;

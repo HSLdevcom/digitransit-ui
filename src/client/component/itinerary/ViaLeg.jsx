@@ -36,7 +36,7 @@ export default function ViaLeg({ leg, arrival, index, children, focusAction, foc
         />
       }
       timeColumn={
-        <div className="small-2 columns itinerary-time-column via-time-column" aria-hidden="true">
+        <div className="itinerary-time-column via-time-column" aria-hidden="true">
           <div className="itinerary-time-column-time via-arrival-time">{arrivalTime}</div>
           <div className="itinerary-time-column-time via-divider">
             <div className="via-divider-line" />

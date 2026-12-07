@@ -16,11 +16,11 @@ export default function LegRow({
   children,
 }) {
   return (
-    <div className={cx('row itinerary-row', rowClassName)}>
+    <div className={cx('itinerary-row', rowClassName)}>
       {srText && <span className="sr-only">{srText}</span>}
       {timeColumn}
       {circleLine}
-      <div className={cx('small-9 columns itinerary-instruction-column', className)} style={style}>
+      <div className={cx('itinerary-instruction-column', className)} style={style}>
         {children}
       </div>
       {after}

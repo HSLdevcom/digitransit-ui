@@ -85,7 +85,7 @@ export default function IntermediateStopRow({
           : null
       }
       timeColumn={
-        <div className="small-2 columns itinerary-time-column">
+        <div className="itinerary-time-column">
           {showZoneLimits &&
             currentZoneId &&
             gtfsId &&

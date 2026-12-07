@@ -116,7 +116,7 @@ export default function StopPageContent({ stop: stopRef, error }) {
           alerts={stop.alerts}
         />
         {isTerminal && (
-          <div className="departure-list-header row padding-vertical-normal" aria-hidden="true">
+          <div className="departure-list-header padding-vertical-normal" aria-hidden="true">
             <span className="route-number-header">
               <FormattedMessage id="route" defaultMessage="Route" />
             </span>

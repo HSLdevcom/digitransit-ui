@@ -1,6 +1,5 @@
-@import '~@hsl-fi/sass/colors';
-@import '~@hsl-fi/sass/mixins/screen';
-@import '~@hsl-fi/sass/mixins/text';
+@use 'sass:list';
+@use '@hsl-fi/design-tokens/css/breakpoints' as bp;
 
 $zindex:
   base, map-container, map-gradient, map-fullscreen-toggle, map-buttons, context-panel,
@@ -57,7 +56,8 @@ $zindex:
       margin: 4px 0 6px 18px;
     }
 
-    @include max-width(mobile-small) {
+    // Only below 320px, narrower than almost any phone, so this may be unnecessary.
+    @media screen and (max-width: 319px) {
       margin-left: 14px;
     }
 
@@ -114,7 +114,7 @@ $zindex:
     border: none;
     color: #666;
 
-    @include min-width(tablet) {
+    @media screen and (min-width: bp.$tablet-min) {
       margin-left: 14px;
     }
 
@@ -243,7 +243,7 @@ $zindex:
     color: var(--color);
     height: 40px;
     position: absolute;
-    z-index: index($zindex, 'search-panel');
+    z-index: list.index($zindex, 'search-panel');
     pointer-events: none;
 
     &.date-input-icon {
@@ -325,7 +325,7 @@ $zindex:
     }
 
     :global .datetimepicker-select__menu {
-      z-index: index($zindex, 'autosuggest-suggestion-container');
+      z-index: list.index($zindex, 'autosuggest-suggestion-container');
       padding: 0;
       background: #fff;
       max-height: 250px;
@@ -613,7 +613,7 @@ $zindex:
 
         .suggestionsContainerOpen {
           position: absolute;
-          z-index: index($zindex, 'autosuggest-suggestion-container');
+          z-index: list.index($zindex, 'autosuggest-suggestion-container');
           max-height: 250px;
           overflow-x: hidden;
           overflow-y: scroll;

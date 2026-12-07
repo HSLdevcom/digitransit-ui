@@ -24,7 +24,7 @@ export default function IndoorStep({
   return (
     <LegRow
       circleLine={
-        <div className="small-offset-2 leg-before indoor-step">
+        <div className="leg-before indoor-step">
           <div
             className={cx('leg-before-circle', 'circle-fill', 'indoor-step', {
               'only-one-step': onlyOneStep,
