@@ -72,7 +72,7 @@ export default function TransitLeg({
   omitDivider,
   changeHash,
   tabIndex,
-  usingOwnCarWholeTrip,
+  usingOwnCarWholeTrip = false,
   mobile,
 }) {
   const intl = useIntl();
