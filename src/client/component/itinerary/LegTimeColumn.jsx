@@ -11,9 +11,7 @@ export default function LegTimeColumn({ time, estimate, realTime = false, childr
   const showEstimate = !!estimate;
   return (
     <div
-      className={cx('small-2', 'columns', 'itinerary-time-column', {
-        'has-estimate': showEstimate,
-      })}
+      className={cx('itinerary-time-column', { 'has-estimate': showEstimate })}
       aria-hidden="true"
     >
       {estimate === undefined ? (
