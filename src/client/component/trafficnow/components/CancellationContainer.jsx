@@ -1,17 +1,23 @@
 import { Fragment } from 'react';
 import PropTypes from 'prop-types';
+import { useLazyLoadQuery } from 'react-relay/hooks';
 import FavouriteRouteContainer from '../../routepage/FavouriteRouteContainer';
 import { PREFIX_TIMETABLE, routePagePath } from '../../../../shared/utils/path';
 import PatternWithCancellations from './PatternWithCancellations';
 import RouteBadgeGroup from './RouteBadgeGroup';
 import DisruptionBadge from '../DisruptionBadge';
 import { patternShape, routeShape } from '../../../utils/shapes';
+import CanceledTripsForRouteQuery from '../queries/CanceledTripsForRouteQuery';
 
-export default function CancellationContainer({ routeSummary, mode }) {
+export default function CancellationContainer({ routeSummary, mode, dateTime }) {
   const {
     route: { shortName, gtfsId },
-    patterns,
   } = routeSummary;
+  const patternIds = routeSummary.patterns.map(({ pattern }) => pattern.code);
+  const { patterns = [] } = useLazyLoadQuery(CanceledTripsForRouteQuery, {
+    patternIds,
+    runningTimeRanges: [{ start: dateTime, end: null }],
+  });
 
   return (
     <div className="cancellation-container">
@@ -35,7 +41,7 @@ export default function CancellationContainer({ routeSummary, mode }) {
       </div>
       <div className="cancellation-container--row">
         <div className="cancellation-container__patterns--column">
-          {patterns.map(({ pattern }) => (
+          {patterns.filter(Boolean).map(pattern => (
             <Fragment key={`${shortName}-${pattern.code}`}>
               <PatternWithCancellations
                 routeId={gtfsId}
@@ -57,4 +63,5 @@ CancellationContainer.propTypes = {
     patterns: PropTypes.arrayOf(PropTypes.shape({ pattern: patternShape.isRequired })).isRequired,
   }).isRequired,
   mode: PropTypes.string.isRequired,
+  dateTime: PropTypes.string.isRequired,
 };

@@ -1,24 +1,21 @@
 import { useState, Fragment } from 'react';
 import PropTypes from 'prop-types';
-import { useFragment } from 'react-relay';
 import { DateTime } from 'luxon';
 import cx from 'classnames';
 import { useIntl } from 'react-intl';
 import groupBy from 'lodash/groupBy';
 import { Text } from '@hsl-fi/layout-primitives';
-import CanceledDeparturesFragment from '../queries/CanceledDeparturesFragment';
 import Icon from '../../Icon';
 import EntityBadge from './EntityBadge';
 
 const DEPARTURE_LIMIT = 10;
 
 export default function CanceledDepartures({
-  patterns: patternRefs,
+  patterns,
   inline = false,
   departureLimit = DEPARTURE_LIMIT,
   mode,
 }) {
-  const patterns = useFragment(CanceledDeparturesFragment, patternRefs);
   const { formatMessage } = useIntl();
   const [expandedDates, setExpandedDates] = useState([]);
 
