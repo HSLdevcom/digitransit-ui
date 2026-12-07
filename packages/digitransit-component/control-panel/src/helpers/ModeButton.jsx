@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { useTranslation } from 'react-i18next';
+import { useIntl } from 'react-intl';
 import Shimmer from '@hsl-fi/shimmer';
 import NearYouButton from './NearYouButton';
 import { isKeyboardSelectionEvent } from './utils';
@@ -9,7 +9,6 @@ const MODAL_FONT_WEIGHT = 325;
 /** Keyboard and pointer accessible link-like button for one transport mode */
 export default function ModeButton({
   mode,
-  language,
   modeSet,
   colors,
   withAlert,
@@ -19,7 +18,7 @@ export default function ModeButton({
   onActivate,
   linkRef = undefined,
 }) {
-  const [t] = useTranslation();
+  const { formatMessage } = useIntl();
 
   const buttonProps = {
     mode,
@@ -31,7 +30,7 @@ export default function ModeButton({
 
   if (inModal) {
     const titleKey = modeSet === 'hsl' && mode === 'rail' ? 'rail_local' : `${mode}_short`;
-    buttonProps.title = t(titleKey, { lng: language });
+    buttonProps.title = formatMessage({ id: titleKey });
     buttonProps.titleWeight = MODAL_FONT_WEIGHT;
     buttonProps.withArrow = true;
     buttonProps.margin = '0';
@@ -39,14 +38,14 @@ export default function ModeButton({
   } else {
     buttonProps.withBorder = true;
     if (!horizontal) {
-      buttonProps.title = t(mode, { lng: language });
+      buttonProps.title = formatMessage({ id: mode });
     }
   }
 
   return (
     <div
       ref={linkRef}
-      aria-label={t(mode, { lng: language })}
+      aria-label={formatMessage({ id: mode })}
       role="link"
       tabIndex="0"
       onClick={() => onActivate()}
@@ -65,7 +64,6 @@ export default function ModeButton({
 
 ModeButton.propTypes = {
   mode: PropTypes.string.isRequired,
-  language: PropTypes.string.isRequired,
   modeSet: PropTypes.string.isRequired,
   colors: PropTypes.objectOf(PropTypes.string).isRequired,
   withAlert: PropTypes.bool.isRequired,

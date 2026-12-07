@@ -805,7 +805,6 @@ export default {
       'Bank holidays and changes to public transport services',
     'traffic-now_description_see-also--link2': 'major upcoming service changes',
     'traffic-now_filters_entity-search': 'Search for individual route or stop',
-    'traffic-now_filters_entity-search--placeholder': 'Route, stop or station',
     'traffic-now_filters_operator-select-legend': 'Show only these operators',
     'traffic-now_filters_operator-select-placeholder': 'Select one or more',
     'traffic-now_filters_toggles--cancellations-only': 'Cancellations only',

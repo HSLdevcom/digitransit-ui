@@ -104,4 +104,12 @@ describe('Testing @digitransit-component/digitransit-component-favourite-bar mod
     fireEvent.click(screen.getByLabelText('Add home'));
     expect(addHomeCalled).toBe(true);
   });
+
+  it('updates labels when the language changes', () => {
+    const view = render(<FavouriteBar favourites={[]} lang="en" />);
+    expect(screen.getByLabelText('Open favourites')).toBeTruthy();
+
+    view.rerender(<FavouriteBar favourites={[]} lang="sv" />);
+    expect(screen.getByLabelText('Öppna favoriter')).toBeTruthy();
+  });
 });

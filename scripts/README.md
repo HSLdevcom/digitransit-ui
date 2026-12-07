@@ -2,8 +2,11 @@
 
 ## Using `sort-translations.js`
 
-This script sorts translation files in the [`src/client/translations`](/src/client/translations) directory.
-See the `sort-translations` and `format` scripts in [`package.json`](/package.json).
+This script sorts all React Intl catalogs in place: the translation files in the
+[`src/client/translations`](/src/client/translations) directory (one locale per file) and the
+`digitransit-component` packages' own bundles (`src/{helpers,utils}/translations.js`, all locales in one
+file). Each file is regenerated as `export default { <locale>: { <key>: <message> } }` with sorted
+locales and keys. See the `sort-translations` and `format` scripts in [`package.json`](/package.json).
 
 ## `dev.sh` API options
 
@@ -127,14 +130,6 @@ source JSDoc and regenerate instead.
 ```
 node scripts/packages/generate-readmes.js
 ```
-
-## Using `packages/sort-translations.js`
-
-Sorts and checks `digitransit-component` packages' own translation bundles
-(`src/{helpers,utils}/translations.js`) — a different shape from `src/client/translations`, so
-separate from the `sort-translations.js` script above. Flags any key missing from a `fi`/`sv`/`en`
-locale. See the `packages-translations-check`/`-fix` scripts in
-[`package.json`](/package.json).
 
 ## Using `generate-schema.js`
 

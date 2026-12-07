@@ -52,6 +52,24 @@ describe('Testing @digitransit-component/digitransit-component-favourite-editing
     expect(screen.getByText('Toimistotie 2, Helsinki')).toBeTruthy();
   });
 
+  it('updates translated text when the language changes', () => {
+    const { rerender, handleClose, updateFavourites, deleteFavourite, onEditSelected } =
+      renderModal();
+    rerender(
+      <FavouriteEditingModal
+        favourites={favourites}
+        isModalOpen
+        isLoading={false}
+        lang="sv"
+        handleClose={handleClose}
+        updateFavourites={updateFavourites}
+        deleteFavourite={deleteFavourite}
+        onEditSelected={onEditSelected}
+      />,
+    );
+    expect(screen.getByRole('heading', { name: 'Redigera platser' })).toBeTruthy();
+  });
+
   it('calls onEditSelected with the chosen favourite when its edit control is clicked', () => {
     const { onEditSelected } = renderModal();
     fireEvent.click(screen.getByLabelText('Edit place: Home'));

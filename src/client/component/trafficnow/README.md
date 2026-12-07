@@ -86,7 +86,7 @@ Rules:
 `filters/FiltersContext.js` default filters:
 - `now: Date.now()`
 - `noEffect: 'NO_EFFECT'`
-- `validityPeriod: 'ALL'`
+- `validityPeriod: 'VALID'`
 - `vehicleModes: []`
 
 ### Filter chain
@@ -106,8 +106,13 @@ Important behavior:
   (cancellations have no severity/effect/validity fields to filter on).
 
 ### Sorting order
-`filterAndSortAlerts` sorts the filtered alerts by `effectiveStartDate` ascending only. There is no
-severity-based ordering - all active/upcoming alerts are interleaved by start date.
+The validity period filter offers Active (`VALID`, the default) and Upcoming (`UPCOMING`).
+`filterAndSortAlerts` sorts the filtered alerts accordingly:
+- Active: grouped by severity (Severe, Warning, Info, then unknown), newest `effectiveStartDate`
+  first within each group.
+- Upcoming: soonest `effectiveStartDate` first, with no severity ordering.
+
+Canceled-trip cards are rendered above the alerts and are hidden when Upcoming is selected.
 
 ## Badge Behavior
 
