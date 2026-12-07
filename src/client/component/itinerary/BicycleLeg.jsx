@@ -162,50 +162,42 @@ export default function BicycleLeg({
       circleLine={getCircleLine()}
       className={cx({ start: index === 0 }, mode.toLowerCase())}
     >
+      {(!startsFromPlace || leg.from.viaLocationType) && <div className="divider" />}
       {startsFromPlace ? (
-        <>
-          {leg.from.viaLocationType ? <div className="divider" /> : null}
-          <LegPlaceHeader noSeparator target={leg.from.name} focusAction={focusAction}>
-            <AddressPlace
-              address={
-                fromStop ? (
-                  <LegPlaceLink
-                    to={stopPagePath(false, fromStop.gtfsId)}
-                    isViaPoint={leg.isViaPoint}
-                  >
-                    {origin}
-                  </LegPlaceLink>
-                ) : (
-                  address
-                )
-              }
-              place={place}
-              details={
-                boardingStop?.code && (
-                  <>
-                    <StopCode code={boardingStop.code} />
-                    <PlatformNumber
-                      number={boardingStop.platformCode}
-                      short
-                      mode={boardingStop.vehicleMode}
-                    />
-                  </>
-                )
-              }
-            />
-          </LegPlaceHeader>
-        </>
-      ) : (
-        <div>
-          <div className="divider" />
-          <VehicleRentalLeg
-            stationName={leg.from.name}
-            isScooter={isScooter}
-            vehicleRentalStation={leg.from.vehicleRentalStation}
-            rentalVehicle={leg.from.rentalVehicle}
-            nearestScooters={nearestScooters}
+        <LegPlaceHeader noSeparator target={leg.from.name} focusAction={focusAction}>
+          <AddressPlace
+            address={
+              fromStop ? (
+                <LegPlaceLink to={stopPagePath(false, fromStop.gtfsId)} isViaPoint={leg.isViaPoint}>
+                  {origin}
+                </LegPlaceLink>
+              ) : (
+                address
+              )
+            }
+            place={place}
+            details={
+              boardingStop?.code && (
+                <>
+                  <StopCode code={boardingStop.code} />
+                  <PlatformNumber
+                    number={boardingStop.platformCode}
+                    short
+                    mode={boardingStop.vehicleMode}
+                  />
+                </>
+              )
+            }
           />
-        </div>
+        </LegPlaceHeader>
+      ) : (
+        <VehicleRentalLeg
+          stationName={leg.from.name}
+          isScooter={isScooter}
+          vehicleRentalStation={leg.from.vehicleRentalStation}
+          rentalVehicle={leg.from.rentalVehicle}
+          nearestScooters={nearestScooters}
+        />
       )}
       {boardingStop && (
         <TransitConnectionNote
