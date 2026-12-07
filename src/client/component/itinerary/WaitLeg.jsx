@@ -2,7 +2,8 @@ import PropTypes from 'prop-types';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { legShape, legTimeShape } from '../../utils/shapes';
 import { durationToString } from '../../utils/timeUtils';
-import ShowOnMapButton from './ShowOnMapButton';
+import LegPlaceHeader from './LegPlaceHeader';
+import PlaceWithStopCode from './PlaceWithStopCode';
 import LegDetails from './LegDetails';
 import AddressPlace from './AddressPlace';
 import LegCircleLineWithIcon from './LegCircleLineWithIcon';
@@ -44,8 +45,8 @@ export default function WaitLeg({
       }
       className="wait"
     >
-      <div className="itinerary-leg-first-row wait">
-        <div className="itinerary-leg-row">
+      <LegPlaceHeader target={legName} focusAction={focusAction}>
+        <PlaceWithStopCode stopCode={children}>
           {isCallAgencyLeg(leg) ? (
             <AddressPlace address={address} place={place} />
           ) : (
@@ -56,10 +57,8 @@ export default function WaitLeg({
               {legName}
             </LegPlaceLink>
           )}
-          <div className="stop-code-container">{children}</div>
-        </div>
-        <ShowOnMapButton target={legName} focusAction={focusAction} />
-      </div>
+        </PlaceWithStopCode>
+      </LegPlaceHeader>
       <LegDetails focusAction={focusAction}>
         <FormattedMessage id="wait-amount-of-time" values={{ duration: `(${duration})` }} />
       </LegDetails>

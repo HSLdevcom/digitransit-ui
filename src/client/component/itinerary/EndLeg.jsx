@@ -4,7 +4,8 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useMatch } from 'found';
 import { stopShape } from '../../utils/shapes';
 import Icon from '../Icon';
-import ShowOnMapButton from './ShowOnMapButton';
+import LegPlaceHeader from './LegPlaceHeader';
+import PlaceWithStopCode from './PlaceWithStopCode';
 import { parseLocation, PREFIX_STOPS } from '../../../shared/utils/path';
 import { timeStr } from '../../utils/timeUtils';
 import { getValidatedLegName } from '../../utils/legUtils';
@@ -56,23 +57,25 @@ export default function EndLeg(props) {
       }
       className={cx('to end', { 'after-transit': props.afterTransit })}
     >
-      <div className="itinerary-leg-first-row">
+      <LegPlaceHeader target={props.to.name} focusAction={props.focusAction}>
         {props.atStop ? (
           <div>
-            <div className="itinerary-leg-row">
+            <PlaceWithStopCode
+              stopCode={
+                <>
+                  {props.children}
+                  <PlatformNumber number={stop.platformCode} short mode={stop.vehicleMode || ''} />
+                </>
+              }
+            >
               <LegPlaceLink to={`/${PREFIX_STOPS}/${stop.gtfsId}`}>{address}</LegPlaceLink>
-              <div className="stop-code-container">
-                {props.children}
-                <PlatformNumber number={stop.platformCode} short mode={stop.vehicleMode || ''} />
-              </div>
-            </div>
+            </PlaceWithStopCode>
             <div className="place">{place || placeFromUrl}</div>
           </div>
         ) : (
           <AddressPlace address={!stop ? address : addressFromUrl} place={place || placeFromUrl} />
         )}
-        <ShowOnMapButton target={props.to.name} focusAction={props.focusAction} />
-      </div>
+      </LegPlaceHeader>
     </LegRow>
   );
 }

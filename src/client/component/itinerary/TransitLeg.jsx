@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import LegAgencyInfo from './LegAgencyInfo';
 import LegCircleLine from './LegCircleLine';
-import ShowOnMapButton from './ShowOnMapButton';
+import LegPlaceHeader from './LegPlaceHeader';
+import PlaceWithStopCode from './PlaceWithStopCode';
 import PlatformNumber from '../PlatformNumber';
 import ServiceAlertIcon from '../ServiceAlertIcon';
 import StopCode from '../StopCode';
@@ -171,28 +172,32 @@ export default function TransitLeg({
         className={cx({ first: index === 0 }, modeClassName)}
         after={<AlertSeverityDescription severityLevel={alertSeverityLevel} />}
       >
-        <div className={cx('itinerary-leg-first-row', 'transit', { first: index === 0 })}>
-          <div className="itinerary-leg-row">
+        <LegPlaceHeader
+          noSeparator={index === 0}
+          target={validatedFromLegName}
+          focusAction={focusAction}
+        >
+          <PlaceWithStopCode
+            stopCode={
+              <>
+                {stopCode(leg.from.stop.code)}
+                <PlatformNumber
+                  number={leg.from.stop.platformCode}
+                  short
+                  mode={mode}
+                  updated={platformChanged}
+                />
+              </>
+            }
+          >
             <LegOrigin leg={leg} mode={mode} index={index} name={validatedFromLegName} />
 
             <ServiceAlertIcon
               className="inline-icon"
               severityLevel={getActiveAlertSeverityLevel(leg.from.stop.alerts, startMs / 1000)}
             />
-
-            <div className="stop-code-container">
-              {stopCode(leg.from.stop.code)}
-              <PlatformNumber
-                number={leg.from.stop.platformCode}
-                short
-                mode={mode}
-                updated={platformChanged}
-              />
-            </div>
-          </div>
-
-          <ShowOnMapButton target={validatedFromLegName || ''} focusAction={focusAction} />
-        </div>
+          </PlaceWithStopCode>
+        </LegPlaceHeader>
 
         <LegInfo
           leg={leg}

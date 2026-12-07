@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import { FormattedMessage, useIntl } from 'react-intl';
 import cx from 'classnames';
 import { legShape } from '../../utils/shapes';
-import ShowOnMapButton from './ShowOnMapButton';
+import LegPlaceHeader from './LegPlaceHeader';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import LegCircleLineWithIcon from './LegCircleLineWithIcon';
 import { legSummaryValues, legPlaceAddress } from '../../utils/legUtils';
@@ -81,10 +81,9 @@ export default function TaxiLeg({ leg, index, focusAction, focusToLeg }) {
         }
         className={`${firstLegClassName} ${lowerCaseLegMode}`}
       >
-        <div className={`itinerary-leg-first-row ${firstLegClassName}`}>
+        <LegPlaceHeader noSeparator={index === 0} target={leg.from.name} focusAction={focusAction}>
           <div className="itinerary-leg-row-with-link">{legDescription}</div>
-          <ShowOnMapButton target={leg.from.name || ''} focusAction={focusAction} />
-        </div>
+        </LegPlaceHeader>
         <TaxiLinkContainer
           operatorName={leg.route.agency.name}
           infoUrl={infoUrl}

@@ -16,7 +16,7 @@ export default function ShowOnMapButton({
       onKeyPress={e => isKeyboardSelectionEvent(e) && focusAction(e)}
       role="button"
       tabIndex="0"
-      aria-label={intl.formatMessage({ id: ariaLabelId }, { target })}
+      aria-label={intl.formatMessage({ id: ariaLabelId }, { target: target || '' })}
     >
       <Icon img="icon_show-on-map" className="itinerary-search-icon" />
     </div>
@@ -25,6 +25,6 @@ export default function ShowOnMapButton({
 
 ShowOnMapButton.propTypes = {
   focusAction: PropTypes.func.isRequired,
-  target: PropTypes.string.isRequired,
+  target: PropTypes.string,
   ariaLabelId: PropTypes.string,
 };

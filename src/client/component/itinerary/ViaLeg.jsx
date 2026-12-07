@@ -4,7 +4,7 @@ import { legShape, legTimeShape } from '../../utils/shapes';
 import { durationToString } from '../../utils/timeUtils';
 import { legTime, legTimeStr, legSummaryValues, legPlaceAddress } from '../../utils/legUtils';
 import LegCircleLineWithIcon from './LegCircleLineWithIcon';
-import ShowOnMapButton from './ShowOnMapButton';
+import LegPlaceHeader from './LegPlaceHeader';
 import LegDetails from './LegDetails';
 import AddressPlace from './AddressPlace';
 import { useConfigContext } from '../../hooks/ConfigContext';
@@ -54,7 +54,7 @@ export default function ViaLeg({ leg, arrival, index, children, focusAction, foc
       }
       className="via"
     >
-      <div className="itinerary-leg-first-row via">
+      <LegPlaceHeader via target={leg.from.name} focusAction={focusAction}>
         <div>
           <AddressPlace address={address} place={place} />
           {stayDuration > 0 && (
@@ -67,8 +67,7 @@ export default function ViaLeg({ leg, arrival, index, children, focusAction, foc
           )}
           {children}
         </div>
-        <ShowOnMapButton target={leg.from.name || ''} focusAction={focusAction} />
-      </div>
+      </LegPlaceHeader>
       <LegDetails focusAction={focusToLeg}>
         <FormattedMessage
           id={DESCRIPTION_IDS[leg.mode] || 'walk-distance-duration'}

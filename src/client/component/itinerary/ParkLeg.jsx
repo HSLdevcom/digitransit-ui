@@ -1,8 +1,7 @@
 import PropTypes from 'prop-types';
-import cx from 'classnames';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { legShape, parkShape } from '../../utils/shapes';
-import ShowOnMapButton from './ShowOnMapButton';
+import LegPlaceHeader from './LegPlaceHeader';
 import LegDetails from './LegDetails';
 import LegCircleLineWithIcon from './LegCircleLineWithIcon';
 import LegTimeColumn from './LegTimeColumn';
@@ -40,7 +39,7 @@ export default function ParkLeg({ leg, index, focusAction, park, type }) {
         />
       }
     >
-      <div className={cx('itinerary-leg-first-row', { first: index === 0 })}>
+      <LegPlaceHeader noSeparator={index === 0} target={leg.from.name} focusAction={focusAction}>
         <div className="address-container">
           <LegPlaceLink
             to={`/${prefix}/${park.vehicleParkingId}`}
@@ -51,8 +50,7 @@ export default function ParkLeg({ leg, index, focusAction, park, type }) {
           </LegPlaceLink>
           <div className="place">{park.name}</div>
         </div>
-        <ShowOnMapButton target={leg.from.name} focusAction={focusAction} />
-      </div>
+      </LegPlaceHeader>
       <LegDetails target={leg.from.name} focusAction={focusAction}>
         <FormattedMessage id="walk-distance-duration" values={{ distance, duration }} />
       </LegDetails>

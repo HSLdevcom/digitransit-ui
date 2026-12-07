@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { legShape } from '../../utils/shapes';
 import Icon from '../Icon';
-import ShowOnMapButton from './ShowOnMapButton';
+import LegPlaceHeader from './LegPlaceHeader';
 import LegDetails from './LegDetails';
 import AddressPlace from './AddressPlace';
 import LegCircleLineWithIcon from './LegCircleLineWithIcon';
@@ -47,16 +47,15 @@ export default function CarLeg({ leg, index, focusAction, focusToLeg, children, 
       circleLine={circleLine}
       className={`${firstLegClassName} ${leg.mode.toLowerCase()}`}
     >
-      <div className={`itinerary-leg-first-row ${firstLegClassName}`}>
+      <LegPlaceHeader noSeparator={index === 0} target={leg.from.name} focusAction={focusAction}>
         <AddressPlace address={address} place={place}>
           {leg.isViaPoint && <Icon img="icon_mapMarker" className="itinerary-mapmarker-icon" />}
           {leg.from.stop && <LegArrowIcon />}
         </AddressPlace>
         <div>{children}</div>
-        <ShowOnMapButton target={leg.from.name || ''} focusAction={focusAction} />
-      </div>
+      </LegPlaceHeader>
       {carBoardingLeg?.from.stop && (
-        <LegDetails target={leg.from.name || ''} focusAction={focusAction}>
+        <LegDetails target={leg.from.name} focusAction={focusAction}>
           <FormattedMessage
             id="car-drive-from-transit-no-duration"
             values={{
@@ -65,7 +64,7 @@ export default function CarLeg({ leg, index, focusAction, focusToLeg, children, 
           />
         </LegDetails>
       )}
-      <LegDetails target={leg.from.name || ''} focusAction={focusToLeg}>
+      <LegDetails target={leg.from.name} focusAction={focusToLeg}>
         <FormattedMessage
           id={
             config.hideCarSuggestionDuration ? 'car-distance-no-duration' : 'car-distance-duration'
@@ -74,7 +73,7 @@ export default function CarLeg({ leg, index, focusAction, focusToLeg, children, 
         />
       </LegDetails>
       {carBoardingLeg?.to.stop && (
-        <LegDetails target={leg.from.name || ''} focusAction={focusAction}>
+        <LegDetails target={leg.from.name} focusAction={focusAction}>
           <FormattedMessage
             id="car-drive-to-transit-no-duration"
             values={{ transportMode: getToLocalizedMode(carBoardingLeg.to.stop.vehicleMode, intl) }}

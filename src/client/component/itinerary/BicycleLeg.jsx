@@ -3,7 +3,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import cx from 'classnames';
 import { legShape, relayShape } from '../../utils/shapes';
 import { legTimeStr, legDestination, legPlaceAddress, rentalNetworkId } from '../../utils/legUtils';
-import ShowOnMapButton from './ShowOnMapButton';
+import LegPlaceHeader from './LegPlaceHeader';
 import LegDetails from './LegDetails';
 import { displayDistance } from '../../../shared/utils/geo-utils';
 import { durationToString } from '../../utils/timeUtils';
@@ -165,7 +165,7 @@ export default function BicycleLeg({
       {startsFromPlace ? (
         <>
           {leg.from.viaLocationType ? <div className="divider" /> : null}
-          <div className="itinerary-leg-first-row bicycle first">
+          <LegPlaceHeader noSeparator target={leg.from.name} focusAction={focusAction}>
             <AddressPlace
               address={
                 fromStop ? (
@@ -193,8 +193,7 @@ export default function BicycleLeg({
                 )
               }
             />
-            <ShowOnMapButton target={leg.from.name || ''} focusAction={focusAction} />
-          </div>
+          </LegPlaceHeader>
         </>
       ) : (
         <div>
@@ -212,7 +211,7 @@ export default function BicycleLeg({
         <BicycleWalkNote
           walkLeg={bicycleWalkLeg}
           direction="from"
-          target={leg.from.name || ''}
+          target={leg.from.name}
           focusAction={focusAction}
         />
       )}
@@ -229,7 +228,7 @@ export default function BicycleLeg({
         <BicycleWalkNote
           walkLeg={bicycleWalkLeg}
           direction="to"
-          target={leg.to.name || ''}
+          target={leg.to.name}
           focusAction={focusEnd}
         />
       )}

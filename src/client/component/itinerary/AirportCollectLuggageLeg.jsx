@@ -6,7 +6,8 @@ import Icon from '../Icon';
 import LegCircleLine from './LegCircleLine';
 import LegRow from './LegRow';
 import LegTimeColumn from './LegTimeColumn';
-import ShowOnMapButton from './ShowOnMapButton';
+import LegPlaceHeader from './LegPlaceHeader';
+import PlaceWithStopCode from './PlaceWithStopCode';
 import { stopPagePath } from '../../../shared/utils/path';
 import LegPlaceLink from './LegPlaceLink';
 
@@ -20,13 +21,11 @@ export default function AirportCollectLuggageLeg({ index, leg, focusAction, chil
       circleLine={<LegCircleLine index={index} modeClassName={modeClassName} />}
       className="airport-wait"
     >
-      <div className="itinerary-leg-first-row">
-        <div className="itinerary-leg-row">
+      <LegPlaceHeader target={name} focusAction={focusAction}>
+        <PlaceWithStopCode stopCode={children}>
           <LegPlaceLink to={stopPagePath(false, leg.to.stop.gtfsId)}>{name}</LegPlaceLink>
-          <div className="stop-code-container">{children}</div>
-        </div>
-        <ShowOnMapButton target={name || ''} focusAction={focusAction} />
-      </div>
+        </PlaceWithStopCode>
+      </LegPlaceHeader>
 
       <div className="info-message">
         <Icon img="icon_info" />

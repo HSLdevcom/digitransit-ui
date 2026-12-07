@@ -179,7 +179,7 @@ export default function WalkLeg({
             address={address}
             place={place}
             showArrow={!!walkPlace.stop && !isFlexArrival}
-            target={validatedLegName || ''}
+            target={validatedLegName}
             focusAction={focusAction}
           />
         ) : (
@@ -234,7 +234,7 @@ export default function WalkLeg({
               )}
             </div>
             {!returnNotice && (
-              <ShowOnMapButton target={validatedLegName || ''} focusAction={focusAction} />
+              <ShowOnMapButton target={validatedLegName} focusAction={focusAction} />
             )}
           </div>
         )}
