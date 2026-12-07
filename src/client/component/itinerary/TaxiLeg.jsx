@@ -14,31 +14,36 @@ import LegArrowIcon from './LegArrowIcon';
 import AddressPlace from './AddressPlace';
 import LegDetails from './LegDetails';
 
+// Other taxi operators to offer besides the leg's own. Each needs a `name`.
+// Empty for now; the leg line grows to match the number of operators.
+const ALTERNATIVE_OPERATORS = [];
+
+const LINK_CONTAINER_HEIGHT = 41;
+const LINK_CONTAINER_MARGIN = 8;
+// Share of the extra height added to the top part of the vertical leg line
+const TOP_RATIO = 0.6;
+
+/**
+ * Extends the leg line by the space the alternative operator links take.
+ */
+function getLegLineStyle(operatorCount) {
+  const addedPixels = operatorCount * (LINK_CONTAINER_HEIGHT + LINK_CONTAINER_MARGIN);
+  return {
+    '--taxi-leg-line-top': `${addedPixels * TOP_RATIO}px`,
+    '--taxi-leg-line-bottom': `${addedPixels * (1 - TOP_RATIO)}px`,
+  };
+}
+
 export default function TaxiLeg({ leg, index, focusAction, focusToLeg }) {
   const intl = useIntl();
   const config = useConfigContext();
-  const alternativeOperators = [
-    // for testing only
-  ];
-
-  const addedPixels = alternativeOperators.length * (41 + 8); // 41px is the height of the TaxiLinkContainer and 8px is the margin
-  const topBottomRatio = 0.6; // The ratio of the top and bottom portions of the vertical leg line
-  const style = {
-    '--taxi-leg-line-top': addedPixels ? `${addedPixels * topBottomRatio}px` : '0px',
-    '--taxi-leg-line-bottom': addedPixels ? `${addedPixels * (1 - topBottomRatio)}px` : '0px',
-  };
+  const style = getLegLineStyle(ALTERNATIVE_OPERATORS.length);
 
   const values = legSummaryValues(intl, config, leg);
   const { time, distance, duration } = values;
   const firstLegClassName = index === 0 ? 'first' : '';
   const lowerCaseLegMode = leg.mode.toLowerCase();
   const modeClassName = 'taxi-external';
-
-  const legDescription = (
-    <span className={cx('leg-header')}>
-      <FormattedMessage id="book-a-lift" />
-    </span>
-  );
 
   const [address, place] = legPlaceAddress(intl, leg);
   const { bookingUrl, infoUrl } = leg.pickupBookingInfo?.contactInfo ?? {};
@@ -82,7 +87,11 @@ export default function TaxiLeg({ leg, index, focusAction, focusToLeg }) {
         className={`${firstLegClassName} ${lowerCaseLegMode}`}
       >
         <LegPlaceHeader noSeparator={index === 0} target={leg.from.name} focusAction={focusAction}>
-          <div className="itinerary-leg-row-with-link">{legDescription}</div>
+          <div className="itinerary-leg-row-with-link">
+            <span className="leg-header">
+              <FormattedMessage id="book-a-lift" />
+            </span>
+          </div>
         </LegPlaceHeader>
         <TaxiLinkContainer
           operatorName={leg.route.agency.name}
@@ -90,18 +99,15 @@ export default function TaxiLeg({ leg, index, focusAction, focusToLeg }) {
           bookingUrl={bookingUrl}
           icon={config.flex.taxiExternalIcon}
         />
-        {alternativeOperators &&
-          alternativeOperators.map(operator => {
-            return (
-              <TaxiLinkContainer
-                key={operator.name}
-                operatorName={operator.name}
-                infoUrl={infoUrl}
-                bookingUrl={bookingUrl}
-                icon={config.flex.taxiExternalIcon}
-              />
-            );
-          })}
+        {ALTERNATIVE_OPERATORS.map(operator => (
+          <TaxiLinkContainer
+            key={operator.name}
+            operatorName={operator.name}
+            infoUrl={infoUrl}
+            bookingUrl={bookingUrl}
+            icon={config.flex.taxiExternalIcon}
+          />
+        ))}
         <LegDetails focusAction={focusToLeg} target={leg.from.name}>
           <FormattedMessage id="taxi-distance-duration" values={{ distance, duration }} />
         </LegDetails>
