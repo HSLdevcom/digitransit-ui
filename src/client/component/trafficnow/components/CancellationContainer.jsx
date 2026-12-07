@@ -12,15 +12,12 @@ import CanceledTripsForRouteQuery from '../queries/CanceledTripsForRouteQuery';
 export default function CancellationContainer({ routeSummary, mode, dateTime }) {
   const {
     route: { shortName, gtfsId },
-    patterns,
   } = routeSummary;
-  const { patterns: patternsWithCancellations = [] } = useLazyLoadQuery(
-    CanceledTripsForRouteQuery,
-    {
-      patternIds: patterns.map(({ pattern }) => pattern.code),
-      runningTimeRanges: [{ start: dateTime, end: null }],
-    },
-  );
+  const patternIds = routeSummary.patterns.map(({ pattern }) => pattern.code);
+  const { patterns = [] } = useLazyLoadQuery(CanceledTripsForRouteQuery, {
+    patternIds,
+    runningTimeRanges: [{ start: dateTime, end: null }],
+  });
 
   return (
     <div className="cancellation-container">
@@ -44,7 +41,7 @@ export default function CancellationContainer({ routeSummary, mode, dateTime }) 
       </div>
       <div className="cancellation-container--row">
         <div className="cancellation-container__patterns--column">
-          {patternsWithCancellations.filter(Boolean).map(pattern => (
+          {patterns.filter(Boolean).map(pattern => (
             <Fragment key={`${shortName}-${pattern.code}`}>
               <PatternWithCancellations
                 routeId={gtfsId}
