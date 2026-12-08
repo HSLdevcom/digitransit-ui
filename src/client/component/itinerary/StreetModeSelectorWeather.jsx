@@ -11,10 +11,11 @@ export default function StreetModeSelectorWeather({ weatherData = EMPTY_WEATHER_
   const [popupOpen, changeOpen] = useState(false);
   const buttonRef = useRef(null);
 
-  // The dialog focuses its heading on open, so it can't restore focus to the button itself.
-  const closePopup = () => {
-    changeOpen(false);
-    requestAnimationFrame(() => buttonRef.current?.focus());
+  // The dialog focuses its heading on open and would restore focus to the previously focused
+  // element, which is not the button in browsers that don't focus buttons on click (Safari).
+  const restoreFocus = e => {
+    e.preventDefault();
+    buttonRef.current?.focus();
   };
 
   if (typeof weatherData.temperature === 'number') {
@@ -40,7 +41,13 @@ export default function StreetModeSelectorWeather({ weatherData = EMPTY_WEATHER_
             </div>
           </div>
         </button>
-        {popupOpen && <WeatherDetailsPopup weatherData={weatherData} onClose={closePopup} />}
+        {popupOpen && (
+          <WeatherDetailsPopup
+            weatherData={weatherData}
+            onClose={() => changeOpen(false)}
+            onCloseAutoFocus={restoreFocus}
+          />
+        )}
       </>
     );
   }
