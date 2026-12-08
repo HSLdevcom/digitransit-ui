@@ -7,12 +7,10 @@ import RouteNumberContainer from '../RouteNumber';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
 import { isLocalCallAgency } from '../../utils/legUtils';
 import { useConfigContext } from '../../hooks/ConfigContext';
-import { useItineraryLiveData } from './ItineraryLiveDataContext';
 
 export default function CallAgencyLeg({ leg, ...props }) {
   const intl = useIntl();
   const config = useConfigContext();
-  const liveData = useItineraryLiveData();
   const breakpoint = useBreakpoint();
   const modeClassName = 'call';
   const { route } = leg;
@@ -47,7 +45,7 @@ export default function CallAgencyLeg({ leg, ...props }) {
         route={route}
         mobile={mobile}
         header={intl.formatMessage({ id: 'on-demand-service' })}
-        href={liveData ? leg.pickupBookingInfo?.contactInfo?.bookingUrl : undefined}
+        href={leg.pickupBookingInfo?.contactInfo?.bookingUrl}
         linkText={intl.formatMessage({ id: 'open-app' })}
       />
     </TransitLeg>

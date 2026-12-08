@@ -105,7 +105,6 @@ export default function TransitLeg({
   const isCallAgency = mode === 'call';
 
   const displayAlternativeLegs =
-    liveData &&
     config.showAlternativeLegs &&
     !isCallAgency &&
     filterNextLegs(leg).length > 0 &&
@@ -547,9 +546,8 @@ export default function TransitLeg({
             isTransitLeg
           />
 
-          {liveData &&
+          {displayAlternativeLegs &&
             showAlternativeLegs &&
-            !isRouteConstantOperation &&
             leg.nextLegs.map(l => (
               <LegInfo
                 key={`${l.trip.gtfsId}-${legTime(l.start)}`}

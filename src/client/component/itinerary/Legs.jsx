@@ -18,6 +18,7 @@ import CallAgencyLeg from './CallAgencyLeg';
 import TaxiLeg from './TaxiLeg';
 import {
   compressLegs,
+  isCarLeg,
   isCallAgencyLeg,
   isTaxiLeg,
   isWalkLeg,
@@ -44,7 +45,6 @@ export default function Legs({
   openSettings,
   showBikeBoardingInformation,
   showCarBoardingInformation,
-  usingOwnCarWholeTrip,
   viaPoints,
 }) {
   const config = useConfigContext();
@@ -63,6 +63,8 @@ export default function Legs({
 
   const { waitThreshold } = config.itinerary;
   const { location } = match;
+  const usingOwnCarWholeTrip =
+    itinerary.legs.some(isCarLeg) && itinerary.legs.every(leg => !leg.to.vehicleParking);
   const intermediatePlaces = viaPoints || getIntermediatePlaces(location.query);
   const itineraryLegs = markViaPoints(itinerary.legs, intermediatePlaces);
 
@@ -298,6 +300,5 @@ Legs.propTypes = {
   openSettings: PropTypes.func.isRequired,
   showBikeBoardingInformation: PropTypes.bool,
   showCarBoardingInformation: PropTypes.bool,
-  usingOwnCarWholeTrip: PropTypes.bool,
   viaPoints: PropTypes.arrayOf(locationShape),
 };

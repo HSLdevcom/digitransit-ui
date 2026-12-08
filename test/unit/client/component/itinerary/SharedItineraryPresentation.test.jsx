@@ -38,7 +38,6 @@ describe('<SharedItineraryPresentation />', () => {
               snapshot={snapshot}
               shareUrl="https://example.com/en/share?journey=123e4567-e89b-42d3-a456-426614174000"
               breakpoint={breakpoint}
-              itineraryIndex={3}
               focusToPoint={() => {}}
               focusToLeg={() => {}}
             />
@@ -51,9 +50,13 @@ describe('<SharedItineraryPresentation />', () => {
         container.querySelector(`.${breakpoint === 'large' ? 'desktop' : 'mobile'}`),
       ).not.toBeNull();
       expect(container.querySelectorAll('.itinerary-tab')).toHaveLength(1);
-      expect(container.querySelector('h2')?.textContent).toContain('3');
+      expect(container.querySelector('h2')?.textContent).toContain('1');
       expect(container.textContent).toContain('Origin');
       expect(container.textContent).toContain('Destination');
+      expect(container.textContent).toContain(
+        'Current information for this journey is unavailable.',
+      );
+      expect(container.querySelector('.itinerary-ticket-information')).toBeNull();
       expect(getByRole('button', { name: 'Share journey' })).not.toBeNull();
       expect(getByTestId('map').getAttribute('data-vehicles')).toBe('false');
       expect(getByTestId('map').getAttribute('data-location-popup')).toBe('none');
@@ -93,7 +96,6 @@ describe('<SharedItineraryPresentation />', () => {
           <SharedItineraryPresentation
             snapshot={snapshot}
             breakpoint="large"
-            itineraryIndex={1}
             focusToPoint={() => {}}
             focusToLeg={() => {}}
           />

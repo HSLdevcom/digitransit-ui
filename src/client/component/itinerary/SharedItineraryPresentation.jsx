@@ -25,7 +25,6 @@ export default function SharedItineraryPresentation({
   snapshot,
   shareUrl,
   breakpoint,
-  itineraryIndex = 1,
   shouldShowDisclaimer = true,
   focusToPoint,
   focusToLeg,
@@ -78,8 +77,9 @@ export default function SharedItineraryPresentation({
             focusToLeg={focusToLeg}
             isMobile={breakpoint !== 'large'}
             tabIndex={0}
-            itineraryIndex={itineraryIndex}
+            itineraryIndex={1}
             shouldShowDisclaimer={shouldShowDisclaimer}
+            shouldShowFeedback={false}
             hideTitle
             openSettings={noop}
             startNavigation={breakpoint !== 'large' ? startNavigation : undefined}
@@ -151,7 +151,6 @@ SharedItineraryPresentation.propTypes = {
     itinerary: itineraryShape.isRequired,
   }).isRequired,
   breakpoint: PropTypes.oneOf(['small', 'medium', 'large']).isRequired,
-  itineraryIndex: PropTypes.number,
   shouldShowDisclaimer: PropTypes.bool,
   focusToPoint: PropTypes.func.isRequired,
   focusToLeg: PropTypes.func.isRequired,

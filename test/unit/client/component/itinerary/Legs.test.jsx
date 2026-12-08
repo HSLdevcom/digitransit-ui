@@ -119,6 +119,56 @@ describe('<Legs />', () => {
     expect(container.querySelector('.itinerary-mapmarker-icon')).not.toBeNull();
   });
 
+  it('uses the own-car waiting icon when the itinerary has no car park', () => {
+    const stop = { gtfsId: 'HSL:1', name: 'Transfer', vehicleMode: 'BUS', zoneId: 'A' };
+    const carStart = '2026-01-01T10:00:00+02:00';
+    const carEnd = '2026-01-01T10:05:00+02:00';
+    const walkStart = '2026-01-01T10:15:00+02:00';
+    const walkEnd = '2026-01-01T10:20:00+02:00';
+    const config = createTestConfig();
+    const itinerary = {
+      start: carStart,
+      end: walkEnd,
+      duration: 1200,
+      legs: [
+        {
+          mode: 'CAR',
+          from: { name: 'Origin', lat: 60.17, lon: 24.94 },
+          to: { name: 'Transfer', lat: 60.18, lon: 24.95, stop },
+          start: { scheduledTime: carStart },
+          end: { scheduledTime: carEnd },
+          distance: 1000,
+          duration: 300,
+        },
+        {
+          mode: 'WALK',
+          from: { name: 'Transfer', lat: 60.18, lon: 24.95, stop },
+          to: { name: 'Destination', lat: 60.19, lon: 24.96 },
+          start: { scheduledTime: walkStart },
+          end: { scheduledTime: walkEnd },
+          distance: 300,
+          duration: 300,
+        },
+      ],
+    };
+
+    const { container } = renderWithProviders(
+      <Legs
+        itinerary={itinerary}
+        focusToPoint={() => {}}
+        focusToLeg={() => {}}
+        openSettings={() => {}}
+      />,
+      { config: { ...config, itinerary: { ...config.itinerary, waitThreshold: 1 } } },
+    );
+
+    expect(
+      [...container.querySelectorAll('use')].some(
+        use => use.getAttribute('xlink:href') === '#icon_wait-car',
+      ),
+    ).toBe(true);
+  });
+
   it("should not fail to render even if the itinerary's legs array is empty", () => {
     const props = {
       itinerary: { endTime: 1542814001000, legs: [] },

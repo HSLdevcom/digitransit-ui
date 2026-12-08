@@ -1,5 +1,7 @@
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import TransitLeg from '../../../../../src/client/component/itinerary/TransitLeg';
+import CallAgencyLeg from '../../../../../src/client/component/itinerary/CallAgencyLeg';
+import { ItineraryLiveDataProvider } from '../../../../../src/client/component/itinerary/ItineraryLiveDataContext';
 import * as useCanceledStopIdsModule from '../../../../../src/client/component/itinerary/useCanceledStopIds';
 import { AlertSeverityLevelType, AlertEntityType } from '../../../../../src/shared/utils/constants';
 
@@ -30,6 +32,94 @@ describe('<TransitLeg />', () => {
       config: legConfig,
       locale: 'fi',
     });
+
+  it.each([true, false])('uses live data for cancellations and fares: %s', live => {
+    const leg = {
+      fare: { isUnknown: true },
+      from: { name: 'Origin', stop: { gtfsId: 'HSL:1' } },
+      to: { name: 'Destination', stop: {} },
+      duration: 600,
+      mode: 'BUS',
+      intermediatePlaces: [],
+      route: { gtfsId: 'HSL:42' },
+      start: { scheduledTime: '2026-01-01T10:00:00+02:00' },
+    };
+    const { container } = renderWithProviders(
+      <ItineraryLiveDataProvider live={live}>
+        <TransitLeg {...defaultProps} leg={leg} mode="bus" />
+      </ItineraryLiveDataProvider>,
+      {
+        config: {
+          ...config,
+          showTicketInformation: true,
+          availableTickets: { HSL: { 'HSL:A': { price: 5.5, zones: ['A'] } } },
+        },
+      },
+    );
+
+    expect(mockCanceledStopIds).toHaveBeenLastCalledWith(live ? [leg] : [], live);
+    expect(!!container.querySelector('.unknown-fare-disclaimer__leg')).toBe(live);
+  });
+
+  it('shows alternative departures when supplied, even without live queries', () => {
+    const start = { scheduledTime: '2026-01-01T10:00:00+02:00' };
+    const leg = {
+      from: { name: 'Origin', stop: { gtfsId: 'HSL:1' } },
+      to: { name: 'Destination', stop: {} },
+      duration: 600,
+      mode: 'BUS',
+      intermediatePlaces: [],
+      route: { gtfsId: 'HSL:42', shortName: '42' },
+      start,
+      nextLegs: [{ start, route: { shortName: '43' } }],
+    };
+    const { container, rerender } = renderWithProviders(
+      <ItineraryLiveDataProvider live={false}>
+        <TransitLeg {...defaultProps} leg={leg} mode="bus" />
+      </ItineraryLiveDataProvider>,
+      { config: { ...config, showAlternativeLegs: true } },
+    );
+    expect(container.querySelector('.alternative-legs-info-container')).not.toBeNull();
+
+    rerender(
+      <ItineraryLiveDataProvider live={false}>
+        <TransitLeg {...defaultProps} leg={{ ...leg, nextLegs: undefined }} mode="bus" />
+      </ItineraryLiveDataProvider>,
+    );
+    expect(container.querySelector('.alternative-legs-info-container')).toBeNull();
+  });
+
+  it('shows a booking action only when a booking URL is provided', () => {
+    const leg = {
+      from: { name: 'Origin', stop: { gtfsId: 'HSL:1' } },
+      to: { name: 'Destination', stop: {} },
+      duration: 600,
+      mode: 'BUS',
+      intermediatePlaces: [],
+      route: { gtfsId: 'HSL:42', shortName: '42' },
+      start: { scheduledTime: '2026-01-01T10:00:00+02:00' },
+      pickupBookingInfo: { contactInfo: { bookingUrl: 'https://example.com' } },
+    };
+    const { container, rerender } = renderWithProviders(
+      <>
+        <h2>Journey</h2>
+        <ItineraryLiveDataProvider live={false}>
+          <CallAgencyLeg {...defaultProps} leg={leg} />
+        </ItineraryLiveDataProvider>
+      </>,
+    );
+    expect(container.querySelector('.call-agency-disclaimer-container button')).not.toBeNull();
+
+    rerender(
+      <>
+        <h2>Journey</h2>
+        <ItineraryLiveDataProvider live={false}>
+          <CallAgencyLeg {...defaultProps} leg={{ ...leg, pickupBookingInfo: undefined }} />
+        </ItineraryLiveDataProvider>
+      </>,
+    );
+    expect(container.querySelector('.call-agency-disclaimer-container button')).toBeNull();
+  });
 
   it('should show a zone change between from and the first intermediate place', () => {
     const props = {

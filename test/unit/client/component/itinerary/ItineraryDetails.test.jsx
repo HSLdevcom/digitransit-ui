@@ -99,6 +99,42 @@ describe('<ItineraryDetails />', () => {
     );
   });
 
+  it('shows feedback and StartNavi only when passed by the caller', () => {
+    const presentationProps = {
+      ...props,
+      itinerary,
+      itineraryIndex: 1,
+      shouldShowDisclaimer: false,
+      recommended: false,
+      feedback: false,
+      giveFeedback: () => {},
+      startNavigation: () => {},
+      shouldShowFeedback: true,
+    };
+    const { container, rerender } = renderWithProviders(
+      <>
+        <h1>Itinerary</h1>
+        <ItineraryDetailsPresentation {...presentationProps} />
+      </>,
+    );
+
+    expect(container.querySelector('.feedback-panel')).not.toBeNull();
+    expect(container.querySelector('.navi-start-container')).not.toBeNull();
+
+    rerender(
+      <>
+        <h1>Itinerary</h1>
+        <ItineraryDetailsPresentation
+          {...presentationProps}
+          shouldShowFeedback={false}
+          startNavigation={undefined}
+        />
+      </>,
+    );
+    expect(container.querySelector('.feedback-panel')).toBeNull();
+    expect(container.querySelector('.navi-start-container')).toBeNull();
+  });
+
   it('uses the active language for replacement bus notifications', () => {
     const legs = itinerary.legs.map((leg, index) =>
       index === 1 ? { ...leg, trip: { ...leg.trip, submode: [714] } } : leg,

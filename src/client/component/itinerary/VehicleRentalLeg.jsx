@@ -62,7 +62,7 @@ export default function VehicleRentalLeg({
   const networkConfig = getRentalNetworkConfig(network, config);
   const vehicleIcon = getRentalNetworkIcon(networkConfig);
 
-  const availableVehicles = liveData ? vehicleRentalStation?.availableVehicles?.total : undefined;
+  const availableVehicles = vehicleRentalStation?.availableVehicles?.total;
   const hasVehicleAvailability = typeof availableVehicles === 'number';
   const availabilityIndicatorColor = hasVehicleAvailability
     ? getVehicleAvailabilityIndicatorColor(availableVehicles, config)
@@ -154,7 +154,8 @@ export default function VehicleRentalLeg({
         />
       )}
 
-      {nearestScooters &&
+      {liveData &&
+        nearestScooters &&
         !returnBike &&
         isScooter &&
         nearestScooters.map(nearestScooter => (

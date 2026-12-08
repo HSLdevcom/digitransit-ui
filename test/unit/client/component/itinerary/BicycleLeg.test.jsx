@@ -1,6 +1,8 @@
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import { createTestConfig } from '../../../helpers/mock-context';
 import BicycleLeg from '../../../../../src/client/component/itinerary/BicycleLeg';
+import VehicleRentalLeg from '../../../../../src/client/component/itinerary/VehicleRentalLeg';
+import { ItineraryLiveDataProvider } from '../../../../../src/client/component/itinerary/ItineraryLiveDataContext';
 import { RentalNetworkType } from '../../../../../src/shared/utils/vehicleRentalUtils';
 
 const baseConfig = createTestConfig({
@@ -9,6 +11,67 @@ const baseConfig = createTestConfig({
 });
 
 describe('<BicycleLeg />', () => {
+  it('hides scooter actions when live data is disabled', () => {
+    const vehicle = {
+      vehicleId: '1',
+      rentalNetwork: { networkId: 'scooter', url: 'https://scooter.example.com' },
+    };
+    const nearestScooters = [{ node: { place: vehicle } }];
+    const config = {
+      ...baseConfig,
+      vehicleRental: {
+        networks: { scooter: { type: RentalNetworkType.Scooter, name: { en: 'Scooter' } } },
+      },
+    };
+    const { container, rerender } = renderWithProviders(
+      <ItineraryLiveDataProvider live>
+        <VehicleRentalLeg isScooter rentalVehicle={vehicle} nearestScooters={nearestScooters} />
+      </ItineraryLiveDataProvider>,
+      { config },
+    );
+    expect(container.querySelectorAll('.rental-vehicle-link')).toHaveLength(4);
+
+    rerender(
+      <ItineraryLiveDataProvider live={false}>
+        <VehicleRentalLeg isScooter rentalVehicle={vehicle} nearestScooters={nearestScooters} />
+      </ItineraryLiveDataProvider>,
+    );
+    expect(container.querySelectorAll('.rental-vehicle-link')).toHaveLength(0);
+  });
+
+  it('shows station availability only when the caller provides it', () => {
+    const station = {
+      stationId: 'network:123',
+      rentalNetwork: { networkId: 'foobar' },
+      availableVehicles: { total: 4 },
+    };
+    const config = {
+      ...baseConfig,
+      vehicleRental: {
+        networks: { foobar: { type: RentalNetworkType.CityBike } },
+        capacity: 'Bikes on station',
+        fewAvailableCount: 2,
+      },
+    };
+    const { container, rerender } = renderWithProviders(
+      <ItineraryLiveDataProvider live={false}>
+        <VehicleRentalLeg stationName="Station" vehicleRentalStation={station} />
+      </ItineraryLiveDataProvider>,
+      { config },
+    );
+    expect(container.querySelector('.badge-text')?.textContent).toBe('4');
+
+    rerender(
+      <ItineraryLiveDataProvider live={false}>
+        <VehicleRentalLeg
+          stationName="Station"
+          vehicleRentalStation={{ ...station, availableVehicles: undefined }}
+        />
+      </ItineraryLiveDataProvider>,
+    );
+    expect(container.querySelector('.badge-text')).toBeNull();
+  });
+
   it('should guide the user to rent a citybike', () => {
     const props = {
       focusAction: () => {},

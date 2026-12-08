@@ -3,7 +3,7 @@ import { legShape } from '../../utils/shapes';
 import AgencyInfo from '../AgencyInfo';
 import { useConfigContext } from '../../hooks/ConfigContext';
 
-export function LegAgencyInfoContent({ leg }) {
+export default function LegAgencyInfo({ leg }) {
   const config = useConfigContext();
   const agencyName = get(leg, 'agency.name');
   const url = get(leg, 'agency.fareUrl') || get(leg, 'agency.url');
@@ -16,12 +16,6 @@ export function LegAgencyInfoContent({ leg }) {
     );
   }
   return null;
-}
-
-LegAgencyInfoContent.propTypes = { leg: legShape.isRequired };
-
-export default function LegAgencyInfo({ leg }) {
-  return <LegAgencyInfoContent leg={leg} />;
 }
 
 LegAgencyInfo.propTypes = { leg: legShape.isRequired };
