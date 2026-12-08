@@ -38,6 +38,15 @@ import {
   isVerticalTransportationUse,
 } from '../../utils/indoorUtils';
 
+const hasTransitStopMarkerData = leg =>
+  [leg.from, leg.to].every(
+    location =>
+      Number.isFinite(location?.lat) &&
+      Number.isFinite(location?.lon) &&
+      typeof location.stop?.gtfsId === 'string' &&
+      location.stop.gtfsId.length > 0,
+  );
+
 export default function ItineraryLine({
   legs,
   passive = false,
@@ -372,8 +381,7 @@ export default function ItineraryLine({
         leg.transitLeg &&
         !isTaxiLeg(leg) &&
         !isCallAgencyLeg(leg) &&
-        leg.from.stop &&
-        leg.to.stop
+        hasTransitStopMarkerData(leg)
       ) {
         // Call agency legs don't have stops, so they can't be rendered as clickable stop markers
         const name = getTripOrRouteText(leg.trip, leg.route, config, interliningWithRoute);
@@ -392,40 +400,38 @@ export default function ItineraryLine({
             geometryPoints: geometry,
           });
         }
-        if (geometry.length > 0) {
-          objs.push(
-            <StopMarker
-              key={`${i},${leg.mode}marker,from`}
-              disableModeIcons
-              disableIconBorder
-              stop={{
-                ...leg.from,
-                gtfsId: leg.from.stop.gtfsId,
-                code: leg.from.stop.code,
-                platformCode: leg.from.stop.platformCode,
-                transfer: true,
-              }}
-              mode={mode}
-              appendClass={appendClass}
-            />,
-          );
-          objs.push(
-            <StopMarker
-              key={`${i},${leg.mode}marker,to`}
-              disableModeIcons
-              disableIconBorder
-              stop={{
-                ...leg.to,
-                gtfsId: leg.to.stop.gtfsId,
-                code: leg.to.stop.code,
-                platformCode: leg.to.stop.platformCode,
-                transfer: true,
-              }}
-              mode={mode}
-              appendClass={appendClass}
-            />,
-          );
-        }
+        objs.push(
+          <StopMarker
+            key={`${i},${leg.mode}marker,from`}
+            disableModeIcons
+            disableIconBorder
+            stop={{
+              ...leg.from,
+              gtfsId: leg.from.stop.gtfsId,
+              code: leg.from.stop.code,
+              platformCode: leg.from.stop.platformCode,
+              transfer: true,
+            }}
+            mode={mode}
+            appendClass={appendClass}
+          />,
+        );
+        objs.push(
+          <StopMarker
+            key={`${i},${leg.mode}marker,to`}
+            disableModeIcons
+            disableIconBorder
+            stop={{
+              ...leg.to,
+              gtfsId: leg.to.stop.gtfsId,
+              code: leg.to.stop.code,
+              platformCode: leg.to.stop.platformCode,
+              transfer: true,
+            }}
+            mode={mode}
+            appendClass={appendClass}
+          />,
+        );
       }
     }
   });

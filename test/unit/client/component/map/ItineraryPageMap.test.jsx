@@ -261,7 +261,7 @@ describe('<ItineraryPageMap />', () => {
       expect(
         container.querySelectorAll('.leaflet-marker-icon.speech-bubble-topRight'),
       ).toHaveLength(0);
-      expect(StopMarkerStub).not.toHaveBeenCalled();
+      expect(StopMarkerStub).toHaveBeenCalledTimes(2);
       expect(container.querySelectorAll('.leaflet-marker-icon.from')).toHaveLength(1);
       expect(container.querySelectorAll('.leaflet-marker-icon.to')).toHaveLength(1);
       stopMarker.mockRestore();
@@ -316,18 +316,78 @@ describe('<ItineraryPageMap />', () => {
     },
   );
 
-  it('draws transit geometry without stop markers when a stop is missing', () => {
+  it.each([
+    { stopSide: 'from', geometry: 'valid', points: '_p~iF~ps|U_ulLnnqC_mqNvxq`@' },
+    { stopSide: 'from', geometry: 'missing', points: null },
+    { stopSide: 'to', geometry: 'valid', points: '_p~iF~ps|U_ulLnnqC_mqNvxq`@' },
+    { stopSide: 'to', geometry: 'missing', points: null },
+  ])(
+    'keeps only independent endpoints when the $stopSide stop is missing and geometry is $geometry on both map paths',
+    ({ points, stopSide }) => {
+      [false, true].forEach(useExplicitItinerary => {
+        const snapshot = createSnapshot();
+        const leg = transitLeg(snapshot.itinerary.legs[0], '10', points);
+        snapshot.itinerary.legs = [{ ...leg, [stopSide]: { ...leg[stopSide], stop: null } }];
+
+        const { container } = renderMap(snapshot, false, useExplicitItinerary);
+
+        expect(container.querySelectorAll('.leaflet-overlay-pane path.map-line')).toHaveLength(
+          points ? 2 : 0,
+        );
+        expect(container.querySelectorAll('.leaflet-marker-icon.legmarker')).toHaveLength(0);
+        expect(container.querySelectorAll('.leaflet-marker-icon.bus')).toHaveLength(0);
+        expect(container.querySelectorAll('.leaflet-marker-icon.from')).toHaveLength(1);
+        expect(container.querySelectorAll('.leaflet-marker-icon.to')).toHaveLength(1);
+      });
+    },
+  );
+
+  it.each([
+    ['coordinates', leg => ({ ...leg, from: { ...leg.from, lat: Number.NaN } })],
+    [
+      'stop identifier',
+      leg => ({ ...leg, from: { ...leg.from, stop: { ...leg.from.stop, gtfsId: undefined } } }),
+    ],
+  ])('does not render transit markers when %s is missing on either map path', (field, update) => {
+    [false, true].forEach(useExplicitItinerary => {
+      const snapshot = createSnapshot();
+      const leg = transitLeg(snapshot.itinerary.legs[0], '10', '_p~iF~ps|U_ulLnnqC_mqNvxq`@');
+      snapshot.itinerary.legs = [update(leg)];
+
+      const { container } = renderMap(snapshot, false, useExplicitItinerary);
+
+      expect(container.querySelectorAll('.leaflet-overlay-pane path.map-line')).toHaveLength(2);
+      expect(container.querySelectorAll('.leaflet-marker-icon.legmarker')).toHaveLength(0);
+      expect(container.querySelectorAll('.leaflet-marker-icon.bus')).toHaveLength(0);
+    });
+  });
+
+  it('keeps stop markers at zero coordinates', () => {
     const snapshot = createSnapshot();
-    const leg = transitLeg(snapshot.itinerary.legs[0], '10', '_p~iF~ps|U_ulLnnqC_mqNvxq`@');
-    snapshot.itinerary.legs = [{ ...leg, to: { ...leg.to, stop: null } }];
+    const leg = transitLeg(snapshot.itinerary.legs[0], '10', null);
+    snapshot.itinerary.legs = [
+      { ...leg, from: { ...leg.from, lat: 0, lon: 0 }, to: { ...leg.to, lat: 0, lon: 0 } },
+    ];
 
     const { container } = renderMap(snapshot);
 
-    expect(container.querySelectorAll('.leaflet-overlay-pane path.map-line')).toHaveLength(2);
-    expect(container.querySelectorAll('.leaflet-marker-icon.legmarker')).toHaveLength(0);
-    expect(container.querySelectorAll('.leaflet-marker-icon.from')).toHaveLength(1);
-    expect(container.querySelectorAll('.leaflet-marker-icon.to')).toHaveLength(1);
+    expect(container.querySelectorAll('.leaflet-marker-icon.bus')).toHaveLength(2);
   });
+
+  it.each([false, true])(
+    'renders paired stop markers without geometry, explicit itinerary=%s',
+    useExplicitItinerary => {
+      const snapshot = createSnapshot();
+      const leg = transitLeg(snapshot.itinerary.legs[0], '10', null);
+      snapshot.itinerary.legs = [leg];
+
+      const { container } = renderMap(snapshot, false, useExplicitItinerary);
+
+      expect(container.querySelectorAll('.leaflet-overlay-pane path.map-line')).toHaveLength(0);
+      expect(container.querySelectorAll('.leaflet-marker-icon.legmarker')).toHaveLength(0);
+      expect(container.querySelectorAll('.leaflet-marker-icon.bus')).toHaveLength(2);
+    },
+  );
 
   it.each(['BICYCLE', 'CAR'])('renders a %s leg with null parking', mode => {
     const snapshot = createSnapshot();
