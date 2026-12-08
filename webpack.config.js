@@ -12,7 +12,7 @@ import CompressionPlugin from 'compression-webpack-plugin';
 // eslint-plugin-import's resolver.
 // eslint-disable-next-line import/no-unresolved
 import { WebpackAssetsManifest } from 'webpack-assets-manifest';
-import { themeEntries, themePath, faviconPlugins } from './scripts/build/contextHelper.js';
+import { themeEntries, faviconPlugins } from './scripts/build/contextHelper.js';
 import sassConfigFunctions from './scripts/build/sassConfigFunctions.js';
 
 const require = createRequire(import.meta.url);
@@ -32,20 +32,23 @@ const isPrebuiltStaticFile = asset =>
   /^assets\/svg-sprite\.[^/]+\.svg$/.test(asset) ||
   fs.existsSync(path.join(rootDir, 'static', asset.replace(/\.(gz|br)$/, '')));
 
+const jsFilename = isDevelopment ? 'js/[name].js' : 'js/[name].[contenthash].js';
+
+const cssFilename = isDevelopment ? 'css/[name].css' : 'css/[name].[contenthash].css';
+
+// CSS is extracted to files in development too, so the shell links it the
+// same way and the load order matches production.
+const cssExtractLoader = { loader: MiniCssExtractPlugin.loader, options: { publicPath: 'auto' } };
+
+const cssExtractPlugin = new MiniCssExtractPlugin({
+  filename: cssFilename,
+  chunkFilename: cssFilename,
+  // Keeps the "conflicting order" warnings visible as an open item.
+  ignoreOrder: false,
+});
+
 const productionPlugins = [
   ...faviconPlugins,
-  new MiniCssExtractPlugin({
-    filename: 'css/[name].[contenthash].css',
-    chunkFilename: 'css/[name].[contenthash].css',
-    // Explicitly `false` (webpack's own default) rather than omitted.
-    // These warnings are believed harmless (every file involved is CSS Modules
-    // output with locally-scoped, per-file-hashed class names - no shared/global
-    // selectors, no cross-file cascade dependency), but `ignoreOrder` is
-    // intentionally left `false` rather than suppressed with `true`, so
-    // the warnings stay visible as a reminder that this is an open,
-    // unresolved item rather than a fully-accepted non-issue.
-    ignoreOrder: false,
-  }),
   // main.css has ported third-party code, this is the CSS version of the
   // pointer Terser adds to JS bundles.
   new webpack.BannerPlugin({
@@ -69,21 +72,11 @@ const productionPlugins = [
 
 export default {
   mode,
-  entry: {
-    main: [
-      './src/client/publicPath',
-      // Dev-only: first so that it declares the cascade layer order.
-      ...(isDevelopment
-        ? [themePath(process.env.CONFIG || process.env.BASE_CONFIG || 'default')]
-        : []),
-      './src/client/client',
-    ],
-    ...(isProduction ? themeEntries : {}),
-  },
+  entry: { main: ['./src/client/publicPath', './src/client/client'], ...themeEntries },
   output: {
     path: path.join(rootDir, '_static'),
-    filename: isDevelopment ? 'js/[name].js' : 'js/[name].[contenthash].js',
-    chunkFilename: isDevelopment ? 'js/[name].js' : 'js/[contenthash].js',
+    filename: jsFilename,
+    chunkFilename: jsFilename,
     publicPath: '/',
     crossOriginLoading: 'anonymous',
     clean: { keep: isPrebuiltStaticFile },
@@ -129,13 +122,7 @@ export default {
             ],
             ['@babel/preset-react', { development: isDevelopment, runtime: 'automatic' }],
           ],
-          plugins: [
-            'relay',
-            ['@babel/plugin-transform-runtime', { helpers: true }],
-            ...(isProduction
-              ? [['transform-react-remove-prop-types', { mode: 'remove', removeImport: true }]]
-              : []),
-          ],
+          plugins: ['relay', ['@babel/plugin-transform-runtime', { helpers: true }]],
         },
       },
       {
@@ -187,9 +174,7 @@ export default {
       {
         test: /\.scss$/,
         use: [
-          isDevelopment
-            ? 'style-loader'
-            : { loader: MiniCssExtractPlugin.loader, options: { publicPath: 'auto' } },
+          cssExtractLoader,
           {
             loader: 'css-loader',
             // `import styles from './x.module.scss'`, as in the packages.
@@ -217,23 +202,9 @@ export default {
         test: /\.css$/,
         include: /node_modules\/@hsl-fi/,
         sideEffects: true,
-        use: [
-          isDevelopment
-            ? 'style-loader'
-            : { loader: MiniCssExtractPlugin.loader, options: { publicPath: 'auto' } },
-          'css-loader',
-        ],
+        use: [cssExtractLoader, 'css-loader'],
       },
-      {
-        test: /\.css$/,
-        exclude: /node_modules\/@hsl-fi/,
-        use: [
-          isDevelopment
-            ? 'style-loader'
-            : { loader: MiniCssExtractPlugin.loader, options: { publicPath: 'auto' } },
-          'css-loader',
-        ],
-      },
+      { test: /\.css$/, exclude: /node_modules\/@hsl-fi/, use: [cssExtractLoader, 'css-loader'] },
       {
         test: /\.(eot|gif|png|ttf|woff|svg|jpeg|jpg)$/,
         // webpack5 built-in asset modules, replacing file-loader/url-loader.
@@ -271,6 +242,7 @@ export default {
       process: require.resolve('process/browser'),
       Buffer: ['buffer', 'Buffer'],
     }),
+    cssExtractPlugin,
     ...(isDevelopment ? [] : productionPlugins),
   ],
   optimization: {
@@ -313,7 +285,9 @@ export default {
         },
       },
     },
-    runtimeChunk: isProduction ? 'single' : false,
+    // One runtime for all entries, which the shell inlines. In development a
+    // second runtime (the theme's) would break hot updates.
+    runtimeChunk: 'single',
   },
   performance: { hints: false },
   cache: {

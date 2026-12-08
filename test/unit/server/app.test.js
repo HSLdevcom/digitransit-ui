@@ -15,7 +15,14 @@ afterAll(() => {
 // Stands in for the assets middleware (see src/server/server.js).
 function fakeAssetsMiddleware(req, res, next) {
   res.locals.assets = {
-    manifest: { entrypoints: { default_theme: { assets: { css: ['css/default_theme.css'] } } } },
+    manifest: {
+      entrypoints: {
+        default_theme: {
+          assets: { css: ['css/default_theme.css'], js: ['js/runtime.js', 'js/default_theme.js'] },
+        },
+        main: { assets: { css: ['css/main.css'], js: ['js/runtime.js', 'js/main.js'] } },
+      },
+    },
     mainAssets: ['css/main.css', 'js/main.js'],
     manifestScript: '',
   };
@@ -126,6 +133,29 @@ describe('server app', () => {
       ].map(([, href]) => href);
       expect(stylesheets.slice(0, 2)).toEqual(['/css/default_theme.css', '/css/main.css']);
       expect(response.text).toContain('<script src="/js/main.js" crossorigin defer></script>');
+    });
+
+    it('links the theme script before the entry script in development, without the shared runtime', async () => {
+      const response = await request(app).get('/');
+      const scripts = [...response.text.matchAll(/<script src="([^"]+)"/g)].map(([, src]) => src);
+      expect(scripts).toEqual(['/js/default_theme.js', '/js/main.js']);
+    });
+
+    it('does not link the theme script in production', async () => {
+      vi.stubEnv('NODE_ENV', 'production');
+      try {
+        const response = await request(app).get('/');
+        expect(response.text).not.toContain('/js/default_theme.js');
+      } finally {
+        vi.stubEnv('NODE_ENV', 'development');
+      }
+    });
+
+    it('fails with a clear error when the build lacks the config theme entry', async () => {
+      vi.stubEnv('CONFIG', 'hsl');
+      const response = await request(app).get('/');
+      expect(response.status).toBe(500);
+      expect(response.text).toContain('No hsl_theme entry in the build');
     });
   });
 
