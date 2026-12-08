@@ -122,13 +122,7 @@ export default {
             ],
             ['@babel/preset-react', { development: isDevelopment, runtime: 'automatic' }],
           ],
-          plugins: [
-            'relay',
-            ['@babel/plugin-transform-runtime', { helpers: true }],
-            ...(isProduction
-              ? [['transform-react-remove-prop-types', { mode: 'remove', removeImport: true }]]
-              : []),
-          ],
+          plugins: ['relay', ['@babel/plugin-transform-runtime', { helpers: true }]],
         },
       },
       {
