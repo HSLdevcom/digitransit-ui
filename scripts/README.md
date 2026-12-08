@@ -87,7 +87,7 @@ yarn add-theme <name> '#RRGGBB' <optional navbar logo>
 
 Fails if a package changed since the merge-base with `origin/$BASE_REF` (default `v3`) isn't
 released by a changeset, or if a package's `version` was edited by hand. Changed packages include
-their dependents, so a change to a private package such as the schema or `rollup-config` needs
+their dependents, so a change to a private package such as the schema or `vite-config` needs
 changesets for the packages that depend on it. Packages Changesets bumps automatically count as
 released. Only committed changes are seen. CI runs it on pull requests (the `check-changesets`
 job), except on the "Version packages" PR. See "Publishing" in `docs/Packages.md`.

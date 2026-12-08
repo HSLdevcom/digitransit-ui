@@ -167,7 +167,7 @@ below.
 - **`.mjs` under `node_modules`** — same treatment, for packages (e.g.
   `@radix-ui`) that ship a native ESM entry point instead.
 - **`digitransit-component`/`digitransit-store` sources** — forced
-  `type: 'javascript/auto'`. These packages' real ESM Rollup build
+  `type: 'javascript/auto'`. These packages' ESM Vite build
   (`lib/index.js`, see `docs/Packages.md`) still default-imports
   CJS peer deps (e.g. `@hsl-fi/modal`) that only mark themselves via
   Babel's userland `__esModule` flag, not a real `"module"`/`exports`
@@ -383,7 +383,7 @@ Polyfills are added at build time, driven by the browserslist above.
 `@babel/preset-env` (`useBuiltIns: 'entry'`, `corejs` in the `src/client/` loader
 rule of `webpack.config.js`) rewrites that import into only the core-js
 modules the targets lack. The packages (built with
-`@digitransit-ui/rollup-config`) do not polyfill themselves. The polyfills are global, so they also cover
+`@digitransit-ui/vite-config`) do not polyfill themselves. The polyfills are global, so they also cover
 third-party `node_modules` code that Babel does not process. Keep
 `corejs.version` in sync with the installed core-js minor (a direct
 dependency). There is no runtime/user-agent-based polyfill service, and no

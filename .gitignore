@@ -12,7 +12,7 @@ node_modules
 src/client/**/__generated__
 packages/*/*/**/__generated__
 
-# Rollup build output (see packages/private/rollup-config).
+# Package build output (see packages/private/vite-config).
 packages/*/*/lib
 
 # Nx's local task-graph/build cache (used by `lerna run build`/`watch` via
