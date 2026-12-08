@@ -309,7 +309,7 @@ Production also gets (development gets none of these):
   runtime (one per entry) would break hot updates. `'single'` creates one
   shared runtime chunk for *all* entries, rather than one per entry
   (`'multiple'`/`true`) — this app has
-  multiple entries (`main` plus one CSS-only `*_theme` entry per
+  multiple entries (`main` plus one `*_theme` entry per
   deployment via `themeEntries`), so a single shared runtime avoids
   duplicating that boilerplate across each of them. Note the runtime
   chunk's own hash will still shift on almost any unrelated chunk/module
