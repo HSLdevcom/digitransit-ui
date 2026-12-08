@@ -50,6 +50,7 @@ describe('<ItineraryPageMap />', () => {
     useExplicitItinerary = false,
     showDurationBubble = false,
     mapZoom = 12,
+    realtimeTransfers = false,
   ) =>
     renderWithProviders(
       <ItineraryLocationProvider>
@@ -66,6 +67,7 @@ describe('<ItineraryPageMap />', () => {
             showDurationBubble={showDurationBubble}
             showViaPointPopups={false}
             zoom={mapZoom}
+            realtimeTransfers={realtimeTransfers}
           />
         </ItineraryLiveDataProvider>
       </ItineraryLocationProvider>,
@@ -109,6 +111,84 @@ describe('<ItineraryPageMap />', () => {
     expect(container.querySelectorAll('.leaflet-marker-icon.from')).toHaveLength(1);
     expect(container.querySelectorAll('.leaflet-marker-icon.to')).toHaveLength(1);
     expect(container.querySelectorAll('.leaflet-marker-icon.via')).toHaveLength(1);
+  });
+
+  it('uses the same transit marker position for plan-edge and explicit-itinerary paths', () => {
+    const snapshot = createSnapshot();
+    snapshot.itinerary.legs = [
+      transitLeg(snapshot.itinerary.legs[0], '10', '_p~iF~ps|U_ulLnnqC_mqNvxq`@'),
+    ];
+
+    const planEdgeRender = renderMap(snapshot);
+    const planEdgeMarker = planEdgeRender.container.querySelector('.leaflet-marker-icon.legmarker');
+    const explicitItineraryRender = renderMap(snapshot, false, true);
+    const explicitItineraryMarker = explicitItineraryRender.container.querySelector(
+      '.leaflet-marker-icon.legmarker',
+    );
+
+    expect(planEdgeMarker).not.toBeNull();
+    expect(explicitItineraryMarker).not.toBeNull();
+    expect(explicitItineraryMarker.style.transform).toBe(planEdgeMarker.style.transform);
+  });
+
+  it('keeps an interlined name marker at the base geometry midpoint and combines route names', () => {
+    const snapshot = createSnapshot();
+    const leg = snapshot.itinerary.legs[0];
+    snapshot.itinerary.legs = [transitLeg(leg, '10', '_p~iF~ps|U_ulLnnqC_mqNvxq`@')];
+    const baseOnlyRender = renderMap(snapshot);
+    const baseOnlyMarker = baseOnlyRender.container.querySelector('.leaflet-marker-icon.legmarker');
+    expect(baseOnlyMarker).not.toBeNull();
+    const baseOnlyPosition = baseOnlyMarker.style.transform;
+
+    snapshot.itinerary.legs = [
+      transitLeg(leg, '10', '_p~iF~ps|U_ulLnnqC_mqNvxq`@'),
+      transitLeg(leg, '11', '??', true),
+    ];
+    const interlinedRender = renderMap(snapshot);
+    const markers = interlinedRender.container.querySelectorAll('.leaflet-marker-icon.legmarker');
+
+    expect(markers).toHaveLength(1);
+    expect(markers[0].textContent).toContain('10 / 11');
+    expect(markers[0].style.transform).toBe(baseOnlyPosition);
+  });
+
+  it.each([false, true])(
+    'applies realtime transfer styling from the caller, enabled=%s',
+    realtimeTransfers => {
+      const snapshot = createSnapshot();
+      const leg = snapshot.itinerary.legs[0];
+      snapshot.itinerary.legs = [
+        transitLeg(leg, '10', '_p~iF~ps|U_ulLnnqC_mqNvxq`@'),
+        transitLeg(leg, '11', '_p~iF~ps|U_ulLnnqC_mqNvxq`@'),
+      ];
+
+      const { container } = renderMap(snapshot, false, false, false, 12, realtimeTransfers);
+      const transferBubble = container.querySelector(
+        '.leaflet-marker-icon[class*="speech-bubble-"]',
+      );
+
+      expect(transferBubble).not.toBeNull();
+      expect(transferBubble.querySelector('span span').getAttribute('style')).toBe(
+        realtimeTransfers ? 'color:#3b7f00' : '',
+      );
+    },
+  );
+
+  it('does not pair transit markers across a leg with missing geometry', () => {
+    const snapshot = createSnapshot();
+    const leg = snapshot.itinerary.legs[0];
+    snapshot.itinerary.legs = [
+      transitLeg(leg, '10', '_p~iF~ps|U_ulLnnqC_mqNvxq`@'),
+      transitLeg(leg, '11', null),
+      transitLeg(leg, '12', '_p~iF~ps|U_ulLnnqC_mqNvxq`@'),
+    ];
+
+    const { container } = renderMap(snapshot);
+
+    expect(container.querySelectorAll('.leaflet-marker-icon.legmarker')).toHaveLength(2);
+    expect(
+      container.querySelectorAll('.leaflet-marker-icon[class*="speech-bubble-"]'),
+    ).toHaveLength(0);
   });
 
   it('splits valid indoor geometry at its entrance and renders entrance markers', () => {

@@ -372,7 +372,6 @@ export default function ItineraryLine({
         leg.transitLeg &&
         !isTaxiLeg(leg) &&
         !isCallAgencyLeg(leg) &&
-        geometry.length > 0 &&
         leg.from.stop &&
         leg.to.stop
       ) {
@@ -393,38 +392,40 @@ export default function ItineraryLine({
             geometryPoints: geometry,
           });
         }
-        objs.push(
-          <StopMarker
-            key={`${i},${leg.mode}marker,from`}
-            disableModeIcons
-            disableIconBorder
-            stop={{
-              ...leg.from,
-              gtfsId: leg.from.stop.gtfsId,
-              code: leg.from.stop.code,
-              platformCode: leg.from.stop.platformCode,
-              transfer: true,
-            }}
-            mode={mode}
-            appendClass={appendClass}
-          />,
-        );
-        objs.push(
-          <StopMarker
-            key={`${i},${leg.mode}marker,to`}
-            disableModeIcons
-            disableIconBorder
-            stop={{
-              ...leg.to,
-              gtfsId: leg.to.stop.gtfsId,
-              code: leg.to.stop.code,
-              platformCode: leg.to.stop.platformCode,
-              transfer: true,
-            }}
-            mode={mode}
-            appendClass={appendClass}
-          />,
-        );
+        if (geometry.length > 0) {
+          objs.push(
+            <StopMarker
+              key={`${i},${leg.mode}marker,from`}
+              disableModeIcons
+              disableIconBorder
+              stop={{
+                ...leg.from,
+                gtfsId: leg.from.stop.gtfsId,
+                code: leg.from.stop.code,
+                platformCode: leg.from.stop.platformCode,
+                transfer: true,
+              }}
+              mode={mode}
+              appendClass={appendClass}
+            />,
+          );
+          objs.push(
+            <StopMarker
+              key={`${i},${leg.mode}marker,to`}
+              disableModeIcons
+              disableIconBorder
+              stop={{
+                ...leg.to,
+                gtfsId: leg.to.stop.gtfsId,
+                code: leg.to.stop.code,
+                platformCode: leg.to.stop.platformCode,
+                transfer: true,
+              }}
+              mode={mode}
+              appendClass={appendClass}
+            />,
+          );
+        }
       }
     }
   });

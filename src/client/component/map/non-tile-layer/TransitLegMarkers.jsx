@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import { useEffect, useReducer } from 'react';
 import { useIntl } from 'react-intl';
 import { useLeaflet } from 'react-leaflet/es/context';
-import { legShape } from '../../../utils/shapes';
+import { legTimeShape } from '../../../utils/shapes';
 import { isLocalCallAgency, legTime } from '../../../utils/legUtils';
 import { getMiddleOf } from '../../../../shared/utils/geo-utils';
 import LegMarker from './LegMarker';
@@ -14,6 +14,44 @@ const offsetNormal = { x: 22.5, y: 0 };
 const offsetArrow = { x: 55, y: 15 };
 const offsetSpeechBubble = { x: 15, y: 40 };
 const minDistanceToShow = 64;
+
+const markerStopShape = PropTypes.shape({
+  code: PropTypes.string,
+  gtfsId: PropTypes.string.isRequired,
+});
+const markerCoordinateFields = {
+  lat: PropTypes.number.isRequired,
+  lon: PropTypes.number.isRequired,
+};
+const markerCoordinatesShape = PropTypes.shape(markerCoordinateFields);
+const markerLocationShape = PropTypes.shape({
+  ...markerCoordinateFields,
+  stop: markerStopShape.isRequired,
+});
+const markerRouteShape = PropTypes.shape({
+  agency: PropTypes.shape({ gtfsId: PropTypes.string }),
+  color: PropTypes.string,
+  shortName: PropTypes.string,
+  type: PropTypes.number,
+});
+const transitLegMarkerShape = PropTypes.shape({
+  end: legTimeShape.isRequired,
+  from: markerLocationShape.isRequired,
+  geometryPoints: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.number.isRequired).isRequired)
+    .isRequired,
+  index: PropTypes.number.isRequired,
+  interliningWithRoute: PropTypes.string,
+  legName: PropTypes.string.isRequired,
+  mode: PropTypes.string.isRequired,
+  nextLeg: PropTypes.shape({
+    interlineWithPreviousLeg: PropTypes.bool,
+    to: markerCoordinatesShape,
+  }),
+  route: markerRouteShape.isRequired,
+  start: legTimeShape.isRequired,
+  to: markerLocationShape.isRequired,
+  zIndexOffset: PropTypes.number.isRequired,
+});
 
 // The functions below operate purely on plain pixel-position objects and
 // contain no Leaflet-specific logic, so they are exported for unit testing
@@ -194,7 +232,9 @@ export default function TransitLegMarkers({ transitLegs, realtimeTransfers = fal
 
   const objs = [];
   const pixelPositions = [];
-  const legsWithPositions = transitLegs.map(leg => ({ ...leg, ...getLegMarkerPixelPosition(leg) }));
+  const legsWithPositions = transitLegs
+    .filter(leg => leg.geometryPoints.length > 0)
+    .map(leg => ({ ...leg, ...getLegMarkerPixelPosition(leg) }));
 
   // Draw regular legmarkers first, no tweaking needed
   const legsRegular = legsWithPositions.filter(leg => leg.type === 'regular');
@@ -258,12 +298,15 @@ export default function TransitLegMarkers({ transitLegs, realtimeTransfers = fal
   });
 
   // Finally, draw transfer stop speechbubbles
-  const legsWithTransferStops = [...transitLegs];
-  legsWithTransferStops.pop(); // Excluding the finishing leg
-  legsWithTransferStops.forEach((leg, index) => {
+  transitLegs.slice(0, -1).forEach((leg, index) => {
+    const nextLeg = transitLegs[index + 1];
+    if (leg.geometryPoints.length === 0 || nextLeg.geometryPoints.length === 0) {
+      return;
+    }
+
     const speechBubblePixelPosition = getSpeechbubblePixelPosition(leg.to);
     const styleAndPosition = getSpeechBubbleStyle(speechBubblePixelPosition, pixelPositions);
-    const text = getSpeechBubbleText(leg, transitLegs[index + 1], realtimeTransfers);
+    const text = getSpeechBubbleText(leg, nextLeg, realtimeTransfers);
     objs.push(
       <SpeechBubble
         key={`speech_${leg.to.stop.gtfsId}`}
@@ -280,6 +323,6 @@ export default function TransitLegMarkers({ transitLegs, realtimeTransfers = fal
 }
 
 TransitLegMarkers.propTypes = {
-  transitLegs: PropTypes.arrayOf(legShape).isRequired,
+  transitLegs: PropTypes.arrayOf(transitLegMarkerShape).isRequired,
   realtimeTransfers: PropTypes.bool,
 };
