@@ -7,7 +7,8 @@ import {
   getVerticalTransportationUseIconId,
 } from '../../utils/indoorUtils';
 import { IndoorLegType, IndoorStepType, VerticalDirection } from '../../../shared/utils/constants';
-import ItineraryMapAction from './ItineraryMapAction';
+import ShowOnMapButton from './ShowOnMapButton';
+import LegRow from './LegRow';
 
 export default function IndoorStep({
   focusAction,
@@ -21,56 +22,58 @@ export default function IndoorStep({
   const indoorTranslationId = getIndoorTranslationId(type, verticalDirection, toLevelName);
 
   return (
-    <div style={{ width: '100%', position: 'relative' }} className="itinerary-row">
-      <div className="leg-before indoor-step">
-        <div
-          className={cx('leg-before-circle', 'circle-fill', 'indoor-step', {
-            'only-one-step': onlyOneStep,
-          })}
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width={28} height={28}>
-            <circle
-              className="indoor-step-marker"
-              width={28}
-              cx={11}
-              cy={18}
-              r={6}
-              strokeWidth={4}
-            />
-          </svg>
-        </div>
-        <div
-          className={cx(
-            'leg-before-line',
-            'indoor-step',
-            { 'only-one-step': onlyOneStep },
-            isLastPlace && indoorLegType === IndoorLegType.StepsBeforeEntranceInside
-              ? 'default-dotted-line'
-              : 'indoor-dotted-line',
-          )}
-        />
-      </div>
-      <div className="itinerary-instruction-column intermediate indoor-step">
-        <div
-          className={cx('itinerary-leg-row-intermediate-indoor-step', {
-            'only-one-step': onlyOneStep,
-          })}
-        >
-          <Icon
-            img={getVerticalTransportationUseIconId(verticalDirection, type, false)}
-            className="itinerary-intermediate-indoor-icon"
-          />
-          <div className="itinerary-intermediate-indoor-step-info">
-            <FormattedMessage
-              id={indoorTranslationId}
-              defaultMessage="Indoor step"
-              values={{ toLevelName }}
-            />
+    <LegRow
+      circleLine={
+        <div className="leg-before indoor-step">
+          <div
+            className={cx('leg-before-circle', 'circle-fill', 'indoor-step', {
+              'only-one-step': onlyOneStep,
+            })}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width={28} height={28}>
+              <circle
+                className="indoor-step-marker"
+                width={28}
+                cx={11}
+                cy={18}
+                r={6}
+                strokeWidth={4}
+              />
+            </svg>
           </div>
-          <ItineraryMapAction target="" focusAction={focusAction} />
+          <div
+            className={cx(
+              'leg-before-line',
+              'indoor-step',
+              { 'only-one-step': onlyOneStep },
+              isLastPlace && indoorLegType === IndoorLegType.StepsBeforeEntranceInside
+                ? 'default-dotted-line'
+                : 'indoor-dotted-line',
+            )}
+          />
         </div>
+      }
+      className="intermediate indoor-step"
+    >
+      <div
+        className={cx('itinerary-leg-row-intermediate-indoor-step', {
+          'only-one-step': onlyOneStep,
+        })}
+      >
+        <Icon
+          img={getVerticalTransportationUseIconId(verticalDirection, type, false)}
+          className="itinerary-intermediate-indoor-icon"
+        />
+        <div className="itinerary-intermediate-indoor-step-info">
+          <FormattedMessage
+            id={indoorTranslationId}
+            defaultMessage="Indoor step"
+            values={{ toLevelName }}
+          />
+        </div>
+        <ShowOnMapButton target="" focusAction={focusAction} />
       </div>
-    </div>
+    </LegRow>
   );
 }
 

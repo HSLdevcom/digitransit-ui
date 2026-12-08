@@ -2,151 +2,116 @@ import PropTypes from 'prop-types';
 import { FormattedMessage, useIntl } from 'react-intl';
 import cx from 'classnames';
 import { legShape } from '../../utils/shapes';
-import Icon from '../Icon';
-import ItineraryMapAction from './ItineraryMapAction';
+import LegPlaceHeader from './LegPlaceHeader';
 import { useConfigContext } from '../../hooks/ConfigContext';
-import { displayDistance } from '../../../shared/utils/geo-utils';
-import { durationToString } from '../../utils/timeUtils';
-import ItineraryCircleLineWithIcon from './ItineraryCircleLineWithIcon';
-import { legTimeStr, legDestination, getValidatedLegName } from '../../utils/legUtils';
+import LegCircleLineWithIcon from './LegCircleLineWithIcon';
+import { legSummaryValues, legPlaceAddress } from '../../utils/legUtils';
 import TaxiLinkContainer from './TaxiLinkContainer';
-import { splitStringToAddressAndPlace } from '../../../shared/utils/otpStrings';
-import ItineraryCircleLine from './ItineraryCircleLine';
+import LegCircleLine from './LegCircleLine';
+import LegTimeColumn from './LegTimeColumn';
+import LegRow from './LegRow';
+import LegArrowIcon from './LegArrowIcon';
+import AddressPlace from './AddressPlace';
+import LegDetails from './LegDetails';
 
-export default function TaxiLeg(props) {
+// Other taxi operators to offer besides the leg's own. Each needs a `name`.
+// Empty for now; the leg line grows to match the number of operators.
+const ALTERNATIVE_OPERATORS = [];
+
+const LINK_CONTAINER_HEIGHT = 41;
+const LINK_CONTAINER_MARGIN = 8;
+// Share of the extra height added to the top part of the vertical leg line
+const TOP_RATIO = 0.6;
+
+/**
+ * Extends the leg line by the space the alternative operator links take.
+ */
+function getLegLineStyle(operatorCount) {
+  const addedPixels = operatorCount * (LINK_CONTAINER_HEIGHT + LINK_CONTAINER_MARGIN);
+  return {
+    '--taxi-leg-line-top': `${addedPixels * TOP_RATIO}px`,
+    '--taxi-leg-line-bottom': `${addedPixels * (1 - TOP_RATIO)}px`,
+  };
+}
+
+export default function TaxiLeg({ leg, index, focusAction, focusToLeg }) {
   const intl = useIntl();
   const config = useConfigContext();
-  const { leg, index } = props;
-  const isFirstLeg = i => i === 0;
-  const alternativeOperators = [
-    // for testing only
-  ];
+  const style = getLegLineStyle(ALTERNATIVE_OPERATORS.length);
 
-  const addedPixels = alternativeOperators.length * (41 + 8); // 41px is the height of the TaxiLinkContainer and 8px is the margin
-  const topBottomRatio = 0.6; // The ratio of the top and bottom portions of the vertical leg line
-  const style = {
-    '--taxi-leg-line-top': addedPixels ? `${addedPixels * topBottomRatio}px` : '0px',
-    '--taxi-leg-line-bottom': addedPixels ? `${addedPixels * (1 - topBottomRatio)}px` : '0px',
-  };
-
-  const distance = displayDistance(parseInt(props.leg.distance, 10), config, intl.formatNumber);
-  const duration = durationToString(intl, props.leg.duration * 1000);
-  const firstLegClassName = props.index === 0 ? 'first' : '';
-  const lowerCaseLegMode = props.leg.mode.toLowerCase();
+  const values = legSummaryValues(intl, config, leg);
+  const { time, distance, duration } = values;
+  const firstLegClassName = index === 0 ? 'first' : '';
+  const lowerCaseLegMode = leg.mode.toLowerCase();
   const modeClassName = 'taxi-external';
 
-  const legDescription = (
-    <span className={cx('leg-header')}>
-      <FormattedMessage id="book-a-lift" defaultMessage="Use an app to book a taxi" />
-    </span>
-  );
-
-  const [name, place] = splitStringToAddressAndPlace(
-    getValidatedLegName(props.leg.from.name, intl, true),
-  );
-  const address =
-    props.leg.from.viaLocationType && props.leg.viaAddress ? props.leg.viaAddress : name;
-  const { bookingUrl, infoUrl } = props.leg.pickupBookingInfo?.contactInfo ?? {};
+  const [address, place] = legPlaceAddress(intl, leg);
+  const { bookingUrl, infoUrl } = leg.pickupBookingInfo?.contactInfo ?? {};
   return (
     <>
-      {isFirstLeg(index) && (
-        <div key="taxi-start" className="itinerary-row">
-          <div className="itinerary-time-column" aria-hidden="true">
-            <div className="itinerary-time-column-time">{legTimeStr(props.leg.start)}</div>
+      {index === 0 && (
+        <LegRow
+          timeColumn={<LegTimeColumn time={time} />}
+          circleLine={
+            <LegCircleLine
+              index={index}
+              modeClassName="walk"
+              appendClass="taxi"
+              viaType={leg.from.viaLocationType}
+            />
+          }
+          className={`${firstLegClassName} ${lowerCaseLegMode}`}
+        >
+          <div className={cx('itinerary-leg-first-row', 'walk', 'first')}>
+            <AddressPlace address={address} place={place}>
+              {leg.from.stop && <LegArrowIcon />}
+            </AddressPlace>
           </div>
-          <ItineraryCircleLine
-            index={index}
-            modeClassName="walk"
-            appendClass="taxi"
-            viaType={props.leg.from.viaLocationType}
-          />
-          <div className={`itinerary-instruction-column ${firstLegClassName} ${lowerCaseLegMode}`}>
-            <div className={cx('itinerary-leg-first-row', 'walk', 'first')}>
-              <div className="address-container">
-                <div className="address">
-                  {address}
-                  {leg.from.stop && (
-                    <Icon
-                      img="icon_arrow-collapse--right"
-                      className="itinerary-arrow-icon"
-                      color={config.colors.primary}
-                    />
-                  )}
-                </div>
-                <div className="place">{place}</div>
-              </div>
-            </div>
-            <div className="divider" />
-          </div>
-        </div>
+          <div className="divider" />
+        </LegRow>
       )}
 
-      <div key={props.index} className="itinerary-row">
-        <span className="sr-only">
-          <FormattedMessage
-            id="itinerary-details.taxi-leg"
-            values={{
-              time: legTimeStr(props.leg.start),
-              distance,
-              to: legDestination(intl, props.leg),
-              origin: props.leg.from ? props.leg.from.name : '',
-              destination: props.leg.to ? props.leg.to.name : '',
-              duration,
-            }}
+      <LegRow
+        srText={<FormattedMessage id="itinerary-details.taxi-leg" values={values} />}
+        timeColumn={<LegTimeColumn time={time} />}
+        circleLine={
+          <LegCircleLineWithIcon
+            index={index}
+            modeClassName={modeClassName}
+            taxi
+            style={style}
+            isNotFirstLeg
+            viaType={leg.from.viaLocationType}
           />
-        </span>
-        <div className="itinerary-time-column" aria-hidden="true">
-          <div className="itinerary-time-column-time">{legTimeStr(props.leg.start)}</div>
-        </div>
-        <ItineraryCircleLineWithIcon
-          index={props.index}
-          modeClassName={modeClassName}
-          taxi
-          style={style}
-          isNotFirstLeg
-          viaType={props.leg.from.viaLocationType}
-        />
-        <div className={`itinerary-instruction-column ${firstLegClassName} ${lowerCaseLegMode}`}>
-          <div className={`itinerary-leg-first-row ${firstLegClassName}`}>
-            <div className="itinerary-leg-row-with-link">{legDescription}</div>
-            <ItineraryMapAction
-              target={props.leg.from.name || ''}
-              focusAction={props.focusAction}
-            />
+        }
+        className={`${firstLegClassName} ${lowerCaseLegMode}`}
+      >
+        <LegPlaceHeader noSeparator={index === 0} target={leg.from.name} focusAction={focusAction}>
+          <div className="itinerary-leg-row-with-link">
+            <span className="leg-header">
+              <FormattedMessage id="book-a-lift" />
+            </span>
           </div>
+        </LegPlaceHeader>
+        <TaxiLinkContainer
+          operatorName={leg.route.agency.name}
+          infoUrl={infoUrl}
+          bookingUrl={bookingUrl}
+          icon={config.flex.taxiExternalIcon}
+        />
+        {ALTERNATIVE_OPERATORS.map(operator => (
           <TaxiLinkContainer
-            operatorName={props.leg.route.agency.name}
+            key={operator.name}
+            operatorName={operator.name}
             infoUrl={infoUrl}
             bookingUrl={bookingUrl}
             icon={config.flex.taxiExternalIcon}
           />
-          {alternativeOperators &&
-            alternativeOperators.map(operator => {
-              return (
-                <TaxiLinkContainer
-                  key={operator.name}
-                  operatorName={operator.name}
-                  infoUrl={infoUrl}
-                  bookingUrl={bookingUrl}
-                  icon={config.flex.taxiExternalIcon}
-                />
-              );
-            })}
-          <div className="itinerary-leg-action">
-            <div className="itinerary-leg-action-content">
-              <FormattedMessage
-                id="taxi-distance-duration"
-                values={{ distance, duration }}
-                defaultMessage="Travel for {distance} ({duration})}"
-              />
-              <ItineraryMapAction
-                target={props.leg.from.name || ''}
-                focusAction={props.focusToLeg}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+        ))}
+        <LegDetails focusAction={focusToLeg} target={leg.from.name}>
+          <FormattedMessage id="taxi-distance-duration" values={{ distance, duration }} />
+        </LegDetails>
+      </LegRow>
     </>
   );
 }

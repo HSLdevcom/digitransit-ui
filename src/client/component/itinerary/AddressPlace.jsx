@@ -1,0 +1,25 @@
+import PropTypes from 'prop-types';
+
+/**
+ * Address on the first line and the municipality or other place below it.
+ * Children are placed inside the address line, details between the address and the place.
+ */
+export default function AddressPlace({ address, place, details, children }) {
+  return (
+    <div className="address-container">
+      <div className="address">
+        {address}
+        {children}
+      </div>
+      {details}
+      <div className="place">{place}</div>
+    </div>
+  );
+}
+
+AddressPlace.propTypes = {
+  address: PropTypes.node,
+  place: PropTypes.string,
+  details: PropTypes.node,
+  children: PropTypes.node,
+};

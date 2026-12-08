@@ -13,6 +13,7 @@ import {
 } from '../../../shared/utils/vehicleRentalUtils';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
 import Icon from '../Icon';
+import LegPlaceHeader from './LegPlaceHeader';
 import { PREFIX_BIKESTATIONS } from '../../../shared/utils/path';
 import {
   getVehicleAvailabilityTextColor,
@@ -31,6 +32,7 @@ export default function VehicleRentalLeg({
   rentalVehicle,
   nextLegMode,
   nearestScooters = [],
+  focusAction,
 }) {
   const breakpoint = useBreakpoint();
   const intl = useIntl();
@@ -47,15 +49,6 @@ export default function VehicleRentalLeg({
   const rentMessageId = isScooter ? 'rent-e-scooter-at' : 'rent-cycle-at';
   const returnMessageId = isScooter ? 'return-e-scooter-to' : 'return-cycle-to';
   const id = returnBike ? returnMessageId : rentMessageId;
-
-  const legDescription = (
-    <span
-      className={cx('leg-header', returnBike && isScooter && 'scooter-return')}
-      aria-hidden={isScooter} // scooter screen reader message is already defined elsewhere
-    >
-      <FormattedMessage id={id} defaultMessage="Fetch a bike" />
-    </span>
-  );
 
   const networkConfig = getRentalNetworkConfig(network, config);
   const vehicleIcon = getRentalNetworkIcon(networkConfig);
@@ -76,18 +69,32 @@ export default function VehicleRentalLeg({
 
   const rentalStationLink = `/${PREFIX_BIKESTATIONS}/${vehicleRentalStation?.stationId}`;
 
+  const header = (
+    <div
+      className={cx(
+        'itinerary-leg-row-with-link',
+        !focusAction && (!isScooter || !returnBike) && 'withPadding',
+      )}
+    >
+      <span
+        className={cx('leg-header', returnBike && isScooter && 'scooter-return')}
+        aria-hidden={isScooter} // scooter screen reader message is already defined elsewhere
+      >
+        <FormattedMessage id={id} />
+      </span>
+    </div>
+  );
+
   return (
     <>
-      {(!isScooter || (nextLegMode !== 'WALK' && isScooter)) && (
-        <div
-          className={cx(
-            'itinerary-leg-row-with-link',
-            (!isScooter || !returnBike) && 'withPadding',
-          )}
-        >
-          {legDescription}
-        </div>
-      )}
+      {(!isScooter || nextLegMode !== 'WALK') &&
+        (focusAction ? (
+          <LegPlaceHeader noSeparator target={stationName} focusAction={focusAction}>
+            {header}
+          </LegPlaceHeader>
+        ) : (
+          header
+        ))}
 
       {vehicleRentalStation && (
         <div className="itinerary-transit-leg-route-with-link">
@@ -102,8 +109,8 @@ export default function VehicleRentalLeg({
                 foreground={
                   <IconBadge
                     badgeText={
-                      vehicleRentalStation && vehicleCapacity !== BIKEAVL_UNKNOWN && !returnBike
-                        ? vehicleRentalStation?.availableVehicles.total
+                      vehicleCapacity !== BIKEAVL_UNKNOWN && !returnBike
+                        ? vehicleRentalStation.availableVehicles.total
                         : ''
                     }
                     badgeFill={returnBike ? null : availabilityIndicatorColor}
@@ -121,13 +128,10 @@ export default function VehicleRentalLeg({
               </span>
 
               <span className="citybike-station-text">
-                {intl.formatMessage({
-                  id: 'citybike-station-no-id',
-                  defaultMessage: 'Bike station',
-                })}
-                {vehicleRentalStation && hasVehicleRentalCode(vehicleRentalStation.stationId) && (
+                {intl.formatMessage({ id: 'citybike-station-no-id' })}
+                {hasVehicleRentalCode(vehicleRentalStation.stationId) && (
                   <span className="itinerary-stop-code">
-                    {splitGtfsId(vehicleRentalStation?.stationId).entityId}
+                    {splitGtfsId(vehicleRentalStation.stationId).entityId}
                   </span>
                 )}
               </span>
@@ -150,8 +154,7 @@ export default function VehicleRentalLeg({
         />
       )}
 
-      {nearestScooters &&
-        !returnBike &&
+      {!returnBike &&
         isScooter &&
         nearestScooters.map(nearestScooter => (
           <ScooterLinkContainer
@@ -173,4 +176,6 @@ VehicleRentalLeg.propTypes = {
   rentalVehicle: rentalVehicleShape,
   nextLegMode: PropTypes.string,
   nearestScooters: PropTypes.arrayOf(rentalVehicleShape),
+  /** Adds a button that focuses the map on the station or vehicle. */
+  focusAction: PropTypes.func,
 };
