@@ -253,7 +253,6 @@
     "relay-compiler": "16.2.0",
     "sass": "1.108.2",
     "sass-loader": "17.1.0",
-    "style-loader": "^4.0.0",
     "stylelint": "15.11.0",
     "stylelint-config-standard-scss": "11.1.0",
     "supertest": "^7.3.1",

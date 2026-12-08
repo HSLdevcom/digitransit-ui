@@ -29,26 +29,28 @@ and output settings.
 
 - `main` is the real client entry (`src/client/publicPath` + `src/client/client`).
   `client.jsx` imports `src/styles/main.scss`, so every theme shares one stylesheet.
-- In production, `scripts/build/contextHelper.js` adds one `<theme>_theme`
+- `scripts/build/contextHelper.js` adds one `<theme>_theme`
   entry per regional theme's `src/styles/themes/<theme>/theme.scss`, plus a
   `<sprite>` entry for any config-declared SVG sprite sheet (`config.sprites`),
   which content-hashes it into `manifest.json`. The sprite itself is
   generated before webpack runs (see "SVG sprite sheets" below). With `CONFIG`
   set, only the `default` theme and the selected config's theme build;
   otherwise every `src/server/configs/config.*.js` deployment does.
+  The shell links the theme's CSS before everything else, because it declares the
+  cascade layer order, and throws if the build lacks the config's theme entry. In
+  development the shell also links the theme's script, so that editing `theme.scss`
+  hot-updates the page.
 - `faviconPlugins` (same file) generates one `favicons-webpack-plugin`
   instance per deployment, producing per-deployment favicons/app icons
   under `assets/icons-<CONFIG>-[contenthash]/`. Apple startup images and
   Windows tiles are turned off (`favicons.icons`), since nothing references
   them and the startup images alone were ~35 MB per config.
-- In development, the selected `CONFIG`'s `theme.scss` is added to `main`
-  instead, before `client`, so that it declares the cascade layer order.
 
 ## Output
 
 - Unhashed filenames in dev (`js/[name].js` for entries and lazy chunks,
-  readable in DevTools); content-hashed in prod (`js/[name].[contenthash].js`,
-  and `js/[contenthash].js` for lazy chunks, long-term caching). Uses `[contenthash]` (hash of a chunk's own final emitted
+  readable in DevTools); content-hashed in prod (`js/[name].[contenthash].js`
+  for entries and lazy chunks, long-term caching). Uses `[contenthash]` (hash of a chunk's own final emitted
   output), not `[chunkhash]` (hash of a chunk's entire transitive module
   graph, which can shift even when that chunk's own content didn't) —
   this is webpack5's own documented best practice for long-term caching,
@@ -176,7 +178,7 @@ below.
   render ("Element type is invalid"); `javascript/auto`'s lenient interop
   unwraps it correctly, same as the rest of the app.
 - **`.scss`** — `sass-loader` → `css-loader` →
-  `style-loader` (dev) / `MiniCssExtractPlugin.loader` (prod).
+  `MiniCssExtractPlugin.loader`, in development too.
   `charset: false` stops Sass from prefixing non-ASCII output with a BOM,
   which would land mid-bundle once CSS modules are concatenated and
   invalidate the selector after it. `*.module.scss` files are CSS Modules with
@@ -224,11 +226,11 @@ no real source map) in development.
 
 ## Plugins
 
-Production gets (development gets none of these):
+Development and production both get:
 
-- **`faviconPlugins`** — see Entries above.
-- **`MiniCssExtractPlugin`** — extracts CSS to hashed files (prod only;
-  dev uses `style-loader`). `ignoreOrder` is deliberately left `false`
+- **`MiniCssExtractPlugin`** — extracts CSS to files (hashed in prod,
+  `css/[name].css` in dev), so the shell links it the same way in both
+  modes. `ignoreOrder` is deliberately left `false`
   (the default) rather than suppressed: the `digitransitComponents` cache
   group (see `splitChunks` below) merges CSS from many `@hsl-fi`/
   `@digitransit-*` packages into one shared chunk used by every route,
@@ -238,21 +240,6 @@ Production gets (development gets none of these):
   locally-scoped, per-file-hashed class names, so the actual
   concatenation order likely has no visual effect - but the warnings are
   kept visible on purpose as a reminder of this open, unconfirmed item.
-- **`CompressionPlugin`** (×2) — pre-generates `.gz` and `.br` (Brotli)
-  copies of JS/CSS/HTML/SVG/ICO assets so the server can serve
-  precompressed files instead of compressing on the fly.
-- **`WebpackAssetsManifest`** — writes `../manifest.json`: a
-  name→hashed-filename map, plus (`entrypoints: true`) an `entrypoints`
-  key listing each entry's files grouped by extension, in load order
-  (`entrypoints.main.assets.{js,css}`). `src/server/middleware/manifestMiddleware.js`
-  reads it at startup and puts the files on `res.locals.assets` for the
-  shell: the map for the sprite lookup, `entrypoints` for the theme CSS and
-  for which hashed JS/CSS files of `main` to preload/link and which runtime
-  chunk to inline. Imported via its named export (`{ WebpackAssetsManifest }`); v6
-  changed it from a default export.
-
-Both dev and prod also always get:
-
 - **`ProvidePlugin({ process: require.resolve('process/browser'), Buffer:
   ['buffer', 'Buffer'] })`** — webpack4 used to implicitly polyfill the
   Node `process` and `Buffer` globals in browser bundles by default;
@@ -276,6 +263,22 @@ Both dev and prod also always get:
   (`resolve.fallback` below). Note `process/browser`'s `process.env` is
   always an empty object — this plugin only prevents crashes, it doesn't
   expose real build-time env var values to the browser.
+
+Production also gets (development gets none of these):
+
+- **`faviconPlugins`** — see Entries above.
+- **`CompressionPlugin`** (×2) — pre-generates `.gz` and `.br` (Brotli)
+  copies of JS/CSS/HTML/SVG/ICO assets so the server can serve
+  precompressed files instead of compressing on the fly.
+- **`WebpackAssetsManifest`** — writes `../manifest.json`: a
+  name→hashed-filename map, plus (`entrypoints: true`) an `entrypoints`
+  key listing each entry's files grouped by extension, in load order
+  (`entrypoints.main.assets.{js,css}`). `src/server/middleware/manifestMiddleware.js`
+  reads it at startup and puts the files on `res.locals.assets` for the
+  shell: the map for the sprite lookup, `entrypoints` for the theme CSS and
+  for which hashed JS/CSS files of `main` to preload/link and which runtime
+  chunk to inline. Imported via its named export (`{ WebpackAssetsManifest }`); v6
+  changed it from a default export.
 
 ## Optimization
 
@@ -304,10 +307,11 @@ Both dev and prod also always get:
   `@digitransit-*`/`@hsl-fi` packages into their own named chunks
   (`react`, `digitransit-components`) so they cache independently from
   application code and from each other.
-- **`runtimeChunk: isProduction ? 'single' : false`** — splits the
-  webpack runtime (module loader glue) into its own cacheable chunk in
-  production. `'single'` creates one shared runtime chunk for *all*
-  entries, rather than one per entry (`'multiple'`/`true`) — this app has
+- **`runtimeChunk: 'single'`** — splits the webpack runtime (module loader
+  glue) into its own cacheable chunk, in development too, where a second
+  runtime (one per entry) would break hot updates. `'single'` creates one
+  shared runtime chunk for *all* entries, rather than one per entry
+  (`'multiple'`/`true`) — this app has
   multiple entries (`main` plus one CSS-only `*_theme` entry per
   deployment via `themeEntries`), so a single shared runtime avoids
   duplicating that boilerplate across each of them. Note the runtime
@@ -349,10 +353,12 @@ registers it before the static folders, so `/js/` requests reach it before the
 404 for missing assets. With `serverSideRender`, other requests wait for a valid
 build and get its files on `res.locals.assets`, in the same shape as
 `manifestMiddleware.js` gives in production, so the shell links the files the
-same way in both modes. In development that is only `js/main.js`: CSS isn't
-extracted, the theme is part of `main` and there is no runtime chunk. Its `hot` option adds the hot-update client and
-`HotModuleReplacementPlugin`: CSS changes (`style-loader`) apply in place, and
-the page reloads for changes that can't be applied. Shutting the server down
+same way in both modes. CSS is extracted as in production (unhashed), and the
+shell also links the theme entry's script. Its `hot` option adds the hot-update
+client and `HotModuleReplacementPlugin`. With `apply: 'hmr'`, CSS changes apply
+in place and the page reloads for changes that can't be applied. The overlay
+shows errors but not warnings, so the CSS "conflicting order" warnings (see
+`MiniCssExtractPlugin`) stay in the terminal. Shutting the server down
 closes the middleware first, which ends the hot-update streams.
 
 ## Browser support (`browserslist` in `package.json`)
