@@ -118,7 +118,7 @@ describe('<SharedItineraryPresentation />', () => {
 
   it('enables live map data in navigation mode', () => {
     const snapshot = createSnapshot();
-    const { getByTestId } = renderWithProviders(
+    const { getByTestId, rerender } = renderWithProviders(
       <ItineraryLocationProvider>
         <SharedItineraryPresentation
           snapshot={snapshot}
@@ -133,5 +133,18 @@ describe('<SharedItineraryPresentation />', () => {
     );
 
     expect(getByTestId('map').getAttribute('data-live')).toBe('true');
+
+    rerender(
+      <ItineraryLocationProvider>
+        <SharedItineraryPresentation
+          snapshot={snapshot}
+          breakpoint="large"
+          focusToPoint={() => {}}
+          focusToLeg={() => {}}
+        />
+      </ItineraryLocationProvider>,
+    );
+
+    expect(getByTestId('map').getAttribute('data-live')).toBe('false');
   });
 });

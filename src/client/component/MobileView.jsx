@@ -139,10 +139,10 @@ const MobileView = forwardRef(
 
     // set bottom sheet for most views at content change
     useLayoutEffect(() => {
-      if (map && !noBottomSheetResetAtContentChange.includes(pagePrefix)) {
+      if (map && enableBottomScroll && !noBottomSheetResetAtContentChange.includes(pagePrefix)) {
         changeBottomPadding(getMiddlePosition());
       }
-    }, [content]);
+    }, [content, enableBottomScroll]);
 
     useEffect(() => {
       if (!enableBottomScroll && contentRef.current) {

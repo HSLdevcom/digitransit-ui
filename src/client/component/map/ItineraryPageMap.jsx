@@ -45,73 +45,63 @@ export default function ItineraryPageMap({
   const locationActions = useItineraryLocationActions();
   const { hash } = match.params;
   const leafletObjs = [];
+  const activeItinerary =
+    itinerary || (active < planEdges.length ? planEdges[active].node : undefined);
 
   if (showVehicles) {
     leafletObjs.push(<VehicleMarkerContainer key="vehicles" useLargeIcon topics={topics} />);
   }
 
-  if (itinerary) {
+  if (!itinerary && !showActiveOnly) {
+    planEdges.forEach((edge, i) => {
+      if (i !== active) {
+        leafletObjs.push(
+          <ItineraryLine key={`line_${i}`} hash={i} legs={edge.node.legs} passive />,
+        );
+      }
+    });
+  }
+  if (activeItinerary) {
     leafletObjs.push(
       <ItineraryLine
         key={`line_${active}`}
         hash={active}
         streetMode={hash}
-        legs={itinerary.legs}
+        legs={activeItinerary.legs}
         showIntermediateStops
         showDurationBubble={showDurationBubble}
         realtimeTransfers={realtimeTransfers}
       />,
     );
-  } else {
-    if (!showActiveOnly) {
-      planEdges.forEach((edge, i) => {
-        if (i !== active) {
-          leafletObjs.push(
-            <ItineraryLine key={`line_${i}`} hash={i} legs={edge.node.legs} passive />,
-          );
-        }
-      });
-    }
-    if (active < planEdges.length) {
+  }
+  if (!itinerary && active < planEdges.length) {
+    planEdges[active].node.legs.filter(isBikeParkLeg).forEach(leg => {
+      if (!leg.to?.vehicleParking?.vehicleParkingId) {
+        return;
+      }
       leafletObjs.push(
-        <ItineraryLine
-          key={`line_${active}`}
-          hash={active}
-          streetMode={hash}
-          legs={planEdges[active].node.legs}
-          showIntermediateStops
-          showDurationBubble={showDurationBubble}
-          realtimeTransfers={realtimeTransfers}
+        <ParkingAreaMarker
+          key={`parking-${leg.to.lat + leg.to.lon}`}
+          position={leg.to}
+          type="bike"
+          liipiId={leg.to.vehicleParking.vehicleParkingId}
         />,
       );
-      planEdges[active].node.legs.filter(isBikeParkLeg).forEach(leg => {
-        if (!leg.to?.vehicleParking?.vehicleParkingId) {
-          return;
-        }
-        leafletObjs.push(
-          <ParkingAreaMarker
-            key={`parking-${leg.to.lat + leg.to.lon}`}
-            position={leg.to}
-            type="bike"
-            liipiId={leg.to.vehicleParking.vehicleParkingId}
-          />,
-        );
-      });
+    });
 
-      planEdges[active].node.legs.filter(isCarParkLeg).forEach(leg => {
-        if (!leg.to?.vehicleParking?.vehicleParkingId) {
-          return;
-        }
-        leafletObjs.push(
-          <ParkingAreaMarker
-            key={`parking-${leg.to.lat + leg.to.lon}`}
-            position={leg.to}
-            type="car"
-            liipiId={leg.to.vehicleParking.vehicleParkingId}
-          />,
-        );
-      });
-    }
+    planEdges[active].node.legs.filter(isCarParkLeg).forEach(leg => {
+      if (!leg.to?.vehicleParking?.vehicleParkingId) {
+        return;
+      }
+      leafletObjs.push(
+        <ParkingAreaMarker
+          key={`parking-${leg.to.lat + leg.to.lon}`}
+          position={leg.to}
+          type="car"
+          liipiId={leg.to.vehicleParking.vehicleParkingId}
+        />,
+      );
+    });
   }
 
   if (Number.isFinite(from.lat) && Number.isFinite(from.lon)) {

@@ -4,7 +4,9 @@ import LeafletMap from 'react-leaflet/es/Map';
 import * as MapModule from '../../../../../src/client/component/map/MapWithTracking';
 import * as VehicleMarkerModule from '../../../../../src/client/component/map/non-tile-layer/VehicleMarker';
 import * as StopMarkerModule from '../../../../../src/client/component/map/non-tile-layer/StopMarker';
+import ItineraryLine from '../../../../../src/client/component/map/ItineraryLine';
 import ItineraryPageMap from '../../../../../src/client/component/map/ItineraryPageMap';
+import ParkingAreaMarker from '../../../../../src/client/component/map/non-tile-layer/ParkingAreaMarker';
 import { ItineraryLiveDataProvider } from '../../../../../src/client/component/itinerary/ItineraryLiveDataContext';
 import { ItineraryLocationProvider } from '../../../../../src/client/hooks/ItineraryLocationContext';
 import { renderWithProviders } from '../../../helpers/mock-providers';
@@ -51,15 +53,23 @@ describe('<ItineraryPageMap />', () => {
     showDurationBubble = false,
     mapZoom = 12,
     realtimeTransfers = false,
-  ) =>
-    renderWithProviders(
+    options = {},
+  ) => {
+    const {
+      planEdges = [{ node: snapshot.itinerary }],
+      active = 0,
+      showActiveOnly = true,
+      itinerary = useExplicitItinerary ? snapshot.itinerary : undefined,
+    } = options;
+
+    return renderWithProviders(
       <ItineraryLocationProvider>
         <ItineraryLiveDataProvider live={live}>
           <ItineraryPageMap
-            planEdges={[{ node: snapshot.itinerary }]}
-            active={0}
-            showActiveOnly
-            itinerary={useExplicitItinerary ? snapshot.itinerary : undefined}
+            planEdges={planEdges}
+            active={active}
+            showActiveOnly={showActiveOnly}
+            itinerary={itinerary}
             from={snapshot.from}
             to={snapshot.to}
             viaPoints={snapshot.via}
@@ -72,6 +82,19 @@ describe('<ItineraryPageMap />', () => {
         </ItineraryLiveDataProvider>
       </ItineraryLocationProvider>,
     );
+  };
+
+  const captureMapObjects = (
+    snapshot,
+    options,
+    showDurationBubble = false,
+    realtimeTransfers = false,
+  ) => {
+    const MapCapture = vi.fn(() => null);
+    mapSpy.mockReturnValue(MapCapture);
+    renderMap(snapshot, false, false, showDurationBubble, 12, realtimeTransfers, options);
+    return MapCapture.mock.calls[0][0].leafletObjs;
+  };
 
   beforeEach(() => {
     boundsSpy = vi
@@ -93,6 +116,146 @@ describe('<ItineraryPageMap />', () => {
   afterEach(() => {
     boundsSpy.mockRestore();
     mapSpy.mockRestore();
+  });
+
+  it.each([false, true])(
+    'selects the active plan-edge line and applies active-line props, showActiveOnly=%s',
+    showActiveOnly => {
+      const snapshot = createSnapshot();
+      const baseLeg = snapshot.itinerary.legs[0];
+      const itineraries = ['10', '20', '30'].map(shortName => ({
+        ...snapshot.itinerary,
+        legs: [transitLeg(baseLeg, shortName, null)],
+      }));
+      const planEdges = itineraries.map(node => ({ node }));
+      const objects = captureMapObjects(
+        snapshot,
+        { planEdges, active: 1, showActiveOnly },
+        true,
+        true,
+      );
+      const lines = objects.filter(object => object.type === ItineraryLine);
+
+      expect(lines.map(line => line.props.legs)).toEqual(
+        showActiveOnly
+          ? [itineraries[1].legs]
+          : [itineraries[0].legs, itineraries[2].legs, itineraries[1].legs],
+      );
+      expect(lines.map(line => Boolean(line.props.passive))).toEqual(
+        showActiveOnly ? [false] : [true, true, false],
+      );
+      expect(lines[lines.length - 1].key).toBe('line_1');
+      expect(lines[lines.length - 1].props).toMatchObject({
+        hash: 1,
+        showIntermediateStops: true,
+        showDurationBubble: true,
+        realtimeTransfers: true,
+      });
+    },
+  );
+
+  it.each([false, true])(
+    'keeps only eligible passive alternatives when there is no active plan edge, showActiveOnly=%s',
+    showActiveOnly => {
+      const snapshot = createSnapshot();
+      const baseLeg = snapshot.itinerary.legs[0];
+      const planEdges = ['10', '20'].map(shortName => ({
+        node: { ...snapshot.itinerary, legs: [transitLeg(baseLeg, shortName, null)] },
+      }));
+      const objects = captureMapObjects(snapshot, { planEdges, active: 2, showActiveOnly });
+      const lines = objects.filter(object => object.type === ItineraryLine);
+
+      expect(lines.map(line => Boolean(line.props.passive))).toEqual(
+        showActiveOnly ? [] : [true, true],
+      );
+      expect(objects.filter(object => object.type === ParkingAreaMarker)).toHaveLength(0);
+    },
+  );
+
+  it('prefers explicit itinerary legs and omits plan-edge alternatives and parking', () => {
+    const snapshot = createSnapshot();
+    const baseLeg = snapshot.itinerary.legs[0];
+    const explicit = { ...snapshot.itinerary, legs: [transitLeg(baseLeg, 'explicit', null)] };
+    const planEdge = {
+      ...snapshot.itinerary,
+      legs: [
+        transitLeg(baseLeg, 'plan-edge', null),
+        {
+          ...baseLeg,
+          mode: 'BICYCLE',
+          to: { ...baseLeg.to, vehicleParking: { vehicleParkingId: 'plan-edge-bike-park' } },
+        },
+      ],
+    };
+    const objects = captureMapObjects(snapshot, {
+      planEdges: [{ node: planEdge }],
+      active: 0,
+      showActiveOnly: false,
+      itinerary: explicit,
+    });
+    const lines = objects.filter(object => object.type === ItineraryLine);
+
+    expect(lines).toHaveLength(1);
+    expect(lines[0].props.legs).toBe(explicit.legs);
+    expect(lines[0].props.passive).toBeUndefined();
+    expect(objects.filter(object => object.type === ParkingAreaMarker)).toHaveLength(0);
+  });
+
+  it('does not fall back to plan-edge legs when an explicit itinerary is empty', () => {
+    const snapshot = createSnapshot();
+    const baseLeg = snapshot.itinerary.legs[0];
+    const emptyItinerary = { ...snapshot.itinerary, legs: [] };
+    const planEdge = { ...snapshot.itinerary, legs: [transitLeg(baseLeg, 'plan-edge', null)] };
+    const objects = captureMapObjects(snapshot, {
+      planEdges: [{ node: planEdge }],
+      active: 0,
+      showActiveOnly: false,
+      itinerary: emptyItinerary,
+    });
+    const lines = objects.filter(object => object.type === ItineraryLine);
+
+    expect(lines).toHaveLength(1);
+    expect(lines[0].props.legs).toBe(emptyItinerary.legs);
+    expect(lines[0].props.passive).toBeUndefined();
+  });
+
+  it('keeps parking markers tied to the active plan edge and skips missing identifiers', () => {
+    const snapshot = createSnapshot();
+    const baseLeg = snapshot.itinerary.legs[0];
+    const parkingLeg = (mode, vehicleParkingId, offset) => ({
+      ...baseLeg,
+      mode,
+      to: {
+        ...baseLeg.to,
+        lat: baseLeg.to.lat + offset,
+        vehicleParking: vehicleParkingId ? { vehicleParkingId } : {},
+      },
+    });
+    const alternatives = {
+      ...snapshot.itinerary,
+      legs: [parkingLeg('BICYCLE', 'alternative-bike-park', 0.01)],
+    };
+    const active = {
+      ...snapshot.itinerary,
+      legs: [
+        parkingLeg('BICYCLE', 'active-bike-park', 0.02),
+        parkingLeg('CAR', 'active-car-park', 0.03),
+        parkingLeg('BICYCLE', undefined, 0.04),
+      ],
+    };
+    const objects = captureMapObjects(snapshot, {
+      planEdges: [{ node: alternatives }, { node: active }],
+      active: 1,
+      showActiveOnly: true,
+    });
+    const lineIndex = objects.findIndex(object => object.type === ItineraryLine);
+    const parking = objects.filter(object => object.type === ParkingAreaMarker);
+
+    expect(parking.map(marker => [marker.props.type, marker.props.liipiId])).toEqual([
+      ['bike', 'active-bike-park'],
+      ['car', 'active-car-park'],
+    ]);
+    expect(lineIndex).toBeLessThan(objects.findIndex(object => object.type === ParkingAreaMarker));
   });
 
   it.each([true, false])('renders interlined transit legs and via points, live=%s', live => {
