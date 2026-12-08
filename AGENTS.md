@@ -5,7 +5,11 @@ regions (HSL, Tampere, Matka, …), and `CONFIG` selects the region's `src/serve
 
 ## Code review
 
-Follow `REVIEW.md`.
+Follow `REVIEW.md`
+
+## Contributing
+
+See `CONTRIBUTING.md`
 
 ## Layout
 

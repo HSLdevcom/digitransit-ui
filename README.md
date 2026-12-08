@@ -22,11 +22,17 @@ The source code of the platform is dual-licensed under the EUPL v1.2 and AGPLv3 
 Our main issue tracking is handled in [https://dev.azure.com/digitransit/digitransit](https://dev.azure.com/digitransit/digitransit)
 However, we also monitor this repository's issues and import them to Azure Boards. You can create issues in GitHub.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md)
+
 ## Deployments
 
 - HSL Reittiopas (Helsinki region) - [https://reittiopas.hsl.fi](https://reittiopas.hsl.fi/)
 - National journey planner - [https://matka.fintraffic.fi](https://matka.fintraffic.fi/)
 - See [digitransit.fi](https://digitransit.fi/en/) for more regional deployments
+
+Do you have a deployment using this project? See [CONTRIBUTING.md](CONTRIBUTING.md#do-you-have-a-deployment-using-this-project) if you are interested in adding it to the list of deployments.
 
 ## Testing
 
