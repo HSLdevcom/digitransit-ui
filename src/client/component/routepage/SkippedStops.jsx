@@ -8,17 +8,9 @@ import ZoneIcon from '../ZoneIcon';
 import { getZoneLabel } from '../../utils/legUtils';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import styles from './SkippedStops.module.scss';
-import StopAlertLink from './StopAlertLink';
 
 /** Collapsible group of stops that the trip skips due to a real-time modification. */
-export default function SkippedStops({
-  stops,
-  color,
-  stopPassed = false,
-  currentTime,
-  pattern,
-  route,
-}) {
+export default function SkippedStops({ stops, color, stopPassed = false }) {
   const [open, setOpen] = useState(false);
   const listId = useId();
   const config = useConfigContext();
@@ -72,14 +64,6 @@ export default function SkippedStops({
                       />
                     )}
                   </div>
-                  <StopAlertLink
-                    alerts={stop.alerts}
-                    stopName={stop.name}
-                    currentTime={currentTime}
-                    pattern={pattern}
-                    route={route}
-                    className={styles['alert-link']}
-                  />
                 </div>
               </li>
             ))}
@@ -108,12 +92,8 @@ SkippedStops.propTypes = {
       desc: PropTypes.string,
       code: PropTypes.string,
       zoneId: PropTypes.string,
-      alerts: PropTypes.arrayOf(PropTypes.shape({ id: PropTypes.string })),
     }),
   ).isRequired,
   color: PropTypes.string,
   stopPassed: PropTypes.bool,
-  currentTime: PropTypes.number.isRequired,
-  pattern: PropTypes.string.isRequired,
-  route: PropTypes.string.isRequired,
 };

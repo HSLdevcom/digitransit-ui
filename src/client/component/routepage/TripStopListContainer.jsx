@@ -89,9 +89,6 @@ export default function TripStopListContainer({
                 stops={item.skipped}
                 color={routeColor}
                 stopPassed={stopPassed}
-                currentTime={currentTime}
-                pattern={trip.pattern.code}
-                route={trip.route.gtfsId}
               />
             );
           }
