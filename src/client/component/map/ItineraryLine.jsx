@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 
 import Supercluster from 'supercluster';
 import { useLeaflet } from 'react-leaflet/es/context';
-import polyUtil from 'polyline-encoded';
 import { useState, useEffect } from 'react';
 import { useIntl } from 'react-intl';
 import { getMiddleOf } from '../../../shared/utils/geo-utils';
@@ -20,6 +19,7 @@ import { legShape } from '../../utils/shapes';
 import { getLegGeometryPoints } from '../../utils/itineraryGeometry';
 import { durationToString } from '../../utils/timeUtils';
 import { useConfigContext } from '../../hooks/ConfigContext';
+import { useItineraryLiveData } from '../itinerary/ItineraryLiveDataContext';
 import Line from './Line';
 import StopMarker from './non-tile-layer/StopMarker';
 import TransitLegMarkers from './non-tile-layer/TransitLegMarkers';
@@ -46,10 +46,10 @@ export default function ItineraryLine({
   showDurationBubble = false,
   streetMode,
   realtimeTransfers = false,
-  snapshot = false,
 }) {
   const leaflet = useLeaflet();
   const config = useConfigContext();
+  const liveData = useItineraryLiveData();
   const intl = useIntl();
   const [zoom, setZoom] = useState(() => leaflet.map.getZoom());
 
@@ -318,8 +318,8 @@ export default function ItineraryLine({
       mode = 'citybike';
     }
 
-    const geometry = snapshot ? getLegGeometryPoints(leg) : polyUtil.decode(leg.legGeometry.points);
-    let middle = !snapshot || geometry.length > 0 ? getMiddleOf(geometry) : undefined;
+    const geometry = getLegGeometryPoints(leg);
+    let middle = geometry.length > 0 ? getMiddleOf(geometry) : undefined;
     let { to, end } = leg;
 
     const rentalId = leg.from.vehicleRentalStation?.stationId || leg.from.rentalVehicle?.vehicleId;
@@ -332,25 +332,20 @@ export default function ItineraryLine({
     if (interliningLegs.length > 0) {
       // merge the geometries of legs where user can wait in the vehicle and find the middle point
       // of the new geometry
-      const points = interliningLegs
-        .map(iLeg =>
-          snapshot ? getLegGeometryPoints(iLeg) : polyUtil.decode(iLeg.legGeometry.points),
-        )
-        .flat();
+      const points = interliningLegs.flatMap(getLegGeometryPoints);
       const interlinedGeometry = [...geometry, ...points];
-      middle =
-        !snapshot || interlinedGeometry.length > 0 ? getMiddleOf(interlinedGeometry) : undefined;
+      middle = interlinedGeometry.length > 0 ? getMiddleOf(interlinedGeometry) : undefined;
       to = interliningLegs[interliningLegs.length - 1].to;
       end = interliningLegs[interliningLegs.length - 1].end;
     }
 
-    if (!snapshot || geometry.length > 0) {
+    if (geometry.length > 0) {
       handleLine(previousLeg, leg, nextLeg, mode, i, geometry, objs, clusterObjs, appendClass);
+      handleIntermediateStops(leg, mode, objs);
     }
-    if (!snapshot || middle) {
+    if (middle) {
       handleDurationBubble(leg, mode, i, objs, middle);
     }
-    handleIntermediateStops(leg, mode, objs);
     handleIndoorStepMarkers(previousLeg, leg, nextLeg, clusterObjs);
     handleClusterObjects(previousLeg, leg, nextLeg, objs, clusterObjs);
 
@@ -359,15 +354,15 @@ export default function ItineraryLine({
         objs.push(
           <VehicleMarker
             key={`${leg.from.lat}:${leg.from.lon}`}
-            showBikeAvailability={!snapshot && leg.mode === 'BICYCLE'}
+            showBikeAvailability={liveData && leg.mode === 'BICYCLE'}
             rental={{
               id: rentalId,
               lat: leg.from.lat,
               lon: leg.from.lon,
               network: rentalNetwork,
-              availableVehicles: snapshot
-                ? undefined
-                : leg.from.vehicleRentalStation?.availableVehicles,
+              availableVehicles: liveData
+                ? leg.from.vehicleRentalStation?.availableVehicles
+                : undefined,
             }}
             mode={leg.mode}
             transit
@@ -377,12 +372,14 @@ export default function ItineraryLine({
         leg.transitLeg &&
         !isTaxiLeg(leg) &&
         !isCallAgencyLeg(leg) &&
-        (!snapshot || (leg.from.stop && leg.to.stop))
+        geometry.length > 0 &&
+        leg.from.stop &&
+        leg.to.stop
       ) {
         // Call agency legs don't have stops, so they can't be rendered as clickable stop markers
         const name = getTripOrRouteText(leg.trip, leg.route, config, interliningWithRoute);
 
-        if (!leg?.interlineWithPreviousLeg && (!snapshot || geometry.length > 0)) {
+        if (!leg.interlineWithPreviousLeg) {
           transitLegs.push({
             ...leg,
             to,
@@ -393,7 +390,7 @@ export default function ItineraryLine({
             legName: name,
             zIndexOffset: 300,
             interliningWithRoute,
-            snapshotGeometry: snapshot ? geometry : undefined,
+            geometryPoints: geometry,
           });
         }
         objs.push(
@@ -445,5 +442,4 @@ ItineraryLine.propTypes = {
   showDurationBubble: PropTypes.bool,
   streetMode: PropTypes.string,
   realtimeTransfers: PropTypes.bool,
-  snapshot: PropTypes.bool,
 };

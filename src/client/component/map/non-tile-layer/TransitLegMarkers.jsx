@@ -2,7 +2,6 @@ import PropTypes from 'prop-types';
 import { useEffect, useReducer } from 'react';
 import { useIntl } from 'react-intl';
 import { useLeaflet } from 'react-leaflet/es/context';
-import polyUtil from 'polyline-encoded';
 import { legShape } from '../../../utils/shapes';
 import { isLocalCallAgency, legTime } from '../../../utils/legUtils';
 import { getMiddleOf } from '../../../../shared/utils/geo-utils';
@@ -133,7 +132,7 @@ export default function TransitLegMarkers({ transitLegs, realtimeTransfers = fal
   function getLegMarkerPixelPosition(leg) {
     const p1 = map.latLngToLayerPoint(leg.from);
     const p2 = map.latLngToLayerPoint(leg.to);
-    const middle = getMiddleOf(leg.snapshotGeometry || polyUtil.decode(leg.legGeometry.points));
+    const middle = getMiddleOf(leg.geometryPoints);
     const leafletPixelPosition = {
       ...map.latLngToLayerPoint({ lat: middle.lat, lon: middle.lon }),
       width: 45,

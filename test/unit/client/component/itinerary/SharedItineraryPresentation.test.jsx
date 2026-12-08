@@ -2,19 +2,24 @@
 import { ReactRelayContext } from 'react-relay';
 import * as MapModule from '../../../../../src/client/component/map/MapWithTracking';
 import SharedItineraryPresentation from '../../../../../src/client/component/itinerary/SharedItineraryPresentation';
+import { useItineraryLiveData } from '../../../../../src/client/component/itinerary/ItineraryLiveDataContext';
 import { ItineraryLocationProvider } from '../../../../../src/client/hooks/ItineraryLocationContext';
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import { createTestConfig } from '../../../helpers/mock-context';
 import createSnapshot from '../../../helpers/sharedItineraryFixture';
 import { validateSharedItinerarySnapshot } from '../../../../../src/shared/utils/sharedItinerary';
 
-const MapStub = ({ mapLayers, locationPopup }) => (
-  <div
-    data-testid="map"
-    data-vehicles={String(mapLayers.vehicles)}
-    data-location-popup={locationPopup}
-  />
-);
+const MapStub = ({ mapLayers, locationPopup }) => {
+  const liveData = useItineraryLiveData();
+  return (
+    <div
+      data-testid="map"
+      data-vehicles={String(mapLayers.vehicles)}
+      data-location-popup={locationPopup}
+      data-live={String(liveData)}
+    />
+  );
+};
 
 describe('<SharedItineraryPresentation />', () => {
   let mapSpy;
@@ -60,6 +65,7 @@ describe('<SharedItineraryPresentation />', () => {
       expect(getByRole('button', { name: 'Share journey' })).not.toBeNull();
       expect(getByTestId('map').getAttribute('data-vehicles')).toBe('false');
       expect(getByTestId('map').getAttribute('data-location-popup')).toBe('none');
+      expect(getByTestId('map').getAttribute('data-live')).toBe('false');
     },
   );
 
@@ -105,6 +111,27 @@ describe('<SharedItineraryPresentation />', () => {
     );
 
     expect(container.querySelector('.itinerary-summary')).not.toBeNull();
-    expect(container.querySelector('[role="status"]')).not.toBeNull();
+    expect(container.textContent).toContain(
+      'Map route geometry is unavailable for some parts of this saved journey.',
+    );
+  });
+
+  it('enables live map data in navigation mode', () => {
+    const snapshot = createSnapshot();
+    const { getByTestId } = renderWithProviders(
+      <ItineraryLocationProvider>
+        <SharedItineraryPresentation
+          snapshot={snapshot}
+          breakpoint="large"
+          focusToPoint={() => {}}
+          focusToLeg={() => {}}
+          naviMode
+          naviContent={<div>Navigation</div>}
+        />
+      </ItineraryLocationProvider>,
+      { breakpoint: 'large' },
+    );
+
+    expect(getByTestId('map').getAttribute('data-live')).toBe('true');
   });
 });

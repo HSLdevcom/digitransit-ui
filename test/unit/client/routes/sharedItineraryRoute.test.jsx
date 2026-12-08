@@ -15,6 +15,7 @@ import * as IntroModule from '../../../../src/client/component/itinerary/navigat
 import * as NaviModule from '../../../../src/client/component/itinerary/navigator/NaviContainer';
 import * as positionContext from '../../../../src/client/hooks/PositionContext';
 import * as itineraryPageUtils from '../../../../src/client/component/itinerary/ItineraryPageUtils';
+import { useItineraryLiveData } from '../../../../src/client/component/itinerary/ItineraryLiveDataContext';
 import {
   getLatestNavigatorItinerary,
   setDialogState,
@@ -33,6 +34,10 @@ const firstId = '123e4567-e89b-42d3-a456-426614174000';
 const secondId = '123e4567-e89b-42d3-a456-426614174001';
 const config = createTestConfig({ CONFIG: 'hsl', timeZone: 'Europe/Helsinki', indexPath: '' });
 const MapStub = () => <div data-testid="shared-map" />;
+const NavigationMapStub = () => {
+  const live = useItineraryLiveData();
+  return <div data-testid="shared-map" data-live={String(live)} />;
+};
 const PositionProbe = () => <span>{usePosition().status}</span>;
 const snapshot = createSnapshot();
 const envelope = { id: firstId, createdAt: Date.parse('2026-01-01T08:00:00Z'), snapshot };
@@ -117,7 +122,7 @@ describe('shared itinerary route', () => {
       vi.spyOn(MapModule, 'default', 'get').mockReturnValue(MapStub);
       vi.spyOn(IntroModule, 'default', 'get').mockReturnValue(IntroStub);
       vi.spyOn(NaviModule, 'default', 'get').mockReturnValue(NaviStub);
-      map = vi.fn(() => <div data-testid="shared-map" />);
+      map = vi.fn(NavigationMapStub);
       vi.spyOn(ItineraryMapModule, 'default', 'get').mockReturnValue(map);
       startLocationWatch = vi.fn();
       vi.spyOn(positionContext, 'usePositionActions').mockReturnValue({ startLocationWatch });
@@ -258,16 +263,18 @@ describe('shared itinerary route', () => {
         expect(map.mock.lastCall[0]).toMatchObject({
           itinerary: saved.itinerary,
           realtimeTransfers: true,
-          snapshot: false,
+          showVehicles: true,
         });
+        expect(screen.getByTestId('shared-map').getAttribute('data-live')).toBe('true');
         fireEvent.click(screen.getByRole('button', { name: button }));
         expect(getLatestNavigatorItinerary()).toEqual({});
         expect(screen.getByRole('button', { name: /Let's get you there/ })).not.toBeNull();
         expect(map.mock.lastCall[0]).toMatchObject({
           itinerary: undefined,
           realtimeTransfers: false,
-          snapshot: true,
+          showVehicles: false,
         });
+        expect(screen.getByTestId('shared-map').getAttribute('data-live')).toBe('false');
       },
     );
 

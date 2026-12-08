@@ -97,29 +97,30 @@ export default function SharedItineraryPresentation({
           <FormattedMessage id="itinerary-snapshot-map-geometry-unavailable" />
         </div>
       )}
-      <ItineraryPageMap
-        {...mapProps}
-        planEdges={planEdges}
-        active={0}
-        showActiveOnly
-        snapshot={!naviMode}
-        from={snapshot.from}
-        to={snapshot.to}
-        viaPoints={viaPoints}
-        breakpoint={breakpoint}
-        setMWTRef={setMWTRef}
-        mapLayerRef={mapLayerRef}
-        itinerary={navigationItinerary}
-        realtimeTransfers={naviMode}
-        topics={topics}
-        showVehicles={naviMode}
-        showBackButton={false}
-        isLocationPopupEnabled={false}
-        showViaPointPopups={false}
-        showDurationBubble={
-          snapshot.itinerary.legs.length === 1 && !hasTaxiLegs(snapshot.itinerary)
-        }
-      />
+      <ItineraryLiveDataProvider live={naviMode}>
+        <ItineraryPageMap
+          {...mapProps}
+          planEdges={planEdges}
+          active={0}
+          showActiveOnly
+          from={snapshot.from}
+          to={snapshot.to}
+          viaPoints={viaPoints}
+          breakpoint={breakpoint}
+          setMWTRef={setMWTRef}
+          mapLayerRef={mapLayerRef}
+          itinerary={navigationItinerary}
+          realtimeTransfers={naviMode}
+          topics={topics}
+          showVehicles={naviMode}
+          showBackButton={false}
+          isLocationPopupEnabled={false}
+          showViaPointPopups={false}
+          showDurationBubble={
+            snapshot.itinerary.legs.length === 1 && !hasTaxiLegs(snapshot.itinerary)
+          }
+        />
+      </ItineraryLiveDataProvider>
     </>
   );
   const safeContent = renderError ? (

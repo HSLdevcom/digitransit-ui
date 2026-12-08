@@ -36,7 +36,6 @@ export default function ItineraryPageMap({
   isLocationPopupEnabled = false,
   showViaPointPopups = true,
   realtimeTransfers = false,
-  snapshot = false,
   ...rest
 }) {
   const { match, router } = useRouter();
@@ -61,7 +60,6 @@ export default function ItineraryPageMap({
         showIntermediateStops
         showDurationBubble={showDurationBubble}
         realtimeTransfers={realtimeTransfers}
-        snapshot={snapshot}
       />,
     );
   } else {
@@ -69,13 +67,7 @@ export default function ItineraryPageMap({
       planEdges.forEach((edge, i) => {
         if (i !== active) {
           leafletObjs.push(
-            <ItineraryLine
-              key={`line_${i}`}
-              hash={i}
-              legs={edge.node.legs}
-              snapshot={snapshot}
-              passive
-            />,
+            <ItineraryLine key={`line_${i}`} hash={i} legs={edge.node.legs} passive />,
           );
         }
       });
@@ -90,7 +82,6 @@ export default function ItineraryPageMap({
           showIntermediateStops
           showDurationBubble={showDurationBubble}
           realtimeTransfers={realtimeTransfers}
-          snapshot={snapshot}
         />,
       );
       planEdges[active].node.legs.filter(isBikeParkLeg).forEach(leg => {
@@ -180,5 +171,4 @@ ItineraryPageMap.propTypes = {
   isLocationPopupEnabled: PropTypes.bool,
   showViaPointPopups: PropTypes.bool,
   realtimeTransfers: PropTypes.bool,
-  snapshot: PropTypes.bool,
 };

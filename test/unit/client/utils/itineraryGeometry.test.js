@@ -6,10 +6,9 @@ describe('getLegGeometryPoints', () => {
     expect(getLegGeometryPoints({ legGeometry: { points: '' } })).toEqual([]);
   });
 
-  it('keeps only finite coordinates from encoded geometry', () => {
+  it('retains a valid single point at latitude and longitude zero', () => {
     const points = getLegGeometryPoints({ legGeometry: { points: '??' } });
 
-    expect(points).toHaveLength(1);
-    expect(points[0].every(Number.isFinite)).toBe(true);
+    expect(points).toEqual([[0, 0]]);
   });
 });
