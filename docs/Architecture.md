@@ -61,8 +61,10 @@ different search instances have independent callbacks and embedded behavior.
 Journey endpoints remain in `ItineraryLocationContext`.
 
 Shared itineraries store scheduled data without live information. The viewer
-uses the ordinary itinerary details and map with snapshot-specific guards for
-live queries, fares and actions.
+uses the ordinary itinerary details and map. The saved view disables live data
+through the shared live-data provider; the navigator map enables it only during
+an explicitly started navigation session. The shared page owns the read-only
+interaction restrictions and reuses the ordinary map focus and responsive layout.
 After an explicit mobile start, `useNavigatorSession` stores the shared journey in
 the ordinary navigator storage with a `sharedItineraryId` resume key. The navigator
 refreshes its own legs without modifying the server snapshot. Shared-page vehicle
