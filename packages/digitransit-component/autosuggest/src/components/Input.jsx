@@ -69,6 +69,7 @@ export function Input({
           clearInput={() => clearInput(inputRef)}
           styles={styles}
           color={clearButtonColor}
+          onBlur={inputOnBlur}
           onKeyDown={e => isKeyboardSelectionEvent(e) && clearInput(inputRef)}
         />
       )}

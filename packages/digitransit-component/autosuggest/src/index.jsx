@@ -515,7 +515,16 @@ function DTAutosuggest({
       }
     },
   });
-  const inputOnBlur = () => {
+  // True while focus moves from the input to its clear button, see inputOnBlur.
+  const focusToClearButtonRef = useRef(false);
+  const inputOnBlur = e => {
+    // Moving between the input and its clear button must not reset the state, because that
+    // unmounts the button before it gets the focus.
+    if (e?.relatedTarget && e.currentTarget?.parentElement?.contains(e.relatedTarget)) {
+      focusToClearButtonRef.current = e.currentTarget === inputRef.current;
+      return;
+    }
+    focusToClearButtonRef.current = false;
     dispatch({ isMobile, value: !isMobile && value, type: 'INPUT_BLUR' });
     if (!isMobile) {
       dispatch({ type: 'RESET', initialState });
@@ -618,7 +627,7 @@ function DTAutosuggest({
   };
 
   useEffect(() => {
-    if (!state.renderMobile && !isOpen) {
+    if (!state.renderMobile && !isOpen && !focusToClearButtonRef.current) {
       dispatch({ type: 'RESET', initialState });
     }
   }, [state.renderMobile, isOpen]);
