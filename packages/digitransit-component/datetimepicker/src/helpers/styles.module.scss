@@ -7,6 +7,14 @@ $zindex:
   viapoint-input-4, viapoint-input-3, viapoint-input-2, viapoint-input-1, origin-input,
   search-input-focus, search-input-icon, autosuggest-suggestion-container, front;
 
+// Keyboard-only focus ring, same as the design system
+@mixin focus-ring($offset: 2px) {
+  &:focus-visible {
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: $offset;
+  }
+}
+
 .sr-only:not(:focus, :active) {
   clip: rect(0 0 0 0);
   clip-path: inset(50%);
@@ -121,6 +129,8 @@ $zindex:
     &.active {
       color: var(--color);
     }
+
+    @include focus-ring;
   }
 
   .combobox-left {
@@ -197,6 +207,15 @@ $zindex:
     border: 1px solid #888;
     border-radius: 30px;
     margin-left: 11px;
+    cursor: pointer;
+
+    // like the design system secondary button
+    &:hover {
+      border-color: var(--color-button-hover, #0063a2);
+      color: var(--color-button-hover, #0063a2);
+    }
+
+    @include focus-ring;
   }
 
   .open-button {
@@ -221,6 +240,8 @@ $zindex:
     &:hover {
       transform: scale(1.2);
     }
+
+    @include focus-ring;
   }
 
   .right-edge {
@@ -287,6 +308,18 @@ $zindex:
       cursor: inherit;
       height: 40px;
       border: 1px solid #888;
+      box-shadow: none;
+
+      &:hover {
+        border-color: #888;
+      }
+    }
+
+    // same themed shadow border as the autosuggest input
+    :global(.datetimepicker-select__control--is-focused),
+    :global(.datetimepicker-select__control--is-focused:hover) {
+      border-color: var(--color);
+      box-shadow: 0 0 2px 1px var(--color-button-hover, #0063a2);
     }
 
     :global(.datetimepicker-select__value-container) {
@@ -438,6 +471,14 @@ $zindex:
       line-height: 18px;
       letter-spacing: -0.02em;
       color: var(--color);
+      cursor: pointer;
+
+      &:hover {
+        border-color: var(--color-button-hover, #0063a2);
+        color: var(--color-button-hover, #0063a2);
+      }
+
+      @include focus-ring;
     }
   }
 
@@ -466,8 +507,8 @@ $zindex:
       }
 
       /* the radio input is visually hidden, so show focus on its label */
-      &:focus-within {
-        outline: 2px solid #212121;
+      &:has(:focus-visible) {
+        outline: 2px solid var(--color-outline-default, #000);
       }
     }
 
@@ -674,6 +715,8 @@ $zindex:
       height: 40px;
       color: var(--color);
       border: 1px solid #888;
+
+      @include focus-ring;
 
       &.ready-button {
         color: white;
