@@ -286,21 +286,23 @@ export default function Disruptions({ dateTime }) {
                     lang={hslfiLocale}
                   />
                 )}
-                <div className="disruptions-pagination__page-size">
-                  <label htmlFor="disruptions-page-size">
-                    {formatMessage({ id: 'disruptions-results-per-page' })}
-                  </label>
-                  <DsSelect
-                    id="disruptions-page-size"
-                    value={String(pageSize)}
-                    valueLabel={String(pageSize)}
-                    onChange={handlePageSizeChange}
-                  >
-                    {PAGE_SIZE_OPTIONS.map(size => (
-                      <SelectOption key={size} value={String(size)} label={String(size)} />
-                    ))}
-                  </DsSelect>
-                </div>
+                {!mobile && (
+                  <div className="disruptions-pagination__page-size">
+                    <label htmlFor="disruptions-page-size">
+                      {formatMessage({ id: 'disruptions-results-per-page' })}
+                    </label>
+                    <DsSelect
+                      id="disruptions-page-size"
+                      value={String(pageSize)}
+                      valueLabel={String(pageSize)}
+                      onChange={handlePageSizeChange}
+                    >
+                      {PAGE_SIZE_OPTIONS.map(size => (
+                        <SelectOption key={size} value={String(size)} label={String(size)} />
+                      ))}
+                    </DsSelect>
+                  </div>
+                )}
               </div>
             )}
           </>
