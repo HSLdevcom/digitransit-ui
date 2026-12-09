@@ -5,6 +5,9 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useRouter } from 'found';
 import { useLazyLoadQuery } from 'react-relay/hooks';
 import { Text } from '@hsl-fi/layout-primitives';
+import { Pagination } from '@hsl-fi/navigation';
+import { DsSelect, SelectOption } from '../DsSelect';
+import { hslfiLocale } from '../../utils/hslfiLocale';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { TransportMode } from '../../../shared/utils/constants';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
@@ -22,6 +25,7 @@ import { TRAFFICNOW } from '../../../shared/utils/path';
 import { splitGtfsId } from '../../../shared/utils/gtfs';
 
 const POLL_INTERVAL_MS = 60 * 1000;
+const PAGE_SIZE_OPTIONS = [8, 16, 24];
 
 export const buildAlertsFingerprint = alerts =>
   alerts
@@ -54,6 +58,8 @@ export default function Disruptions({ dateTime }) {
 
   const [hasUpdates, setHasUpdates] = useState(null);
   const [fetchKey, setFetchKey] = useState(0);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
   const displayedFingerprintRef = useRef(null);
   const scrollRef = useRef(null);
   const isInitialFiltersRender = useRef(true);
@@ -140,6 +146,7 @@ export default function Disruptions({ dateTime }) {
       isInitialFiltersRender.current = false;
       return;
     }
+    setPage(1);
     scrollResultsToTop();
   }, [selectedFilters]);
 
@@ -187,6 +194,7 @@ export default function Disruptions({ dateTime }) {
 
   const handleRefresh = () => {
     setFetchKey(k => k + 1);
+    setPage(1);
   };
 
   const canceledModesFiltered =
@@ -199,6 +207,22 @@ export default function Disruptions({ dateTime }) {
   const disruptionCards = buildDisruptionCards(disruptions, selectedFilters, config);
 
   const resultAmount = canceledModesFiltered.length + disruptionCards.length;
+  const totalPages = Math.ceil(disruptionCards.length / pageSize);
+  const activePage = Math.min(page, Math.max(totalPages, 1));
+  const pageStart = (activePage - 1) * pageSize;
+  const pageCanceledModes = activePage === 1 ? canceledModesFiltered : [];
+  const pageDisruptionCards = disruptionCards.slice(pageStart, pageStart + pageSize);
+
+  const handlePageChange = newPage => {
+    setPage(newPage);
+    scrollResultsToTop();
+  };
+
+  const handlePageSizeChange = value => {
+    setPageSize(Number(value));
+    setPage(1);
+    scrollResultsToTop();
+  };
 
   return (
     <div className={cx('disruptions', { 'disruptions--mobile': mobile })}>
@@ -231,7 +255,7 @@ export default function Disruptions({ dateTime }) {
               )}
             </Text>
             <div className="disruptions-list">
-              {canceledModesFiltered.map(({ key, routes }) => (
+              {pageCanceledModes.map(({ key, routes }) => (
                 <CanceledTripCard
                   isMobile={mobile}
                   key={key}
@@ -241,7 +265,7 @@ export default function Disruptions({ dateTime }) {
                   dateTime={dateTime}
                 />
               ))}
-              {disruptionCards.map(({ key, alert, mode }) => (
+              {pageDisruptionCards.map(({ key, alert, mode }) => (
                 <DisruptionCard
                   key={key}
                   alert={alert}
@@ -252,6 +276,33 @@ export default function Disruptions({ dateTime }) {
                 />
               ))}
             </div>
+            {disruptionCards.length > PAGE_SIZE_OPTIONS[0] && (
+              <div className="disruptions-pagination">
+                {totalPages > 1 && (
+                  <Pagination
+                    currentPage={activePage}
+                    totalPages={totalPages}
+                    onPageChange={handlePageChange}
+                    lang={hslfiLocale}
+                  />
+                )}
+                <div className="disruptions-pagination__page-size">
+                  <label htmlFor="disruptions-page-size">
+                    {formatMessage({ id: 'disruptions-results-per-page' })}
+                  </label>
+                  <DsSelect
+                    id="disruptions-page-size"
+                    value={String(pageSize)}
+                    valueLabel={String(pageSize)}
+                    onChange={handlePageSizeChange}
+                  >
+                    {PAGE_SIZE_OPTIONS.map(size => (
+                      <SelectOption key={size} value={String(size)} label={String(size)} />
+                    ))}
+                  </DsSelect>
+                </div>
+              </div>
+            )}
           </>
         )}
       </div>

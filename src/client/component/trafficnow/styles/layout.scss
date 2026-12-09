@@ -124,6 +124,31 @@
         }
       }
 
+      &-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-m);
+        margin-top: var(--space-m);
+
+        &__page-size {
+          display: flex;
+          align-items: center;
+          flex-shrink: 0;
+          margin-left: auto;
+          gap: var(--space-s);
+
+          label {
+            white-space: nowrap;
+          }
+
+          button {
+            flex-shrink: 0;
+            width: 100px;
+          }
+        }
+      }
+
       &-list {
         display: flex;
         flex-direction: column;
@@ -390,4 +415,12 @@
       box-shadow: 0 -10px 10px 0 var(--color-shadow-weaker);
     }
   }
+}
+
+// Radix Select locks the body scroll while open, which hides the scrollbar and
+// shifts the page. Keep the page scrollable so the layout stays put.
+body[data-scroll-locked]:has(.traffic-now) {
+  overflow: visible !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
 }
