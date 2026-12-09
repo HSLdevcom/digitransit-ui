@@ -115,13 +115,16 @@ describe('itinerary sharing controls', () => {
     renderButton();
     const button = screen.getByRole('button', { name: 'Share journey' });
 
+    button.focus();
     fireEvent.click(button);
     expect(write).toHaveBeenCalledOnce();
     expect(createShare).toHaveBeenCalledExactlyOnceWith(
       expect.any(Object),
       expect.objectContaining({ timeZone: 'Europe/Helsinki', signal: expect.any(AbortSignal) }),
     );
-    expect(button.disabled).toBe(true);
+    expect(button.disabled).toBe(false);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(document.activeElement).toBe(button);
 
     await act(async () => resolveShare({ id }));
     const [clipboardItem] = write.mock.calls[0][0];
@@ -135,6 +138,7 @@ describe('itinerary sharing controls', () => {
     expect(clipboardText).toBe(new URL(`/en/share?journey=${id}`, window.location.origin).href);
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Link copied'));
     expect(screen.getByRole('button', { name: 'Link copied' })).toBe(button);
+    expect(document.activeElement).toBe(button);
 
     fireEvent.click(button);
     await waitFor(() => expect(write).toHaveBeenCalledTimes(2));
@@ -166,7 +170,7 @@ describe('itinerary sharing controls', () => {
 
     fireEvent.click(button);
     await waitFor(() => expect(share).toHaveBeenCalledWith({ url: expect.stringContaining(id) }));
-    await waitFor(() => expect(button.disabled).toBe(false));
+    await waitFor(() => expect(button.getAttribute('aria-disabled')).toBe('false'));
     expect(screen.getByRole('status').textContent).toBe('');
     expect(screen.queryByRole('button', { name: 'Link copied' })).toBeNull();
   });
@@ -240,7 +244,7 @@ describe('itinerary sharing controls', () => {
     await act(async () => {
       fireEvent.click(button);
     });
-    expect(button.disabled).toBe(true);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
 
     await act(async () => resolveShare({ id }));
     expect(screen.getByRole('textbox', { name: 'Shared itinerary link' }).value).toContain(id);

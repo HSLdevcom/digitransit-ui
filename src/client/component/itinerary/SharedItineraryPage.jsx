@@ -1,4 +1,5 @@
 import { useRouter } from 'found';
+import Link from 'found/Link';
 import { FormattedDate, FormattedMessage, useIntl } from 'react-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRelayEnvironment } from 'react-relay';
@@ -6,6 +7,7 @@ import PropTypes from 'prop-types';
 import { Note } from '@hsl-fi/notifications';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
 import { useConfigContext } from '../../hooks/ConfigContext';
+import ErrorBoundary from '../ErrorBoundary';
 import SharedItineraryPresentation from './SharedItineraryPresentation';
 import { SharedItineraryProvider, useSharedItineraryState } from './SharedItineraryContext';
 import { SHARED_ITINERARY_PATH } from '../../../shared/utils/path';
@@ -68,10 +70,16 @@ JourneyTimingNote.propTypes = {
 };
 
 function getRetrievalErrorMessage(result) {
-  if (result.code === 'invalid_id' || result.error?.status === 404) {
+  if (result.code === 'invalid_id') {
+    return {
+      id: 'shared-itinerary-invalid-link',
+      defaultMessage: 'This shared itinerary link is invalid.',
+    };
+  }
+  if (result.error?.status === 404) {
     return {
       id: 'shared-itinerary-unavailable',
-      defaultMessage: 'This shared itinerary is unavailable.',
+      defaultMessage: 'This shared itinerary is unavailable or has expired.',
     };
   }
   if (result.error?.status === 429) {
@@ -108,13 +116,50 @@ export default function SharedItineraryPage() {
   );
 }
 
+function SharedItineraryHomeLink() {
+  const config = useConfigContext();
+  const label = <FormattedMessage id="back-to-front-page" defaultMessage="Back to front page" />;
+  return (
+    <p>
+      {config.URL.ROOTLINK ? (
+        <a href={config.URL.ROOTLINK}>{label}</a>
+      ) : (
+        <Link to={`/${config.indexPath}`}>{label}</Link>
+      )}
+    </p>
+  );
+}
+
+function SharedItineraryRenderError() {
+  const { retry } = useSharedItineraryState();
+  return (
+    <div role="alert">
+      <p>
+        <FormattedMessage
+          id="shared-itinerary-render-error"
+          defaultMessage="This saved itinerary could not be displayed."
+        />
+      </p>
+      <button type="button" onClick={retry}>
+        <FormattedMessage id="shared-itinerary-retry" defaultMessage="Try again" />
+      </button>
+      <SharedItineraryHomeLink />
+    </div>
+  );
+}
+
 function SharedItineraryContent() {
   const result = useSharedItineraryState();
   if (result.status === 'ready') {
     return (
-      <ItineraryContextProvider key={result.id}>
-        <SharedItineraryJourney />
-      </ItineraryContextProvider>
+      <ErrorBoundary
+        key={`${result.id}:${result.reloadKey}`}
+        fallback={<SharedItineraryRenderError />}
+      >
+        <ItineraryContextProvider>
+          <SharedItineraryJourney />
+        </ItineraryContextProvider>
+      </ErrorBoundary>
     );
   }
 
@@ -138,6 +183,7 @@ function SharedItineraryContent() {
               <FormattedMessage id="shared-itinerary-retry" defaultMessage="Try again" />
             </button>
           )}
+          <SharedItineraryHomeLink />
         </>
       )}
     </div>
@@ -264,19 +310,7 @@ function SharedItineraryJourney() {
           </p>
         </>
       }
-      renderError={
-        <div role="alert">
-          <p>
-            <FormattedMessage
-              id="shared-itinerary-render-error"
-              defaultMessage="This saved itinerary could not be displayed."
-            />
-          </p>
-          <button type="button" onClick={result.retry}>
-            <FormattedMessage id="shared-itinerary-retry" defaultMessage="Try again" />
-          </button>
-        </div>
-      }
+      renderError={<SharedItineraryRenderError />}
       mapState={mapState}
       setMWTRef={setMWTRef}
       mapLayerRef={mapLayerRef}

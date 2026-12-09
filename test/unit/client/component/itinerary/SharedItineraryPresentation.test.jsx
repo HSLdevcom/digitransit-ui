@@ -59,9 +59,6 @@ describe('<SharedItineraryPresentation />', () => {
       expect(container.querySelector('h2')?.textContent).toContain('1');
       expect(container.textContent).toContain('Origin');
       expect(container.textContent).toContain('Destination');
-      expect(container.textContent).toContain(
-        'Current information for this journey is unavailable.',
-      );
       expect(container.querySelector('.itinerary-ticket-information')).toBeNull();
       expect(getByRole('button', { name: 'Share journey' })).not.toBeNull();
       expect(getByTestId('map').getAttribute('data-vehicles')).toBe('false');

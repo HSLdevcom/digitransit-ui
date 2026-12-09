@@ -360,7 +360,6 @@ function ShareItineraryButtonContent({ itineraryRef, plan, relayEnvironment, sha
         expand
         lang={hslfiLocale}
         isLoading={isCreating}
-        disabled={isCreating}
         onClick={handleClick}
       >
         {isDelivered ? (

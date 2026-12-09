@@ -312,8 +312,6 @@ export default {
     'itinerary-page.show-details': 'Visa ruttbeskrivningen',
     'itinerary-page.show-details-label': 'Öppna ruttförslag {number}',
     'itinerary-page.title': 'Ruttinformation',
-    'itinerary-snapshot-current-info-unavailable':
-      'Aktuell information om resan är inte tillgänglig. Resan visas enligt den sparade tidtabellen.',
     'itinerary-snapshot-map-geometry-unavailable':
       'Kartans ruttgeometri saknas för delar av den sparade resan.',
     'itinerary-summary-page.description': 'Ruttförslag',
@@ -713,6 +711,7 @@ export default {
       'Resan sparades {time}. Realtidsinformation är inte aktuell.',
     'shared-itinerary-creating': 'Skapar delningslänk...',
     'shared-itinerary-error': 'Det gick inte att ladda den delade rutten. Försök igen senare.',
+    'shared-itinerary-invalid-link': 'Länken till den delade resan är ogiltig.',
     'shared-itinerary-invalid-snapshot': 'Den här resan kan inte delas.',
     'shared-itinerary-legacy-navigation-description':
       'Sök aktuella rutter för att använda guidningen.',
@@ -731,7 +730,8 @@ export default {
     'shared-itinerary-search-current': 'Sök ruttförslag',
     'shared-itinerary-store-unavailable': 'Delningstjänsten är tillfälligt otillgänglig.',
     'shared-itinerary-title': 'Delad rutt',
-    'shared-itinerary-unavailable': 'Den delade rutten är inte tillgänglig.',
+    'shared-itinerary-unavailable':
+      'Den delade rutten är inte tillgänglig eller har upphört att gälla.',
     'show-all': 'Visa alla',
     'show-departures': 'Visa avgångarna',
     'show-more': 'Visa mer',

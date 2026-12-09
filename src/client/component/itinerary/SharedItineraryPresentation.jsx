@@ -62,9 +62,6 @@ export default function SharedItineraryPresentation({
     <div className="swipe-scroll-container scroll-target">
       <div className="itinerary-tab">
         <ItineraryLiveDataProvider live={false}>
-          <div className="itinerary-disclaimer" role="status">
-            <FormattedMessage id="itinerary-snapshot-current-info-unavailable" />
-          </div>
           <ItineraryDetailsPresentation
             itinerary={snapshot.itinerary}
             afterSummary={afterSummary}

@@ -2,6 +2,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import polyline from 'polyline-encoded';
 import { RouterContext } from 'found';
+import Link from 'found/Link';
 import Matcher from 'found/Matcher';
 import makeRouteConfig from 'found/makeRouteConfig';
 import { IntlProvider } from 'react-intl';
@@ -15,6 +16,7 @@ import * as IntroModule from '../../../../src/client/component/itinerary/navigat
 import * as NaviModule from '../../../../src/client/component/itinerary/navigator/NaviContainer';
 import * as positionContext from '../../../../src/client/hooks/PositionContext';
 import * as itineraryPageUtils from '../../../../src/client/component/itinerary/ItineraryPageUtils';
+import * as itineraryGeometry from '../../../../src/client/utils/itineraryGeometry';
 import { useItineraryLiveData } from '../../../../src/client/component/itinerary/ItineraryLiveDataContext';
 import {
   getLatestNavigatorItinerary,
@@ -333,10 +335,37 @@ describe('shared itinerary route', () => {
     async search => {
       const Component = await getRoute('/share').props.getComponent();
       render(withLocation(Component, search));
-      expect(screen.getByRole('alert')).not.toBeNull();
+      expect(screen.getByRole('alert').textContent).toBe('This shared itinerary link is invalid.');
+      expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
       expect(getShare).not.toHaveBeenCalled();
     },
   );
+
+  it('reports an unavailable or expired share without claiming which occurred', async () => {
+    getShare.mockRejectedValue({ status: 404 });
+    const Component = await getRoute('/share').props.getComponent();
+    render(withLocation(Component, `?journey=${firstId}`));
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'This shared itinerary is unavailable or has expired.',
+    );
+    expect(screen.getByRole('button', { name: 'Try again' })).not.toBeNull();
+  });
+
+  it('offers the configured front page for invalid shares', async () => {
+    vi.spyOn(Link, 'render').mockImplementation(({ to, children }) => <a href={to}>{children}</a>);
+    const Component = await getRoute('/share').props.getComponent();
+    const { rerender } = render(withLocation(Component, '?journey=bad'));
+
+    expect(screen.getByRole('link', { name: 'Back to the front page' }).getAttribute('href')).toBe(
+      '/',
+    );
+    const externalConfig = { ...config, URL: { ...config.URL, ROOTLINK: 'https://example.com/' } };
+    rerender(withLocation(Component, '?journey=bad', mockContext.router, 'large', externalConfig));
+    expect(screen.getByRole('link', { name: 'Back to the front page' }).getAttribute('href')).toBe(
+      'https://example.com/',
+    );
+  });
 
   it('loads the requested snapshot and exposes a ready outcome', async () => {
     const pending = deferred();
@@ -441,6 +470,32 @@ describe('shared itinerary route', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await screen.findByText('Shared itinerary loaded');
     expect(getShare).toHaveBeenCalledTimes(2);
+  });
+
+  it('recovers when viewer setup fails during rendering', async () => {
+    getShare.mockResolvedValue(envelope);
+    vi.spyOn(Link, 'render').mockImplementation(({ to, children }) => <a href={to}>{children}</a>);
+    const geometry = vi.spyOn(itineraryGeometry, 'getLegGeometryPoints').mockImplementation(() => {
+      throw new Error('geometry failure');
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const preventUncaughtError = event => event.preventDefault();
+    window.addEventListener('error', preventUncaughtError);
+    try {
+      const Component = await getRoute('/share').props.getComponent();
+      render(withLocation(Component, `?journey=${firstId}`));
+
+      expect((await screen.findByRole('alert')).textContent).toContain(
+        'This saved itinerary could not be displayed.',
+      );
+      expect(screen.getByRole('link', { name: 'Back to the front page' })).not.toBeNull();
+      geometry.mockRestore();
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      await screen.findByText('Shared itinerary loaded');
+      expect(getShare).toHaveBeenCalledTimes(2);
+    } finally {
+      window.removeEventListener('error', preventUncaughtError);
+    }
   });
 
   it('reports retrieval errors and cancels requests when navigation changes', async () => {

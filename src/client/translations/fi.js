@@ -303,8 +303,6 @@ export default {
     'itinerary-page.show-details': 'Näytä reittiohje',
     'itinerary-page.show-details-label': 'Avaa reittiehdotus {number}',
     'itinerary-page.title': 'Reittiohje',
-    'itinerary-snapshot-current-info-unavailable':
-      'Ajantasaisia tietoja tästä matkasta ei ole saatavilla. Reitti perustuu tallennettuihin aikatauluihin.',
     'itinerary-snapshot-map-geometry-unavailable':
       'Karttareitti ei ole saatavilla kaikille tämän tallennetun matkan osuuksille.',
     'itinerary-summary-page.description': 'Reittiehdotukset',
@@ -702,6 +700,7 @@ export default {
       'Reittitiedot tallennettu {time}. Reaaliaikaiset tiedot eivät ole ajantasaisia.',
     'shared-itinerary-creating': 'Luodaan jakolinkkiä...',
     'shared-itinerary-error': 'Jaetun reitin lataaminen epäonnistui. Yritä myöhemmin uudelleen.',
+    'shared-itinerary-invalid-link': 'Jaetun reitin linkki on virheellinen.',
     'shared-itinerary-invalid-snapshot': 'Tätä reittiä ei voi jakaa.',
     'shared-itinerary-legacy-navigation-description':
       'Hae ajantasaiset reittiehdotukset käyttääksesi navigaattoria.',
@@ -721,7 +720,8 @@ export default {
     'shared-itinerary-store-unavailable':
       'Jaettujen reittien palvelu ei ole tilapäisesti käytettävissä.',
     'shared-itinerary-title': 'Jaettu reitti',
-    'shared-itinerary-unavailable': 'Jaettu reitti ei ole saatavilla.',
+    'shared-itinerary-unavailable':
+      'Jaettu reitti ei ole saatavilla tai sen voimassaolo on päättynyt.',
     'show-all': 'Näytä kaikki',
     'show-departures': 'Näytä lähdöt',
     'show-more': 'Näytä lisää',

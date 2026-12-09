@@ -313,8 +313,6 @@ export default {
     'itinerary-page.show-details': 'Show itinerary details',
     'itinerary-page.show-details-label': 'Open itinerary suggestion {number}',
     'itinerary-page.title': 'Itinerary',
-    'itinerary-snapshot-current-info-unavailable':
-      'Current information for this journey is unavailable. This itinerary shows the saved schedule.',
     'itinerary-snapshot-map-geometry-unavailable':
       'Map route geometry is unavailable for some parts of this saved journey.',
     'itinerary-summary-page.description': 'Route suggestions',
@@ -716,6 +714,7 @@ export default {
     'shared-itinerary-created-snapshot': 'Snapshot from {time}. Delays and alerts are not current.',
     'shared-itinerary-creating': 'Creating share link...',
     'shared-itinerary-error': 'Could not load the shared itinerary. Please try again later.',
+    'shared-itinerary-invalid-link': 'This shared itinerary link is invalid.',
     'shared-itinerary-invalid-snapshot': 'This itinerary cannot be shared.',
     'shared-itinerary-legacy-navigation-description':
       'Search for current routes to use navigation.',
@@ -735,7 +734,7 @@ export default {
     'shared-itinerary-store-unavailable':
       'The shared itinerary service is temporarily unavailable.',
     'shared-itinerary-title': 'Shared itinerary',
-    'shared-itinerary-unavailable': 'This shared itinerary is unavailable.',
+    'shared-itinerary-unavailable': 'This shared itinerary is unavailable or has expired.',
     'show-all': 'Show all',
     'show-departures': 'Show departures',
     'show-more': 'Show more',
