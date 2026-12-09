@@ -1,10 +1,18 @@
 import { getConfiguration } from './configs/config.js';
 import createApp from './app.js';
+import { createManifestMiddleware } from './middleware/manifestMiddleware.js';
 import fetchTicketPrices from './services/ticketPrices.js';
 import collectGeoJsonZones from './services/geoJsonZones.js';
 import fetchCitybikeConfigurations from './services/citybikeSeasons.js';
 
-const state = { httpServer: undefined, redisClients: [] };
+const state = {
+  devMiddleware:
+    process.env.NODE_ENV === 'development'
+      ? (await import('./middleware/devMiddleware.js')).default()
+      : undefined,
+  httpServer: undefined,
+  redisClients: [],
+};
 
 // Stop accepting new connections and let in-flight requests finish (up to a
 // grace period, kept under `docker stop`'s default 10s so our own clean
@@ -39,15 +47,26 @@ function gracefulShutdown(signal) {
     });
   };
 
-  if (state.httpServer) {
-    state.httpServer.close(closeRedisAndExit);
-    // `close()` above only stops accepting new connections - it waits
-    // indefinitely for already-open keep-alive sockets to close on their
-    // own. Proactively close idle ones now so only genuinely in-flight
-    // requests hold up the shutdown.
-    state.httpServer.closeIdleConnections();
+  const closeHttpServer = () => {
+    if (state.httpServer) {
+      state.httpServer.close(closeRedisAndExit);
+      // `close()` above only stops accepting new connections - it waits
+      // indefinitely for already-open keep-alive sockets to close on their
+      // own. Proactively close idle ones now so only genuinely in-flight
+      // requests hold up the shutdown.
+      state.httpServer.closeIdleConnections();
+    } else {
+      closeRedisAndExit();
+    }
+  };
+
+  // Development: first end the hot-update streams (open requests the HTTP
+  // server would wait for), stop watching and write webpack's cache, e.g.
+  // before a `node --watch` restart.
+  if (state.devMiddleware) {
+    state.devMiddleware.close(closeHttpServer);
   } else {
-    closeRedisAndExit();
+    closeHttpServer();
   }
 }
 
@@ -58,7 +77,11 @@ process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
 const config = getConfiguration();
-const { app, redisClients } = createApp();
+const { app, redisClients } = createApp(
+  // Puts the client bundle's files on res.locals.assets. From the current build
+  // in development, from manifest.json in production.
+  state.devMiddleware ?? createManifestMiddleware(),
+);
 state.redisClients = redisClients;
 
 await Promise.all([

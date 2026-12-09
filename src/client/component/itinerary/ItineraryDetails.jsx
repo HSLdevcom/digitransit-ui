@@ -1,13 +1,13 @@
 import { useRouter } from 'found';
 import PropTypes from 'prop-types';
 import { useFragment } from 'react-relay';
-import { streetHash } from '../../../shared/utils/path';
+import { parseLocation } from '../../../shared/utils/path';
 import { getIntermediatePlaces } from '../../../shared/utils/otpStrings';
 import { itineraryShape, locationShape } from '../../utils/shapes';
 import { useConfigContext } from '../../hooks/ConfigContext';
+import { getItineraryDisplayFlags, getSettings } from '../../utils/planParamUtil';
 import ShareItineraryButton from './ShareItineraryButton';
 import ItineraryDetailsPresentation from './ItineraryDetailsPresentation';
-import { getSettings } from '../../utils/planParamUtil';
 import { ItineraryDetailsFragment } from './queries/ItineraryDetailsFragment';
 
 export default function ItineraryDetails({
@@ -25,35 +25,26 @@ export default function ItineraryDetails({
     return null;
   }
 
-  let itineraryIndex = match.params.secondHash
-    ? Number(match.params.secondHash)
-    : Number(match.params.hash);
-  if (Number.isNaN(itineraryIndex)) {
-    itineraryIndex = 1;
-  } else {
-    itineraryIndex += 1;
-  }
-  const shouldShowFeedback =
-    itinerary.legs.some(leg => leg.transitLeg) &&
-    config.personalization &&
-    getSettings(config).personalization;
+  const { shouldShowDisclaimer, shouldShowFeedback } = getItineraryDisplayFlags({
+    config,
+    legs: itinerary.legs,
+    hash: match.params.hash,
+    settings: getSettings(config),
+  });
 
   return (
     <div className="itinerary-tab">
       <ItineraryDetailsPresentation
         {...presentationProps}
         itinerary={itinerary}
-        itineraryIndex={itineraryIndex}
+        itineraryIndex={presentationProps.tabIndex + 1}
+        destinationName={parseLocation(match.params?.to).address}
         shareAction={
           config.itinerarySharingEnabled && isSelected ? (
             <ShareItineraryButton itineraryRef={itineraryRef} plan={plan} />
           ) : null
         }
-        shouldShowDisclaimer={
-          !!config.showDisclaimer &&
-          match.params.hash !== streetHash.walk &&
-          match.params.hash !== streetHash.bike
-        }
+        shouldShowDisclaimer={!!shouldShowDisclaimer}
         shouldShowFeedback={shouldShowFeedback}
         viaPoints={viaPoints || getIntermediatePlaces(match.location.query)}
       />

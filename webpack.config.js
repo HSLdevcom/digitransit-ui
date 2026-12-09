@@ -12,7 +12,7 @@ import CompressionPlugin from 'compression-webpack-plugin';
 // eslint-plugin-import's resolver.
 // eslint-disable-next-line import/no-unresolved
 import { WebpackAssetsManifest } from 'webpack-assets-manifest';
-import { themeEntries, themePath, faviconPlugins } from './scripts/build/contextHelper.js';
+import { themeEntries, faviconPlugins } from './scripts/build/contextHelper.js';
 import sassConfigFunctions from './scripts/build/sassConfigFunctions.js';
 
 const require = createRequire(import.meta.url);
@@ -32,20 +32,23 @@ const isPrebuiltStaticFile = asset =>
   /^assets\/svg-sprite\.[^/]+\.svg$/.test(asset) ||
   fs.existsSync(path.join(rootDir, 'static', asset.replace(/\.(gz|br)$/, '')));
 
+const jsFilename = isDevelopment ? 'js/[name].js' : 'js/[name].[contenthash].js';
+
+const cssFilename = isDevelopment ? 'css/[name].css' : 'css/[name].[contenthash].css';
+
+// CSS is extracted to files in development too, so the shell links it the
+// same way and the load order matches production.
+const cssExtractLoader = { loader: MiniCssExtractPlugin.loader, options: { publicPath: 'auto' } };
+
+const cssExtractPlugin = new MiniCssExtractPlugin({
+  filename: cssFilename,
+  chunkFilename: cssFilename,
+  // Keeps the "conflicting order" warnings visible as an open item.
+  ignoreOrder: false,
+});
+
 const productionPlugins = [
   ...faviconPlugins,
-  new MiniCssExtractPlugin({
-    filename: 'css/[name].[contenthash].css',
-    chunkFilename: 'css/[name].[contenthash].css',
-    // Explicitly `false` (webpack's own default) rather than omitted.
-    // These warnings are believed harmless (every file involved is CSS Modules
-    // output with locally-scoped, per-file-hashed class names - no shared/global
-    // selectors, no cross-file cascade dependency), but `ignoreOrder` is
-    // intentionally left `false` rather than suppressed with `true`, so
-    // the warnings stay visible as a reminder that this is an open,
-    // unresolved item rather than a fully-accepted non-issue.
-    ignoreOrder: false,
-  }),
   // main.css has ported third-party code, this is the CSS version of the
   // pointer Terser adds to JS bundles.
   new webpack.BannerPlugin({
@@ -69,22 +72,12 @@ const productionPlugins = [
 
 export default {
   mode,
-  entry: {
-    main: [
-      './src/client/publicPath',
-      // Dev-only: first so that it declares the cascade layer order.
-      ...(isDevelopment
-        ? [themePath(process.env.CONFIG || process.env.BASE_CONFIG || 'default')]
-        : []),
-      './src/client/client',
-    ],
-    ...(isProduction ? themeEntries : {}),
-  },
+  entry: { main: ['./src/client/publicPath', './src/client/client'], ...themeEntries },
   output: {
     path: path.join(rootDir, '_static'),
-    filename: isDevelopment ? 'js/[name].js' : 'js/[name].[contenthash].js',
-    chunkFilename: 'js/[contenthash].js',
-    publicPath: isDevelopment ? '/proxy/' : '/',
+    filename: jsFilename,
+    chunkFilename: jsFilename,
+    publicPath: '/',
     crossOriginLoading: 'anonymous',
     clean: { keep: isPrebuiltStaticFile },
   },
@@ -104,10 +97,7 @@ export default {
         // ESM can't prove that flag through the wrapper and binds the raw
         // CJS exports instead of `.default`, crashing with React error #130
         // ("Element type is invalid"). `javascript/auto`'s lenient,
-        // runtime-checked interop avoids both problems. Third-party
-        // packages we don't control the build of, so unlike the
-        // `digitransit-component`/`digitransit-store` rule below (fixed via
-        // our own real ESM build), this has to stay regardless of that fix.
+        // runtime-checked interop avoids both problems.
         type: 'javascript/auto',
         resolve: { fullySpecified: false },
         loader: 'babel-loader',
@@ -132,13 +122,7 @@ export default {
             ],
             ['@babel/preset-react', { development: isDevelopment, runtime: 'automatic' }],
           ],
-          plugins: [
-            'relay',
-            ['@babel/plugin-transform-runtime', { helpers: true }],
-            ...(isProduction
-              ? [['transform-react-remove-prop-types', { mode: 'remove', removeImport: true }]]
-              : []),
-          ],
+          plugins: ['relay', ['@babel/plugin-transform-runtime', { helpers: true }]],
         },
       },
       {
@@ -174,32 +158,14 @@ export default {
         },
       },
       {
-        // All 4 digitransit-* packages set "type": "module" (so
-        // their raw source/tests run as native ESM) - which webpack, following
-        // that package.json field, parses as strict `javascript/esm` rather
-        // than `auto`. This causes two distinct problems when bundled directly
-        // into the client (not through src/client/**'s lenient babel-loader rule):
-        //   1. Several packages default-import third-party CJS dependencies
-        //      (e.g. `@hsl-fi/modal`) that use Babel's userland `__esModule`-
-        //      marker convention instead of a real "exports"/"module" field.
-        //      Webpack's *lenient* `javascript/auto` interop recognizes that
-        //      marker and unwraps `.default` (matching what Babel itself
-        //      does, and what every `src/client/` file gets); its *strict* ESM
-        //      interop follows real Node semantics instead, where a CJS
-        //      default import is simply the whole `module.exports` - silently
-        //      handing components like `Modal` the entire exports object
-        //      instead of the component function, which blows up at render
-        //      time with "Element type is invalid".
-        //   2. Strict ESM also requires relative imports to be "fully
-        //      specified" (explicit file extension) - but these packages'
-        //      own `import/extensions` policy is "never" (matching src/client/**),
-        //      so an extensionless relative import (valid and required by
-        //      lint) would otherwise fail to resolve here.
-        // Force `javascript/auto` here so these packages get the same
-        // lenient interop as the rest of the client. `type: 'javascript/auto'`
-        // alone only changes CJS/ESM interop, not extension-resolution
-        // strictness, so `resolve.fullySpecified: false` is needed too
-        // (matching the `.mjs`/node_modules rule above) to fix problem 2.
+        // The workspace packages are `"type": "module"`, so webpack would parse
+        // them as strict ESM. Their built `lib/index.js` default-imports CJS
+        // packages that mark ESM interop with Babel's `__esModule` flag (e.g.
+        // `@hsl-fi/shimmer`): strict ESM binds the whole `module.exports`, so
+        // the component is an object and React throws "Element type is
+        // invalid". `javascript/auto` unwraps `.default` as in `src/client/`,
+        // and `fullySpecified: false` resolves extensionless subpath imports
+        // such as `lodash/omit`.
         test: /\.js$/,
         include: [path.resolve(rootDir, 'packages')],
         type: 'javascript/auto',
@@ -208,9 +174,7 @@ export default {
       {
         test: /\.scss$/,
         use: [
-          isDevelopment
-            ? 'style-loader'
-            : { loader: MiniCssExtractPlugin.loader, options: { publicPath: 'auto' } },
+          cssExtractLoader,
           {
             loader: 'css-loader',
             // `import styles from './x.module.scss'`, as in the packages.
@@ -227,7 +191,6 @@ export default {
                   // No BOM/@charset: Sass adds one to non-ASCII output, and a
                   // BOM mid-bundle invalidates the selector that follows it.
                   charset: false,
-                  quietDeps: true,
                   ...(theme ? { functions: sassConfigFunctions(theme) } : {}),
                 };
               },
@@ -239,23 +202,9 @@ export default {
         test: /\.css$/,
         include: /node_modules\/@hsl-fi/,
         sideEffects: true,
-        use: [
-          isDevelopment
-            ? 'style-loader'
-            : { loader: MiniCssExtractPlugin.loader, options: { publicPath: 'auto' } },
-          'css-loader',
-        ],
+        use: [cssExtractLoader, 'css-loader'],
       },
-      {
-        test: /\.css$/,
-        exclude: /node_modules\/@hsl-fi/,
-        use: [
-          isDevelopment
-            ? 'style-loader'
-            : { loader: MiniCssExtractPlugin.loader, options: { publicPath: 'auto' } },
-          'css-loader',
-        ],
-      },
+      { test: /\.css$/, exclude: /node_modules\/@hsl-fi/, use: [cssExtractLoader, 'css-loader'] },
       {
         test: /\.(eot|gif|png|ttf|woff|svg|jpeg|jpg)$/,
         // webpack5 built-in asset modules, replacing file-loader/url-loader.
@@ -279,22 +228,21 @@ export default {
     // at runtime unless we provide it ourselves. Needed in both dev and
     // prod. Our own client code doesn't need either of these (it reads
     // window.config instead of process.env client-side, and doesn't use
-    // Buffer at all), but:
-    // - @hsl-fi/hsl-link (a transitive dependency of @hsl-fi/button, used
-    //   by the itinerary navigator UI) bundles leftover Next.js router
-    //   internals that read process.env.__NEXT_* unconditionally, with no
-    //   guard - this crashes without the "process" shim. Note
-    //   process/browser's process.env is always {} (no real env values),
-    //   so this only prevents crashes; it doesn't expose actual
+    // Buffer at all), but mqtt (used by src/client/utils/mqttClient.js for
+    // real-time vehicle-position streaming) and its dependencies do:
+    // - mqtt's client and readable-stream read process.nextTick,
+    //   process.browser and process.version as bare, unguarded
+    //   module-top-level globals - this crashes without the "process" shim.
+    //   Note process/browser's process.env is always {} (no real env
+    //   values), so this only prevents crashes; it doesn't expose actual
     //   build-time environment variables to the browser.
-    // - mqtt-packet (a dependency of mqtt, used by src/client/utils/mqttClient.js
-    //   for real-time vehicle-position streaming) calls Buffer.from/
-    //   Buffer.alloc etc. as bare, unguarded module-top-level globals -
-    //   this crashes without the "Buffer" shim.
+    // - mqtt-packet calls Buffer.from/Buffer.alloc etc. the same way - this
+    //   crashes without the "Buffer" shim.
     new webpack.ProvidePlugin({
       process: require.resolve('process/browser'),
       Buffer: ['buffer', 'Buffer'],
     }),
+    cssExtractPlugin,
     ...(isDevelopment ? [] : productionPlugins),
   ],
   optimization: {
@@ -337,30 +285,28 @@ export default {
         },
       },
     },
-    runtimeChunk: isProduction ? 'single' : false,
+    // One runtime for all entries, which the shell inlines. In development a
+    // second runtime (the theme's) would break hot updates.
+    runtimeChunk: 'single',
   },
   performance: { hints: false },
-  // The dev server uses the in-memory cache: the shared disk cache went stale
-  // after branch switches and package rebuilds (e.g. modules cached with an
-  // undefined source) and had to be deleted by hand, while saving only a few
-  // seconds per start. Watch-mode rebuilds are equally fast either way.
-  cache: isProduction
-    ? {
-        type: 'filesystem',
-        // `CONFIG` decides which theme entries and favicons get built.
-        version: process.env.CONFIG || 'all',
-        // Invalidate the cache when the build config itself changes,
-        // including package.json's `browserslist` (Babel and Lightning CSS
-        // targets).
-        buildDependencies: {
-          config: [
-            import.meta.filename,
-            path.join(rootDir, 'scripts/build/contextHelper.js'),
-            path.join(rootDir, 'package.json'),
-          ],
-        },
-      }
-    : { type: 'memory' },
+  cache: {
+    type: 'filesystem',
+    // `CONFIG` decides which theme entries and favicons get built.
+    version: process.env.CONFIG || 'all',
+    // Invalidate the cache when the build config itself changes, including
+    // package.json's `browserslist` (Babel and Lightning CSS targets) and the
+    // region configs, whose colors themes read with `config()` (see
+    // scripts/build/sassConfigFunctions.js). A trailing `/` makes it a directory.
+    buildDependencies: {
+      config: [
+        import.meta.filename,
+        path.join(rootDir, 'scripts/build/contextHelper.js'),
+        path.join(rootDir, 'package.json'),
+        `${path.join(rootDir, 'src/server/configs')}/`,
+      ],
+    },
+  },
   resolve: {
     extensions: ['.mjs', '.js', '.jsx', '.json'],
     mainFields: ['browser', 'module', 'main'],
@@ -371,15 +317,5 @@ export default {
     // is real (reachable) code in the browser bundle, so it needs an
     // actual browser-compatible implementation, not an empty stub.
     fallback: { url: require.resolve('url/') },
-  },
-  devServer: {
-    compress: true,
-    host: '::1',
-    hot: false,
-    port: process.env.HOT_LOAD_PORT || 9000,
-    devMiddleware: { publicPath: '/' },
-    static: false,
-    headers: { 'Access-Control-Allow-Origin': '*' },
-    client: { overlay: true },
   },
 };

@@ -1,0 +1,272 @@
+@use '@hsl-fi/design-tokens/css/breakpoints' as bp;
+
+.input {
+  width: 200px;
+}
+
+.main-left {
+  display: flex;
+  order: 1;
+  flex-direction: column;
+  align-items: stretch;
+  background-color: #fff;
+  height: 100%;
+  width: calc(100% - 2em);
+  max-width: 399px;
+  z-index: 20;
+  margin: 0 auto;
+}
+
+.main-bottom {
+  background-color: #fff;
+  width: calc(100% - 40px);
+  margin: 0 20px;
+  padding-bottom: 32px;
+}
+
+.separator-div {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin-bottom: 25px;
+  padding-bottom: 21px;
+
+  @media screen and (min-width: bp.$tablet-min) {
+    padding-bottom: 31px;
+    margin-bottom: 20px;
+  }
+}
+
+.separator-div2 {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin-bottom: 15px;
+  padding-bottom: 21px;
+
+  @media screen and (min-width: bp.$tablet-min) {
+    margin-bottom: 26px;
+    padding-bottom: 21px;
+  }
+}
+
+.separator-line {
+  background-color: #ccc;
+  content: '';
+  display: block;
+  height: 1px;
+  position: absolute;
+  bottom: 0;
+  right: -5px;
+  left: -5px;
+
+  @media screen and (min-width: bp.$tablet-min) {
+    right: -10px;
+    left: -10px;
+  }
+}
+
+.separator {
+  background-color: var(--color-border-weak);
+  height: 1px;
+
+  @media (min-width: bp.$phone-large-min) {
+    // reach slightly beyond the content width
+    margin: 0 -8px;
+  }
+}
+
+.modal-rows {
+  // extra air before the first row on top of the dialog's header gap
+  margin-top: var(--space-fixed-xs);
+
+  --iconSize: 24px;
+
+  @media (min-width: bp.$phone-large-min) {
+    --iconSize: 32px;
+
+    margin-top: 0;
+
+    // mirrors the gap below the description, plus the description's line-height whitespace
+    margin-bottom: calc(var(--space-s) + var(--space-fixed-xxs) - var(--space-fixed-m));
+  }
+}
+
+.near-you-container {
+  font-size: 16px;
+
+  .near-you-title {
+    font-family: inherit;
+    font-weight: var(--font-weight-medium, 500);
+    line-height: normal;
+    letter-spacing: -0.67px;
+    color: #333;
+    font-size: 1.125em;
+
+    @media screen and (min-width: bp.$tablet-min) {
+      letter-spacing: -0.6px;
+      font-size: 1.25em;
+      margin: 0 0 18px 0;
+    }
+  }
+
+  .near-you-buttons-container {
+    display: flex;
+
+    & > div:not(:last-child) {
+      margin-right: 7px;
+
+      @media screen and (min-width: bp.$tablet-min) {
+        margin-right: 8px;
+      }
+    }
+
+    & > div:last-child {
+      margin-bottom: 32px;
+    }
+
+    & > div {
+      display: flex;
+      flex: 1;
+      width: 100%;
+      height: 42px;
+
+      @media screen and (min-width: bp.$tablet-min) {
+        min-width: 50px;
+        max-width: 72px;
+        height: 50px;
+      }
+    }
+  }
+
+  .near-you-button-with-border {
+    border: solid 1px #ddd;
+    border-radius: 5px;
+    cursor: pointer;
+    background-color: white;
+    display: flex;
+    flex: 1;
+    width: 100%;
+    justify-content: center;
+    max-width: 72px;
+    height: 100%;
+
+    .icon-container {
+      display: flex;
+    }
+
+    span.transport-mode-alert-icon {
+      position: absolute;
+      bottom: -4px;
+      left: calc(50% + 10px);
+
+      svg {
+        height: 15px !important;
+        width: 15px !important;
+
+        @media screen and (min-width: bp.$tablet-min) {
+          width: 18px !important;
+          height: 18px !important;
+        }
+      }
+    }
+
+    svg {
+      width: 30px;
+      height: 30px;
+      margin: auto;
+
+      @media screen and (min-width: bp.$tablet-min) {
+        width: 34px;
+        height: 34px;
+      }
+    }
+
+    &:hover {
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+    }
+  }
+
+  .near-you-buttons-container-wide {
+    .near-you-button,
+    .near-you-button-with-border {
+      margin-bottom: var(--margin);
+      margin-top: var(--margin);
+      padding-bottom: var(--padding);
+      padding-top: var(--padding);
+      cursor: pointer;
+      display: flex;
+      background-color: white;
+      flex: 1;
+      min-width: 100%;
+
+      .icon-container {
+        cursor: pointer;
+        display: flex;
+        margin-left: var(--iconMargin);
+        border-radius: var(--borderRadius);
+        background-color: var(--bckColor);
+        height: var(--iconSize, 30px);
+        width: var(--iconSize, 30px);
+        flex-shrink: 0;
+        align-items: center;
+        align-self: center;
+        justify-content: center;
+
+        // viewBox-only svgs collapse to zero size as flex items in iOS Safari
+        & > svg {
+          width: 100%;
+          height: 100%;
+        }
+
+        span.transport-mode-alert-icon {
+          position: absolute;
+          top: 28px;
+          left: 32px;
+
+          svg {
+            height: 15px !important;
+            width: 15px !important;
+
+            @media screen and (min-width: bp.$tablet-min) {
+              width: 18px !important;
+              height: 18px !important;
+            }
+          }
+        }
+      }
+
+      .transport-mode-title {
+        cursor: pointer;
+        font-style: normal;
+        font-weight: var(--font-weight, var(--font-weight-medium, 500));
+        font-size: 15px;
+        line-height: 18px;
+        margin-left: 9px;
+        align-self: center;
+        text-align: left;
+        width: calc(100% - 58px);
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+    }
+
+    .near-you-button-caret {
+      align-self: center;
+    }
+
+    .near-you-button:hover .near-you-button-caret {
+      transform: translateX(4px);
+      transition: transform 0.1s;
+    }
+
+    .near-you-button-with-border {
+      border: solid 1px #d9d9d9;
+
+      &:hover {
+        box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+      }
+    }
+  }
+}

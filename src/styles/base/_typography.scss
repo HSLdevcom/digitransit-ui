@@ -1,4 +1,5 @@
 @use '../abstracts' as *;
+@use '@hsl-fi/design-tokens/css/breakpoints' as bp;
 
 @function rem($px) {
   @return #{calc($px / 16)}rem;
@@ -13,7 +14,7 @@
     line-height: 1.2;
     letter-spacing: rem(-0.5);
 
-    @media (min-width: 768px) {
+    @media (min-width: bp.$tablet-min) {
       font-size: rem(20);
       letter-spacing: rem(-0.5);
     }
@@ -60,7 +61,7 @@
     line-height: 1.6;
     letter-spacing: rem(-0.3);
 
-    @media (min-width: 768px) {
+    @media (min-width: bp.$tablet-min) {
       font-size: rem(15);
     }
 

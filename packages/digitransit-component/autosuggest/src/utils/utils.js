@@ -24,33 +24,28 @@ export const isKeyboardSelectionEvent = event => {
 export const isPOISearch = id =>
   id === 'origin' || id === 'destination' || id === 'via-point' || id === 'origin-stop-near-you';
 
-export const getPlatform = (addendum, lng, t) => {
-  // check if i81n is initialized
-  if (!t) {
-    return undefined;
-  }
+export const getPlatform = (addendum, formatMessage) => {
   if (!addendum || !addendum.GTFS.platform) {
     return undefined;
   }
   const { modes, platform } = addendum.GTFS;
-  const type = modes && modes[0] === 'RAIL' ? t('track', { lng }) : t('platform', { lng });
+  const type =
+    modes && modes[0] === 'RAIL'
+      ? formatMessage({ id: 'track' })
+      : formatMessage({ id: 'platform' });
   return [type, platform];
 };
 
-export function getSuggestionContent(item, lng, t) {
-  // check if i81n is initialized
-  if (!t) {
-    return undefined;
-  }
+export function getSuggestionContent(item, formatMessage) {
   if (item.type !== 'FutureRoute') {
     if (item.type === 'SelectFromMap') {
-      return ['', t('select-from-map', { lng })];
+      return ['', formatMessage({ id: 'select-from-map' })];
     }
     if (item.type === 'CurrentLocation') {
-      return ['', t('use-own-position', { lng })];
+      return ['', formatMessage({ id: 'use-own-position' })];
     }
     if (item.type === 'SelectFromOwnLocations') {
-      return ['', t('select-from-own-locations', { lng })];
+      return ['', formatMessage({ id: 'select-from-own-locations' })];
     }
     /* eslint-disable-next-line prefer-const */
     let [name, label] = getNameLabel(item.properties, true);
@@ -59,29 +54,30 @@ export function getSuggestionContent(item, lng, t) {
       item.properties.layer.toLowerCase().includes('bikerental') ||
       item.properties.layer.toLowerCase().includes('bikestation')
     ) {
-      suggestionType = t('bikerentalstation', { lng });
+      suggestionType = formatMessage({ id: 'bikerentalstation' });
       const stopCode = item.properties.labelId;
       return [suggestionType, name, undefined, stopCode];
     }
 
     if (item.properties.layer === 'bikepark') {
-      suggestionType = t('bikepark', { lng });
+      suggestionType = formatMessage({ id: 'bikepark' });
       return [suggestionType, name, undefined, undefined];
     }
 
     if (item.properties.layer === 'carpark') {
-      suggestionType = t('carpark', { lng });
+      suggestionType = formatMessage({ id: 'carpark' });
       return [suggestionType, name, undefined, undefined];
     }
 
     if (item.properties.mode) {
-      suggestionType = t(item.properties.mode.toLowerCase().replace('favourite', ''), { lng });
+      const mode = item.properties.mode.toLowerCase().replace('favourite', '');
+      suggestionType = formatMessage({ id: mode });
     } else {
       const layer = item.properties.layer
         .replace('route-', '')
         .toLowerCase()
         .replace('favourite', '');
-      suggestionType = t(layer, { lng });
+      suggestionType = formatMessage({ id: layer });
     }
 
     if (
@@ -90,13 +86,13 @@ export function getSuggestionContent(item, lng, t) {
     ) {
       const stopCode = getStopCode(item.properties);
       const mode = item.properties.addendum?.GTFS.modes;
-      const platform = getPlatform(item.properties.addendum, lng, t);
+      const platform = getPlatform(item.properties.addendum, formatMessage);
       return [suggestionType, getStopName(name, stopCode), label, stopCode, mode, platform];
     }
     if (item.properties.layer === 'favouriteStop' || item.properties.layer === 'favouriteStation') {
       const { address, code } = item.properties;
       const stoName = address ? getStopName(address.split(',')[0], code) : name;
-      const platform = getPlatform(item.properties.addendum, lng);
+      const platform = getPlatform(item.properties.addendum, formatMessage);
       return [suggestionType, stoName, label, code, undefined, platform];
     }
     return [suggestionType, name, label];
@@ -107,26 +103,26 @@ export function getSuggestionContent(item, lng, t) {
   const name1 = origin.name;
   const name2 = destination.name;
   return [
-    t('future-route', { lng }),
-    `${t('origin', { lng })} ${name1}${tail1} ${t('destination', { lng })} ${name2}${tail2}`,
+    formatMessage({ id: 'future-route' }),
+    `${formatMessage({ id: 'origin' })} ${name1}${tail1} ${formatMessage({
+      id: 'destination',
+    })} ${name2}${tail2}`,
     item.translatedText,
   ];
 }
 
-export function translateFutureRouteSuggestionTime(item, lng, t) {
-  // check if i81n is initialized
-  if (!t) {
-    return undefined;
-  }
+export function translateFutureRouteSuggestionTime(item, lng, formatMessage) {
   const time = DateTime.fromSeconds(Number(item.properties.time));
   const now = DateTime.now();
-  let str = item.properties.arriveBy ? t('arrival', { lng }) : t('departure', { lng });
+  let str = item.properties.arriveBy
+    ? formatMessage({ id: 'arrival' })
+    : formatMessage({ id: 'departure' });
   if (time.hasSame(now, 'day')) {
-    str = `${str} ${t('today-at')}`;
+    str = `${str} ${formatMessage({ id: 'today-at' })}`;
   } else if (time.hasSame(now.plus({ days: 1 }), 'day')) {
-    str = `${str} ${t('tomorrow-at', { lng })}`;
+    str = `${str} ${formatMessage({ id: 'tomorrow-at' })}`;
   } else {
-    str = `${str} ${time.toFormat('ccc d.L.')}`;
+    str = `${str} ${time.toFormat('ccc d.L.', { locale: lng })}`;
   }
   str = `${str} ${time.toFormat('HH:mm')}`;
   return str;
@@ -139,14 +135,11 @@ export const getSuggestionValue = suggestion => {
   return getLabel(suggestion.properties);
 };
 
-export const suggestionAsAriaContent = ({ suggestions, t, lng }) => {
-  let label = [];
+export const suggestionAsAriaContent = ({ suggestions, formatMessage }) => {
+  const label = [];
   const firstSuggestion = suggestions[0];
-  if (firstSuggestion) {
-    if (firstSuggestion.type && firstSuggestion.type.includes('Favourite')) {
-      label.push(t('favourite', { lng }));
-    }
-    label = label.concat(getSuggestionContent(suggestions[0], lng));
+  if (firstSuggestion?.type?.includes('Favourite')) {
+    label.push(formatMessage({ id: 'favourite' }));
   }
-  return [...new Set(label)].join(' - ');
+  return label.join(' - ');
 };

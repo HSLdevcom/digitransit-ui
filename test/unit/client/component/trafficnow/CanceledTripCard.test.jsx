@@ -1,9 +1,11 @@
 import { fireEvent, screen } from '@testing-library/react';
 import * as found from 'found';
+import { relayMock } from '../../../helpers/mock-relay';
 import { createTestConfig } from '../../../helpers/mock-context';
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import CanceledTripCard from '../../../../../src/client/component/trafficnow/CanceledTripCard';
 import * as FiltersContext from '../../../../../src/client/component/trafficnow/filters/FiltersContext';
+import CanceledTripsForRouteQuery from '../../../../../src/client/component/trafficnow/queries/CanceledTripsForRouteQuery';
 
 const makeRouteSummary = ({
   shortName = '21B',
@@ -51,7 +53,11 @@ const makeCanceledTrips = ({
       },
     }));
 
-const baseProps = { mode: 'bus', routes: [makeRouteSummary()] };
+const baseProps = {
+  mode: 'bus',
+  routes: [makeRouteSummary()],
+  dateTime: '2026-01-01T00:00:00.000Z',
+};
 
 const baseConfig = createTestConfig({
   colors: { primary: '#007ac9' },
@@ -71,6 +77,12 @@ describe('<CanceledTripCard />', () => {
   });
 
   const renderCanceledTripCard = (props, config = baseConfig) => {
+    const routes = props?.routes || baseProps.routes;
+    relayMock.query(CanceledTripsForRouteQuery, variables => ({
+      patterns: routes[0].patterns
+        .map(({ pattern }) => pattern)
+        .filter(pattern => variables.patternIds.includes(pattern.code)),
+    }));
     const { container } = renderWithProviders(<CanceledTripCard {...baseProps} {...props} />, {
       config,
     });
@@ -99,6 +111,24 @@ describe('<CanceledTripCard />', () => {
       ],
     });
     expect(screen.getByRole('button', { name: 'Bus: 4 cancellations, View details' })).toBeTruthy();
+  });
+
+  it('does not load departure details for a card with multiple routes', () => {
+    const query = vi.fn(() => ({ patterns: [] }));
+    relayMock.query(CanceledTripsForRouteQuery, query);
+
+    renderWithProviders(
+      <CanceledTripCard
+        {...baseProps}
+        routes={[
+          makeRouteSummary(),
+          makeRouteSummary({ shortName: '22', gtfsId: 'HSL:22', id: 'route-22' }),
+        ]}
+      />,
+      { config: baseConfig },
+    );
+
+    expect(query).not.toHaveBeenCalled();
   });
 
   describe('RouteBadgeGroup props', () => {

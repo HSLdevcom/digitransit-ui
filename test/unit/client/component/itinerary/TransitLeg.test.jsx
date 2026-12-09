@@ -1,3 +1,4 @@
+import { fireEvent, screen } from '@testing-library/react';
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import TransitLeg from '../../../../../src/client/component/itinerary/TransitLeg';
 import CallAgencyLeg from '../../../../../src/client/component/itinerary/CallAgencyLeg';
@@ -87,6 +88,38 @@ describe('<TransitLeg />', () => {
       </ItineraryLiveDataProvider>,
     );
     expect(container.querySelector('.alternative-legs-info-container')).toBeNull();
+  });
+
+  it('uses the route headsign for an interlined leg without a trip', () => {
+    const leg = {
+      from: { name: 'Origin', stop: { gtfsId: 'HSL:1' } },
+      to: { name: 'Transfer', stop: { gtfsId: 'HSL:2', name: 'Transfer' } },
+      duration: 600,
+      mode: 'BUS',
+      intermediatePlaces: [],
+      route: { gtfsId: 'HSL:42', shortName: '42' },
+      start: { scheduledTime: '2026-01-01T10:00:00+02:00' },
+      end: { scheduledTime: '2026-01-01T10:10:00+02:00' },
+    };
+    const interlinedLeg = {
+      ...leg,
+      from: leg.to,
+      to: { name: 'Destination', stop: { gtfsId: 'HSL:3' } },
+      start: { scheduledTime: '2026-01-01T10:11:00+02:00' },
+      end: { scheduledTime: '2026-01-01T10:20:00+02:00' },
+      route: { gtfsId: 'HSL:43', shortName: '43', longName: 'Destination' },
+      trip: null,
+    };
+    const { container } = renderWithProviders(
+      <ItineraryLiveDataProvider live={false}>
+        <TransitLeg {...defaultProps} leg={leg} interliningLegs={[interlinedLeg]} mode="bus" />
+      </ItineraryLiveDataProvider>,
+      { config },
+    );
+
+    expect(container.querySelector('.interline-info-container').textContent).toContain(
+      'Destination',
+    );
   });
 
   it('shows a booking action only when a booking URL is provided', () => {
@@ -528,5 +561,57 @@ describe('<TransitLeg />', () => {
 
     const { container } = renderLeg(props, { ...config, showAlertHeader: true });
     expect(container.querySelector('.description').textContent).toBe('unknown header');
+  });
+
+  describe('intermediate stops toggle', () => {
+    const place = (id, name, t) => ({
+      arrival: { scheduledTime: new Date(t).toISOString() },
+      stop: { gtfsId: id, name },
+    });
+    const baseLeg = {
+      duration: 600,
+      mode: 'BUS',
+      route: { gtfsId: 'HSL:A' },
+      trip: { gtfsId: 'A1', pattern: { code: 'A' }, tripHeadsign: 'foo' },
+      interlineWithPreviousLeg: false,
+    };
+    const leg = {
+      ...baseLeg,
+      from: { name: 'Start', stop: {} },
+      to: { name: 'Junction', stop: { gtfsId: 'junction', name: 'Junction' } },
+      start: { scheduledTime: new Date(1553856000000).toISOString() },
+      end: { scheduledTime: new Date(1553856300000).toISOString() },
+      intermediatePlaces: [place('first', 'First stop', 1553856100000)],
+    };
+    const interliningLeg = {
+      ...baseLeg,
+      from: { name: 'Junction', stop: {} },
+      to: { name: 'End', stop: {} },
+      start: { scheduledTime: new Date(1553856300000).toISOString() },
+      end: { scheduledTime: new Date(1553856600000).toISOString() },
+      intermediatePlaces: [place('second', 'Second stop', 1553856400000)],
+    };
+
+    it('should start collapsed and include interlining stops in the toggle', () => {
+      renderLeg({ leg, interliningLegs: [interliningLeg], mode: 'bus' });
+      const toggle = screen.getByRole('button', { expanded: false });
+      expect(toggle.textContent).toContain('3');
+      expect(screen.queryByText('First stop')).toBeNull();
+
+      fireEvent.click(toggle);
+      expect(screen.getByRole('button', { expanded: true })).toBe(toggle);
+      ['First stop', 'Junction', 'Second stop'].forEach(name =>
+        expect(screen.getAllByText(name).length).toBeGreaterThan(0),
+      );
+
+      fireEvent.click(toggle);
+      expect(screen.queryByText('First stop')).toBeNull();
+    });
+
+    it('should not show a toggle and should list the stop when there is only one', () => {
+      renderLeg({ leg, interliningLegs: [], mode: 'bus' });
+      expect(screen.queryByRole('button', { expanded: false })).toBeNull();
+      expect(screen.getByText('First stop')).toBeTruthy();
+    });
   });
 });

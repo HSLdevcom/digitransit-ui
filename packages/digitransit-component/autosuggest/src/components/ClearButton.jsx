@@ -1,26 +1,27 @@
 import Icon from '@digitransit-component/digitransit-component-icon';
-import { useTranslation } from 'react-i18next';
+import { useIntl } from 'react-intl';
 import PropTypes from 'prop-types';
 
 /**
  * Input clear button element
  * @typedef {object} ClearButtonProps
  * @property {string} color // hex color string
- * @property {string} lng // language, eg. 'fi'
  * @property {() => void} clearInput
  * @property {() => void} [onKeyDown]
+ * @property {(e: FocusEvent) => void} [onBlur]
  * @param {ClearButtonProps} props
  * @returns {JSX.Element}
  */
-export const ClearButton = ({ color, lng, clearInput, onKeyDown, styles }) => {
-  const [t] = useTranslation();
+export const ClearButton = ({ color, clearInput, onKeyDown, onBlur, styles }) => {
+  const { formatMessage } = useIntl();
   return (
     <button
       type="button"
       className={styles['clear-input']}
       onClick={clearInput}
-      aria-label={t('clear-button-label', { lng })}
+      aria-label={formatMessage({ id: 'clear-button-label' })}
       onKeyDown={onKeyDown}
+      onBlur={onBlur}
     >
       <Icon img="close" color={color} />
     </button>
@@ -29,8 +30,8 @@ export const ClearButton = ({ color, lng, clearInput, onKeyDown, styles }) => {
 
 ClearButton.propTypes = {
   color: PropTypes.string.isRequired,
-  lng: PropTypes.string.isRequired,
   clearInput: PropTypes.func.isRequired,
   onKeyDown: PropTypes.func.isRequired,
+  onBlur: PropTypes.func,
   styles: PropTypes.objectOf(PropTypes.string).isRequired,
 };

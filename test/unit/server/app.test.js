@@ -6,15 +6,9 @@ import { getConfiguration } from '../../../src/server/configs/config';
 import setUpOIDC from '../../../src/server/passport-openid-connect/openidConnect';
 import createRedisClient from '../../../src/server/services/redisClient';
 
-// src/server/app.js's import chain reaches src/server/html/assetManifest.js, which
-// reads manifest.json from disk at *module load time* when
-// NODE_ENV isn't 'development'. vi.hoisted runs before this file's static
-// imports, so forcing 'development' here makes them safe without a real
-// webpack build present (unstubbed in the afterAll hook below).
-// src/server/middleware/shell.js's dev-mode branch is also re-checked live on
-// every request though, so NODE_ENV stays 'development' for this suite's
-// test bodies too - it still reads the region's sprite file from _static/
-// per request in dev mode, hence the readFileSync stub below.
+// Runs the app as in development (unstubbed in the afterAll hook below): the
+// shell reads the region's sprite file from _static/ per request, hence the
+// readFileSync stub below. The build's files come from a fake assets middleware.
 vi.hoisted(() => vi.stubEnv('NODE_ENV', 'development'));
 
 vi.mock('../../../src/server/passport-openid-connect/openidConnect', () => ({ default: vi.fn() }));
@@ -27,13 +21,30 @@ afterAll(() => {
   vi.unstubAllEnvs();
 });
 
+// Stands in for the assets middleware (see src/server/server.js).
+function fakeAssetsMiddleware(req, res, next) {
+  res.locals.assets = {
+    manifest: {
+      entrypoints: {
+        default_theme: {
+          assets: { css: ['css/default_theme.css'], js: ['js/runtime.js', 'js/default_theme.js'] },
+        },
+        main: { assets: { css: ['css/main.css'], js: ['js/runtime.js', 'js/main.js'] } },
+      },
+    },
+    mainAssets: ['css/main.css', 'js/main.js'],
+    manifestScript: '',
+  };
+  next();
+}
+
 describe('server app', () => {
   const spritePath = path.join(process.cwd(), '_static', 'assets', 'svg-sprite.default.svg');
   let app;
 
   beforeAll(() => {
     vi.stubEnv('CONFIG', undefined);
-    ({ app } = createApp());
+    ({ app } = createApp(fakeAssetsMiddleware));
   });
 
   beforeEach(() => {
@@ -50,6 +61,21 @@ describe('server app', () => {
     it('short-circuits /js/**, /css/** and /assets/** with a 404 instead of serving the shell', async () => {
       const response = await request(app).get('/js/main.js');
       expect(response.status).toBe(404);
+    });
+
+    it('lets the development middleware serve the bundle before the 404', async () => {
+      const devMiddleware = (req, res, next) => {
+        if (req.path !== '/js/main.js') {
+          return fakeAssetsMiddleware(req, res, next);
+        }
+        return res.type('js').send('bundle');
+      };
+      const { app: devApp } = createApp(devMiddleware);
+
+      const response = await request(devApp).get('/js/main.js');
+
+      expect(response.status).toBe(200);
+      expect(response.text).toBe('bundle');
     });
   });
 
@@ -107,6 +133,38 @@ describe('server app', () => {
       expect(response.text).toContain('window.config=');
       expect(response.text).toContain('<div id="app"');
       expect(response.headers['cache-control']).toBe('private, no-cache');
+    });
+
+    it('links the theme first, then the entry CSS and JS from the manifest', async () => {
+      const response = await request(app).get('/');
+      const stylesheets = [
+        ...response.text.matchAll(/<link rel="stylesheet"[^>]* href="([^"]+)"/g),
+      ].map(([, href]) => href);
+      expect(stylesheets.slice(0, 2)).toEqual(['/css/default_theme.css', '/css/main.css']);
+      expect(response.text).toContain('<script src="/js/main.js" crossorigin defer></script>');
+    });
+
+    it('links the theme script before the entry script in development, without the shared runtime', async () => {
+      const response = await request(app).get('/');
+      const scripts = [...response.text.matchAll(/<script src="([^"]+)"/g)].map(([, src]) => src);
+      expect(scripts).toEqual(['/js/default_theme.js', '/js/main.js']);
+    });
+
+    it('does not link the theme script in production', async () => {
+      vi.stubEnv('NODE_ENV', 'production');
+      try {
+        const response = await request(app).get('/');
+        expect(response.text).not.toContain('/js/default_theme.js');
+      } finally {
+        vi.stubEnv('NODE_ENV', 'development');
+      }
+    });
+
+    it('fails with a clear error when the build lacks the config theme entry', async () => {
+      vi.stubEnv('CONFIG', 'hsl');
+      const response = await request(app).get('/');
+      expect(response.status).toBe(500);
+      expect(response.text).toContain('No hsl_theme entry in the build');
     });
   });
 
@@ -254,7 +312,7 @@ describe('OIDC routes', () => {
   });
 
   it('does not initialize Redis or OIDC when both features are disabled', () => {
-    const { redisClient, sharingRedisClient, redisClients } = createApp();
+    const { redisClient, sharingRedisClient, redisClients } = createApp(fakeAssetsMiddleware);
 
     expect(redisClient).toBeUndefined();
     expect(sharingRedisClient).toBeUndefined();
@@ -266,7 +324,7 @@ describe('OIDC routes', () => {
   it('initializes Redis for itinerary sharing without enabling OIDC', () => {
     vi.stubEnv('ITINERARY_SHARING', 'true');
 
-    const { redisClient, sharingRedisClient, redisClients } = createApp();
+    const { redisClient, sharingRedisClient, redisClients } = createApp(fakeAssetsMiddleware);
 
     expect(createRedisClient).toHaveBeenCalledTimes(1);
     expect(createRedisClient).toHaveBeenCalledWith({ enable_offline_queue: false });
@@ -279,7 +337,7 @@ describe('OIDC routes', () => {
     vi.stubEnv('OIDC_CLIENT_ID', 'test-client');
     const { PORT, indexPath, hostnames } = getConfiguration();
 
-    const { app, redisClient } = createApp();
+    const { app, redisClient } = createApp(fakeAssetsMiddleware);
 
     expect(createRedisClient).toHaveBeenCalledTimes(1);
     expect(redisClient).toBe(createRedisClient.mock.results[0].value);
@@ -291,7 +349,7 @@ describe('OIDC routes', () => {
     vi.stubEnv('ITINERARY_SHARING', 'true');
     const { PORT, indexPath, hostnames } = getConfiguration();
 
-    const { app, redisClient, sharingRedisClient, redisClients } = createApp();
+    const { app, redisClient, sharingRedisClient, redisClients } = createApp(fakeAssetsMiddleware);
 
     expect(createRedisClient).toHaveBeenCalledTimes(2);
     expect(createRedisClient).toHaveBeenNthCalledWith(1);
@@ -305,7 +363,7 @@ describe('OIDC routes', () => {
     async oidcClientId => {
       vi.stubEnv('OIDC_CLIENT_ID', oidcClientId);
       vi.stubEnv('ITINERARY_SHARING', 'true');
-      const { app } = createApp();
+      const { app } = createApp(fakeAssetsMiddleware);
 
       const invalid = await request(app)
         .post('/api/shared-itineraries')

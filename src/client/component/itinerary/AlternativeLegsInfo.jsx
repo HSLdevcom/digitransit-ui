@@ -2,50 +2,45 @@ import PropTypes from 'prop-types';
 import cx from 'classnames';
 import { FormattedMessage } from 'react-intl';
 import Icon from '../Icon';
-import { isKeyboardSelectionEvent } from '../../../shared/utils/browser';
 import { legShape } from '../../utils/shapes';
 import { legTimeStr } from '../../utils/legUtils';
 
-export default function AlternativeLegsInfo({ legs, showAlternativeLegs, toggle }) {
-  let values = {
-    leg1: (
-      <>
-        <span aria-hidden="true">{legs[0].route.shortName}</span>
-        <span className="sr-only">{legs[0].route.shortName?.toLowerCase()}</span>
-      </>
-    ),
-    startTime1: (
-      <span className={cx({ realtime: legs[0].realTime })} style={{ fontWeight: 500 }}>
-        {legTimeStr(legs[0].start)}
-        {legs[0].realTime && (
-          <span className="sr-only">
-            <FormattedMessage id="realtime" />
-          </span>
-        )}
-      </span>
-    ),
-  };
-  if (legs.length > 1) {
-    values = {
-      ...values,
-      leg2: (
-        <>
-          <span aria-hidden="true">{legs[1].route.shortName}</span>
-          <span className="sr-only">{legs[1].route.shortName?.toLowerCase()}</span>
-        </>
-      ),
-      startTime2: (
-        <span className={cx({ realtime: legs[1].realTime })} style={{ fontWeight: 500 }}>
-          {legTimeStr(legs[1].start)}
-          {legs[1].realTime && (
-            <span className="sr-only">
-              <FormattedMessage id="realtime" />
-            </span>
-          )}
+function RouteName({ leg }) {
+  const { shortName } = leg.route;
+  return (
+    <>
+      <span aria-hidden="true">{shortName}</span>
+      <span className="sr-only">{shortName?.toLowerCase()}</span>
+    </>
+  );
+}
+
+RouteName.propTypes = { leg: legShape.isRequired };
+
+function StartTime({ leg }) {
+  return (
+    <span className={cx({ realtime: leg.realTime })} style={{ fontWeight: 500 }}>
+      {legTimeStr(leg.start)}
+      {leg.realTime && (
+        <span className="sr-only">
+          <FormattedMessage id="realtime" />
         </span>
-      ),
-    };
-  }
+      )}
+    </span>
+  );
+}
+
+StartTime.propTypes = { leg: legShape.isRequired };
+
+export default function AlternativeLegsInfo({ legs, showAlternativeLegs, toggle }) {
+  const values = {
+    leg1: <RouteName leg={legs[0]} />,
+    startTime1: <StartTime leg={legs[0]} />,
+    ...(legs.length > 1 && {
+      leg2: <RouteName leg={legs[1]} />,
+      startTime2: <StartTime leg={legs[1]} />,
+    }),
+  };
 
   const message =
     (showAlternativeLegs && (
@@ -69,28 +64,19 @@ export default function AlternativeLegsInfo({ legs, showAlternativeLegs, toggle 
     ));
 
   return (
-    <div
-      role="button"
-      tabIndex="0"
-      className={cx(
-        'alternative-legs-info-container',
-        'alternative-legs-clickable',
-        'cursor-pointer',
-        { open: showAlternativeLegs },
-      )}
-      onClick={() => toggle()}
-      onKeyPress={e => {
-        if (isKeyboardSelectionEvent(e)) {
-          e.stopPropagation();
-          toggle();
-        }
-      }}
+    <button
+      type="button"
+      aria-expanded={showAlternativeLegs}
+      className={cx('alternative-legs-info-container', 'alternative-legs-clickable', {
+        open: showAlternativeLegs,
+      })}
+      onClick={toggle}
     >
-      <div className="alternative-legs-information">
+      <span className="alternative-legs-information">
         {message}
         <Icon img="icon_arrow-collapse--right" className="itinerary-search-icon" />
-      </div>
-    </div>
+      </span>
+    </button>
   );
 }
 

@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import FavouriteBar from '@digitransit-component/digitransit-component-favourite-bar';
 import FavouriteModal from '@digitransit-component/digitransit-component-favourite-modal';
 import FavouriteEditModal from '@digitransit-component/digitransit-component-favourite-editing-modal';
-import { useIntl } from 'react-intl';
+import { RawIntlProvider, useIntl } from 'react-intl';
 import LoginPrompt from './LoginPrompt';
 import SearchAutosuggest from './SearchAutosuggest';
 import { getLocationSearchTargets } from '../utils/searchUtils';
@@ -186,22 +186,24 @@ export default function FavouritesContainer({ onClickFavourite, isMobile = false
         lang={locale}
         onCloseAutoFocus={restoreFocus}
         autosuggestComponent={
-          <SearchAutosuggest
-            appElement="#app"
-            sources={['History', 'Datasource']}
-            targets={getLocationSearchTargets(config, true)}
-            id="favourite"
-            icon="search"
-            placeholder="search-address-or-place"
-            value={favourite?.address || ''}
-            selectHandler={setLocationProperties}
-            getAutoSuggestIcons={config.getAutoSuggestIcons}
-            lang={locale}
-            isMobile={isMobile}
-            required
-            colors={config.colors}
-            modeSet={config.iconModeSet}
-          />
+          <RawIntlProvider value={intl}>
+            <SearchAutosuggest
+              appElement="#app"
+              sources={['History', 'Datasource']}
+              targets={getLocationSearchTargets(config, true)}
+              id="favourite"
+              icon="search"
+              placeholder="search-address-or-place"
+              value={favourite?.address || ''}
+              selectHandler={setLocationProperties}
+              getAutoSuggestIcons={config.getAutoSuggestIcons}
+              lang={locale}
+              isMobile={isMobile}
+              required
+              colors={config.colors}
+              modeSet={config.iconModeSet}
+            />
+          </RawIntlProvider>
         }
       />
 

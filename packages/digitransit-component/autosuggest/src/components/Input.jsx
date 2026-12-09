@@ -5,7 +5,6 @@ import { isKeyboardSelectionEvent } from '../utils/utils';
 
 export function Input({
   id,
-  lng,
   value,
   placeholder,
   required,
@@ -67,10 +66,10 @@ export function Input({
       )}
       {value && (
         <ClearButton
-          lng={lng}
           clearInput={() => clearInput(inputRef)}
           styles={styles}
           color={clearButtonColor}
+          onBlur={inputOnBlur}
           onKeyDown={e => isKeyboardSelectionEvent(e) && clearInput(inputRef)}
         />
       )}
@@ -80,7 +79,6 @@ export function Input({
 
 Input.propTypes = {
   id: PropTypes.string.isRequired,
-  lng: PropTypes.string.isRequired,
   placeholder: PropTypes.string.isRequired,
   required: PropTypes.bool.isRequired,
   value: PropTypes.string.isRequired,

@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 import { ReactRelayContext } from 'react-relay';
+import Link from 'found/Link';
 import * as MapModule from '../../../../../src/client/component/map/MapWithTracking';
 import SharedItineraryPresentation from '../../../../../src/client/component/itinerary/SharedItineraryPresentation';
 import { useItineraryLiveData } from '../../../../../src/client/component/itinerary/ItineraryLiveDataContext';
@@ -69,7 +70,7 @@ describe('<SharedItineraryPresentation />', () => {
     },
   );
 
-  it('renders transit snapshots with null geometry and no trip', () => {
+  it.each(['42', null])('renders transit snapshots without a trip (route name: %s)', shortName => {
     const snapshot = createSnapshot();
     const leg = snapshot.itinerary.legs[0];
     snapshot.itinerary.legs = [
@@ -87,7 +88,7 @@ describe('<SharedItineraryPresentation />', () => {
           name: 'Alighting stop',
           stop: { gtfsId: 'HSL:2', name: 'Alighting stop', zoneId: 'A' },
         },
-        route: { gtfsId: 'HSL:42', type: 3, shortName: '42' },
+        route: { gtfsId: 'HSL:42', type: 3, shortName },
         trip: null,
         legGeometry: null,
       },
@@ -114,6 +115,61 @@ describe('<SharedItineraryPresentation />', () => {
     expect(container.textContent).toContain(
       'Map route geometry is unavailable for some parts of this saved journey.',
     );
+  });
+
+  it.each([
+    ['Alighting stop', 2, true],
+    ['Another destination', 3, false],
+    [undefined, 3, false],
+  ])('uses the saved destination %s for the final stop row', (destination, rowCount, linked) => {
+    vi.spyOn(Link, 'render').mockImplementation(({ to, children, 'aria-label': ariaLabel }) => (
+      <a href={to} aria-label={ariaLabel}>
+        {children}
+      </a>
+    ));
+    const snapshot = createSnapshot();
+    const leg = snapshot.itinerary.legs[0];
+    snapshot.to.name = destination;
+    snapshot.itinerary.legs = [
+      {
+        ...leg,
+        mode: 'BUS',
+        transitLeg: true,
+        from: {
+          ...leg.from,
+          name: 'Boarding stop',
+          stop: { gtfsId: 'HSL:1', name: 'Boarding stop', zoneId: 'A' },
+        },
+        to: {
+          ...leg.to,
+          name: 'Alighting stop',
+          stop: { gtfsId: 'HSL:2', name: 'Alighting stop', zoneId: 'A' },
+        },
+        route: { gtfsId: 'HSL:42', type: 3, shortName: '42' },
+        trip: null,
+        intermediatePlaces: [],
+      },
+    ];
+
+    const { container } = renderWithProviders(
+      <ItineraryLocationProvider>
+        <ReactRelayContext.Provider value={null}>
+          <SharedItineraryPresentation
+            snapshot={snapshot}
+            breakpoint="large"
+            focusToPoint={() => {}}
+            focusToLeg={() => {}}
+          />
+        </ReactRelayContext.Provider>
+      </ItineraryLocationProvider>,
+      { breakpoint: 'large' },
+    );
+
+    expect(container.querySelectorAll('.itinerary-list-container .itinerary-row')).toHaveLength(
+      rowCount,
+    );
+    const stopLink = container.querySelector('.itinerary-instruction-column.end a');
+    expect(stopLink?.getAttribute('href') ?? null).toBe(linked ? '/pysakit/HSL:2' : null);
   });
 
   it('enables live map data in navigation mode', () => {

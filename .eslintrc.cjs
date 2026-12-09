@@ -27,8 +27,21 @@ module.exports = {
     'import/no-named-default': 'off',
     'import/extensions': ['error', 'never', { ignorePackages: true }],
     'import/prefer-default-export': 'off',
-    // uuid has only an exports map, which eslint-import-resolver-node does not support
-    'import/no-unresolved': ['error', { commonjs: true, caseSensitive: true, ignore: ['^uuid$'] }],
+    // These have only an exports map, which eslint-import-resolver-node does not support
+    'import/no-unresolved': [
+      'error',
+      {
+        commonjs: true,
+        caseSensitive: true,
+        ignore: [
+          '^uuid$',
+          '^vite$',
+          '^browserslist-to-esbuild$',
+          '^@vitejs/plugin-react$',
+          '^@rolldown/plugin-babel$',
+        ],
+      },
+    ],
     'import/no-restricted-paths': [
       'error',
       {
@@ -104,7 +117,13 @@ module.exports = {
       // (no bundler/transpiler in between - webpack/Babel/Vitest are all
       // extension-agnostic and cover everything else), so relative imports
       // here *must* keep an explicit extension or Node's ESM loader fails.
-      files: ['src/server/**/*.js', 'src/shared/**/*.js', 'webpack.config.js', 'scripts/**/*.js'],
+      files: [
+        'src/server/**/*.js',
+        'src/shared/**/*.js',
+        'webpack.config.js',
+        'scripts/**/*.js',
+        'packages/private/vite-config/**/*.js',
+      ],
       rules: { 'import/extensions': ['error', 'always', { ignorePackages: true }] },
     },
     {

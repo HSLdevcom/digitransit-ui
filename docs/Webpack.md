@@ -5,7 +5,8 @@ does and why. Reflects the config as it stands on **webpack 5**. Update
 this doc whenever the config changes structurally.
 
 Consumed via the `build` script (`webpack --progress --color`, run with
-`NODE_ENV=production`) and via `webpack-dev-server` during `yarn run dev`.
+`NODE_ENV=production`) and by the Express server in development, through
+webpack-dev-middleware (`src/server/middleware/devMiddleware.js`).
 Two env vars change its behavior: `NODE_ENV` (production vs. anything else)
 and `CONFIG` (regional deployment — `hsl`/`tampere`/`matka`/etc., see
 `src/server/configs/config.*.js`).
@@ -28,34 +29,35 @@ and output settings.
 
 - `main` is the real client entry (`src/client/publicPath` + `src/client/client`).
   `client.jsx` imports `src/styles/main.scss`, so every theme shares one stylesheet.
-- In production, `scripts/build/contextHelper.js` adds one `<theme>_theme`
+- `scripts/build/contextHelper.js` adds one `<theme>_theme`
   entry per regional theme's `src/styles/themes/<theme>/theme.scss`, plus a
   `<sprite>` entry for any config-declared SVG sprite sheet (`config.sprites`),
   which content-hashes it into `manifest.json`. The sprite itself is
   generated before webpack runs (see "SVG sprite sheets" below). With `CONFIG`
   set, only the `default` theme and the selected config's theme build;
   otherwise every `src/server/configs/config.*.js` deployment does.
+  The shell links the theme's CSS before everything else, because it declares the
+  cascade layer order, and throws if the build lacks the config's theme entry. In
+  development the shell also links the theme's script, so that editing `theme.scss`
+  hot-updates the page.
 - `faviconPlugins` (same file) generates one `favicons-webpack-plugin`
   instance per deployment, producing per-deployment favicons/app icons
   under `assets/icons-<CONFIG>-[contenthash]/`. Apple startup images and
   Windows tiles are turned off (`favicons.icons`), since nothing references
   them and the startup images alone were ~35 MB per config.
-- In development, the selected `CONFIG`'s `theme.scss` is added to `main`
-  instead, before `client`, so that it declares the cascade layer order.
 
 ## Output
 
-- Unhashed filenames in dev (`js/[name].js`, predictable dev-server URLs);
-  content-hashed in prod (`js/[name].[contenthash].js`, long-term
-  caching). Uses `[contenthash]` (hash of a chunk's own final emitted
+- Unhashed filenames in dev (`js/[name].js` for entries and lazy chunks,
+  readable in DevTools); content-hashed in prod (`js/[name].[contenthash].js`
+  for entries and lazy chunks, long-term caching). Uses `[contenthash]` (hash of a chunk's own final emitted
   output), not `[chunkhash]` (hash of a chunk's entire transitive module
   graph, which can shift even when that chunk's own content didn't) —
   this is webpack5's own documented best practice for long-term caching,
   and matches the `[contenthash]` already used for CSS output below.
-- `publicPath`: `/proxy/` in dev (see `devServer` below), `/` in prod. This
-  `/` only matters for webpack's own JS-runtime asset resolution (chunk/
-  script loading, images imported from `.jsx`), which
-  `src/client/publicPath.js` overrides at runtime from `window.ASSET_URL` (the actual
+- `publicPath`: `/` in both modes. It only matters for webpack's own
+  JS-runtime asset resolution (chunk/script loading, images imported from
+  `.jsx`), which `src/client/publicPath.js` overrides at runtime from `window.ASSET_URL` (the actual
   CDN base path) before anything else runs. It does **not** reach `url()`
   references baked into compiled CSS (background images, e.g. the
   `.scss`-defined dotted-line assets) — those are static text,
@@ -67,7 +69,9 @@ and output settings.
   `/assets/...` — fine when the HTML and static assets share an origin
   (true in dev), but broken wherever production serves bundled assets from
   a separate CDN host (`dev-cdn.digitransit.fi/...`) than the HTML shell
-  (`dev.reittiopas.fi`).
+  (`dev.reittiopas.fi`). To check this locally, build for production and start the server with
+  `ASSET_URL=http://127.0.0.1:8080`, then open `http://localhost:8080`: the assets then come from
+  another origin, as from a CDN.
 - `crossOriginLoading: 'anonymous'` — needed for real stack traces on
   cross-origin script chunks (used with source maps).
 - `clean` empties stale build output (old hashed chunks, favicon folders)
@@ -151,10 +155,7 @@ below.
   `@babel/preset-react`, Relay's babel plugin, and
   `@babel/plugin-transform-runtime` (dedupes/shares Babel helper functions
   across files instead of inlining a copy per file; only `helpers` — every
-  target runs generators/async natively, so no regenerator). In production,
-  `transform-react-remove-prop-types` strips `propTypes` definitions and
-  their now-unused `prop-types` imports. Every `@babel/preset-env` block
-  (here and in the `node_modules` rules below) sets `bugfixes: true`.
+  target runs generators/async natively, so no regenerator). Every `@babel/preset-env` block (here and in the `node_modules` rules below) sets `bugfixes: true`.
 - **`@hsl-fi`/`@radix-ui`/`@floating-ui` under `node_modules`** — these
   ship untranspiled modern syntax (ES2018+/ESM), so they get the same
   `@babel/preset-env` pass normally reserved for `src/client/**` (all other
@@ -165,7 +166,7 @@ below.
 - **`.mjs` under `node_modules`** — same treatment, for packages (e.g.
   `@radix-ui`) that ship a native ESM entry point instead.
 - **`digitransit-component`/`digitransit-store` sources** — forced
-  `type: 'javascript/auto'`. These packages' real ESM Rollup build
+  `type: 'javascript/auto'`. These packages' ESM Vite build
   (`lib/index.js`, see `docs/Packages.md`) still default-imports
   CJS peer deps (e.g. `@hsl-fi/modal`) that only mark themselves via
   Babel's userland `__esModule` flag, not a real `"module"`/`exports`
@@ -174,8 +175,7 @@ below.
   render ("Element type is invalid"); `javascript/auto`'s lenient interop
   unwraps it correctly, same as the rest of the app.
 - **`.scss`** — `sass-loader` → `css-loader` →
-  `style-loader` (dev) / `MiniCssExtractPlugin.loader` (prod). `quietDeps` hides
-  the `@import` deprecation warnings from `@hsl-fi/sass`, which still uses `@import` internally.
+  `MiniCssExtractPlugin.loader`, in development too.
   `charset: false` stops Sass from prefixing non-ASCII output with a BOM,
   which would land mid-bundle once CSS modules are concatenated and
   invalidate the selector after it. `*.module.scss` files are CSS Modules with
@@ -223,11 +223,11 @@ no real source map) in development.
 
 ## Plugins
 
-Production gets (development gets none of these):
+Development and production both get:
 
-- **`faviconPlugins`** — see Entries above.
-- **`MiniCssExtractPlugin`** — extracts CSS to hashed files (prod only;
-  dev uses `style-loader`). `ignoreOrder` is deliberately left `false`
+- **`MiniCssExtractPlugin`** — extracts CSS to files (hashed in prod,
+  `css/[name].css` in dev), so the shell links it the same way in both
+  modes. `ignoreOrder` is deliberately left `false`
   (the default) rather than suppressed: the `digitransitComponents` cache
   group (see `splitChunks` below) merges CSS from many `@hsl-fi`/
   `@digitransit-*` packages into one shared chunk used by every route,
@@ -237,20 +237,6 @@ Production gets (development gets none of these):
   locally-scoped, per-file-hashed class names, so the actual
   concatenation order likely has no visual effect - but the warnings are
   kept visible on purpose as a reminder of this open, unconfirmed item.
-- **`CompressionPlugin`** (×2) — pre-generates `.gz` and `.br` (Brotli)
-  copies of JS/CSS/HTML/SVG/ICO assets so the server can serve
-  precompressed files instead of compressing on the fly.
-- **`WebpackAssetsManifest`** — writes `../manifest.json`: a
-  name→hashed-filename map, plus (`entrypoints: true`) an `entrypoints`
-  key listing each entry's files grouped by extension, in load order
-  (`entrypoints.main.assets.{js,css}`). `src/server/html/assetManifest.js`
-  reads both: the map for theme CSS/sprite lookups, `entrypoints.main` for
-  which hashed JS/CSS files to preload/link and which runtime chunk to
-  inline. Imported via its named export (`{ WebpackAssetsManifest }`); v6
-  changed it from a default export.
-
-Both dev and prod also always get:
-
 - **`ProvidePlugin({ process: require.resolve('process/browser'), Buffer:
   ['buffer', 'Buffer'] })`** — webpack4 used to implicitly polyfill the
   Node `process` and `Buffer` globals in browser bundles by default;
@@ -258,16 +244,15 @@ Both dev and prod also always get:
   references the bare `process`/`Buffer` global (not just the specific
   `process.env.NODE_ENV` expression, which webpack5's `mode`-driven
   `DefinePlugin` still substitutes automatically) throws a
-  `ReferenceError` at runtime. Two confirmed real cases, both in
-  transitive dependencies we don't control the source of:
-  - `process` — `@hsl-fi/hsl-link` (a transitive dependency of
-    `@hsl-fi/button`, used by the itinerary navigator UI) bundles inlined
-    Next.js router internals reading `process.env.__NEXT_*` flags with no
-    guard.
-  - `Buffer` — `mqtt-packet` (required by the `mqtt` package,
-    dynamically imported by `src/client/utils/mqttClient.js` for real-time
-    vehicle-position streaming) calls bare `Buffer.from`/`Buffer.alloc`
-    at module-init time with no guard.
+  `ReferenceError` at runtime. Both are needed by the `mqtt` package
+  (dynamically imported by `src/client/utils/mqttClient.js` for real-time
+  vehicle-position streaming) and its dependencies, which we don't control
+  the source of:
+  - `process` — mqtt's client and `readable-stream` read
+    `process.nextTick`, `process.browser` and `process.version` at
+    module-init time with no guard.
+  - `Buffer` — `mqtt-packet` calls bare `Buffer.from`/`Buffer.alloc` at
+    module-init time with no guard.
 
   Both `process`/`buffer` npm packages are declared as direct
   `dependencies` (not `devDependencies`) since they ship inside the
@@ -275,6 +260,22 @@ Both dev and prod also always get:
   (`resolve.fallback` below). Note `process/browser`'s `process.env` is
   always an empty object — this plugin only prevents crashes, it doesn't
   expose real build-time env var values to the browser.
+
+Production also gets (development gets none of these):
+
+- **`faviconPlugins`** — see Entries above.
+- **`CompressionPlugin`** (×2) — pre-generates `.gz` and `.br` (Brotli)
+  copies of JS/CSS/HTML/SVG/ICO assets so the server can serve
+  precompressed files instead of compressing on the fly.
+- **`WebpackAssetsManifest`** — writes `../manifest.json`: a
+  name→hashed-filename map, plus (`entrypoints: true`) an `entrypoints`
+  key listing each entry's files grouped by extension, in load order
+  (`entrypoints.main.assets.{js,css}`). `src/server/middleware/manifestMiddleware.js`
+  reads it at startup and puts the files on `res.locals.assets` for the
+  shell: the map for the sprite lookup, `entrypoints` for the theme CSS and
+  for which hashed JS/CSS files of `main` to preload/link and which runtime
+  chunk to inline. Imported via its named export (`{ WebpackAssetsManifest }`); v6
+  changed it from a default export.
 
 ## Optimization
 
@@ -303,11 +304,12 @@ Both dev and prod also always get:
   `@digitransit-*`/`@hsl-fi` packages into their own named chunks
   (`react`, `digitransit-components`) so they cache independently from
   application code and from each other.
-- **`runtimeChunk: isProduction ? 'single' : false`** — splits the
-  webpack runtime (module loader glue) into its own cacheable chunk in
-  production. `'single'` creates one shared runtime chunk for *all*
-  entries, rather than one per entry (`'multiple'`/`true`) — this app has
-  multiple entries (`main` plus one CSS-only `*_theme` entry per
+- **`runtimeChunk: 'single'`** — splits the webpack runtime (module loader
+  glue) into its own cacheable chunk, in development too, where a second
+  runtime (one per entry) would break hot updates. `'single'` creates one
+  shared runtime chunk for *all* entries, rather than one per entry
+  (`'multiple'`/`true`) — this app has
+  multiple entries (`main` plus one `*_theme` entry per
   deployment via `themeEntries`), so a single shared runtime avoids
   duplicating that boilerplate across each of them. Note the runtime
   chunk's own hash will still shift on almost any unrelated chunk/module
@@ -319,15 +321,13 @@ Both dev and prod also always get:
 
 ## `node` / `resolve` / `cache`
 
-- **`cache`** — production builds use webpack5's persistent
-  `{ type: 'filesystem' }` build cache. `buildDependencies.config` lists
-  `webpack.config.js`, `scripts/build/contextHelper.js` and `package.json`
-  (whose `browserslist` drives the Babel and Lightning CSS targets), so
-  editing any of them invalidates the cache. `version` is keyed on `CONFIG`,
-  since that decides which theme entries and favicons get built. The dev
-  server uses `{ type: 'memory' }` instead: the shared disk cache went stale
-  after branch switches and package rebuilds and had to be deleted by hand
-  (`node_modules/.cache/webpack`), while saving only a few seconds per start.
+- **`cache`** — webpack5's persistent `{ type: 'filesystem' }` build cache.
+  `buildDependencies.config` lists `webpack.config.js`,
+  `scripts/build/contextHelper.js`, `package.json` (whose `browserslist`
+  drives the Babel and Lightning CSS targets) and `src/server/configs/` (whose
+  colors the themes read with `config()`), so editing any of them invalidates
+  the cache. `version` is keyed on `CONFIG`, since that decides
+  which theme entries and favicons get built.
 - **`resolve.extensions`** adds `.mjs` ahead of the defaults so native-ESM
   entry points resolve.
 - **`resolve.mainFields`** prefers `browser`, then `module` (ESM), over
@@ -342,19 +342,21 @@ Both dev and prod also always get:
   real, reachable `url.parse()` in browser code, which needs an actual
   polyfill (the `url` package), not an empty stub.
 
-## `devServer`
+## Development server
 
-Only used by `webpack-dev-server` during `yarn run dev`. Notable:
-`publicPath: '/'` under `/proxy/` (matches `output.publicPath`), `hot:
-false` (full reload on change, no HMR), IPv6 loopback host (`::1`), and a
-permissive CORS header so the separately-running app server
-(`src/server/app.js`) can proxy asset requests to this dev server.
-Since `devServer.host` is IPv6-only, `src/server/app.js` targets the
-literal `[::1]` address rather than the `localhost` hostname when
-proxying — this avoids depending on how the machine's resolver orders
-`localhost`'s A/AAAA records (a resolver that prefers `127.0.0.1` would
-otherwise make the proxy fail with `ECONNREFUSED` even though
-webpack-dev-server is up).
+`src/server/middleware/devMiddleware.js` compiles the bundle inside the Express
+server with webpack-dev-middleware and serves it from memory. `src/server/app.js`
+registers it before the static folders, so `/js/` requests reach it before the
+404 for missing assets. With `serverSideRender`, other requests wait for a valid
+build and get its files on `res.locals.assets`, in the same shape as
+`manifestMiddleware.js` gives in production, so the shell links the files the
+same way in both modes. CSS is extracted as in production (unhashed), and the
+shell also links the theme entry's script. Its `hot` option adds the hot-update
+client and `HotModuleReplacementPlugin`. With `apply: 'hmr'`, CSS changes apply
+in place and the page reloads for changes that can't be applied. The overlay
+shows errors but not warnings, so the CSS "conflicting order" warnings (see
+`MiniCssExtractPlugin`) stay in the terminal. Shutting the server down
+closes the middleware first, which ends the hot-update streams.
 
 ## Browser support (`browserslist` in `package.json`)
 
@@ -384,7 +386,7 @@ Polyfills are added at build time, driven by the browserslist above.
 `@babel/preset-env` (`useBuiltIns: 'entry'`, `corejs` in the `src/client/` loader
 rule of `webpack.config.js`) rewrites that import into only the core-js
 modules the targets lack. The packages (built with
-`@digitransit-ui/rollup-config`) do not polyfill themselves. The polyfills are global, so they also cover
+`@digitransit-ui/vite-config`) do not polyfill themselves. The polyfills are global, so they also cover
 third-party `node_modules` code that Babel does not process. Keep
 `corejs.version` in sync with the installed core-js minor (a direct
 dependency). There is no runtime/user-agent-based polyfill service, and no

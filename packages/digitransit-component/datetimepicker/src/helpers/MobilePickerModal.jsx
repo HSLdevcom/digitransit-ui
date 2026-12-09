@@ -1,13 +1,13 @@
 import PropTypes from 'prop-types';
 import { useState } from 'react';
 import { DateTime, Settings } from 'luxon';
-import { useTranslation } from 'react-i18next';
+import { useIntl } from 'react-intl';
 import uniqueId from 'lodash/uniqueId';
 import Modal from 'react-modal';
 import Icon from '@digitransit-component/digitransit-component-icon';
 import MobileDatepicker from './MobileDatepicker';
 import MobileTimepicker from './MobileTimepicker';
-import styles from './styles.scss';
+import styles from './styles.module.scss';
 
 Settings.defaultLocale = 'en';
 
@@ -15,7 +15,6 @@ Settings.defaultLocale = 'en';
  * @param {object} props
  * @param {'arrival'|'departure'} props.departureOrArrival Whether the picker is for arrival or departure time
  * @param {function} props.onNowClick Called when the "Now" button is clicked
- * @param {string} props.lang Language code for translations
  * @param {string} props.color Color for the component, used in styles
  * @param {string} props.timeZone Time zone to use for date and time calculations
  * @param {function} props.onSubmit Called when the user submits the selected date and time
@@ -29,7 +28,6 @@ Settings.defaultLocale = 'en';
 export default function MobilePickerModal({
   departureOrArrival,
   onNowClick,
-  lang,
   color = '#007ac9',
   timeZone = 'Europe/Helsinki',
   onSubmit,
@@ -41,8 +39,7 @@ export default function MobilePickerModal({
   onAfterClose,
 }) {
   Settings.defaultZone = timeZone;
-  const [t] = useTranslation();
-  const translationSettings = { lng: lang };
+  const { formatMessage } = useIntl();
 
   const [displayTimestamp, changeTimestamp] = useState(timestamp);
 
@@ -76,17 +73,17 @@ export default function MobilePickerModal({
     >
       <div id="digitransit-mobile-datetime" style={{ '--color': `${color}` }}>
         <div className={styles['top-row']}>
-          <h3 className={styles['modal-title']}>{t('choose-time', translationSettings)}</h3>
+          <h3 className={styles['modal-title']}>{formatMessage({ id: 'choose-time' })}</h3>
           <button
             type="button"
             className={styles['departure-now-button']}
             onClick={onNowClick}
             aria-describedby={`${htmlId}-now-description`}
           >
-            {t('departure-now', translationSettings)}
+            {formatMessage({ id: 'departure-now' })}
           </button>
           <span id={`${htmlId}-now-description`} className={styles['sr-only']}>
-            {t('accessible-departure-now', translationSettings)}
+            {formatMessage({ id: 'accessible-departure-now' })}
           </span>
         </div>
         <div className={styles['tab-row']}>
@@ -95,7 +92,7 @@ export default function MobilePickerModal({
             className={`${styles['radio-tab-label']}
                 ${styles[departureOrArrivalCurrent === 'departure' ? 'active' : undefined]}`}
           >
-            {t('departure', translationSettings)}
+            {formatMessage({ id: 'departure' })}
             <input
               id={`${htmlId}-modal-departure`}
               name={`${htmlId}-departureOrArrival`}
@@ -113,7 +110,7 @@ export default function MobilePickerModal({
             className={`${styles['radio-tab-label']}
                 ${styles[departureOrArrivalCurrent === 'arrival' ? 'active' : undefined]}`}
           >
-            {t('arrival', translationSettings)}
+            {formatMessage({ id: 'arrival' })}
             <input
               id={`${htmlId}-modal-arrival`}
               name={`${htmlId}-departureOrArrival`}
@@ -135,7 +132,7 @@ export default function MobilePickerModal({
             itemCount={dateSelectItemCount}
             startTime={dateSelectStartTime}
             id={`${htmlId}-date`}
-            label={t('date', translationSettings)}
+            label={formatMessage({ id: 'date' })}
             icon={
               <span className={`${styles['combobox-icon']} ${styles['date-input-icon']}`}>
                 <Icon img="calendar" color={color} />
@@ -148,7 +145,7 @@ export default function MobilePickerModal({
             getDisplay={getTimeDisplay}
             onChange={changeTimestamp}
             id={`${htmlId}-time`}
-            label={t('time', translationSettings)}
+            label={formatMessage({ id: 'time' })}
             icon={
               <span className={`${styles['combobox-icon']} ${styles['time-input-icon']}`}>
                 <Icon img="time" color={color} />
@@ -163,10 +160,10 @@ export default function MobilePickerModal({
             className={styles['ready-button']}
             onClick={() => onSubmit(displayTimestamp, departureOrArrivalCurrent)}
           >
-            {t('ready', translationSettings)}
+            {formatMessage({ id: 'ready' })}
           </button>
           <button type="button" className={styles['cancel-button']} onClick={onCancel}>
-            {t('cancel', translationSettings)}
+            {formatMessage({ id: 'cancel' })}
           </button>
         </div>
       </div>
@@ -178,7 +175,6 @@ MobilePickerModal.propTypes = {
   timeZone: PropTypes.string,
   departureOrArrival: PropTypes.oneOf(['departure', 'arrival']).isRequired,
   onNowClick: PropTypes.func.isRequired,
-  lang: PropTypes.string.isRequired,
   color: PropTypes.string,
   onSubmit: PropTypes.func.isRequired,
   onCancel: PropTypes.func.isRequired,

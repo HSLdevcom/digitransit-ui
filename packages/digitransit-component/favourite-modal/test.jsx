@@ -34,6 +34,22 @@ describe('Testing @digitransit-component/digitransit-component-favourite-modal m
     expect(screen.getByText('Save').closest('button').disabled).toBe(true);
   });
 
+  it('updates translated text when the language changes', () => {
+    const { rerender, handleClose, saveFavourite, cancelSelected } = renderModal();
+    rerender(
+      <FavouriteModal
+        isModalOpen
+        lang="sv"
+        favourite={place}
+        autosuggestComponent={<input aria-label="search" />}
+        handleClose={handleClose}
+        saveFavourite={saveFavourite}
+        cancelSelected={cancelSelected}
+      />,
+    );
+    expect(screen.getByRole('heading', { name: 'Spara plats' })).toBeTruthy();
+  });
+
   it('marks the chosen icon as pressed and enables saving', () => {
     renderModal();
     const home = screen.getByLabelText('home');

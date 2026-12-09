@@ -78,6 +78,7 @@ export default function SharedItineraryPresentation({
             isMobile={breakpoint !== 'large'}
             tabIndex={0}
             itineraryIndex={1}
+            destinationName={snapshot.to.name}
             shouldShowDisclaimer={shouldShowDisclaimer}
             shouldShowFeedback={false}
             hideTitle

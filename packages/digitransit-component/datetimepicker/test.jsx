@@ -105,6 +105,22 @@ describe('Testing @digitransit-component/digitransit-component-datetimepicker mo
     expect(screen.getByText(text)).toBeTruthy();
   });
 
+  it('updates translated labels when the language changes', () => {
+    const view = renderPicker();
+    view.rerender(
+      <Datetimepicker
+        onDepartureClick={() => {}}
+        onArrivalClick={() => {}}
+        onTimeChange={() => {}}
+        onDateChange={() => {}}
+        onNowClick={() => {}}
+        lang="fi"
+        initialTimestamp={FIXED_TIMESTAMP}
+      />,
+    );
+    expect(screen.getByRole('button', { name: /Avaa valitsin$/ })).toBeTruthy();
+  });
+
   it('hides decorative icons from assistive technology', () => {
     const { container } = renderPicker();
     const svgs = container.querySelectorAll('svg');

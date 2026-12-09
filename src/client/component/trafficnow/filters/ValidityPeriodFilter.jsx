@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import { useFilterContext } from './FiltersContext';
 
 const FILTER_OPTIONS = [
-  { value: 'ALL', labelId: 'all' },
   { value: 'VALID', labelId: 'valid' },
   { value: 'UPCOMING', labelId: 'upcoming' },
 ];

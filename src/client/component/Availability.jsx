@@ -38,7 +38,7 @@ export default function Availability({
     <div className="availability-container">
       {text}
       {showStatusBar && (
-        <div className="row">
+        <div className="availability-bar">
           <div
             className={cx('availability-column', availableClass, separator)}
             style={{ width: `${availablepct}%` }}

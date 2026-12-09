@@ -1,25 +1,24 @@
 import SuggestionItem from '@digitransit-component/digitransit-component-suggestion-item';
 import { memo } from 'react';
 import PropTypes from 'prop-types';
-import { useTranslation } from 'react-i18next';
+import { useIntl } from 'react-intl';
 import cx from 'classnames';
 import { getSuggestionContent, translateFutureRouteSuggestionTime } from '../utils/utils';
 
 const Suggestion = memo(function Suggestion({
   item,
-  lng,
   getItemProps,
   highlightedIndex,
   itemIndex,
   styles,
   ...rest
 }) {
-  const [t] = useTranslation();
+  const { formatMessage, locale } = useIntl();
   const newItem =
     item.type === 'FutureRoute'
-      ? { ...item, translatedText: translateFutureRouteSuggestionTime(item, lng, t) }
+      ? { ...item, translatedText: translateFutureRouteSuggestionTime(item, locale, formatMessage) }
       : item;
-  const content = getSuggestionContent(item, lng, t);
+  const content = getSuggestionContent(item, formatMessage);
   return (
     <li
       className={cx(
@@ -28,7 +27,7 @@ const Suggestion = memo(function Suggestion({
       )}
       {...getItemProps({ index: itemIndex })}
     >
-      <SuggestionItem item={newItem} content={content} lng={lng} {...rest} />
+      <SuggestionItem item={newItem} content={content} lng={locale} {...rest} />
     </li>
   );
 });
@@ -54,7 +53,6 @@ const itemShape = PropTypes.shape({
 
 Suggestion.propTypes = {
   item: itemShape.isRequired,
-  lng: PropTypes.string.isRequired,
   getItemProps: PropTypes.func.isRequired,
   highlightedIndex: PropTypes.number.isRequired,
   itemIndex: PropTypes.number.isRequired,
@@ -67,14 +65,13 @@ export const Suggestions = memo(function Suggestions({
   label,
   labelledBy,
   getItemProps,
-  lng,
   styles,
   hidden,
   renderClearHistoryButton = false,
   handleClearHistory = () => undefined,
   ...rest
 }) {
-  const [t] = useTranslation();
+  const { formatMessage } = useIntl();
   return (
     <div
       className={cx([
@@ -102,7 +99,6 @@ export const Suggestions = memo(function Suggestions({
               getItemProps={getItemProps}
               itemIndex={i}
               item={suggestion}
-              lng={lng}
               styles={styles}
               {...rest}
             />
@@ -115,7 +111,7 @@ export const Suggestions = memo(function Suggestions({
           type="button"
           className={styles['clear-search-history']}
         >
-          {t('clear-search-history', { lng })}
+          {formatMessage({ id: 'clear-search-history' })}
         </button>
       )}
     </div>
@@ -128,7 +124,6 @@ Suggestions.propTypes = {
   label: PropTypes.string,
   labelledBy: PropTypes.string,
   getItemProps: PropTypes.func.isRequired,
-  lng: PropTypes.string.isRequired,
   styles: PropTypes.objectOf(PropTypes.string).isRequired,
   hidden: PropTypes.bool.isRequired,
   renderClearHistoryButton: PropTypes.bool,

@@ -634,11 +634,11 @@ export default {
 
   showRouteDescNotification: isDevRunEnv(),
   useAlternativeNameForModes: ['RAIL'],
-  personalization: false,
+  personalization: true,
   personalizationSurveyLinks: {
-    fi: 'https://surveys.crazyegg.com/s/303436/c50407d2-a31b-4336-a43b-149ac6639d78',
-    sv: 'https://surveys.crazyegg.com/s/303436/7977162c-07a0-4316-82e0-ae2dee934edf',
-    en: 'https://surveys.crazyegg.com/s/303436/0e3f31bb-10ab-4b65-b6cc-1058260918cc',
+    fi: 'https://surveys.crazyegg.com/s/303436/4112d90f-7bc3-4769-a02f-4eae99eb87fc',
+    sv: 'https://surveys.crazyegg.com/s/303436/81c44a78-d0b0-4708-a072-4f912537c24e',
+    en: 'https://surveys.crazyegg.com/s/303436/3316e499-7e65-49ad-b851-f196158e2d83',
   },
   staticCrisisBanners: [
     { body: 'Dummy crisis alert — primary', priority: 'Primary' },

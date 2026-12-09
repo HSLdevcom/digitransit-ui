@@ -1,13 +1,8 @@
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { getTripOrRouteMode } from '../../utils/modeUtils';
-import {
-  getFaresFromLegs,
-  shouldShowFareInfo,
-  shouldShowFarePurchaseInfo,
-} from '../../utils/fareUtils';
-import localizedUrl from '../../utils/urlUtils';
+import { Divider, Spacer } from '@hsl-fi/layout-primitives';
+import { getFaresFromLegs, shouldShowMobilePurchaseInfo } from '../../utils/fareUtils';
 import {
   compressLegs,
   getTotalBikingDistance,
@@ -16,33 +11,27 @@ import {
   getTotalDrivingDuration,
   getTotalWalkingDistance,
   getTotalWalkingDuration,
-  getZones,
   hasScooterLegs,
-  hasTaxiLegs,
-  isCallAgencyLeg,
-  isBikeParkLeg,
-  isBikeRentalLeg,
   legTimeStr,
 } from '../../utils/legUtils';
 import { itineraryShape, locationShape } from '../../utils/shapes';
 import { getFutureText } from '../../utils/timeUtils';
-import { BreakpointConsumer } from '../../hooks/BreakpointContext';
+import { useBreakpoint } from '../../hooks/BreakpointContext';
+import { useConfigContext } from '../../hooks/ConfigContext';
 import BackButton from '../BackButton';
 import Emissions from './Emissions';
 import EmissionsInfo from './EmissionsInfo';
-import FareDisclaimer from './FareDisclaimer';
 import Feedback from './Feedback';
-import RouteDisclaimer from './RouteDisclaimer';
+import { FareInfo } from './FareInfo';
+import ItineraryDisclaimers from './ItineraryDisclaimers';
 import ItinerarySummary from './ItinerarySummary';
 import ItineraryActions from './ItineraryActions';
 import Legs from './Legs';
-import MobileTicketPurchaseInformation from './MobileTicketPurchaseInformation';
 import StartNavi from './StartNavi';
-import TicketInformation from './TicketInformation';
 import VehicleRentalDurationInfo from './VehicleRentalDurationInfo';
-import { useConfigContext } from '../../hooks/ConfigContext';
 import { areNavigationModesSupported } from './ItineraryPageUtils';
 import { useItineraryLiveData } from './ItineraryLiveDataContext';
+import { getBoardingInformationFlags } from './itineraryDetailsUtils';
 
 const noop = () => {};
 const EMPTY_FARES = [];
@@ -78,6 +67,7 @@ export default function ItineraryDetailsPresentation({
   isMobile,
   tabIndex,
   itineraryIndex,
+  destinationName,
   shouldShowDisclaimer,
   hideTitle = false,
   carEmissions,
@@ -95,274 +85,110 @@ export default function ItineraryDetailsPresentation({
   const config = useConfigContext();
   const liveData = useItineraryLiveData();
   const intl = useIntl();
-  const { locale: language } = intl;
-  const presentationItinerary = itinerary;
-  if (!presentationItinerary?.legs[0]) {
+  const { locale } = intl;
+  const breakpoint = useBreakpoint();
+  if (!itinerary?.legs[0]) {
     return null;
   }
 
-  const fares = liveData ? getFaresFromLegs(presentationItinerary.legs, config) : EMPTY_FARES;
-  const compressedLegs = compressLegs(presentationItinerary.legs);
-  const extraProps = getExtraProps(
-    presentationItinerary,
+  const fares = liveData ? getFaresFromLegs(itinerary.legs, config) : EMPTY_FARES;
+  const compressedLegs = compressLegs(itinerary.legs);
+  const { biking, walking, driving, futureText, isMultiRow } = getExtraProps(
+    itinerary,
     compressedLegs,
     intl,
     liveData,
     config.timeZone,
   );
-  const { biking, walking, driving, futureText, isMultiRow } = extraProps;
-  const legsWithRentalBike = compressedLegs.filter(leg => isBikeRentalLeg(leg));
-  const legswithBikePark = compressedLegs.filter(leg => isBikeParkLeg(leg));
-  const hasLegsWithTaxi = hasTaxiLegs({ legs: compressedLegs });
-  const hasLegsWithScooter = hasScooterLegs({ legs: compressedLegs });
+  const showEmissions =
+    config.showCO2InItinerarySummary && !hasScooterLegs({ legs: compressedLegs });
   const showStartNavi = startNavigation && areNavigationModesSupported(compressedLegs);
-  const containsBiking = biking.duration > 0 && biking.distance > 0;
-  const showBikeBoardingInformation =
-    containsBiking && bikePublicItineraryCount > 0 && legswithBikePark.length === 0;
-  const containsDriving = driving.duration > 0 && driving.distance > 0;
-  const showCarBoardingInformation = containsDriving && carPublicItineraryCount > 0;
-  const rentalBikeNetworks = new Set();
-  let showRentalBikeDurationWarning = false;
-  if (liveData && legsWithRentalBike.length > 0) {
-    for (let i = 0; i < legsWithRentalBike.length; i++) {
-      const leg = legsWithRentalBike[i];
-      const network = leg.from.vehicleRentalStation?.rentalNetwork.networkId;
-      if (
-        config.vehicleRental.networks[network]?.timeBeforeSurcharge &&
-        config.vehicleRental.networks[network].durationInstructions
-      ) {
-        const rentDurationOverSurchargeLimit =
-          leg.duration > config.vehicleRental.networks[network].timeBeforeSurcharge;
-        if (rentDurationOverSurchargeLimit) {
-          rentalBikeNetworks.add(network);
-          showRentalBikeDurationWarning =
-            rentDurationOverSurchargeLimit || showRentalBikeDurationWarning;
-        }
-      }
-    }
-  }
-  const disclaimers = [];
-  const externalOperatorJourneys = hasLegsWithScooter || hasLegsWithTaxi;
-  if (
-    liveData &&
-    shouldShowFareInfo(config, presentationItinerary.legs, fares) &&
-    (fares.some(fare => fare.isUnknown) || externalOperatorJourneys)
-  ) {
-    const found = {};
-    presentationItinerary.legs.forEach(leg => {
-      if (config.modeDisclaimers?.[leg.mode] && !found[leg.mode]) {
-        found[leg.mode] = true;
-        const disclaimer = config.modeDisclaimers[leg.mode][language];
-        disclaimers.push(
-          <FareDisclaimer
-            key={leg.mode}
-            text={disclaimer.disclaimer}
-            href={disclaimer.link}
-            linkText={disclaimer.text}
-          />,
-        );
-      }
-    });
-
-    // Show call agency ticket disclaimer for external agencies
-    const callAgencyInfo = config.callAgencyInfo?.[language];
-    if (
-      callAgencyInfo &&
-      presentationItinerary.legs.some(
-        leg =>
-          isCallAgencyLeg(leg) && !config.flex.internal.agencies.includes(leg.route.agency.gtfsId),
-      )
-    ) {
-      disclaimers.push(
-        <FareDisclaimer
-          key={disclaimers.length}
-          textId="separate-ticket-required-for-call-agency-disclaimer"
-          href={callAgencyInfo.callAgencyInfoLink}
-          linkText={callAgencyInfo.callAgencyInfoLinkText}
-        />,
-      );
-    }
-
-    if (!disclaimers.length) {
-      disclaimers.push(
-        <FareDisclaimer
-          key="faredisclaimer-separate-ticket-key"
-          textId="separate-ticket-required-disclaimer"
-          values={{
-            agencyName:
-              typeof config.primaryAgencyName === 'string'
-                ? config.primaryAgencyName
-                : config.primaryAgencyName?.[language],
-          }}
-        />,
-      );
-    }
-  }
-
-  if (liveData && config.replacementBusNotification) {
-    presentationItinerary.legs.forEach(({ route, trip }) => {
-      const isReplacementRoute =
-        route &&
-        (getTripOrRouteMode(trip, route, config)?.includes('replacement') ||
-          config.replacementBusRoutes?.includes(route.gtfsId));
-      const isReplacementTrip =
-        trip?.submode?.includes('replacement') || trip?.submode?.includes(714);
-
-      if (isReplacementRoute || isReplacementTrip) {
-        const notification =
-          isReplacementRoute && config.showRouteDescNotification && route.desc?.length
-            ? { content: route.desc, link: route.url }
-            : {
-                content: config.replacementBusNotification?.content?.[language]?.join(' '),
-                link: config.replacementBusNotification?.link?.[language],
-              };
-
-        const key = `replacementBusNotification-${route.gtfsId || trip?.gtfsId}`;
-        if (!disclaimers.some(d => d.props?.text === notification.content)) {
-          disclaimers.push(
-            <RouteDisclaimer
-              key={key}
-              text={notification.content}
-              href={notification.link}
-              linkText={intl.formatMessage({ id: 'extra-info' })}
-              header={intl.formatMessage({ id: 'replacement-bus' })}
-            />,
-          );
-        }
-      }
-    });
-  }
+  const { showBikeBoardingInformation, showCarBoardingInformation } = getBoardingInformationFlags({
+    legs: compressedLegs,
+    biking,
+    driving,
+    bikePublicItineraryCount,
+    carPublicItineraryCount,
+  });
 
   return (
     <>
       <h2 className="sr-only">
-        <FormattedMessage id="summary-page.row-label" values={{ number: itineraryIndex }} />
-        <FormattedMessage id="leaves">
-          {msg => (
-            <span id={`tab-${tabIndex}-context`}>{`, ${msg} ${legTimeStr(
-              presentationItinerary.legs[0].start,
-            )}.`}</span>
-          )}
-        </FormattedMessage>
+        {intl.formatMessage({ id: 'summary-page.row-label' }, { number: itineraryIndex })}
+        <span id={`tab-${tabIndex}-context`}>
+          {`, ${intl.formatMessage({ id: 'leaves' })} ${legTimeStr(itinerary.legs[0].start)}.`}
+        </span>
       </h2>
-      <BreakpointConsumer>
-        {breakpoint => [
-          breakpoint === 'large' && !hideTitle && (
-            <div className="desktop-title" key="header">
-              <BackButton
-                title={
-                  <FormattedMessage
-                    id="itinerary-page.title"
-                    defaultMessage="Itinerary suggestions"
-                  />
-                }
-                fallback="pop"
-              />
-            </div>
-          ),
-          <ItinerarySummary
-            itinerary={presentationItinerary}
-            key="summary"
-            walking={walking}
-            biking={biking}
-            driving={driving}
-            futureText={futureText}
-            isMultiRow={isMultiRow}
-            isMobile={isMobile}
-            hideBottomDivider={
-              liveData && isMobile && shouldShowFarePurchaseInfo(config, breakpoint, fares)
-            }
-          />,
-          afterSummary && <div key="after-summary">{afterSummary}</div>,
-          showRentalBikeDurationWarning && (
-            <VehicleRentalDurationInfo
-              key="rentaldurationinfo"
-              networks={Array.from(rentalBikeNetworks)}
-              config={config}
+      {breakpoint === 'large' && !hideTitle && (
+        <div className="desktop-title">
+          <BackButton title={<FormattedMessage id="itinerary-page.title" />} fallback="pop" />
+        </div>
+      )}
+      <ItinerarySummary
+        itinerary={itinerary}
+        walking={walking}
+        biking={biking}
+        driving={driving}
+        futureText={futureText}
+        isMultiRow={isMultiRow}
+        isMobile={isMobile}
+        hideBottomDivider={
+          liveData && shouldShowMobilePurchaseInfo(config, itinerary.legs, fares, isMobile)
+        }
+      />
+      {afterSummary && <div>{afterSummary}</div>}
+      {liveData && <VehicleRentalDurationInfo legs={compressedLegs} config={config} />}
+      {liveData && fares && (
+        <FareInfo config={config} legs={itinerary.legs} fares={fares} isMobile={isMobile} />
+      )}
+      {showStartNavi && <StartNavi startNavigation={startNavigation} />}
+      {showEmissions && <EmissionsInfo itinerary={itinerary} isMobile={isMobile} />}
+      <div className={cx('momentum-scroll itinerary-tabs__scroll', { multirow: isMultiRow })}>
+        <div className={cx('itinerary-main', { 'bp-large': breakpoint === 'large' })}>
+          {liveData && (
+            <ItineraryDisclaimers
+              legs={itinerary.legs}
+              compressedLegs={compressedLegs}
+              fares={fares}
             />
-          ),
-          liveData &&
-            shouldShowFareInfo(config, presentationItinerary.legs, fares) &&
-            (shouldShowFarePurchaseInfo(config, breakpoint, fares) ? (
-              <MobileTicketPurchaseInformation
-                key="mobileticketpurchaseinformation"
-                fares={fares}
-                zones={getZones(presentationItinerary.legs)}
-              />
-            ) : (
-              <TicketInformation
-                key="ticketinformation"
-                fares={fares}
-                zones={getZones(presentationItinerary.legs)}
-                legs={presentationItinerary.legs}
-                ticketLink={localizedUrl(config.ticketLink, language)}
-              />
-            )),
-
-          showStartNavi && <StartNavi key="navigation" startNavigation={startNavigation} />,
-          config.showCO2InItinerarySummary && !hasLegsWithScooter && (
-            <EmissionsInfo
-              key="emissionsummary"
-              itinerary={presentationItinerary}
-              isMobile={isMobile}
-            />
-          ),
-          <div
-            className={cx('momentum-scroll itinerary-tabs__scroll', { multirow: isMultiRow })}
-            key="legs"
-          >
-            <div
-              className={cx('itinerary-main', { 'bp-large': breakpoint === 'large' })}
-              key="legwrapper"
-            >
-              {disclaimers}
-              <Legs
-                key="itinerarylegs"
-                fares={fares}
-                itinerary={presentationItinerary}
-                focusToPoint={focusToPoint}
-                focusToLeg={focusToLeg}
-                changeHash={changeHash}
-                tabIndex={tabIndex}
-                openSettings={openSettings}
-                viaPoints={viaPoints}
-                showBikeBoardingInformation={showBikeBoardingInformation}
-                showCarBoardingInformation={showCarBoardingInformation}
-              />
-            </div>
-            {config.showCO2InItinerarySummary && !hasLegsWithScooter && (
-              <Emissions
-                key="emissionsinfo"
-                config={config}
-                itinerary={presentationItinerary}
-                carEmissions={carEmissions}
-                emissionsInfolink={config.URL.EMISSIONS_INFO?.[language]}
-              />
-            )}
-            <ItineraryActions shareAction={shareAction} />
-            {shouldShowDisclaimer && (
-              <div className="itinerary-disclaimer" key="disclaimer">
-                <FormattedMessage
-                  id="disclaimer"
-                  defaultMessage="Results are based on estimated travel times"
-                />
-              </div>
-            )}
-            {shouldShowFeedback && (
-              <div className="itinerary-disclaimer" key="feedback">
-                <div className="separator" />
-                <div className="itinerary-empty-space" />
-                <Feedback
-                  recommended={recommended}
-                  feedback={feedback}
-                  giveFeedback={giveFeedback}
-                />
-              </div>
-            )}
-            <div className="itinerary-empty-space" key="emptyspace" />
-          </div>,
-        ]}
-      </BreakpointConsumer>
+          )}
+          <Legs
+            fares={fares}
+            itinerary={itinerary}
+            focusToPoint={focusToPoint}
+            focusToLeg={focusToLeg}
+            changeHash={changeHash}
+            tabIndex={tabIndex}
+            openSettings={openSettings}
+            viaPoints={viaPoints}
+            destinationName={destinationName}
+            showBikeBoardingInformation={showBikeBoardingInformation}
+            showCarBoardingInformation={showCarBoardingInformation}
+          />
+        </div>
+        {showEmissions && (
+          <Emissions
+            config={config}
+            itinerary={itinerary}
+            carEmissions={carEmissions}
+            emissionsInfolink={config.URL.EMISSIONS_INFO?.[locale]}
+          />
+        )}
+        <ItineraryActions shareAction={shareAction} />
+        {shouldShowDisclaimer && (
+          <div className="itinerary-disclaimer">
+            <FormattedMessage id="disclaimer" />
+          </div>
+        )}
+        {shouldShowFeedback && (
+          <div className="itinerary-disclaimer">
+            <Divider />
+            <Spacer size="xs" fixed />
+            <Feedback recommended={recommended} feedback={feedback} giveFeedback={giveFeedback} />
+          </div>
+        )}
+        <Spacer size="xs" fixed />
+      </div>
     </>
   );
 }
@@ -376,6 +202,7 @@ ItineraryDetailsPresentation.propTypes = {
   isMobile: PropTypes.bool.isRequired,
   tabIndex: PropTypes.number.isRequired,
   itineraryIndex: PropTypes.number.isRequired,
+  destinationName: PropTypes.string,
   shouldShowDisclaimer: PropTypes.bool.isRequired,
   hideTitle: PropTypes.bool,
   carEmissions: PropTypes.number,

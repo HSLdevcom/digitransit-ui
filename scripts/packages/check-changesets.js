@@ -3,7 +3,7 @@
  * that edits a package's "version" by hand (the Version packages PR does that).
  *
  * Changed packages include dependents (dev dependencies too), so a change to
- * e.g. the private schema or rollup-config package needs changesets for the
+ * e.g. the private schema or vite-config package needs changesets for the
  * packages built from it. Packages Changesets bumps automatically as
  * dependents count as released.
  *

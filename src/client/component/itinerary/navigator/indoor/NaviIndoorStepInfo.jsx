@@ -6,32 +6,27 @@ import {
   getVerticalTransportationUseIconId,
 } from '../../../../utils/indoorUtils';
 import { IndoorStepType, VerticalDirection } from '../../../../../shared/utils/constants';
-import ItineraryMapAction from '../../ItineraryMapAction';
-import { isKeyboardSelectionEvent } from '../../../../../shared/utils/browser';
+import ShowOnMapButton from '../../ShowOnMapButton';
 
 export default function NaviIndoorStepInfo({ focusAction, type, verticalDirection, toLevelName }) {
   const indoorTranslationId = getIndoorTranslationId(type, verticalDirection, toLevelName);
 
   return (
-    <div
-      className="navi-indoor-step-info"
-      role="button"
-      tabIndex="0"
-      onClick={focusAction}
-      onKeyPress={e => isKeyboardSelectionEvent(e) && focusAction(e)}
-    >
-      <Icon
-        img={getVerticalTransportationUseIconId(verticalDirection, type, false)}
-        className="navi-indoor-step-icon"
-      />
-      <div className="navi-indoor-step-text">
-        <FormattedMessage
-          id={indoorTranslationId}
-          defaultMessage="Indoor step"
-          values={{ toLevelName }}
+    <div className="navi-indoor-step-info">
+      <button type="button" className="navi-indoor-step-main" onClick={focusAction}>
+        <Icon
+          img={getVerticalTransportationUseIconId(verticalDirection, type, false)}
+          className="navi-indoor-step-icon"
         />
-      </div>
-      <ItineraryMapAction target="" focusAction={focusAction} />
+        <span className="navi-indoor-step-text">
+          <FormattedMessage
+            id={indoorTranslationId}
+            defaultMessage="Indoor step"
+            values={{ toLevelName }}
+          />
+        </span>
+      </button>
+      <ShowOnMapButton target="" focusAction={focusAction} />
     </div>
   );
 }

@@ -70,6 +70,22 @@ describe('Testing @digitransit-component/digitransit-component-autosuggest-panel
     expect(destination.value).toBe('Myyrmäki, Vantaa');
   });
 
+  it('updates translated controls when the language changes', () => {
+    const view = renderPanel({ showViapointControl: true });
+    expect(screen.getByRole('button', { name: 'Add via point' })).toBeTruthy();
+
+    view.rerender(
+      <DTAutosuggestPanel
+        appElement="#app"
+        searchContext={searchContext}
+        onSelect={() => {}}
+        lang="sv"
+        showViapointControl
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Lägg till viapunkt' })).toBeTruthy();
+  });
+
   it('lets the user type into the destination field without crashing', async () => {
     renderPanel();
     const [, destination] = screen.getAllByRole('combobox');

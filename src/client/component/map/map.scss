@@ -1,5 +1,6 @@
 @use 'sass:list';
 @use '../../../styles/abstracts' as *;
+@use '@hsl-fi/design-tokens/css/breakpoints' as bp;
 
 // In the vendor layer so that Leaflet's more specific link colors still win.
 @layer vendor {
@@ -401,7 +402,7 @@ div.leaflet-marker-icon.vehicle-icon {
 // @hsl-fi/dialog has no size variants and the sheet is 560px wide on desktop.
 // Narrow it down to match the old small modal for this short list of options.
 .stop-itinerary-modal-sheet {
-  @media (min-width: 500px) {
+  @media (min-width: bp.$phone-large-min) {
     max-width: 335px;
     margin: 0 auto;
   }

@@ -78,14 +78,14 @@ describe('FiltersContext', () => {
       expect(controlRef.current.selectedFilters.noEffect).toBe('NO_EFFECT');
     });
 
-    it('initialises validityPeriod to ALL', () => {
+    it('initialises validityPeriod to VALID', () => {
       const controlRef = createRef();
       render(
         <FilterContextProvider>
           <FilterConsumer controlRef={controlRef} />
         </FilterContextProvider>,
       );
-      expect(controlRef.current.selectedFilters.validityPeriod).toBe('ALL');
+      expect(controlRef.current.selectedFilters.validityPeriod).toBe('VALID');
     });
 
     it('initialises vehicleModes to an empty array', () => {
@@ -195,7 +195,7 @@ describe('FiltersContext', () => {
       });
 
       expect(controlRef.current.selectedFilters.vehicleModes).toEqual([]);
-      expect(controlRef.current.selectedFilters.validityPeriod).toBe('ALL');
+      expect(controlRef.current.selectedFilters.validityPeriod).toBe('VALID');
       expect(controlRef.current.selectedFilters.noEffect).toBe('NO_EFFECT');
     });
   });

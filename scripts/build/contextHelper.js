@@ -23,7 +23,7 @@ function getAllConfigs() {
     .map(theme => getNamedConfiguration(theme));
 }
 
-export function themePath(theme) {
+function themePath(theme) {
   const themeCss = `./src/styles/themes/${theme}/theme.scss`;
   return fs.existsSync(themeCss) ? themeCss : './src/styles/themes/default/theme.scss';
 }

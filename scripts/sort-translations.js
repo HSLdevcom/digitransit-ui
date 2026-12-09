@@ -3,8 +3,26 @@
 import fs from 'fs';
 import path from 'path';
 
-const TRANSLATIONS_DIR = path.resolve(import.meta.dirname, '../src/client/translations');
-const PRINT_WIDTH = 80;
+const REPOSITORY_ROOT_DIR = path.resolve(import.meta.dirname, '..');
+const APP_TRANSLATIONS_DIR = path.join(REPOSITORY_ROOT_DIR, 'src/client/translations');
+const PACKAGES_DIR = path.join(REPOSITORY_ROOT_DIR, 'packages/digitransit-component');
+const PACKAGE_TRANSLATIONS_PATHS = ['src/helpers/translations.js', 'src/utils/translations.js'];
+
+const PRINT_WIDTH = 100;
+
+function findTranslationFiles() {
+  const appFiles = fs
+    .readdirSync(APP_TRANSLATIONS_DIR)
+    .filter(f => f.endsWith('.js'))
+    .sort()
+    .map(f => path.join(APP_TRANSLATIONS_DIR, f));
+  const packageFiles = fs
+    .readdirSync(PACKAGES_DIR)
+    .sort()
+    .flatMap(entry => PACKAGE_TRANSLATIONS_PATHS.map(rel => path.join(PACKAGES_DIR, entry, rel)))
+    .filter(f => fs.existsSync(f));
+  return [...appFiles, ...packageFiles];
+}
 
 function needsQuoting(key) {
   return !/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(key);
@@ -27,27 +45,30 @@ function formatValue(value) {
   return `'${escaped}'`;
 }
 
-function sortedTranslationsFileContent(lang, translations) {
-  const lines = [];
-  lines.push('/* eslint sort-keys: "error" */');
-  lines.push('export default {');
-  lines.push(`  ${formatKey(lang)}: {`);
+function sortedTranslationsFileContent(translations) {
+  const lines = ['/* eslint sort-keys: "error" */', 'export default {'];
 
-  const keys = Object.keys(translations).sort();
-  for (let j = 0; j < keys.length; j++) {
-    const key = keys[j];
-    const formattedKey = formatKey(key);
-    const formattedValue = formatValue(translations[key]);
-    const singleLine = `    ${formattedKey}: ${formattedValue},`;
-    if (singleLine.length <= PRINT_WIDTH) {
-      lines.push(singleLine);
-    } else {
-      lines.push(`    ${formattedKey}:`);
-      lines.push(`      ${formattedValue},`);
-    }
-  }
+  Object.keys(translations)
+    .sort()
+    .forEach(locale => {
+      lines.push(`  ${formatKey(locale)}: {`);
+      const messages = translations[locale];
+      Object.keys(messages)
+        .sort()
+        .forEach(key => {
+          const formattedKey = formatKey(key);
+          const formattedValue = formatValue(messages[key]);
+          const singleLine = `    ${formattedKey}: ${formattedValue},`;
+          if (singleLine.length <= PRINT_WIDTH) {
+            lines.push(singleLine);
+          } else {
+            lines.push(`    ${formattedKey}:`);
+            lines.push(`      ${formattedValue},`);
+          }
+        });
+      lines.push('  },');
+    });
 
-  lines.push('  },');
   lines.push('};');
   lines.push('');
 
@@ -58,20 +79,14 @@ async function main() {
   try {
     console.log('---------- Running sort-translations.js script ----------');
 
-    const files = fs
-      .readdirSync(TRANSLATIONS_DIR)
-      .filter(f => f.endsWith('.js'))
-      .sort();
+    const files = findTranslationFiles();
 
     for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      const filePath = path.join(TRANSLATIONS_DIR, file);
+      const filePath = files[i];
       console.log('Processing file', filePath);
       // eslint-disable-next-line no-await-in-loop
       const module = await import(filePath);
-      const langData = module.default;
-      const lang = Object.keys(langData)[0];
-      const sorted = sortedTranslationsFileContent(lang, langData[lang]);
+      const sorted = sortedTranslationsFileContent(module.default);
 
       try {
         fs.writeFileSync(filePath, sorted, 'utf-8');

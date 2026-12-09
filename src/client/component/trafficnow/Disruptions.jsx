@@ -238,6 +238,7 @@ export default function Disruptions({ dateTime }) {
                   cardKey={key}
                   mode={key}
                   routes={routes}
+                  dateTime={dateTime}
                 />
               ))}
               {disruptionCards.map(({ key, alert, mode }) => (

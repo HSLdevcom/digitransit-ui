@@ -15,7 +15,7 @@ const makeAlert = (overrides = {}) => ({
 const defaultFilters = {
   now: NOW_MS,
   noEffect: 'NO_EFFECT',
-  validityPeriod: 'ALL',
+  validityPeriod: undefined,
   vehicleModes: [],
 };
 
@@ -53,9 +53,9 @@ describe('filterAndSortAlerts', () => {
   });
 
   describe('validityPeriodFilter', () => {
-    it('includes all alerts when validityPeriod is ALL', () => {
+    it('includes all alerts when validityPeriod is unset', () => {
       const alert = makeAlert({ effectiveStartDate: 500, effectiveEndDate: 2000 });
-      const result = filterAndSortAlerts([alert], { ...defaultFilters, validityPeriod: 'ALL' });
+      const result = filterAndSortAlerts([alert], { ...defaultFilters, validityPeriod: undefined });
       expect(result).toEqual(expect.arrayContaining([alert]));
     });
 
@@ -232,12 +232,34 @@ describe('filterAndSortAlerts', () => {
   });
 
   describe('Sorting', () => {
-    it('sorts results by effectiveStartDate ascending', () => {
-      const a1 = makeAlert({ effectiveStartDate: 800 });
-      const a2 = makeAlert({ effectiveStartDate: 300 });
-      const a3 = makeAlert({ effectiveStartDate: 600 });
-      const result = filterAndSortAlerts([a1, a2, a3], defaultFilters);
-      expect(result.map(a => a.effectiveStartDate)).toEqual([300, 600, 800]);
+    it('groups Active by severity, newest first within each group', () => {
+      const alerts = [
+        makeAlert({ effectiveStartDate: 100, alertSeverityLevel: 'INFO' }),
+        makeAlert({ effectiveStartDate: 200, alertSeverityLevel: 'SEVERE' }),
+        makeAlert({ effectiveStartDate: 300, alertSeverityLevel: 'WARNING' }),
+        makeAlert({ effectiveStartDate: 400, alertSeverityLevel: 'INFO' }),
+        makeAlert({ effectiveStartDate: 50, alertSeverityLevel: 'SEVERE' }),
+      ];
+      const result = filterAndSortAlerts(alerts, { ...defaultFilters, validityPeriod: 'VALID' });
+      expect(result.map(a => a.effectiveStartDate)).toEqual([200, 50, 300, 400, 100]);
+    });
+
+    it('sorts Upcoming by soonest start first ignoring severity', () => {
+      const alerts = [
+        makeAlert({ effectiveStartDate: 1100, effectiveEndDate: 3000, alertSeverityLevel: 'INFO' }),
+        makeAlert({
+          effectiveStartDate: 1300,
+          effectiveEndDate: 3000,
+          alertSeverityLevel: 'SEVERE',
+        }),
+        makeAlert({
+          effectiveStartDate: 1500,
+          effectiveEndDate: 3000,
+          alertSeverityLevel: 'WARNING',
+        }),
+      ];
+      const result = filterAndSortAlerts(alerts, { ...defaultFilters, validityPeriod: 'UPCOMING' });
+      expect(result.map(a => a.effectiveStartDate)).toEqual([1100, 1300, 1500]);
     });
   });
 });

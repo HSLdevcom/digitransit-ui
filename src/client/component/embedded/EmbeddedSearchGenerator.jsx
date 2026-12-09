@@ -1,14 +1,17 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
+import clamp from 'lodash/clamp';
+import escape from 'lodash/escape';
 import { FormattedMessage, useIntl } from 'react-intl';
 import LocationSearch from '../SearchAutosuggest';
 import { useConfigContext } from '../../hooks/ConfigContext';
-import EmbeddedSearch from './EmbeddedSearch';
-import { EMBEDDED_SEARCH_PATH } from '../../../shared/utils/path';
+import { addQueryParams, EMBEDDED_SEARCH_PATH } from '../../../shared/utils/path';
 import { getRefPoint } from '../../utils/apiUtils';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
 import { getLocationSearchTargets } from '../../utils/searchUtils';
 
 const sources = ['Favourite', 'History', 'Datasource'];
+const MIN_WIDTH = 360;
+const MAX_WIDTH = 640;
 
 const languages = [
   { id: 'fi', name: 'finnish', defaultMessage: 'Finnish' },
@@ -23,11 +26,10 @@ export default function EmbeddedSearchGenerator() {
   const config = useConfigContext();
   const { colors } = config;
   const { locale } = intl;
-  const MIN_WIDTH = 360;
-  const MAX_WIDTH = 640;
 
-  const [searchLang, setSearchLang] = useState('fi');
-  const [searchWidth, setSearchWidth] = useState(360);
+  const [searchLang, setSearchLang] = useState(locale);
+  const [widthInput, setWidthInput] = useState(String(MIN_WIDTH));
+  const searchWidth = clamp(Number(widthInput) || MIN_WIDTH, MIN_WIDTH, MAX_WIDTH);
   const [searchModeRestriction, setSearchModeRestriction] = useState('');
 
   const [chooseFreely, setChooseFreely] = useState(true);
@@ -38,9 +40,6 @@ export default function EmbeddedSearchGenerator() {
 
   const originIsCurrentLocation = () => searchOrigin?.type === 'CurrentLocation';
   const destinationIsCurrentLocation = () => searchDestination?.type === 'CurrentLocation';
-
-  const beforePreview = useRef();
-  const afterPreview = useRef();
 
   const refPoint = getRefPoint(searchOrigin, searchDestination, {});
 
@@ -77,88 +76,40 @@ export default function EmbeddedSearchGenerator() {
     getAutoSuggestIcons: config.getAutoSuggestIcons,
   };
 
-  const generateComponent = () => {
-    let locData = {};
-    if (searchOriginDefined) {
+  const getEmbedUrl = () => {
+    const query = { lang: searchLang };
+    if (searchModeRestriction) {
+      query[searchModeRestriction] = 1;
+    }
+    if (!chooseFreely && searchOriginDefined && searchOrigin) {
       if (originIsCurrentLocation()) {
-        locData = { ...locData, originLoc: true };
+        query.originLoc = 1;
       } else {
-        locData = {
-          ...locData,
-          lon1: searchOrigin?.lon,
-          lat1: searchOrigin?.lat,
-          address1: value(searchOrigin),
-        };
+        query.address1 = value(searchOrigin);
+        query.lon1 = searchOrigin.lon;
+        query.lat1 = searchOrigin.lat;
       }
     }
-    if (searchDestinationDefined) {
+    if (!chooseFreely && searchDestinationDefined && searchDestination) {
       if (destinationIsCurrentLocation()) {
-        locData = { ...locData, destinationLoc: true };
+        query.destinationLoc = 1;
       } else {
-        locData = {
-          ...locData,
-          lon2: searchDestination?.lon,
-          lat2: searchDestination?.lat,
-          address2: value(searchDestination),
-        };
+        query.address2 = value(searchDestination);
+        query.lon2 = searchDestination.lon;
+        query.lat2 = searchDestination.lat;
       }
     }
-    const mode = {};
-    mode[searchModeRestriction.substring(0, searchModeRestriction.length - 2)] = 'true';
-    const searchMatch = {
-      location: {
-        pathname: EMBEDDED_SEARCH_PATH,
-        query: { ...mode, ...locData, lang: searchLang },
-      },
-      params: {},
-    };
-    return <EmbeddedSearch match={searchMatch} />;
+    return addQueryParams(`${window.location.origin}${EMBEDDED_SEARCH_PATH}`, query);
   };
 
-  const generateComponentString = () => {
-    const currentURL = window.location.origin;
-    let iframeHTML = `<iframe width="${searchWidth}" height="250" style="border-radius: 10px;" src="${currentURL}${EMBEDDED_SEARCH_PATH}?${searchModeRestriction}&lang=${searchLang}`;
-    if (!chooseFreely) {
-      if (searchOriginDefined && searchOrigin) {
-        if (originIsCurrentLocation()) {
-          iframeHTML += '&originLoc=1';
-        } else {
-          iframeHTML += `&address1=${value(searchOrigin)}&lon1=${
-            searchOrigin?.lon
-          }&lat1=${searchOrigin?.lat}`;
-        }
-      }
-      if (searchDestinationDefined && searchDestination) {
-        if (destinationIsCurrentLocation()) {
-          iframeHTML += '&destinationLoc=1';
-        } else {
-          iframeHTML += `&address2=${value(searchDestination)}&lon2=${
-            searchDestination?.lon
-          }&lat2=${searchDestination?.lat}`;
-        }
-      }
-    }
-
-    iframeHTML += `" title="Digitransit UI embedded search" scrolling="no"></iframe>`;
-    return iframeHTML;
-  };
+  const embedUrl = getEmbedUrl();
+  const embedCode = `<iframe width="${searchWidth}" height="250" style="border: 0; border-radius: 10px;" src="${escape(
+    embedUrl,
+  )}" title="Digitransit UI embedded search" scrolling="no"></iframe>`;
 
   const handleLangChange = event => {
     if (event.target.value) {
       setSearchLang(event.target.value);
-    }
-  };
-
-  const hanldeWidthChange = val => {
-    setSearchWidth(Number(val));
-  };
-
-  const hanldeWidthOnBlur = val => {
-    if (val < MIN_WIDTH) {
-      setSearchWidth(MIN_WIDTH);
-    }
-    if (val > MAX_WIDTH) {
-      setSearchWidth(MAX_WIDTH);
     }
   };
 
@@ -216,17 +167,13 @@ export default function EmbeddedSearchGenerator() {
             <label htmlFor="embedded-search-width">
               <input
                 type="number"
-                value={searchWidth}
+                value={widthInput}
                 name="embedded-search-width"
                 id="embedded-search-width"
                 min={MIN_WIDTH}
                 max={MAX_WIDTH}
-                onChange={event => {
-                  hanldeWidthChange(event.target.value);
-                }}
-                onBlur={event => {
-                  hanldeWidthOnBlur(event.target.value);
-                }}
+                onChange={event => setWidthInput(event.target.value)}
+                onBlur={() => setWidthInput(String(searchWidth))}
               />
               <span> px x 250px</span>
             </label>
@@ -257,11 +204,11 @@ export default function EmbeddedSearchGenerator() {
             <label htmlFor="mode-bike">
               <input
                 type="radio"
-                value="bikeOnly=1"
+                value="bikeOnly"
                 name="mode"
                 id="mode-bike"
                 onChange={event => setSearchModeRestriction(event.target.value)}
-                checked={searchModeRestriction === 'bikeOnly=1'}
+                checked={searchModeRestriction === 'bikeOnly'}
               />
               <FormattedMessage id="bike-only" defaultMessage="Bike only" />
             </label>
@@ -269,11 +216,11 @@ export default function EmbeddedSearchGenerator() {
             <label htmlFor="mode-walk">
               <input
                 type="radio"
-                value="walkOnly=1"
+                value="walkOnly"
                 name="mode"
                 id="mode-walk"
                 onChange={event => setSearchModeRestriction(event.target.value)}
-                checked={searchModeRestriction === 'walkOnly=1'}
+                checked={searchModeRestriction === 'walkOnly'}
               />
               <FormattedMessage id="walk-only" defaultMessage="Walk only" />
             </label>
@@ -354,7 +301,6 @@ export default function EmbeddedSearchGenerator() {
                   }
                   setSearchDestinationDefined(!searchDestinationDefined);
                 }}
-                ref={beforePreview}
                 checked={searchDestinationDefined}
               />
               <FormattedMessage id="destination-defined" defaultMessage="Destination defined" />
@@ -373,27 +319,19 @@ export default function EmbeddedSearchGenerator() {
             )}
           </fieldset>
 
-          <div
-            className="embed-preview"
-            onFocus={e => {
-              e.preventDefault();
-              afterPreview.current?.focus();
-            }}
-          >
+          <div className="embed-preview">
             <h3>
               <FormattedMessage id="preview" defaultMessage="Preview" />
             </h3>
-            <div
-              className="embedded-search-container"
-              id="embedded-search-container-id"
-              style={{ height: 250, width: searchWidth, minWidth: MIN_WIDTH, maxWidth: MAX_WIDTH }}
-              disabled="disabled"
-              readOnly="readonly"
-              aria-disabled
-              aria-hidden
-              tabIndex="-1"
-            >
-              {generateComponent()}
+            <div className="embedded-search-container" inert="">
+              <iframe
+                src={embedUrl}
+                width={searchWidth}
+                height="250"
+                style={{ border: 0, borderRadius: 10 }}
+                scrolling="no"
+                title="Digitransit UI embedded search"
+              />
             </div>
           </div>
 
@@ -404,21 +342,7 @@ export default function EmbeddedSearchGenerator() {
 
             <label htmlFor="code" className="code-label">
               <p>HTML</p>
-              <textarea
-                id="code"
-                name="code"
-                rows="5"
-                cols="50"
-                value={generateComponentString()}
-                readOnly
-                ref={afterPreview}
-                onKeyDown={e => {
-                  if (e.key === 'Tab' && e.shiftKey) {
-                    e.preventDefault();
-                    beforePreview.current?.focus();
-                  }
-                }}
-              />
+              <textarea id="code" name="code" rows="5" cols="50" value={embedCode} readOnly />
             </label>
           </div>
         </form>

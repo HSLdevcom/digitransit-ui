@@ -287,34 +287,37 @@ export default {
     'itinerary-in-the-past-link': 'Depart now ›',
     'itinerary-in-the-past-title': 'The route options cannot be displayed',
     'itinerary-indoor-route': 'Indoor route',
+    'itinerary-list-row.call-agency-description':
+      'Dial-a-ride service; see the itinerary for details.',
+    'itinerary-list-row.clickable-area-description': 'Show on map',
+    'itinerary-list-row.description':
+      'Itinerary departing at {departureDate} {departureTime} and arriving at {arrivalDate} {arrivalTime}. {firstDeparture} {transfers} Total time {totalTime}.',
+    'itinerary-list-row.first-leg-start-time':
+      'Leaves at {firstDepartureTime} from {firstDepartureStopType} {firstDepartureStop}{firstDeparturePlatform}',
+    'itinerary-list-row.first-leg-start-time-citybike':
+      'Departure at {firstDepartureTime} from {firstDepartureStop} bike station',
+    'itinerary-list-row.first-leg-start-time-scooter':
+      'Departure at {firstDepartureTime} from the scooter pickup location',
+    'itinerary-list-row.first-leg-start-time-sr':
+      '{vehicle} leaves at {firstDepartureTime} from {firstDepartureStopType} {firstDepartureStop} {firstDeparturePlatform}.',
+    'itinerary-list-row.first-leg-start-time-taxi':
+      'Departure at {firstDepartureTime} from the taxi pickup location',
+    'itinerary-list-row.hint-open': 'Open itinerary details.',
+    'itinerary-list-row.hint-select': 'Select to show on map.',
+    'itinerary-list-row.hint-selected': 'Selected. Activate again to open itinerary details.',
+    'itinerary-list-row.no-transit-legs': 'Leave when it suits you',
+    'itinerary-list-row.transfers': 'Transfer to {vehicle} on stop {stopName}',
+    'itinerary-list-row.transfers-to-rental': 'Transfer to {vehicle}',
     'itinerary-page.itineraries-loaded': 'Search results downloaded',
     'itinerary-page.loading-itineraries': 'Downloading search results',
     'itinerary-page.show-details': 'Show itinerary details',
-    'itinerary-page.show-details-label': 'Show itinerary {number} details',
+    'itinerary-page.show-details-label': 'Open itinerary suggestion {number}',
     'itinerary-page.title': 'Itinerary',
     'itinerary-snapshot-current-info-unavailable':
       'Current information for this journey is unavailable. This itinerary shows the saved schedule.',
     'itinerary-snapshot-map-geometry-unavailable':
       'Map route geometry is unavailable for some parts of this saved journey.',
     'itinerary-summary-page.description': 'Route suggestions',
-    'itinerary-summary-row.call-agency-description':
-      'Dial-a-ride service; see the itinerary for details.',
-    'itinerary-summary-row.clickable-area-description': 'Show on map',
-    'itinerary-summary-row.description':
-      'Itinerary departing at {departureDate} {departureTime} and arriving at {arrivalDate} {arrivalTime}. {firstDeparture} {transfers} Total time {totalTime}.',
-    'itinerary-summary-row.first-leg-start-time':
-      'Leaves at {firstDepartureTime} from {firstDepartureStopType} {firstDepartureStop}{firstDeparturePlatform}',
-    'itinerary-summary-row.first-leg-start-time-citybike':
-      'Departure at {firstDepartureTime} from {firstDepartureStop} bike station',
-    'itinerary-summary-row.first-leg-start-time-scooter':
-      'Departure at {firstDepartureTime} from the scooter pickup location',
-    'itinerary-summary-row.first-leg-start-time-sr':
-      '{vehicle} leaves at {firstDepartureTime} from {firstDepartureStopType} {firstDepartureStop} {firstDeparturePlatform}.',
-    'itinerary-summary-row.first-leg-start-time-taxi':
-      'Departure at {firstDepartureTime} from the taxi pickup location',
-    'itinerary-summary-row.no-transit-legs': 'Leave when it suits you',
-    'itinerary-summary-row.transfers': 'Transfer to {vehicle} on stop {stopName}',
-    'itinerary-summary-row.transfers-to-rental': 'Transfer to {vehicle}',
     'itinerary-summary.bike-boarding-information':
       'You are allowed to bring your bicycle on board the vehicle. Check with the transport operator if the transportation of bicycles is subject to a fee',
     'itinerary-summary.bikeAndPublic-bus-title': 'Take your bike with you on the bus',
@@ -834,7 +837,6 @@ export default {
       'Bank holidays and changes to public transport services',
     'traffic-now_description_see-also--link2': 'major upcoming service changes',
     'traffic-now_filters_entity-search': 'Search for individual route or stop',
-    'traffic-now_filters_entity-search--placeholder': 'Route, stop or station',
     'traffic-now_filters_operator-select-legend': 'Show only these operators',
     'traffic-now_filters_operator-select-placeholder': 'Select one or more',
     'traffic-now_filters_toggles--cancellations-only': 'Cancellations only',

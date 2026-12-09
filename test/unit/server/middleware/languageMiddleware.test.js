@@ -52,6 +52,34 @@ describe('languageMiddleware', () => {
     expect(response.headers.location).toBe('/route/x?a=%26b&c=d');
   });
 
+  describe('embedded search', () => {
+    it('redirects a language prefix to the lang query, keeping the encoded query', async () => {
+      const response = await request(app).get('/sv/haku/?bikeOnly=1&address1=a%26b');
+
+      expect(response.status).toBe(301);
+      expect(response.headers.location).toBe('/haku?bikeOnly=1&address1=a%26b&lang=sv');
+    });
+
+    it('keeps an explicit lang query', async () => {
+      const response = await request(app).get('/sv/haku?lang=en');
+
+      expect(response.headers.location).toBe('/haku?lang=en');
+    });
+
+    it('drops the default language prefix without adding a lang query', async () => {
+      const response = await request(app).get('/fi/haku?a=b');
+
+      expect(response.status).toBe(301);
+      expect(response.headers.location).toBe('/haku?a=b');
+    });
+
+    it('leaves other paths and unavailable languages alone', async () => {
+      expect((await request(app).get('/haku?lang=en')).body.url).toBe('/haku?lang=en');
+      expect((await request(app).get('/sv/haku/extra')).body.url).toBe('/sv/haku/extra');
+      expect((await request(app).get('/xx/haku')).body.url).toBe('/xx/haku');
+    });
+  });
+
   it("supports a deployment's own languages", async () => {
     testConfig.current = { defaultLanguage: 'en', availableLanguages: ['en', 'de'] };
 

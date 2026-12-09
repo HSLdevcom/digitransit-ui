@@ -31,6 +31,7 @@ export default function CanceledTripsContainer({ mode, isMobile, dateTime }) {
       canceledRoutes={sortRoutes(filteredRoutes, favRoutes)}
       mode={mode}
       isMobile={isMobile}
+      dateTime={dateTime}
     />
   );
 }

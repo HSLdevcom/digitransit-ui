@@ -3,18 +3,19 @@
 `digitransit-ui` hosts four independently-versioned and independently-published
 npm package families, managed as yarn workspaces via [lerna](https://lernajs.io/):
 
-| Family                 | npm scope                 | Packages directory                   | Entry point                                                 | Build step                                  |
-| ----------------------- | -------------------------- | ------------------------------------- | ------------------------------------------------------------ | -------------------------------------------- |
-| `digitransit-component` | `@digitransit-component/*` | `packages/digitransit-component/*`    | `src/index.js`                                                | [Rollup](https://rollupjs.org) (compiles JSX) |
-| `digitransit-search-util` | `@digitransit-search-util/*` | `packages/digitransit-search-util/*` | `index.js` (except `digitransit-search-util-query-utils`, which has a build step and uses `src/index.js`) | none, except `query-utils` (relay-compiler)  |
-| `digitransit-store`     | `@digitransit-store/*`     | `packages/digitransit-store/*`        | `src/index.js`                                                | Rollup (no JSX)                              |
-| `digitransit-util`      | `@digitransit-util/*`      | `packages/digitransit-util/*`         | `index.js`                                                    | none                                          |
+| Family                    | npm scope                    | Packages directory                   | Entry point                                                                                               | Build step                                         |
+| ------------------------- | ---------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `digitransit-component`   | `@digitransit-component/*`   | `packages/digitransit-component/*`   | `src/index.js`                                                                                            | [Vite](https://vite.dev) (compiles JSX)            |
+| `digitransit-search-util` | `@digitransit-search-util/*` | `packages/digitransit-search-util/*` | `index.js` (except `digitransit-search-util-query-utils`, which has a build step and uses `src/index.js`) | none, except `query-utils` (relay-compiler + Vite) |
+| `digitransit-store`       | `@digitransit-store/*`       | `packages/digitransit-store/*`       | `src/index.js`                                                                                            | Vite (no JSX)                                      |
+| `digitransit-util`        | `@digitransit-util/*`        | `packages/digitransit-util/*`        | `index.js`                                                                                                | none                                               |
 
-The main app consumes `component`/`store` and `search-util/query-utils` via their built Rollup output —
-real ESM (`lib/index.js`, via each package's `"module"`/`exports` fields,
-preferred by webpack for `import`) with a UMD `lib/index.cjs` (`"main"`) as
-the `require`/Node fallback — and the other `search-util`/`util` packages via raw
-source, using webpack's native ESM support. Treat these packages like
+The main app consumes `component`/`store` and `search-util/query-utils` via
+their built output — a single ESM file, `lib/index.js` (`"main"`/`exports`),
+plus `lib/index.css` for packages with styles — and the other `search-util`/`util`
+packages via raw source, using webpack's native ESM support. There is no
+CommonJS build. The output is for bundlers: Node can't load it directly, since
+it imports `index.css`. Treat these packages like
 semi-external dependencies: changes need a changeset (see
 [Publishing](#publishing)) with the bump type a change to a real npm
 dependency would get.
@@ -79,7 +80,7 @@ A `component`/`store` package looks like:
 ```
 packages/digitransit-<family>/<module>
 │   package.json
-│   rollup.config.js
+│   vite.config.js
 │   README.md
 │   test.js
 │   LICENSE-AGPL.txt
@@ -105,18 +106,19 @@ A `search-util`/`util` package is the same, but flat (no build step, no
   [Dependency classification](#dependency-classification)); only
   package-specific build tooling goes under `devDependencies` (shared tooling
   comes from the root). Buildable packages also declare the private
-  `@digitransit-ui/rollup-config` as a `devDependency`.
-- `rollup.config.js` — a one-line re-export of the shared
-  [build config](#shared-build-config) (`component`/`store` only; not
-  published, since `files` whitelists the published content).
+  `@digitransit-ui/vite-config` as a `devDependency`.
+- `vite.config.js` — calls the shared [build config](#shared-build-config)
+  with the package's directory, `defineLibraryConfig(import.meta.dirname)`
+  (buildable packages only; not published, since `files` whitelists the
+  published content).
 - `README.md` — generated, do not hand-edit (see below).
 - `LICENSE-*.txt` — copied from the repository root, do not hand-edit.
 
 ## Creating a New Module
 
 There's no scaffolding script (the old per-family `create-new-module`
-scripts were removed — they generated stale, webpack-based tooling that no
-package has actually used since the migration to Rollup). Instead:
+scripts were removed — they generated stale, webpack-based tooling).
+Instead:
 
 1. Copy the nearest existing sibling package as a starting point, e.g.:
    ```sh
@@ -179,24 +181,25 @@ $ yarn test
 
 ## Translations
 
-Some `digitransit-component` packages ship their own i18next translation
+Some `digitransit-component` packages ship their own React Intl message
 bundle (`src/helpers/translations.js` or `src/utils/translations.js`) — one
-file per package holding every locale, each nested under a `translation`
-namespace, consumed by a package-local `i18n.js` instance. This is a
-different shape from `src/client/translations/*.js` (one locale per file, no
-namespace), so it has its own tooling, separate from the root
-`sort-translations` script:
-
-```sh
-$ yarn packages-translations-check  # verify only, wired into `yarn lint`
-$ yarn packages-translations-fix    # sort in place, wired into `yarn format`
-```
-
-Both modes also flag any key that isn't present in every locale of a file —
-a missing translation, or a typo'd key duplicating another with a different
-spelling. That mismatch is never auto-fixed (there's no way to guess the
-correct key or translation), so `--fix` still exits non-zero if any remain;
-resolve those by hand in the package's `translations.js`.
+file per package holding every locale, each an object of messages, selected by
+the package's exported component before creating its local
+`IntlProvider`. Each package uses only the requested locale's messages, never
+the app's; missing messages use React Intl's normal behavior: report the
+missing translation and render the message ID. Elements passed in as props
+(`embedWhenClosed`, `autosuggestComponent`, …) render inside the package's
+provider, so a consumer whose elements use its own React Intl messages wraps
+them in `RawIntlProvider` with its `intl` (the app does this at the call
+sites). Message IDs given to a package (`placeholder`, …) must come from that
+package's catalog.
+This differs from `src/client/translations/*.js` only in holding all locales in
+one file per package. The same `yarn format` (`scripts/sort-translations.js`)
+sorts both, and keys are kept sorted by a `sort-keys` ESLint pragma. A Vitest
+test (`test/unit/client/translations/translations.test.js`) flags any
+key that isn't present in all of `fi`, `sv` and `en` — a missing translation,
+or a typo'd key duplicating another; fix those by hand in the package's
+`translations.js`.
 
 ### Design system strings
 
@@ -204,8 +207,9 @@ resolve those by hand in the package's `translations.js`.
 languages their `lang` prop takes a locale object (`{ code, messages }`), and
 for the built-in languages the object's messages override the built-in ones.
 Missing messages fall back to the built-in texts (Finnish for other languages).
-Packages whose DS components render built-in texts export `hslfiLocales` from
-their `translations.js`: ready-made locale objects (with the package's
+Packages whose DS components render built-in texts have a `hslfiLocales.js`
+next to their `translations.js`, whose default export holds ready-made locale
+objects (with the package's
 `CloseButton` text) for the languages the DS has no built-in texts for, and
 components pass `lang={hslfiLocales[lang] ?? lang}`. The built-in languages
 (fi/sv/en) need no entry. The app builds one locale object from its own
@@ -308,11 +312,15 @@ When adding an import to a package's `src/index.js`/`index.js`, classify it
 in `package.json` as:
 
 - **`dependencies`** — a real runtime dependency that this package should
-  pull in on its own (e.g. `lodash`, `downshift`).
+  pull in on its own (e.g. `lodash`, `downshift`). The build keeps it
+  external like a peer (it isn't bundled), so the consumer installs and
+  dedupes it. Import CommonJS dependencies by name
+  (`import { useScrollLock } from '@hsl-fi/hooks'`): a default import of a
+  CJS module without a `default` export is `undefined` in the app.
 - **`peerDependencies`** — anything the *host application* is expected to
   already provide a single shared instance of. This includes `react`,
   `react-dom`, and **every `@hsl-fi/*` package** — regardless of whether it's
-  imported directly or only used in an SCSS `@import` (e.g. `@hsl-fi/sass`).
+  imported from JavaScript or only from SCSS.
   The one exception is `@hsl-fi/hooks`, a stateless helper with no peers of
   its own, which `autosuggest` keeps as a plain `dependency`.
   Use a caret range of the version the root `package.json` installs (e.g.
@@ -329,11 +337,10 @@ in `package.json` as:
   through the root Vitest config and resolve it from the root
   `devDependencies`. Package scripts call such root tooling via
   `yarn run -T <bin>` (e.g. `yarn run -T vitest`), since Yarn won't run a
-  binary the workspace doesn't declare itself. The `build` and `watch` scripts
-  call rollup by path instead
-  (`node $PROJECT_CWD/node_modules/rollup/dist/bin/rollup`; Yarn sets
-  `PROJECT_CWD` to the repo root): `yarn run -T` adds a Yarn process to each
-  of the 12 long-running watchers, about 180 MB each.
+  binary the workspace doesn't declare itself. The `build` script calls Vite
+  by path instead (`node $PROJECT_CWD/node_modules/vite/bin/vite.js build`;
+  Yarn sets `PROJECT_CWD` to the repo root), which saves a Yarn process per
+  package.
 
 References to another package in this repo, in any of these fields, are
 exactly `"workspace:^"`: Changesets only updates and cascades `workspace:`
@@ -345,29 +352,55 @@ These rules are enforced by `yarn packages-dependencies-check`, part of
 
 ## CSS Modules
 
-`component`/`store` packages using SCSS (e.g. `src/helpers/styles.scss`) get
-it compiled as a CSS Module by the shared `@digitransit-ui/rollup-config`, which
-runs once per package with `cwd` set to that package's own directory. Since
-many packages share the same relative file path (e.g.
-`src/helpers/styles.scss`), the config passes a per-package `hashPrefix`
-(the package's npm name) into `postcss-modules` so that two unrelated
-packages using the same local class name (e.g. `.combobox-icon`) never hash
-to the same scoped class name and leak styles into each other once bundled
-into the app — don't remove `hashPrefix`/`autoModules: false` from that
-config without preserving this.
+Package stylesheets are CSS Modules named `*.module.scss`, compiled with Sass
+and [Lightning CSS](https://lightningcss.dev), which also adds the vendor
+prefixes the root `browserslist` needs. Scoped class names look like
+`digitransit-component-control-panel_icon-container_7YhxCG`: the unscoped
+package name, the local name and a hash of the file's path under
+`packages/` (the build's Vite `root`), so packages sharing a relative path
+such as `src/helpers/styles.module.scss` never collide. Keep `[local]` in
+the pattern: the app matches some class names by substring (e.g.
+`[class*="mobile-modal"]`).
+
+Mark global selectors with the function form, `:global(.x)`; Lightning CSS
+doesn't support the `:global .x` mode switch. This includes the classes in
+selectors such as `:has(+ :global(.x))`.
+
+### Shipping the CSS
+
+A package with styles emits `lib/index.css`, and its `lib/index.js` starts
+with `import './index.css'`. The consuming bundler resolves that import, so
+the CSS lands in its normal CSS output with no runtime `<style>` injection.
+Such packages declare `"sideEffects": ["**/*.css"]` and export
+`./index.css`; packages without styles declare `"sideEffects": false`. The
+build fails if a package's styles and its `sideEffects` don't match, since
+without the declaration the bundler drops the CSS import.
 
 ## Shared build config
 
-`packages/private/rollup-config` (`@digitransit-ui/rollup-config`, private) holds the
-Rollup config and the inline Babel options used to build every
-`component`/`store` package and query-utils. Each of them has a
-`rollup.config.js` re-exporting it, so they build with a plain `rollup -c` and can
-override it locally. The rollup/babel tooling itself is owned by the root
-`devDependencies` (see [Dependency classification](#dependency-classification)),
-so the config package declares none. Because it is a `devDependency` of every
-buildable package, changing it requires changesets for all of them
-(`packages-changeset-check` enforces this). The root `babel.config.cjs`
-is unrelated: it only serves tooling (eslint parser).
+`packages/private/vite-config` (`@digitransit-ui/vite-config`, private) holds
+the [Vite library mode](https://vite.dev/guide/build#library-mode) config
+that builds every `component`/`store` package and query-utils. Each of them
+has a `vite.config.js` that calls `defineLibraryConfig(import.meta.dirname)`,
+so `vite build` gives the same output from any directory. A package can
+extend it locally with `mergeConfig`, as query-utils does to ship
+`lib/schema/schema.graphql`.
+
+The config builds `src/index.js(x)` into unminified ESM with source maps,
+keeps every `dependencies` and `peerDependencies` entry external, and targets
+the root `browserslist` (JS via `browserslist-to-esbuild`, CSS via Lightning
+CSS). JSX goes through `@vitejs/plugin-react` (always production JSX,
+whatever `NODE_ENV` is), SVG imports through `vite-plugin-svgr`, and Relay
+`graphql` templates, which Oxc can't compile, through Babel's relay plugin
+(`@digitransit-ui/vite-config/relay`, which the root `vitest.config.js` also
+imports, so the app tests compile Relay the same way).
+
+The Vite tooling itself is owned by the root `devDependencies` (see
+[Dependency classification](#dependency-classification)), so the config
+package declares none. Because it is a `devDependency` of every buildable
+package, changing it requires changesets for all of them
+(`packages-changeset-check` enforces this). The root `babel.config.cjs` is
+unrelated: it only serves tooling (eslint parser).
 
 ## Shared test helpers
 
@@ -382,8 +415,6 @@ package, and its dependencies come from the root `devDependencies`.
 
 `nx.json`'s `build` target `inputs` include `^default`, so editing the shared
 build config invalidates the Nx build cache of every package depending on it.
-Lerna runs Nx, which isn't a direct dependency: its version is pinned in the root
-`resolutions` (see [Installation](Installation.md)).
 
 ## Deprecated
 

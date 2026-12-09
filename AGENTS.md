@@ -112,11 +112,14 @@ See `docs/Architecture.md` and `docs/Navigation.md`.
 - `src/client/translations/fi.js` is the source of truth.
   - Every key must also exist in `en.js` and `sv.js` (`test/unit/client/translations/translations.test.js`).
   - `yarn format` sorts the files.
-- Some `digitransit-component` packages ship their own i18next bundles, checked by
-  `scripts/packages/sort-translations.js`.
+- `digitransit-component` packages have their own bundle, `src/{helpers,utils}/translations.js`, with all
+  locales in one file. They never use app messages (`docs/Packages.md`).
+  - Message IDs passed to a package must be in its bundle; pass app-only texts already translated.
+  - Wrap elements passed into a package (children, `embedWhenClosed`, ...) in
+    `<RawIntlProvider value={intl}>`, since they render in the package's own `IntlProvider`.
 - Pass `lang` to `@hsl-fi/*` components:
   - in the app, from `hslfiLocale` in `src/client/utils/hslfiLocale.js`;
-  - in a package, from its `hslfiLocales` export.
+  - in a package, from `hslfiLocales.js`.
   - See "Design system strings" in `docs/Packages.md`.
 
 ## Styles
@@ -135,12 +138,16 @@ sets CSS custom properties.
     `abstracts/_variables.scss`, and any overrides in `themes/<theme>/theme.scss`.
   - Values that don't vary stay plain Sass variables.
   - `var()` doesn't work in media queries or data URIs.
+- **Design tokens:**
+  - Use the design system's values wherever one fits, and write a literal only where none does.
+  - In declarations, use its custom properties, such as `--space-fixed-s` and `--radius-m`. An
+    undefined `var()` fails silently, so check that a token exists.
+  - In media queries, use the Sass variables in `@hsl-fi/design-tokens/css/breakpoints`
+    (`bp.$tablet-min`).
 - **Colors:**
   - Colors that JS uses belong in the config's `colors`. CSS reads them with `config('colors.x')`, so
     don't repeat them in `theme.scss`.
-  - Use palette variables from `abstracts` instead of hex values, and design tokens such as
-    `--space-fixed-s` and `--radius-m`. An undefined `var()` fails silently, so check that a token
-    exists.
+  - Use palette variables from `abstracts` instead of hex values.
 - **Layers and z-index:**
   - The cascade layers are `reset, vendor, tokens, theme`, declared in `themes/default/theme.scss`.
   - App CSS is unlayered. Avoid `!important`.
@@ -177,6 +184,6 @@ See `docs/Packages.md`. Treat packages as semi-external dependencies, built and 
 from the app.
 
 - Shared test and build tooling lives only in the root `devDependencies`. Package scripts call it
-  with `yarn run -T <bin>`, except rollup, which `build` and `watch` call by path.
+  with `yarn run -T <bin>`, except Vite, which `build` calls by path.
 - Never edit package versions. A PR that changes any file in a package, tests included, adds a
   changeset (`yarn packages-changeset`), and CI's "Version packages" PR bumps the versions.
