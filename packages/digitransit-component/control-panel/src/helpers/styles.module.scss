@@ -92,6 +92,32 @@
   }
 }
 
+// Keyboard focus lands on the link wrapper around a mode button
+.mode-button:focus-visible {
+  outline: 2px solid var(--color-outline-default, #000);
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+
+// The modal rows fill the scrolling dialog, so an outer ring would be clipped, and an inset
+// outline would be painted under the row content. Draw the ring over the row instead.
+.near-you-buttons-container-wide .mode-button {
+  position: relative;
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 2px solid var(--color-outline-default, #000);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+  }
+}
+
 .near-you-container {
   font-size: 16px;
 
