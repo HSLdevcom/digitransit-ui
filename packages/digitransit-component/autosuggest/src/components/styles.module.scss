@@ -10,13 +10,6 @@ $zindex:
   viapoint-input-4, viapoint-input-3, viapoint-input-2, viapoint-input-1, origin-input,
   search-input-focus, search-input-icon, rectangle, suggestion-container, front;
 
-@mixin default-focus-outline {
-  /* First apply outline that is used in Edge and Firefox */
-
-  /* Then override outline for webkit browsers like Chrome, this has no effect on other browsers */
-  outline: 5px auto -webkit-focus-ring-color;
-}
-
 input[type='text'] {
   margin: 0;
 }
@@ -221,8 +214,11 @@ button.clear-input {
   &:focus {
     background-color: transparent;
     color: inherit;
+  }
 
-    @include default-focus-outline;
+  &:focus-visible {
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: -2px;
   }
 
   &:active {
