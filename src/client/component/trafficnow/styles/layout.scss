@@ -130,14 +130,27 @@
           padding: 0 var(--space-m);
           gap: var(--space-l);
         }
+
+        .disruptions-pagination {
+          justify-content: center;
+        }
       }
 
       &-pagination {
+        // The design system pagination defaults to the HSL blue
+        --color-brand-hsl-blue: #{$theme-primary-color};
+        --color-button-primary: #{$theme-primary-color};
+
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: var(--space-m);
         margin-top: var(--space-m);
+
+        // The global list reset adds a left margin that offsets the pager
+        nav ul {
+          margin: 0;
+        }
 
         &__page-size {
           display: flex;
