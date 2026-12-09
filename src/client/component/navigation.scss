@@ -251,22 +251,24 @@ $content-background-color: $background-color;
     .icon {
       height: 1.3em;
       width: 1.3em;
-      transition: transform 0.1s;
     }
 
-    // the arrow nudges in its direction, like the forward arrows of links
+    // the highlight and focus ring are drawn on the square icon so they stay round
+    // when the button is wider than the icon
     &:hover .icon {
-      transform: translateX(-4px);
-
-      @media (prefers-reduced-motion: reduce) {
-        transform: none;
-      }
+      border-radius: 50%;
+      background: var(--color-surface-background, #f4f4f4);
+      box-shadow: 0 0 0 6px var(--color-surface-background, #f4f4f4);
     }
 
     &:focus-visible {
-      border-radius: 50%;
-      outline: 2px solid var(--color-outline-default, #000);
-      outline-offset: 6px;
+      outline: none;
+
+      .icon {
+        border-radius: 50%;
+        outline: 2px solid var(--color-outline-default, #000);
+        outline-offset: 6px;
+      }
     }
   }
 
