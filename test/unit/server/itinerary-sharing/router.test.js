@@ -85,6 +85,21 @@ describe('shared itinerary router', () => {
     expect(redisClient.eval).not.toHaveBeenCalled();
   });
 
+  it('rejects deeply nested JSON without writing to Redis', async () => {
+    const snapshot = JSON.stringify(createSnapshot()).replace(
+      '"itinerary":{',
+      `"itinerary":{"unexpected":${'['.repeat(30_000)}0${']'.repeat(30_000)},`,
+    );
+    const response = await request(app)
+      .post('/api/shared-itineraries')
+      .set('Content-Type', 'application/json')
+      .send(`{"version":1,"snapshot":${snapshot}}`);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('invalid_snapshot');
+    expect(redisClient.eval).not.toHaveBeenCalled();
+  });
+
   it('distinguishes invalid identifiers, unavailable records and Redis failures', async () => {
     const id = '123e4567-e89b-42d3-a456-426614174000';
     const invalid = await request(app).get('/api/shared-itineraries/invalid');
@@ -103,6 +118,23 @@ describe('shared itinerary router', () => {
       [invalid, unavailable, corrupt, failure].map(response => response.body.error.code),
     ).toEqual(['invalid_id', 'share_unavailable', 'share_unavailable', 'share_store_unavailable']);
     expect(failure.text).not.toContain('private Redis detail');
+  });
+
+  it('logs unexpected failure types without logging error messages', async () => {
+    const id = '123e4567-e89b-42d3-a456-426614174000';
+    const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    config.getConfiguration.mockImplementationOnce(() => {
+      throw new TypeError('private request detail');
+    });
+
+    const response = await request(app).get(`/api/shared-itineraries/${id}`);
+
+    expect(response.status).toBe(503);
+    expect(logError).toHaveBeenCalledWith('Shared itinerary API failed', {
+      errorType: 'TypeError',
+    });
+    expect(JSON.stringify(logError.mock.calls)).not.toContain('private request detail');
+    logError.mockRestore();
   });
 
   it('returns a rate-limit error when aggregate share capacity is full', async () => {

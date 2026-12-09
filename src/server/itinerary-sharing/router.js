@@ -96,7 +96,8 @@ export default function createSharedItineraryRouter({ store }) {
         return sendError(res, code);
       }
     }
-    console.error('Shared itinerary API failed');
+    const errorType = error instanceof Error ? error.name : 'NonError';
+    console.error('Shared itinerary API failed', { errorType });
     return sendError(res, 'share_store_unavailable');
   });
 

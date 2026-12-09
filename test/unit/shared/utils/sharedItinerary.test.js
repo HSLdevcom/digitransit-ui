@@ -410,15 +410,246 @@ describe('shared itinerary snapshots', () => {
     expect(validate(snapshotWithSteps(min + 1))).toEqual({ ok: false, error: 'payload_too_large' });
   });
 
-  it('survives a JSON round trip with via points and Unicode labels', () => {
-    const result = validate(
+  it('applies the byte limit to 32 legs with maximum-length labels and geometry', () => {
+    const name = 'x'.repeat(SHARED_ITINERARY_LIMITS.stringCodePoints);
+    const leg = createItinerary().legs[0];
+    const snapshotWithGeometry = pointsPerLeg =>
       createSnapshot({
-        from: { lat: 60.17, lon: 24.94, name: 'Helsinki 😀' },
-        via: [{ lat: 60.175, lon: 24.945, name: 'Via point', gtfsId: 'HSL:1234' }],
+        itinerary: createItinerary({
+          legs: Array.from({ length: SHARED_ITINERARY_LIMITS.legs }, () => ({
+            ...leg,
+            from: { ...leg.from, name },
+            to: { ...leg.to, name },
+            headsign: name,
+            legId: name,
+            legGeometry: { points: '??'.repeat(pointsPerLeg) },
+          })),
+        }),
+      });
+    const smaller = snapshotWithGeometry(100);
+    const larger = snapshotWithGeometry(SHARED_ITINERARY_LIMITS.geometryPoints / 32);
+    const byteLength = snapshot => new TextEncoder().encode(JSON.stringify(snapshot)).byteLength;
+
+    expect(byteLength(smaller)).toBeLessThanOrEqual(SHARED_ITINERARY_LIMITS.snapshotBytes);
+    expect(validate(smaller).ok).toBe(true);
+    expect(byteLength(larger)).toBeGreaterThan(SHARED_ITINERARY_LIMITS.snapshotBytes);
+    expect(validate(larger)).toEqual({ ok: false, error: 'payload_too_large' });
+  });
+
+  it('rejects a 32-leg snapshot with maximal Unicode labels and transit fields', () => {
+    const text = '😀'.repeat(SHARED_ITINERARY_LIMITS.stringCodePoints);
+    const leg = createItinerary().legs[0];
+    const stop = {
+      gtfsId: text,
+      name: text,
+      code: text,
+      platformCode: text,
+      zoneId: text,
+      vehicleMode: text,
+      parentStation: { gtfsId: text },
+    };
+    const snapshot = createSnapshot({
+      from: { lat: 60.17, lon: 24.94, name: text },
+      to: { lat: 60.18, lon: 24.95, name: text },
+      via: Array.from({ length: SHARED_ITINERARY_LIMITS.viaPoints }, () => ({
+        lat: 60.175,
+        lon: 24.945,
+        name: text,
+        gtfsId: text,
+      })),
+      itinerary: createItinerary({
+        legs: Array.from({ length: SHARED_ITINERARY_LIMITS.legs }, () => ({
+          ...leg,
+          mode: 'BUS',
+          transitLeg: true,
+          from: { ...leg.from, name: text, stop },
+          to: { ...leg.to, name: text, stop },
+          headsign: text,
+          legId: text,
+          legGeometry: { points: '??'.repeat(SHARED_ITINERARY_LIMITS.geometryPoints / 32) },
+          agency: { name: text },
+          route: {
+            gtfsId: text,
+            shortName: text,
+            longName: text,
+            desc: text,
+            agency: { gtfsId: text, name: text, phone: text },
+          },
+          trip: {
+            gtfsId: text,
+            tripHeadsign: text,
+            tripShortName: text,
+            isReplacement: false,
+            pattern: { code: text },
+          },
+        })),
       }),
+    });
+
+    expect(new TextEncoder().encode(JSON.stringify(snapshot)).byteLength).toBeGreaterThan(
+      SHARED_ITINERARY_LIMITS.snapshotBytes,
     );
-    expect(result.ok).toBe(true);
-    expect(JSON.parse(JSON.stringify(result.value))).toEqual(result.value);
+    expect(validate(snapshot)).toEqual({ ok: false, error: 'payload_too_large' });
+  });
+
+  it.each(['WALK', 'BICYCLE', 'CAR', 'BUS', 'RAIL', 'TRAM', 'SUBWAY', 'FERRY'])(
+    'round-trips a %s leg with omitted optional fields',
+    mode => {
+      const leg = createItinerary().legs[0];
+      const snapshot = createSnapshot({ itinerary: createItinerary({ legs: [{ ...leg, mode }] }) });
+      const restored = JSON.parse(JSON.stringify(snapshot));
+
+      expect(restored.itinerary.legs[0]).not.toHaveProperty('legGeometry');
+      expect(validate(restored)).toEqual({ ok: true, value: snapshot });
+    },
+  );
+
+  it.each([
+    'BUS',
+    'RAIL',
+    'TRAM',
+    'SUBWAY',
+    'FERRY',
+    'COACH',
+    'CABLE_CAR',
+    'FUNICULAR',
+    'GONDOLA',
+    'MONORAIL',
+    'TROLLEYBUS',
+  ])('round-trips a %s transit leg with route and stop data', mode => {
+    const leg = createItinerary().legs[0];
+    const snapshot = createSnapshot({
+      itinerary: createItinerary({
+        legs: [
+          {
+            ...leg,
+            mode,
+            transitLeg: true,
+            from: { ...leg.from, stop: { gtfsId: 'HSL:1', name: 'Origin stop' } },
+            to: { ...leg.to, stop: { gtfsId: 'HSL:2', name: 'Destination stop' } },
+            route: { gtfsId: 'HSL:route', mode, shortName: '42' },
+            trip: { gtfsId: 'HSL:trip', tripHeadsign: 'Destination', isReplacement: false },
+          },
+        ],
+      }),
+    });
+    const restored = JSON.parse(JSON.stringify(snapshot));
+
+    expect(validate(restored)).toEqual({ ok: true, value: snapshot });
+  });
+
+  it.each([
+    ['BICYCLE_WALK', { mode: 'BICYCLE_WALK' }],
+    [
+      'rental bicycle',
+      {
+        mode: 'BICYCLE',
+        rentedBike: true,
+        from: {
+          lat: 60.17,
+          lon: 24.94,
+          name: 'Rental station',
+          vehicleRentalStation: { rentalNetwork: { networkId: 'citybike' }, stationId: '1' },
+        },
+      },
+    ],
+    [
+      'city bike',
+      {
+        mode: 'CITYBIKE',
+        rentedBike: true,
+        from: {
+          lat: 60.17,
+          lon: 24.94,
+          name: 'Rental station',
+          vehicleRentalStation: { rentalNetwork: { networkId: 'citybike' }, stationId: '1' },
+        },
+      },
+    ],
+    [
+      'park and ride',
+      {
+        mode: 'CAR',
+        to: {
+          lat: 60.18,
+          lon: 24.95,
+          name: 'Parking',
+          vehicleParking: { name: 'Park and ride', vehicleParkingId: 'HSL:parking' },
+        },
+      },
+    ],
+    [
+      'scooter',
+      {
+        mode: 'SCOOTER',
+        rentedBike: true,
+        from: {
+          lat: 60.17,
+          lon: 24.94,
+          name: 'Scooter',
+          rentalVehicle: { name: 'Scooter', rentalNetwork: { networkId: 'scooter' } },
+        },
+      },
+    ],
+    [
+      'taxi',
+      { mode: 'TAXI', route: { gtfsId: 'taxi:1', agency: { gtfsId: 'taxi', name: 'Taxi' } } },
+    ],
+    ['airplane', { mode: 'AIRPLANE', transitLeg: true, route: { gtfsId: 'flight:1' } }],
+  ])('round-trips a %s journey with its mode-specific fields', (_name, fields) => {
+    const leg = createItinerary().legs[0];
+    const snapshot = createSnapshot({
+      itinerary: createItinerary({ legs: [{ ...leg, ...fields }] }),
+    });
+    const restored = JSON.parse(JSON.stringify(snapshot));
+
+    expect(validate(restored)).toEqual({ ok: true, value: snapshot });
+    expect(restored.itinerary.legs[0]).toMatchObject(fields);
+  });
+
+  it('enforces the inclusive nesting limit during projection and validation', () => {
+    const { nestingDepth } = SHARED_ITINERARY_LIMITS;
+    let descriptor = { type: 'string', nullable: true };
+    let value = 'leaf';
+    for (let depth = 1; depth < nestingDepth; depth += 1) {
+      descriptor = { type: 'object', nullable: true, fields: { next: descriptor } };
+      value = { next: value };
+    }
+
+    try {
+      itineraryFields.fields.depthTest = descriptor;
+      const snapshot = createSnapshot({ itinerary: createItinerary({ depthTest: value }) });
+      expect(projectSharedItinerary(snapshot.itinerary).ok).toBe(true);
+      expect(validate(snapshot).ok).toBe(true);
+
+      itineraryFields.fields.depthTest = {
+        type: 'object',
+        nullable: true,
+        fields: { next: descriptor },
+      };
+      snapshot.itinerary.depthTest = { next: value };
+      expect(projectSharedItinerary(snapshot.itinerary).ok).toBe(false);
+      expect(validate(snapshot).ok).toBe(false);
+    } finally {
+      delete itineraryFields.fields.depthTest;
+    }
+  });
+
+  it('survives a JSON round trip with via points and Unicode labels', () => {
+    const snapshot = createSnapshot({
+      from: { lat: 60.17, lon: 24.94, name: 'Helsinki 😀' },
+      to: { lat: 60.18, lon: 24.95 },
+      via: [
+        { lat: 60.175, lon: 24.945, name: 'Mäntylä', gtfsId: 'HSL:1234' },
+        { lat: 60.176, lon: 24.946 },
+      ],
+    });
+    const restored = JSON.parse(JSON.stringify(snapshot));
+
+    expect(validate(restored)).toEqual({ ok: true, value: snapshot });
+    expect(restored.to).not.toHaveProperty('name');
+    expect(restored.via[1]).not.toHaveProperty('name');
+    expect(restored.via[1]).not.toHaveProperty('gtfsId');
   });
 
   it('accepts only bounded, nonempty via-point GTFS identifiers', () => {

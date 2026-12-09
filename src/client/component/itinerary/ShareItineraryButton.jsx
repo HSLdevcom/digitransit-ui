@@ -376,6 +376,7 @@ function ShareItineraryButtonContent({ itineraryRef, plan, relayEnvironment, sha
           </FlexRow>
         )}
       </Button>
+      {/* TODO the shown link should be moved to parent so that it may occupy available space better and not be constrained by the limits set by ShareItineraryButton */}
       {isShowingLink && (
         <label>
           {intl.formatMessage({ id: 'shared-itinerary-link-label' })}
