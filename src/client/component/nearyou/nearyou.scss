@@ -2,6 +2,18 @@
 @use '../../../styles/abstracts' as *;
 @use '@hsl-fi/design-tokens/css/breakpoints' as bp;
 
+@mixin pill-button-states {
+  &:hover {
+    color: var(--color-button-hover, #{$theme-primary-color});
+    border-color: var(--color-button-hover, #{$theme-primary-color});
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: 2px;
+  }
+}
+
 .near-you-location-search {
   position: fixed;
   margin: 30px 30px 0 0;
@@ -134,6 +146,8 @@
     min-height: 28px;
     border-radius: 16px;
     font-size: 0.9375rem;
+
+    @include pill-button-states;
   }
 
   .nearest-stops-update-container {
@@ -159,6 +173,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
+
+      @include pill-button-states;
 
       .icon-container {
         display: flex;
@@ -284,6 +300,8 @@
       font-size: 16px;
       font-weight: $font-weight-medium;
       color: $theme-primary-color;
+
+      @include pill-button-states;
     }
   }
 
