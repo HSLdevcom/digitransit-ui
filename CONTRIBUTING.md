@@ -12,14 +12,17 @@ Thank you for your interest in contributing to the Digitransit UI project.
 - Before opening a pull request make sure that the lint, tests, and build passes.
 - Use the [pull request template](.github/pull_request_template.md) when creating PRs.
 
-### High chance of merging
+Opening a pull request does not guarantee it will be accepted.
+This can happen for reasons such as scope, maintainability, or fit with the project's direction.
+
+### Contributions we welcome
 
 - Useful bug fixes.
 - Clear accessibility and performance improvements.
 - High-quality translations that real deployments can use.
 - Helpful documentation that is clear and concise.
 
-### Low chance of merging
+### Contributions that are unlikely to be accepted
 
 - Fully AI-generated PRs where the author has no understanding of how it works.
 - Features for very specific use cases that probably belong in a fork.

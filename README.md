@@ -32,7 +32,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md)
 - National journey planner - [https://matka.fintraffic.fi](https://matka.fintraffic.fi/)
 - See [digitransit.fi](https://digitransit.fi/en/) for more regional deployments
 
-Do you have a deployment using this project? See [CONTRIBUTING.md](CONTRIBUTING.md#do-you-have-a-deployment-using-this-project) if you are interested in adding it to the list of deployments.
+Do you have a deployment using this project? If you are interested you can add it to the list on [digitransit.fi](https://digitransit.fi/en/) by sending a pull request to https://github.com/HSLdevcom/digitransit-site.
 
 ## Testing
 
