@@ -225,6 +225,12 @@ div.leaflet-bottom.leaflet-right div.leaflet-control-zoom {
     line-height: 18px;
     font-size: 18px;
     color: $theme-primary-color;
+
+    // at the zoom limit
+    &.leaflet-disabled {
+      color: $gray;
+      background-color: $white;
+    }
   }
 }
 
@@ -362,6 +368,16 @@ div.leaflet-marker-icon.vehicle-icon {
     color: white;
     padding: 5px 10px;
     letter-spacing: -0.3px;
+  }
+
+  // same hover as the design system primary button
+  &:hover {
+    background: var(--color-button-hover, #{$theme-primary-color});
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: 2px;
   }
 }
 
