@@ -13,7 +13,7 @@ describe('<RouteBadgeGroup />', () => {
   let mockRouter;
 
   beforeEach(() => {
-    mockRouter = { push: vi.fn() };
+    mockRouter = { push: vi.fn(), createHref: ({ pathname }) => pathname };
     vi.spyOn(found, 'useRouter').mockReturnValue({ router: mockRouter });
   });
 
@@ -78,28 +78,16 @@ describe('<RouteBadgeGroup />', () => {
       expect(mockRouter.push.mock.calls.some(call => call[0] === '/route/HSL:1')).toBe(true);
     });
 
-    it('calls event.stopPropagation when stopPropagation=true', () => {
+    it('does not let the click bubble to a parent', () => {
       const outerClickSpy = vi.fn();
       const { container } = render(
         // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
         <div onClick={outerClickSpy}>
-          <RouteBadgeGroup mode="bus" routes={[makeRoute()]} stopPropagation />
+          <RouteBadgeGroup mode="bus" routes={[makeRoute()]} />
         </div>,
       );
       fireEvent.click(container.querySelector('a'));
       expect(outerClickSpy.mock.calls.length).toBe(0);
-    });
-
-    it('does NOT call event.stopPropagation when stopPropagation=false', () => {
-      const outerClickSpy = vi.fn();
-      const { container } = render(
-        // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
-        <div onClick={outerClickSpy}>
-          <RouteBadgeGroup mode="bus" routes={[makeRoute()]} stopPropagation={false} />
-        </div>,
-      );
-      fireEvent.click(container.querySelector('a'));
-      expect(outerClickSpy.mock.calls.length).toBeGreaterThan(0);
     });
   });
 

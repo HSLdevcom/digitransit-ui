@@ -48,7 +48,6 @@ export default function RouteBadges({ entities: rawEntities, compact = false, mo
         return (
           <RouteBadgeGroup
             key={key}
-            stopPropagation
             mode={groupMode}
             routes={visibleEntities.map(({ id, name, url, gtfsId }) => ({ id, name, url, gtfsId }))}
             isStop={!isRoute}

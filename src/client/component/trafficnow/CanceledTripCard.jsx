@@ -78,7 +78,6 @@ export default function CanceledTripCard({ mode, routes, cardKey, isMobile = fal
       <div className="badges">
         <RouteBadgeGroup
           mode={mode}
-          stopPropagation
           highlightedGtfsId={highlightedGtfsId}
           routes={sortRoutes(routes, favRoutes, highlightedGtfsId)
             .slice(0, trafficNowMaxRoutesPerCard)
