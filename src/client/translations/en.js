@@ -250,6 +250,11 @@ export default {
     'indoor-step-message-stairs-down': 'Stairs down',
     'indoor-step-message-stairs-up': 'Stairs up',
     'is-open': 'Open',
+    'itinerary-accessibility.accessible': 'The journey is fully wheelchair accessible',
+    'itinerary-accessibility.not-accessible': 'The journey is not wheelchair accessible',
+    'itinerary-accessibility.partial':
+      'Some wheelchair accessibility information is missing from the journey',
+    'itinerary-accessibility.unknown': 'Wheelchair accessibility information is missing',
     'itinerary-co2.description':
       '{co2value} g of CO₂ emissions will be generated on this journey. A car would generate {carCo2Value} g of CO₂ on the same journey.',
     'itinerary-co2.description-simple':

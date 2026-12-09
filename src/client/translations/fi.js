@@ -243,6 +243,10 @@ export default {
     'indoor-step-message-stairs-down': 'Portaat alaspäin',
     'indoor-step-message-stairs-up': 'Portaat ylöspäin',
     'is-open': 'Avoinna',
+    'itinerary-accessibility.accessible': 'Esteetön',
+    'itinerary-accessibility.not-accessible': 'Ei esteetön',
+    'itinerary-accessibility.partial': 'Osittain esteetön',
+    'itinerary-accessibility.unknown': 'Esteettömyyttä ei varmistettu',
     'itinerary-co2.description':
       'Tämän matkan CO₂-päästöt ovat {co2value} g. Autolla kuljettuna ne olisivat olleet {carCo2Value} g.',
     'itinerary-co2.description-simple': 'Tämän matkan CO₂-päästöt ovat {co2value} g.',

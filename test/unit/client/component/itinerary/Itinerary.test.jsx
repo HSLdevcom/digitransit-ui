@@ -651,6 +651,90 @@ describe('<Itinerary />', () => {
     expect(container.querySelector('.itinerary-total-distance').textContent).toBe('1.5 km');
   });
 
+  it.each([
+    ['POSSIBLE', 'accessible'],
+    ['NO_INFORMATION', 'unknown'],
+    ['NOT_POSSIBLE', 'not_accessible'],
+  ])('should show the %s accessibility state when enabled', (wheelchairAccessible, status) => {
+    const stopAccessibility = wheelchairAccessible === 'POSSIBLE' ? 'POSSIBLE' : 'NO_INFORMATION';
+    const props = {
+      showAccessibility: true,
+      itinerary: {
+        start: new Date(1553769600000).toISOString(),
+        end: new Date(1553769700000).toISOString(),
+        legs: [
+          {
+            from: { stop: { wheelchairBoarding: stopAccessibility } },
+            to: { stop: { wheelchairBoarding: stopAccessibility } },
+            mode: 'RAIL',
+            transitLeg: true,
+            route: { alerts: [], mode: 'RAIL' },
+            trip: { wheelchairAccessible },
+            start: { scheduledTime: new Date(1553769600000).toISOString() },
+            end: { scheduledTime: new Date(1553769660000).toISOString() },
+          },
+        ],
+      },
+    };
+
+    const { container } = renderItinerary(props);
+
+    expect(
+      container.querySelector(`.itinerary-accessibility-icon[data-accessibility="${status}"]`),
+    ).not.toBeNull();
+  });
+
+  it('should show the partial state for a missing accessibility data point', () => {
+    const props = {
+      showAccessibility: true,
+      itinerary: {
+        start: new Date(1553769600000).toISOString(),
+        end: new Date(1553769700000).toISOString(),
+        legs: [
+          {
+            from: { stop: { wheelchairBoarding: 'POSSIBLE' } },
+            to: { stop: { wheelchairBoarding: 'NO_INFORMATION' } },
+            mode: 'RAIL',
+            transitLeg: true,
+            route: { alerts: [], mode: 'RAIL' },
+            trip: { wheelchairAccessible: 'POSSIBLE' },
+            start: { scheduledTime: new Date(1553769600000).toISOString() },
+            end: { scheduledTime: new Date(1553769660000).toISOString() },
+          },
+        ],
+      },
+    };
+
+    const { container } = renderItinerary(props);
+
+    expect(
+      container.querySelector('.itinerary-accessibility-icon[data-accessibility="partial"]'),
+    ).not.toBeNull();
+  });
+
+  it('should not show accessibility information when the setting is disabled', () => {
+    const props = {
+      showAccessibility: false,
+      itinerary: {
+        start: new Date(1553769600000).toISOString(),
+        end: new Date(1553769700000).toISOString(),
+        legs: [
+          {
+            from: {},
+            to: {},
+            mode: 'WALK',
+            start: { scheduledTime: new Date(1553769600000).toISOString() },
+            end: { scheduledTime: new Date(1553769660000).toISOString() },
+          },
+        ],
+      },
+    };
+
+    const { container } = renderItinerary(props);
+
+    expect(container.querySelector('.itinerary-accessibility-icon')).toBeNull();
+  });
+
   it('should show a short citybike duration warning when a single rental network exceeds its surcharge-free time', () => {
     const props = {
       itinerary: {

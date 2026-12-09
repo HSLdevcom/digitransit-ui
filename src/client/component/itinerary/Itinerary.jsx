@@ -45,6 +45,11 @@ import { ViaLocationType } from '../../../shared/utils/constants';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import FirstLegStartTime from './FirstLegStartTime';
 import { normalizeLegLengths } from './itineraryLegProcessor';
+import ThemedIcon from '../ThemedIcon';
+import {
+  ACCESSIBILITY_DISPLAY,
+  getItineraryAccessibilityDetails,
+} from '../../utils/accessibilityUtils';
 
 const NAME_LENGTH_THRESHOLD = 65; // for truncating long short names
 
@@ -486,6 +491,27 @@ export default function Itinerary({
   );
   const showCo2Info =
     config.showCO2InItinerarySummary && co2value !== null && co2value >= 0 && !containsScooterLeg;
+  const accessibilityDetails = props.showAccessibility
+    ? getItineraryAccessibilityDetails(itinerary)
+    : undefined;
+  const accessibility = accessibilityDetails?.status;
+  const accessibilityDisplay = ACCESSIBILITY_DISPLAY[accessibility];
+  const accessibilityMessageId = accessibilityDisplay?.messageId;
+  const accessibilityLogKey = accessibilityDetails
+    ? JSON.stringify(accessibilityDetails)
+    : undefined;
+
+  // Temporary debug logging
+  useEffect(() => {
+    if (accessibilityDetails) {
+      // eslint-disable-next-line no-console
+      console.log('[Itinerary accessibility]', {
+        itinerary: { index: props.hash, start: itinerary.start, end: itinerary.end },
+        status: accessibilityDetails.status,
+        points: accessibilityDetails.points,
+      });
+    }
+  }, [accessibilityLogKey, itinerary.end, itinerary.start, props.hash]);
 
   const gotFeedback = props.feedback !== undefined;
   const itineraryContainerOverflowRef = useRef(null);
@@ -531,6 +557,12 @@ export default function Itinerary({
         <FormattedMessage id="summary-page.row-label" values={{ number: props.hash + 1 }} />{' '}
         {summaryDescription}
         {showCo2Info && <> {co2summary}</>}
+        {accessibilityMessageId && (
+          <>
+            {' '}
+            <FormattedMessage id={accessibilityMessageId} />
+          </>
+        )}
       </div>
       <div
         className="itinerary-summary-visible"
@@ -571,6 +603,20 @@ export default function Itinerary({
                   <div className="itinerary-total-distance">
                     {(getTotalDistance(itinerary) / 1000).toFixed(1)} km
                   </div>
+                )}
+                {accessibilityMessageId && (
+                  <span
+                    className="itinerary-accessibility-icon"
+                    aria-hidden="true"
+                    title={formatMessage({ id: accessibilityMessageId })}
+                    data-accessibility={accessibility.toLowerCase()}
+                  >
+                    {accessibilityDisplay.icon ? (
+                      <ThemedIcon name={accessibilityDisplay.icon} size="m" />
+                    ) : (
+                      <Icon img={accessibilityDisplay.img} viewBox="0 0 24 24" />
+                    )}
+                  </span>
                 )}
                 {showCo2Info && (
                   <div className="itinerary-co2-value-container">
@@ -692,4 +738,5 @@ Itinerary.propTypes = {
   recommended: PropTypes.bool,
   feedback: PropTypes.bool,
   giveFeedback: PropTypes.func,
+  showAccessibility: PropTypes.bool,
 };

@@ -10,6 +10,8 @@ import {
   Stop,
   TrainStop,
   TramStop,
+  Wheelchair,
+  WheelchairEscort,
 } from '@hsl-fi/icons';
 import { useConfigContext } from '../hooks/ConfigContext';
 import SvgIcon from './Icon';
@@ -17,7 +19,8 @@ import SvgIcon from './Icon';
 /**
  * ICON_MAP maps a logical icon name to:
  *   - hslFiIcon: the @hsl-fi/icons component (used when iconModeSet === 'hsl')
- *   - fallbackImg: the SVG sprite id (used for all other themes)
+ *   - fallbackImg: the SVG sprite id (used for all other themes); when missing,
+ *     the icon is not rendered outside the hsl theme
  */
 const ICON_MAP = {
   Question: { hslFiIcon: Question, fallbackImg: 'icon_info' },
@@ -33,6 +36,8 @@ const ICON_MAP = {
   ScooterStop: { hslFiIcon: Scooter, fallbackImg: 'icon_scooter-lollipop' },
   SpeedtramStop: { hslFiIcon: SpeedtramStop, fallbackImg: 'icon_tram-lollipop' },
   GenericStop: { hslFiIcon: Stop, fallbackImg: 'icon_bus-lollipop' },
+  Wheelchair: { hslFiIcon: Wheelchair, fallbackImg: 'icon_wheelchair' },
+  WheelchairEscort: { hslFiIcon: WheelchairEscort, fallbackImg: 'icon_wheelchair' },
 };
 
 const ICON_NAMES = Object.keys(ICON_MAP);
@@ -68,6 +73,9 @@ export default function ThemedIcon({ name, size, customColor, className, style, 
     );
   }
 
+  if (!fallbackImg) {
+    return null;
+  }
   return <SvgIcon img={fallbackImg} color={customColor} className={className} {...rest} />;
 }
 

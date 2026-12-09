@@ -77,6 +77,30 @@
       margin-right: 20px;
     }
 
+    .itinerary-accessibility-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: var(--space-fixed-m);
+      height: var(--space-fixed-m);
+      margin-right: var(--space-fixed-xs);
+
+      &[data-accessibility='accessible'],
+      &[data-accessibility='partial'] {
+        --color-icon-accent: #{$accessibility-icon-color};
+      }
+
+      .icon-container {
+        display: flex;
+      }
+
+      .icon-container > .icon {
+        width: var(--space-fixed-m);
+        height: var(--space-fixed-m);
+      }
+    }
+
     .itinerary-co2-value-container {
       display: flex;
       flex-direction: row;

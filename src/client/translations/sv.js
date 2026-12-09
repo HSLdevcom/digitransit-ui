@@ -250,6 +250,11 @@ export default {
     'indoor-step-message-stairs-down': 'Trappa nedåt',
     'indoor-step-message-stairs-up': 'Trappa uppåt',
     'is-open': 'Öppet',
+    'itinerary-accessibility.accessible': 'Resan är helt tillgänglig med rullstol',
+    'itinerary-accessibility.not-accessible': 'Resan är inte tillgänglig med rullstol',
+    'itinerary-accessibility.partial':
+      'En del information om rullstolstillgänglighet saknas för resan',
+    'itinerary-accessibility.unknown': 'Information om rullstolstillgänglighet saknas',
     'itinerary-co2.description':
       'CO₂-utsläppen för denna resa är {co2value} g. En bil skulle generera {carCo2Value} g CO₂ på samma resa.',
     'itinerary-co2.description-simple': 'CO₂-utsläppen för denna resa är {co2value} g.',

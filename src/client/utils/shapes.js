@@ -116,6 +116,7 @@ export const patternShape = PropTypes.shape({
 
 export const tripShape = PropTypes.shape({
   gtfsId: PropTypes.string,
+  wheelchairAccessible: PropTypes.string,
   pattern: patternShape,
   tripHeadsign: PropTypes.string,
   stoptimesForDate: PropTypes.arrayOf(
@@ -139,6 +140,7 @@ export const stopTimeShape = PropTypes.shape({
 
 export const stopShape = PropTypes.shape({
   gtfsId: PropTypes.string,
+  wheelchairBoarding: PropTypes.string,
   name: PropTypes.string,
   code: PropTypes.string,
   desc: PropTypes.string,

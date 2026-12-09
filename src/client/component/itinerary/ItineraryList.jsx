@@ -32,6 +32,7 @@ export default function ItineraryList({
   recommendedIndex,
   feedback = {},
   giveFeedback,
+  showAccessibility = false,
   ...rest
 }) {
   const config = useConfigContext();
@@ -56,6 +57,7 @@ export default function ItineraryList({
       intermediatePlaces={getIntermediatePlaces(match.location.query)}
       hideSelectionIndicator={i !== activeIndex || planEdges.length === 1}
       lowestCo2value={lowestCo2value}
+      showAccessibility={showAccessibility}
       recommended={i === recommendedIndex}
       feedback={feedback[i]} // single feedback entry
       giveFeedback={giveFeedback ? like => giveFeedback(i, edge.node, like) : undefined}
@@ -215,4 +217,5 @@ ItineraryList.propTypes = {
   recommendedIndex: PropTypes.number,
   feedback: PropTypes.objectOf(PropTypes.bool),
   giveFeedback: PropTypes.func,
+  showAccessibility: PropTypes.bool,
 };

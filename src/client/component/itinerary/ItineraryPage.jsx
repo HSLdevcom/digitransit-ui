@@ -1695,6 +1695,7 @@ function ItineraryPageContent(props) {
     content = (
       <ItineraryListContainer
         activeIndex={selectedIndex}
+        showAccessibility={settings.accessibilityOption}
         recommendedIndex={recommendedItinerary.current}
         feedback={feedback}
         giveFeedback={feedbackProp}

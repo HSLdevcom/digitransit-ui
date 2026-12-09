@@ -28,6 +28,14 @@ export const ItineraryFragment = graphql`
       duration
       rentedBike
       interlineWithPreviousLeg
+      steps {
+        feature {
+          __typename
+          ... on Entrance {
+            wheelchairAccessible
+          }
+        }
+      }
       stopCalls {
         schedule {
           time {
@@ -74,6 +82,7 @@ export const ItineraryFragment = graphql`
         gtfsId
         isReplacement
         tripShortName
+        wheelchairAccessible
         stoptimes {
           stop {
             gtfsId
@@ -99,6 +108,7 @@ export const ItineraryFragment = graphql`
         name
         stop {
           gtfsId
+          wheelchairBoarding
           parentStation {
             gtfsId
           }
@@ -123,6 +133,7 @@ export const ItineraryFragment = graphql`
       to {
         stop {
           gtfsId
+          wheelchairBoarding
           parentStation {
             gtfsId
           }
