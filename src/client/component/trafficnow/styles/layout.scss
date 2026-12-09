@@ -39,8 +39,14 @@
     position: relative;
   }
 
-  &__content--mobile {
+  // Fills the space below the header, so the results area spans the screen
+  &__content {
     flex: 1;
+
+    .gutterer-content {
+      display: flex;
+      flex-direction: column;
+    }
   }
 
   &__header {
@@ -83,6 +89,7 @@
 
   &__body {
     display: flex;
+    flex: 1;
     flex-direction: row;
     align-content: center;
     min-height: 0;
@@ -118,6 +125,7 @@
         min-height: calc(100vh - 320px);
 
         .disruptions__scroll {
+          margin-bottom: var(--space-l);
           margin-top: var(--space-l);
           padding: 0 var(--space-m);
           gap: var(--space-l);
@@ -160,7 +168,8 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        height: 100%;
+        flex: 1;
+        width: 100%;
         background-color: $white;
         border: 1px solid $light-gray;
         border-radius: var(--radius-l);

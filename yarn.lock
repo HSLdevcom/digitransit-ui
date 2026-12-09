@@ -10622,6 +10622,7 @@ __metadata:
     "@changesets/cli": "npm:3.0.3"
     "@dnd-kit/react": "npm:0.5.3"
     "@graphql-eslint/eslint-plugin": "npm:3.20.1"
+    "@hsl-fi/assets": "npm:^2.1.1"
     "@hsl-fi/design-system-core": "npm:^2.7.2"
     "@hsl-fi/design-tokens": "npm:^1.25.0"
     "@hsl-fi/dialog": "npm:^3.2.0"
