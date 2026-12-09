@@ -171,6 +171,10 @@
       padding: 10px 0;
       text-decoration: none;
 
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+
       .route-details_container {
         flex-grow: 1;
         display: flex;
