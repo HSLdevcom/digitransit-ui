@@ -382,15 +382,21 @@ div.leaflet-marker-icon.vehicle-icon {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   border-radius: 8px;
 
+  // same hover as the design system secondary button
   &:hover {
-    color: $theme-primary-color;
-    background: #e6e6e6;
+    color: var(--color-button-hover, #{$theme-primary-color});
+    box-shadow:
+      0 4px 20px rgba(0, 0, 0, 0.15),
+      inset 0 0 0 1px var(--color-button-hover, #{$theme-primary-color});
+
+    .stop-itinerary-button-icon {
+      color: inherit;
+    }
   }
 
-  &:focus {
-    background: $white;
-    outline: 1px solid black;
-    color: $theme-primary-color;
+  &:focus-visible {
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: 2px;
   }
 
   .stop-itinerary-button-icon {
