@@ -634,7 +634,7 @@ export default {
 
   showRouteDescNotification: isDevRunEnv(),
   useAlternativeNameForModes: ['RAIL'],
-  personalization: true,
+  personalization: false,
   personalizationSurveyLinks: {
     fi: 'https://surveys.crazyegg.com/s/303436/4112d90f-7bc3-4769-a02f-4eae99eb87fc',
     sv: 'https://surveys.crazyegg.com/s/303436/81c44a78-d0b0-4708-a072-4f912537c24e',
