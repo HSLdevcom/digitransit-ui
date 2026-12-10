@@ -1,6 +1,7 @@
 import {
   buildAlertsFingerprint,
   getCanceledModes,
+  paginateResults,
 } from '../../../../../src/client/component/trafficnow/Disruptions';
 
 const makeAlert = (id, start, end, severity) => ({
@@ -74,5 +75,48 @@ describe('getCanceledModes', () => {
     );
 
     expect(canceledModes).toEqual([{ key: 'bus', routes: [makeRouteSummary('HSL:1001')] }]);
+  });
+});
+
+describe('paginateResults', () => {
+  it('counts cancellation modes and disruptions together', () => {
+    const canceledModes = [{ key: 'bus' }];
+    const disruptionCards = Array.from({ length: 8 }, (_, index) => ({ key: index }));
+
+    const { totalPages, pageCanceledModes, pageDisruptionCards } = paginateResults(
+      canceledModes,
+      disruptionCards,
+      1,
+      8,
+    );
+
+    expect(totalPages).toBe(2);
+    expect(pageCanceledModes).toEqual(canceledModes);
+    expect(pageDisruptionCards).toEqual(disruptionCards.slice(0, 7));
+  });
+
+  it('continues disruption cards on the page after cancellation modes', () => {
+    const canceledModes = [{ key: 'bus' }];
+    const disruptionCards = Array.from({ length: 8 }, (_, index) => ({ key: index }));
+
+    const { activePage, pageCanceledModes, pageDisruptionCards } = paginateResults(
+      canceledModes,
+      disruptionCards,
+      2,
+      8,
+    );
+
+    expect(activePage).toBe(2);
+    expect(pageCanceledModes).toEqual([]);
+    expect(pageDisruptionCards).toEqual(disruptionCards.slice(7));
+  });
+
+  it('paginates when cancellation modes are the only results', () => {
+    const canceledModes = Array.from({ length: 9 }, (_, index) => ({ key: index }));
+
+    const { totalPages, pageCanceledModes } = paginateResults(canceledModes, [], 2, 8);
+
+    expect(totalPages).toBe(2);
+    expect(pageCanceledModes).toEqual(canceledModes.slice(8));
   });
 });

@@ -64,7 +64,7 @@ export default function TrafficNow({ dateTime }) {
       )}
       <Gutterer
         maxWidth="1440px"
-        className={mobile ? 'traffic-now__content--mobile' : undefined}
+        className="traffic-now__content"
         leftGutterStyles={{ backgroundColor: 'var(--white)' }}
         rightGutterStyles={{ backgroundColor: 'var(--background-color-lighter)' }}
       >
