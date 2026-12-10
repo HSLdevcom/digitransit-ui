@@ -126,14 +126,11 @@ export default function AccessibilityOptions({ settings, updateSettings }) {
           </div>
           {infoLink && (
             <div className={styles.externalLink}>
-              <TextLink
-                size="m"
-                href={infoLink}
-                target="_blank"
-                rel="noreferrer"
-                icon={<HslIcon icon={ExternalLink} size="s" />}
-              >
-                <FormattedMessage id="accessibility-levels-modal-read-more" />
+              <TextLink size="m" href={infoLink} target="_blank" rel="noreferrer">
+                <span className={styles.externalLinkContent}>
+                  <FormattedMessage id="accessibility-levels-modal-read-more" />
+                  <HslIcon icon={ExternalLink} size="s" />
+                </span>
               </TextLink>
             </div>
           )}
