@@ -76,6 +76,10 @@
     width: 100%;
     font-size: $font-size-normal;
 
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
     .settings-dropdown-text-container {
       display: flex;
     }

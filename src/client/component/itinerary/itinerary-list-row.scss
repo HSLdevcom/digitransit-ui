@@ -637,6 +637,10 @@
     font-size: 20px;
     cursor: pointer;
 
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
     svg {
       color: $action-color;
     }
@@ -678,11 +682,16 @@
     }
   }
 
+  // the row clips its overflow, so the ring is drawn inside
   .itinerary-list-row-button {
     display: flex;
     flex: auto;
     flex-wrap: wrap;
     transition: border 0.4s ease;
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
   }
 
   .itinerary-list-row-separator {

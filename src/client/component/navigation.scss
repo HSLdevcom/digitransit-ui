@@ -266,7 +266,9 @@ $content-background-color: $background-color;
 
       .icon {
         border-radius: 50%;
-        outline: 2px solid var(--color-outline-default, #000);
+
+        // the Icon component sets an inline `outline: 0`
+        outline: 2px solid var(--color-outline-default, #000) !important;
         outline-offset: 6px;
       }
     }

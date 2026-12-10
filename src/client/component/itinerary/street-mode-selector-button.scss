@@ -12,6 +12,11 @@
     flex-basis: 57px;
   }
 
+  &:focus-visible {
+    border-radius: 5px;
+    outline-offset: -2px;
+  }
+
   .hover-frame:hover {
     box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
     cursor: pointer;
@@ -61,6 +66,11 @@
 
   &:last-child {
     margin-right: 0;
+  }
+
+  // the button row scrolls, so an outer ring would be clipped
+  &:focus-visible {
+    outline-offset: -2px;
   }
 
   .street-mode-selector-button-content {

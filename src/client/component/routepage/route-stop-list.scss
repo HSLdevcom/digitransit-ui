@@ -110,6 +110,17 @@
     }
   }
 
+  // the link has no size of its own (the icon is absolutely positioned), so the ring goes on the icon
+  .route-stop-now a:focus-visible {
+    outline: none;
+
+    svg {
+      border-radius: 8px;
+      outline: 2px solid var(--color-outline-default, #000);
+      outline-offset: 2px;
+    }
+  }
+
   .route-now-content {
     padding-top: 10px;
 

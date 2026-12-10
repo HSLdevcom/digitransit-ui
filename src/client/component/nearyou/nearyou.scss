@@ -205,6 +205,11 @@
       justify-content: space-between;
       padding: 14px 15px 1px 20px;
 
+      // the button is a flex item, without this it stretches and gets an oval ring
+      > .favourite-icon {
+        align-self: flex-start;
+      }
+
       .stop-near-you-name {
         font-size: 1.125rem;
         line-height: 24px;
@@ -216,6 +221,8 @@
         width: 100%;
 
         a {
+          // a block child (the heading) inside an inline link gets no outline
+          display: block;
           text-decoration: none;
           color: $dark-gray;
         }
