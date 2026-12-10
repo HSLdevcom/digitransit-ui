@@ -257,6 +257,31 @@ describe('getLegStripModel', () => {
     `);
   });
 
+  it('marks a stop via point once when the walk continues from a place without a stop', () => {
+    const station = { gtfsId: 'station' };
+    const { elements } = buildStrip(
+      [
+        makeLeg('RAIL', 0, 30, {
+          to: { stop: { gtfsId: 'platform', parentStation: station }, viaLocationType: 'VISIT' },
+        }),
+        makeLeg('WALK', 30, 1, {
+          from: {
+            stop: { gtfsId: 'platform', parentStation: station },
+            lat: 60.64723,
+            lon: 25.307641,
+            viaLocationType: 'VISIT',
+          },
+          to: { name: 'via place', viaLocationType: 'VISIT' },
+        }),
+        makeLeg('WALK', 31, 5, {
+          from: { name: 'via place', lat: 60.647258, lon: 25.307475, viaLocationType: 'VISIT' },
+        }),
+      ],
+      [{ gtfsId: 'station' }],
+    );
+    expect(elements.filter(e => e.type === 'ViaPoint')).toHaveLength(1);
+  });
+
   it('own bicycle parked, then rail', () => {
     expect(
       buildStrip([

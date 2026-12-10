@@ -1,3 +1,4 @@
+import distance from '@digitransit-search-util/digitransit-search-util-distance';
 import {
   compressLegs,
   getLegMode,
@@ -20,6 +21,7 @@ import { getStreetBarProps, getTransitLegLayout, computeBarLayout } from './legS
 
 const NAME_LENGTH_THRESHOLD = 65;
 const WAIT_THRESHOLD = 180000;
+const SAME_PLACE_METERS = 100;
 
 const getBikeParkedIndex = legs => {
   const index = legs.findIndex(leg => leg.to?.vehicleParking);
@@ -125,10 +127,21 @@ export function getLegStripModel({ itinerary, intermediatePlaces, config, breakp
   let citybikeicon;
 
   // Keep markers from duplicating when a following leg starts at another
-  // platform in the same station after a transfer walk.
-  let markedStationId;
+  // platform in the same station after a transfer walk. A leg that starts
+  // without a stop, e.g. a walk to a taxi pickup, is matched by location.
+  let markedPlace;
+  const isMarkedPlace = place => {
+    if (!markedPlace) {
+      return false;
+    }
+    const id = stationId(place);
+    if (id) {
+      return id === markedPlace.stationId;
+    }
+    return distance(place, markedPlace) < SAME_PLACE_METERS;
+  };
   const addViaItem = (place, key) => {
-    markedStationId = stationId(place);
+    markedPlace = { stationId: stationId(place), lat: place.lat, lon: place.lon };
     onlyIconLegCount += 1;
     items.push({ type: 'via', key });
   };
@@ -153,10 +166,10 @@ export function getLegStripModel({ itinerary, intermediatePlaces, config, breakp
     const routeName = leg.route && getTripOrRouteText(leg.trip, leg.route, config);
     const longName = !routeName || routeName.length > 5;
     const viaKey = `via_${leg.mode}_${startMs}`;
-    const startsAtMarkedStation = !!markedStationId && stationId(leg.from) === markedStationId;
+    const startsAtMarkedStation = isMarkedPlace(leg.from);
 
     if (!isWalkOrBicycleWalkLeg(leg)) {
-      markedStationId = undefined;
+      markedPlace = undefined;
     }
 
     let viaPointAdded = false;
