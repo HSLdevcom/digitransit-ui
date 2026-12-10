@@ -48,6 +48,24 @@ export function getCanceledModes(cancelationsByMode, feedIds, selectedFeeds = []
     .filter(({ routes }) => routes.length);
 }
 
+export function paginateResults(canceledModes, disruptionCards, page, pageSize) {
+  const resultAmount = canceledModes.length + disruptionCards.length;
+  const totalPages = Math.ceil(resultAmount / pageSize);
+  const activePage = Math.min(page, Math.max(totalPages, 1));
+  const pageStart = (activePage - 1) * pageSize;
+  const pageEnd = pageStart + pageSize;
+
+  return {
+    activePage,
+    totalPages,
+    pageCanceledModes: canceledModes.slice(pageStart, pageEnd),
+    pageDisruptionCards: disruptionCards.slice(
+      Math.max(pageStart - canceledModes.length, 0),
+      Math.max(pageEnd - canceledModes.length, 0),
+    ),
+  };
+}
+
 export default function Disruptions({ dateTime }) {
   const breakpoint = useBreakpoint();
   const mobile = breakpoint !== 'large';
@@ -207,11 +225,12 @@ export default function Disruptions({ dateTime }) {
   const disruptionCards = buildDisruptionCards(disruptions, selectedFilters, config);
 
   const resultAmount = canceledModesFiltered.length + disruptionCards.length;
-  const totalPages = Math.ceil(disruptionCards.length / pageSize);
-  const activePage = Math.min(page, Math.max(totalPages, 1));
-  const pageStart = (activePage - 1) * pageSize;
-  const pageCanceledModes = activePage === 1 ? canceledModesFiltered : [];
-  const pageDisruptionCards = disruptionCards.slice(pageStart, pageStart + pageSize);
+  const { activePage, totalPages, pageCanceledModes, pageDisruptionCards } = paginateResults(
+    canceledModesFiltered,
+    disruptionCards,
+    page,
+    pageSize,
+  );
 
   const handlePageChange = newPage => {
     setPage(newPage);
@@ -276,7 +295,7 @@ export default function Disruptions({ dateTime }) {
                 />
               ))}
             </div>
-            {disruptionCards.length > PAGE_SIZE_OPTIONS[0] && (
+            {resultAmount > PAGE_SIZE_OPTIONS[0] && (
               <div className="disruptions-pagination">
                 {totalPages > 1 && (
                   <Pagination
