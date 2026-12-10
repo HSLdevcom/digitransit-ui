@@ -121,7 +121,8 @@ export default function ItineraryPageMap({
   let onSelectLocation;
 
   if (isLocationPopupEnabled) {
-    locationPopup = config.viaPointsEnabled ? 'all' : 'origindestination';
+    // A via point changes the search, so it can't be added while an itinerary is open
+    locationPopup = config.viaPointsEnabled && !showActiveOnly ? 'all' : 'origindestination';
     onSelectLocation = (item, id) =>
       onLocationPopup(item, id, router, match, origin, destination, locationActions, config);
   }
