@@ -6,9 +6,30 @@ export default {
     'about-this-service': 'Tietoja palvelusta',
     access_with: 'pääsy',
     accessibility: 'Esteettömyys',
+    'accessibility-full-routes': 'Esteettömät reitit',
+    'accessibility-level-label': 'Esteettömyystaso',
+    'accessibility-levels-info': 'Lisätietoja esteettömyyden tasoista',
+    'accessibility-levels-modal-read-more': 'Lue lisää esteettömyydestä',
+    'accessibility-levels-modal-title': 'Esteettömyyttä kuvaavat tasot',
+    'accessibility-levels-modal.accessible.description':
+      'Koko reitti on portaaton ja sopii esimerkiksi pyörätuolilla tai muilla apuvälineillä liikkuvalle.',
+    'accessibility-levels-modal.accessible.title': 'Esteetön',
+    'accessibility-levels-modal.not-accessible.description':
+      'Reitti ei todennäköisesti sovi pyörätuolilla tai muilla apuvälineillä liikkuvalle. Reitiltä on portaita, kynnyksiä ja muita esteitä.',
+    'accessibility-levels-modal.not-accessible.title': 'Ei esteetön',
+    'accessibility-levels-modal.partial.description':
+      'Reitti on pääosin esteetön. Yksittäisillä pysäkeillä, kulkuyhteyksillä tai vaihdoilla voi olla kulkua hankaloittavia esteitä.',
+    'accessibility-levels-modal.partial.title': 'Osittain esteetön',
+    'accessibility-levels-modal.unknown.description':
+      'Reitin jokin osa ei sisällä tietoa esteettömyydestä.',
+    'accessibility-levels-modal.unknown.title': 'Esteettömyyttä ei varmistettu',
     'accessibility-limited': 'Pyörätuoli',
     'accessibility-nolimit': 'Ei rajoitusta',
+    'accessibility-partial-routes': 'Osittain esteettömät reitit',
+    'accessibility-partial-routes-description':
+      'Näytämme myös reitit, joiden yksittäisillä pysäkeillä, kulkuyhteyksillä tai matkan osilla ei ole varmistettua esteettömyystietoa.',
     'accessibility-statement': 'Saavutettavuusseloste',
+    'accessibility-toggle': 'Esteettömät reitit',
     'accessible-car-places': 'Pyörätuolilla saavutettava',
     acknowledged: 'Selvä',
     'add-favourite-bikeStation-failed-heading': 'Kaupunkipyöräaseman tallentaminen ei onnistunut',

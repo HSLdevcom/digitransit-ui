@@ -465,6 +465,7 @@ export function getPlanParams(
     first: numItineraries, // used in actual query
     numItineraries, // backup original value for convenient paging
     wheelchair,
+    onlyConsiderAccessible: wheelchair && !!settings.onlyConsiderAccessible,
     walkReluctance,
     walkBoardCost,
     transferPenalty,

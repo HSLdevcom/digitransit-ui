@@ -12,6 +12,7 @@ export const planConnection = graphql`
     $minTransferTime: Duration
     $walkSpeed: Speed
     $wheelchair: Boolean
+    $onlyConsiderAccessible: Boolean
     $transferPenalty: Cost
     $bikeSpeed: Speed
     $allowedRentalNetworks: [String!]
@@ -35,7 +36,9 @@ export const planConnection = graphql`
       via: $via
       flex: { bookingTime: $bookingTime }
       preferences: {
-        accessibility: { wheelchair: { enabled: $wheelchair } }
+        accessibility: {
+          wheelchair: { enabled: $wheelchair, onlyConsiderAccessible: $onlyConsiderAccessible }
+        }
         street: {
           bicycle: { speed: $bikeSpeed, rental: { allowedNetworks: $allowedRentalNetworks } }
           scooter: { rental: { allowedNetworks: $allowedRentalNetworks } }

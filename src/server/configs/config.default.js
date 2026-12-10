@@ -162,6 +162,7 @@ export default {
 
   defaultSettings: {
     accessibilityOption: false,
+    onlyConsiderAccessible: false,
     optimize: 'GREENWAYS',
     bikeSpeed: 5.55,
     ticketTypes: 'none',

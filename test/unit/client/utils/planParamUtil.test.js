@@ -37,6 +37,30 @@ describe('planParamUtil', () => {
       expect(modes).toEqual([{ mode: 'BUS' }]);
     });
 
+    it('should use partial accessibility routing by default', () => {
+      setCustomizedSettings({ accessibilityOption: true });
+      const params = utils.getPlanParams(defaultConfig, defaultProps, utils.PLANTYPE.TRANSIT);
+
+      expect(params.wheelchair).toBe(true);
+      expect(params.onlyConsiderAccessible).toBe(false);
+    });
+
+    it('should request only accessible itineraries when selected', () => {
+      setCustomizedSettings({ accessibilityOption: true, onlyConsiderAccessible: true });
+      const params = utils.getPlanParams(defaultConfig, defaultProps, utils.PLANTYPE.TRANSIT);
+
+      expect(params.wheelchair).toBe(true);
+      expect(params.onlyConsiderAccessible).toBe(true);
+    });
+
+    it('should disable strict accessibility routing with the wheelchair setting', () => {
+      setCustomizedSettings({ accessibilityOption: false, onlyConsiderAccessible: true });
+      const params = utils.getPlanParams(defaultConfig, defaultProps, utils.PLANTYPE.TRANSIT);
+
+      expect(params.wheelchair).toBe(false);
+      expect(params.onlyConsiderAccessible).toBe(false);
+    });
+
     it('should ignore localstorage modes if useDefaultModes is true', () => {
       setCustomizedSettings({ modes: ['BUS', 'SUBWAY'] });
       const params = utils.getPlanParams(config, defaultProps, utils.PLANTYPE.TRANSIT, true);

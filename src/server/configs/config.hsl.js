@@ -65,6 +65,11 @@ export default {
     BANNERS: BANNER_URL,
     HSL_FI_SUGGESTIONS: SUGGESTION_URL,
     EMBEDDED_SEARCH_GENERATION: '/reittiopas-elementti',
+    ACCESSIBILITY_INFO: {
+      fi: 'https://www.hsl.fi/matkustaminen/esteettomyys',
+      sv: 'https://www.hsl.fi/sv/att-resa/tillganglighet',
+      en: 'https://www.hsl.fi/en/travelling/accessibility',
+    },
     EMISSIONS_INFO: {
       fi: 'https://www.hsl.fi/hsl/sahkobussit/ymparisto-lukuina',
       sv: 'https://www.hsl.fi/sv/hrt/sahkobussit/ymparisto-lukuina',

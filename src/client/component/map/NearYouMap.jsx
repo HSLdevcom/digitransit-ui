@@ -160,6 +160,7 @@ export default function NearYouMap({
         destination: { location },
         walkSpeed: settings.walkSpeed,
         wheelchair: !!settings.accessibilityOption,
+        onlyConsiderAccessible: !!settings.accessibilityOption && !!settings.onlyConsiderAccessible,
       };
       fetchQuery(environment, streetQuery, variables)
         .toPromise()

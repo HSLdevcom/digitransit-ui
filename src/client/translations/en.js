@@ -6,9 +6,30 @@ export default {
     'about-this-service': 'About the service',
     access_with: 'access with',
     accessibility: 'Accessibility',
+    'accessibility-full-routes': 'Fully accessible routes',
+    'accessibility-level-label': 'Accessibility level',
+    'accessibility-levels-info': 'More information about accessibility levels',
+    'accessibility-levels-modal-read-more': 'Read more about accessibility',
+    'accessibility-levels-modal-title': 'Accessibility levels',
+    'accessibility-levels-modal.accessible.description':
+      'The entire journey is step-free and suitable, for example, for travel with a wheelchair or another mobility aid.',
+    'accessibility-levels-modal.accessible.title': 'Accessible',
+    'accessibility-levels-modal.not-accessible.description':
+      'The journey is likely not suitable for a wheelchair or other mobility aid. It includes stairs, thresholds, or other barriers.',
+    'accessibility-levels-modal.not-accessible.title': 'Not accessible',
+    'accessibility-levels-modal.partial.description':
+      'The journey is mostly accessible. Individual stops, connections, or transfers may have barriers that make travel difficult.',
+    'accessibility-levels-modal.partial.title': 'Partially accessible',
+    'accessibility-levels-modal.unknown.description':
+      'Some part of the journey has no accessibility information.',
+    'accessibility-levels-modal.unknown.title': 'Accessibility not confirmed',
     'accessibility-limited': 'Wheelchair',
     'accessibility-nolimit': 'No limits',
+    'accessibility-partial-routes': 'Partially accessible routes',
+    'accessibility-partial-routes-description':
+      'We also show routes where individual stops, connections or vehicles do not have confirmed accessibility information.',
     'accessibility-statement': 'Accessibility statement',
+    'accessibility-toggle': 'Accessible routes',
     'accessible-car-places': 'Wheelchair accessible',
     acknowledged: 'OK',
     'add-favourite-bikeStation-failed-heading': 'Saving the citybike station failed',

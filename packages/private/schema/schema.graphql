@@ -5624,4 +5624,14 @@ input WheelchairPreferencesInput {
   that the itineraries are wheelchair accessible as there can be data issues.
   """
   enabled: Boolean
+
+  """
+  Only applies when `enabled` is true. If true, trips and stops that are not known to be
+  wheelchair accessible are excluded from the search, so every returned itinerary is fully
+  accessible. If false, inaccessible and unknown trips and stops are allowed with a cost
+  penalty, so partially accessible itineraries may be returned.
+
+  If not set, the server configuration (`wheelchairAccessibility`) is used.
+  """
+  onlyConsiderAccessible: Boolean
 }

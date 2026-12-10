@@ -8,6 +8,7 @@ const streetQuery = graphql`
     $walkSpeed: Speed
     $bikeSpeed: Speed
     $wheelchair: Boolean
+    $onlyConsiderAccessible: Boolean
   ) {
     plan: planConnection(
       first: 1
@@ -15,7 +16,9 @@ const streetQuery = graphql`
       destination: $destination
       modes: { directOnly: true, direct: [$mode] }
       preferences: {
-        accessibility: { wheelchair: { enabled: $wheelchair } }
+        accessibility: {
+          wheelchair: { enabled: $wheelchair, onlyConsiderAccessible: $onlyConsiderAccessible }
+        }
         street: { walk: { speed: $walkSpeed }, bicycle: { speed: $bikeSpeed } }
       }
     ) {

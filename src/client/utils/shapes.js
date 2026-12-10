@@ -383,6 +383,8 @@ export const RoutingerrorShape = PropTypes.shape({
 });
 
 export const settingsShape = PropTypes.shape({
+  accessibilityOption: PropTypes.bool,
+  onlyConsiderAccessible: PropTypes.bool,
   walkSpeed: PropTypes.number,
   walkReluctance: PropTypes.number,
   modes: PropTypes.arrayOf(PropTypes.string),

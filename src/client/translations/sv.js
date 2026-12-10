@@ -6,9 +6,30 @@ export default {
     'about-this-service': 'Om tjänsten',
     access_with: 'åtgång med',
     accessibility: 'Tillgänglighet',
+    'accessibility-full-routes': 'Helt tillgängliga resor',
+    'accessibility-level-label': 'Tillgänglighetsnivå',
+    'accessibility-levels-info': 'Mer information om tillgänglighetsnivåer',
+    'accessibility-levels-modal-read-more': 'Läs mer om tillgänglighet',
+    'accessibility-levels-modal-title': 'Nivåer som beskriver tillgänglighet',
+    'accessibility-levels-modal.accessible.description':
+      'Hela resan är trappfri och lämplig till exempel för resor med rullstol eller andra hjälpmedel.',
+    'accessibility-levels-modal.accessible.title': 'Tillgänglig',
+    'accessibility-levels-modal.not-accessible.description':
+      'Resan är sannolikt inte lämplig för rullstol eller andra hjälpmedel. Resan innehåller trappor, trösklar eller andra hinder.',
+    'accessibility-levels-modal.not-accessible.title': 'Inte tillgänglig',
+    'accessibility-levels-modal.partial.description':
+      'Resan är huvudsakligen tillgänglig. Vissa hållplatser, förbindelser eller byten kan ha hinder som försvårar resan.',
+    'accessibility-levels-modal.partial.title': 'Delvis tillgänglig',
+    'accessibility-levels-modal.unknown.description':
+      'Någon del av resan saknar information om tillgänglighet.',
+    'accessibility-levels-modal.unknown.title': 'Tillgänglighet inte bekräftad',
     'accessibility-limited': 'Med rullstolen',
     'accessibility-nolimit': 'Ingen begränsning',
+    'accessibility-partial-routes': 'Delvis tillgängliga resor',
+    'accessibility-partial-routes-description':
+      'Vi visar också resor där vissa hållplatser, förbindelser eller fordons tillgänglighet inte är bekräftad.',
     'accessibility-statement': 'Tillgänglighetsförklaring',
+    'accessibility-toggle': 'Tillgängliga resor',
     'accessible-car-places': 'Tillgänglig med rullstol',
     acknowledged: 'Klart',
     'add-favourite-bikeStation-failed-heading': 'Kunde inte spara stadscykelstationen',
