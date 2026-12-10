@@ -532,15 +532,8 @@
 // modal, so overflow needs to be visible here instead.
 // The selector is repeated to double its specificity (0,2,0) so this
 // override always wins over @hsl-fi/dialog's own
-// ".modalSheet { overflow: hidden }" rule (0,1,0), regardless of which
-// stylesheet happens to be injected into the page last. In production
-// server.js deliberately links the theme CSS after the digitransit-
-// components CSS so plain equal-specificity overrides like this one
-// win there, but style-loader in development injects <style>
-// tags in JS module execution order instead, which can (and did) end
-// up loading the theme CSS before @hsl-fi/dialog's CSS in dev mode,
-// silently reintroducing the clipping. Relying on specificity instead
-// of load order keeps this override correct in both cases.
+// ".modalSheet { overflow: hidden }" rule (0,1,0), whatever order the
+// extracted stylesheets load in.
 .location-modal-content.location-modal-content {
   @media (min-width: bp.$phone-large-min) {
     overflow: visible;

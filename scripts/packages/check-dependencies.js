@@ -39,7 +39,7 @@ const green = text => (colorsEnabled ? `\x1b[32m${text}\x1b[0m` : text);
 
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 
-// Same candidate order as packages/private/rollup-config's build input.
+// Same candidate order as packages/private/vite-config's build input.
 function findEntryPoint(directory) {
   return ['src/index.js', 'src/index.jsx', 'index.js', 'index.jsx']
     .map(candidate => path.join(directory, candidate))
@@ -246,7 +246,7 @@ function checkPackage({ directory, packageJson }, packagesByName, rootVersions) 
 const rootVersions = readJson(path.join(repoRoot, 'package.json')).dependencies;
 const allPackages = findPackages();
 const workspaceNames = new Set(allPackages.map(({ packageJson }) => packageJson.name));
-// Private workspaces (schema, rollup-config) aren't published.
+// Private workspaces (schema, vite-config) aren't published.
 const packages = allPackages.filter(({ packageJson }) => !packageJson.private);
 const packagesByName = new Map(packages.map(({ packageJson }) => [packageJson.name, packageJson]));
 

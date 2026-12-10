@@ -2,7 +2,7 @@ import path from 'path';
 import { createRequire } from 'module';
 import react from '@vitejs/plugin-react';
 import svgr from 'vite-plugin-svgr';
-import babel, { defineRolldownBabelPreset } from '@rolldown/plugin-babel';
+import relay from '@digitransit-ui/vite-config/relay';
 
 const require = createRequire(import.meta.url);
 
@@ -62,22 +62,6 @@ const hslFiCjsInteropPlugin = () => ({
   },
 });
 
-/**
- * Compiles Relay `graphql` tagged templates, which Oxc can't, with Babel's
- * relay plugin. Only files containing one go through Babel.
- *
- * @returns {Promise<import('vite').Plugin>}
- */
-const relayPlugin = () =>
-  babel({
-    presets: [
-      defineRolldownBabelPreset({
-        preset: { plugins: ['relay'] },
-        rolldown: { filter: { code: /graphql`/ } },
-      }),
-    ],
-  });
-
 // Run by the `server` project below instead of the `client` project.
 const serverTestFiles = ['test/unit/server/**/*.test.js'];
 
@@ -100,7 +84,7 @@ export default {
         // The client suite (test/unit/**, minus the server tests).
         plugins: [
           react(),
-          relayPlugin(),
+          relay(),
           // Stub global stylesheets instead of letting Vite compile Sass.
           // Vitest stubs `.module.scss` itself, with real class names.
           {

@@ -5,7 +5,7 @@ regions (HSL, Tampere, Matka, …), and `CONFIG` selects the region's `src/serve
 
 ## Code review
 
-Follow `REVIEW.md`.
+Follow `REVIEW.md`
 
 ## Layout
 
@@ -184,6 +184,6 @@ See `docs/Packages.md`. Treat packages as semi-external dependencies, built and 
 from the app.
 
 - Shared test and build tooling lives only in the root `devDependencies`. Package scripts call it
-  with `yarn run -T <bin>`, except rollup, which `build` and `watch` call by path.
+  with `yarn run -T <bin>`, except Vite, which `build` calls by path.
 - Never edit package versions. A PR that changes any file in a package, tests included, adds a
   changeset (`yarn packages-changeset`), and CI's "Version packages" PR bumps the versions.
