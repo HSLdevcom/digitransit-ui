@@ -14,6 +14,7 @@ export default function EntityBadge({
   isFavourite = false,
   isPattern = false,
   highlighted = false,
+  disableOnClick = false,
 }) {
   const { router } = useRouter();
   const { name } = entity;
@@ -31,13 +32,17 @@ export default function EntityBadge({
   };
 
   const link = !isPattern ? (
-    <a onClick={handleClick} href={href} className={cx(mode, { highlight: highlighted })}>
+    <a
+      onClick={disableOnClick ? undefined : handleClick}
+      href={href}
+      className={cx(mode, { highlight: highlighted })}
+    >
       <Text variant="routes-s-narrow" as="span" color="default">
         {name}
       </Text>
     </a>
   ) : (
-    <a onClick={handleClick} href={href} className={mode}>
+    <a onClick={disableOnClick ? undefined : handleClick} href={href} className={mode}>
       <Text variant="routes-s-narrow" as="span" color="default">
         {entity.stops[0].name}
       </Text>
@@ -64,4 +69,5 @@ EntityBadge.propTypes = {
   isFavourite: PropTypes.bool,
   isPattern: PropTypes.bool,
   highlighted: PropTypes.bool,
+  disableOnClick: PropTypes.bool,
 };

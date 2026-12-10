@@ -104,6 +104,7 @@ export default function CanceledTripCard({ mode, routes, cardKey, isMobile = fal
                 className="more-routes"
                 entity={{ name: `+${routes.length - trafficNowMaxRoutesPerCard}` }}
                 mode={mode}
+                disableOnClick
                 ariaLabel={intl.formatMessage(
                   { id: 'traffic-now_more-routes' },
                   { count: routes.length - trafficNowMaxRoutesPerCard },

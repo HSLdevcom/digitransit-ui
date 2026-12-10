@@ -57,6 +57,7 @@ export default function RouteBadges({ entities: rawEntities, compact = false, mo
                 <EntityBadge
                   entity={{ name: `+${hiddenCount}` }}
                   mode={groupMode}
+                  disableOnClick
                   ariaLabel={intl.formatMessage(
                     { id: 'traffic-now_more-routes' },
                     { count: hiddenCount },

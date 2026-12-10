@@ -1,6 +1,7 @@
 import { render, fireEvent } from '@testing-library/react';
 import * as found from 'found';
 import RouteBadgeGroup from '../../../../../../src/client/component/trafficnow/components/RouteBadgeGroup';
+import EntityBadge from '../../../../../../src/client/component/trafficnow/components/EntityBadge';
 
 const makeRoute = ({ id = 'HSL:1', name = '1', url = '/route/HSL:1', gtfsId = 'HSL:1' } = {}) => ({
   id,
@@ -88,6 +89,31 @@ describe('<RouteBadgeGroup />', () => {
       );
       fireEvent.click(container.querySelector('a'));
       expect(outerClickSpy.mock.calls.length).toBe(0);
+    });
+
+    it('lets a non-interactive badge click bubble without navigating', () => {
+      const outerClickSpy = vi.fn();
+      const { container } = render(
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
+        <div onClick={outerClickSpy}>
+          <RouteBadgeGroup
+            mode="bus"
+            routes={[makeRoute()]}
+            renderSuffix={
+              <EntityBadge
+                className="more-routes"
+                entity={{ name: '+1' }}
+                mode="bus"
+                disableOnClick
+              />
+            }
+          />
+        </div>,
+      );
+
+      fireEvent.click(container.querySelector('.more-routes a'));
+      expect(outerClickSpy).toHaveBeenCalledOnce();
+      expect(mockRouter.push).not.toHaveBeenCalled();
     });
   });
 
