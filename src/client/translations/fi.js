@@ -303,7 +303,8 @@ export default {
       '{count, plural, one {Ladattu 1 reittiehdotus lisää listan loppuun} other {Ladattu {count} reittiehdotusta lisää listan loppuun}}',
     'itinerary-page.itineraries-added-top':
       '{count, plural, one {Ladattu 1 reittiehdotus lisää listan alkuun} other {Ladattu {count} reittiehdotusta lisää listan alkuun}}',
-    'itinerary-page.itineraries-loaded': 'Hakutulokset ladattu',
+    'itinerary-page.itineraries-loaded':
+      '{count, plural, =0 {Ei reittiehdotuksia välille {from} - {to}} one {1 reittiehdotus välille {from} - {to}} other {{count} reittiehdotusta välille {from} - {to}}}',
     'itinerary-page.loading-itineraries': 'Ladataan hakutuloksia',
     'itinerary-page.show-details': 'Näytä reittiohje',
     'itinerary-page.show-details-label': 'Avaa reittiehdotus {number}',

@@ -312,7 +312,8 @@ export default {
       '{count, plural, one {Laddade 1 ytterligare ruttförslag i slutet av listan} other {Laddade {count} ytterligare ruttförslag i slutet av listan}}',
     'itinerary-page.itineraries-added-top':
       '{count, plural, one {Laddade 1 ytterligare ruttförslag i början av listan} other {Laddade {count} ytterligare ruttförslag i början av listan}}',
-    'itinerary-page.itineraries-loaded': 'Ruttbeskrivningen laddade',
+    'itinerary-page.itineraries-loaded':
+      '{count, plural, =0 {Inga ruttförslag från {from} till {to}} one {1 ruttförslag från {from} till {to}} other {{count} ruttförslag från {from} till {to}}}',
     'itinerary-page.loading-itineraries': 'Laddar ruttbeskrivningar',
     'itinerary-page.show-details': 'Visa ruttbeskrivningen',
     'itinerary-page.show-details-label': 'Öppna ruttförslag {number}',

@@ -313,7 +313,8 @@ export default {
       '{count, plural, one {Loaded 1 more itinerary at the bottom of the list} other {Loaded {count} more itineraries at the bottom of the list}}',
     'itinerary-page.itineraries-added-top':
       '{count, plural, one {Loaded 1 more itinerary at the top of the list} other {Loaded {count} more itineraries at the top of the list}}',
-    'itinerary-page.itineraries-loaded': 'Search results downloaded',
+    'itinerary-page.itineraries-loaded':
+      '{count, plural, =0 {No itinerary suggestions from {from} to {to}} one {1 itinerary suggestion from {from} to {to}} other {{count} itinerary suggestions from {from} to {to}}}',
     'itinerary-page.loading-itineraries': 'Downloading search results',
     'itinerary-page.show-details': 'Show itinerary details',
     'itinerary-page.show-details-label': 'Open itinerary suggestion {number}',
