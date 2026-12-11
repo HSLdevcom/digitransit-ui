@@ -618,12 +618,10 @@ export default function Itinerary({
                     )}
                   </span>
                 )}
-                {showCo2Info && (
+                {showCo2Info && lowestCo2value === co2value && (
                   <div className="itinerary-co2-value-container">
-                    {lowestCo2value === co2value && (
-                      <Icon img="icon_co2_leaf" className="co2-leaf" />
-                    )}
-                    <div className="itinerary-co2-value">{co2value} g</div>
+                    <Icon img="icon_co2_leaf" className="co2-leaf" />
+                    <span className="itinerary-co2-divider" aria-hidden="true" />
                   </div>
                 )}
                 <div className="itinerary-duration">

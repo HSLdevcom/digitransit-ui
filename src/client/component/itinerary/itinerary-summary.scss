@@ -101,45 +101,39 @@
       }
     }
 
+    .itinerary-accessibility-icon + .itinerary-co2-value-container {
+      margin-left: calc(4px - var(--space-fixed-xs));
+    }
+
     .itinerary-co2-value-container {
       display: flex;
       flex-direction: row;
       justify-content: flex-end;
       align-items: center;
-      padding: 2px 4px;
-      gap: 4px;
-      margin-right: 6.38px;
-      min-width: 37px;
-      height: 20px;
-      right: 82.38px;
-      top: 416px;
+      gap: 8px;
+      margin-right: 8px;
+      height: 22px;
       overflow: visible;
-      background: #f1f8eb;
-      border-radius: 4px;
 
       .icon-container {
+        display: flex;
+        align-items: center;
+
         .icon {
           &.co2-leaf {
-            width: 16px;
-            height: 16px;
-            margin-top: 6px;
+            display: block;
+            width: 22px;
+            height: 22px;
+            margin: 0;
           }
         }
       }
 
-      .itinerary-co2-value {
-        min-width: auto;
-        height: 16px;
-        font-style: normal;
-        font-weight: $font-weight-medium;
-        font-size: 13px;
-        line-height: 16px;
-        color: #3b7f00;
-        display: flex;
-        flex-direction: row;
-        justify-content: center;
-        align-items: center;
-        letter-spacing: -0.03em;
+      .itinerary-co2-divider {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: #ddd;
       }
     }
   }
