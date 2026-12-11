@@ -19,6 +19,8 @@ without mounting the planner or saving the recipient's preferences. The position
 provider is available but does not request geolocation until the user acts.
 Share links use the same language prefixes as other pages. Older links with a
 `locale` query parameter redirect to the corresponding language path.
+Shares expire 7 days after creation or the latest identical submission. Reads
+do not extend expiry, and eviction may make shares unavailable earlier.
 Share pages use `noindex` and `no-referrer`
 because the UUID grants access to the snapshot.
 Invalid links and unavailable or expired shares have distinct messages.

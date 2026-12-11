@@ -6,7 +6,7 @@ const port = process.env.SHARED_ITINERARY_REDIS_TEST_PORT;
 const capacityKey = 'shared-itinerary:v1:active';
 const fingerprintKey = 'shared-itinerary:v1:fingerprints';
 const options = { deployment: 'hsl', timeZone: 'Europe/Helsinki' };
-const retentionSeconds = 30 * 24 * 60 * 60;
+const retentionSeconds = 7 * 24 * 60 * 60;
 
 describe.skipIf(!port)('shared itinerary store with isolated Redis', () => {
   let client;

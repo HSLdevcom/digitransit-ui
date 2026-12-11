@@ -25,7 +25,7 @@ describe('shared itinerary store', () => {
     expect(envelope.id).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
     );
-    expect(envelope.expiresAt - envelope.createdAt).toBe(30 * 24 * 60 * 60 * 1000);
+    expect(envelope.expiresAt - envelope.createdAt).toBe(7 * 24 * 60 * 60 * 1000);
     const [
       script,
       keyCount,
@@ -46,7 +46,7 @@ describe('shared itinerary store', () => {
     expect(indexKey).toBe('shared-itinerary:v1:fingerprints');
     expect(key).toBe(`shared-itinerary:v1:hsl:${envelope.id}`);
     expect(JSON.parse(serialized)).toEqual(envelope);
-    expect(ttl).toBe(30 * 24 * 60 * 60);
+    expect(ttl).toBe(7 * 24 * 60 * 60);
     expect(maxShares).toBe(2000);
     expect(fingerprint).toMatch(/^[a-f0-9]{64}$/);
     expect(callback).toEqual(expect.any(Function));

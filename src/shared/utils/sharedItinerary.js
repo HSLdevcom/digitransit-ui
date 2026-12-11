@@ -4,7 +4,7 @@ import polyline from 'polyline-encoded';
 import itineraryFields from './__generated__/itineraryFields.json' with { type: 'json' };
 
 export const SHARED_ITINERARY_VERSION = 1;
-export const SHARED_ITINERARY_RETENTION_SECONDS = 30 * 24 * 60 * 60;
+export const SHARED_ITINERARY_RETENTION_SECONDS = 7 * 24 * 60 * 60;
 
 export const SHARED_ITINERARY_LIMITS = {
   snapshotBytes: 64 * 1024,
