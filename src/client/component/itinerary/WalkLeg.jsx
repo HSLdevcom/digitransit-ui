@@ -130,7 +130,7 @@ export default function WalkLeg({
       <LegRow
         srText={
           <>
-            {returnNotice}{' '}
+            {returnNotice} {alightNotice && `${intl.formatMessage({ id: 'get-off-the-ride' })}. `}
             <FormattedMessage
               id="itinerary-details.walk-leg"
               values={{
@@ -225,7 +225,7 @@ export default function WalkLeg({
                     </>
                   )}
                   {alightNotice && (
-                    <div className="itinerary-leg-action-content">
+                    <div className="itinerary-leg-action-content" aria-hidden="true">
                       <FormattedMessage id="get-off-the-ride" />
                     </div>
                   )}
