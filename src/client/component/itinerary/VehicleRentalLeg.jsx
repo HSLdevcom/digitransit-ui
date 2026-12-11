@@ -78,7 +78,7 @@ export default function VehicleRentalLeg({
     >
       <span
         className={cx('leg-header', returnBike && isScooter && 'scooter-return')}
-        aria-hidden={isScooter} // scooter screen reader message is already defined elsewhere
+        aria-hidden="true" // the rent or return message is in the leg's sr-only summary
       >
         <FormattedMessage id={id} />
       </span>

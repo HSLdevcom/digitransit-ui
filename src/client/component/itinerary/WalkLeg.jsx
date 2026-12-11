@@ -221,7 +221,9 @@ export default function WalkLeg({
                       <FormattedMessage id="get-off-the-ride" />
                     </div>
                   )}
-                  {showPlainName && (leg.viaAddress || validatedLegName)}
+                  {showPlainName && (
+                    <span aria-hidden="true">{leg.viaAddress || validatedLegName}</span>
+                  )}
                   {alertIcon}
                 </div>
               )}

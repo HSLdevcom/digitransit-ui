@@ -122,7 +122,9 @@ export default function LegInfo({
           </span>
         </Link>
       )}
-      <div className="headsign">{headsign}</div>
+      <div className="headsign" aria-hidden="true">
+        {headsign}
+      </div>
       {config.showTransitLegDistance && (
         <div className={cx({ 'distance-bold': config.emphasizeDistance })}>
           {(leg.distance / 1000).toFixed(1)} km
@@ -143,14 +145,9 @@ export default function LegInfo({
         </button>
       )}
       {displayTime && (
-        <>
-          <span className="sr-only">
-            {`${startTime} ${leg.realTime ? formatMessage({ id: 'realtime' }) : ''}`}
-          </span>
-          <span className={cx('leg-departure-time', { realtime: leg.realTime })} aria-hidden="true">
-            {startTime}
-          </span>
-        </>
+        <span className={cx('leg-departure-time', { realtime: leg.realTime })} aria-hidden="true">
+          {startTime}
+        </span>
       )}
       {capacityModalOpen && (
         <CapacityModal

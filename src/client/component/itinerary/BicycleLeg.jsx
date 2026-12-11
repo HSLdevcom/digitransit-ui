@@ -176,6 +176,7 @@ export default function BicycleLeg({
               )
             }
             place={place}
+            srHidden={!fromStop}
             details={
               boardingStop?.code && (
                 <>
@@ -216,7 +217,7 @@ export default function BicycleLeg({
         ariaLabelId="itinerary-list-row.clickable-area-description"
         focusAction={focusToLeg}
       >
-        {stopsDescription}
+        <span aria-hidden="true">{stopsDescription}</span>
       </LegDetails>
       {alightingStop && (
         <TransitConnectionNote

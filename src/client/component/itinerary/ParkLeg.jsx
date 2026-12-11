@@ -52,7 +52,9 @@ export default function ParkLeg({ leg, index, focusAction, park, type }) {
         </div>
       </LegPlaceHeader>
       <LegDetails target={leg.from.name} focusAction={focusAction}>
-        <FormattedMessage id="walk-distance-duration" values={{ distance, duration }} />
+        <span aria-hidden="true">
+          <FormattedMessage id="walk-distance-duration" values={{ distance, duration }} />
+        </span>
       </LegDetails>
     </LegRow>
   );

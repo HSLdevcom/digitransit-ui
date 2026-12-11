@@ -48,7 +48,7 @@ export default function CarLeg({ leg, index, focusAction, focusToLeg, children, 
       className={`${firstLegClassName} ${leg.mode.toLowerCase()}`}
     >
       <LegPlaceHeader noSeparator={index === 0} target={leg.from.name} focusAction={focusAction}>
-        <AddressPlace address={address} place={place}>
+        <AddressPlace address={address} place={place} srHidden>
           {leg.isViaPoint && <Icon img="icon_mapMarker" className="itinerary-mapmarker-icon" />}
           {leg.from.stop && <LegArrowIcon />}
         </AddressPlace>
@@ -64,12 +64,16 @@ export default function CarLeg({ leg, index, focusAction, focusToLeg, children, 
         />
       )}
       <LegDetails target={leg.from.name} focusAction={focusToLeg}>
-        <FormattedMessage
-          id={
-            config.hideCarSuggestionDuration ? 'car-distance-no-duration' : 'car-distance-duration'
-          }
-          values={{ distance, duration }}
-        />
+        <span aria-hidden="true">
+          <FormattedMessage
+            id={
+              config.hideCarSuggestionDuration
+                ? 'car-distance-no-duration'
+                : 'car-distance-duration'
+            }
+            values={{ distance, duration }}
+          />
+        </span>
       </LegDetails>
       {carBoardingLeg?.to.stop && (
         <TransitConnectionNote

@@ -56,7 +56,7 @@ export default function ViaLeg({ leg, arrival, index, children, focusAction, foc
     >
       <LegPlaceHeader via target={leg.from.name} focusAction={focusAction}>
         <div>
-          <AddressPlace address={address} place={place} />
+          <AddressPlace address={address} place={place} srHidden />
           {stayDuration > 0 && (
             <div className="itinerary-via-leg-duration">
               <FormattedMessage
