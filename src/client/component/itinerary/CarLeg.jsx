@@ -12,7 +12,7 @@ import { legSummaryValues, legPlaceAddress, viaAwareDestination } from '../../ut
 import LegCircleLineLong from './LegCircleLineLong';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import LegArrowIcon from './LegArrowIcon';
-import TransitConnectionNote from './TransitConnectionNote';
+import TransitConnectionNote, { TransitConnectionMessage } from './TransitConnectionNote';
 
 export default function CarLeg({
   leg,
@@ -55,7 +55,27 @@ export default function CarLeg({
 
   return (
     <LegRow
-      srText={<FormattedMessage id="itinerary-details.car-leg" values={values} />}
+      srText={
+        <>
+          {carBoardingLeg?.from.stop && (
+            <>
+              <TransitConnectionMessage
+                connectingLeg={carBoardingLeg}
+                mode="car"
+                direction="from"
+              />
+              .{' '}
+            </>
+          )}
+          <FormattedMessage id="itinerary-details.car-leg" values={values} />
+          {carBoardingLeg?.to.stop && (
+            <>
+              .{' '}
+              <TransitConnectionMessage connectingLeg={carBoardingLeg} mode="car" direction="to" />
+            </>
+          )}
+        </>
+      }
       timeColumn={<LegTimeColumn time={time} />}
       circleLine={circleLine}
       className={`${firstLegClassName} ${leg.mode.toLowerCase()}`}

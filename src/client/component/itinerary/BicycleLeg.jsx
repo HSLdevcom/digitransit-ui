@@ -31,7 +31,7 @@ import useNearestScooters from './useNearestScooters';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import LegPlaceLink from './LegPlaceLink';
 import AddressPlace from './AddressPlace';
-import TransitConnectionNote from './TransitConnectionNote';
+import TransitConnectionNote, { TransitConnectionMessage } from './TransitConnectionNote';
 import ScooterSettingsPrompt from './ScooterSettingsPrompt';
 
 const rentedModes = { BICYCLE: 'CITYBIKE', WALK: 'CITYBIKE_WALK' };
@@ -138,6 +138,16 @@ export default function BicycleLeg({
 
   const srDescription = (
     <>
+      {boardingStop && (
+        <>
+          <TransitConnectionMessage
+            connectingLeg={bicycleWalkLeg}
+            mode="bicycle"
+            direction="from"
+          />
+          .{' '}
+        </>
+      )}
       {leg.rentedBike && (
         <>
           <FormattedMessage
@@ -163,6 +173,12 @@ export default function BicycleLeg({
           ),
         }}
       />
+      {alightingStop && (
+        <>
+          .{' '}
+          <TransitConnectionMessage connectingLeg={bicycleWalkLeg} mode="bicycle" direction="to" />
+        </>
+      )}
     </>
   );
 
