@@ -8,17 +8,25 @@ import AddressPlace from './AddressPlace';
 import LegCircleLineWithIcon from './LegCircleLineWithIcon';
 import LegTimeColumn from './LegTimeColumn';
 import LegRow from './LegRow';
-import { legSummaryValues, legPlaceAddress } from '../../utils/legUtils';
+import { legSummaryValues, legPlaceAddress, viaAwareDestination } from '../../utils/legUtils';
 import LegCircleLineLong from './LegCircleLineLong';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import LegArrowIcon from './LegArrowIcon';
-import TransitConnectionNote from './TransitConnectionNote';
+import TransitConnectionNote, { TransitConnectionMessage } from './TransitConnectionNote';
 
-export default function CarLeg({ leg, index, focusAction, focusToLeg, children, carBoardingLeg }) {
+export default function CarLeg({
+  leg,
+  index,
+  focusAction,
+  focusToLeg,
+  children,
+  carBoardingLeg,
+  nextLeg,
+}) {
   const intl = useIntl();
   const config = useConfigContext();
-  const values = legSummaryValues(intl, config, leg);
-  const { time, distance, duration } = values;
+  const summary = legSummaryValues(intl, config, leg);
+  const { time, distance, duration } = summary;
   const firstLegClassName = index === 0 ? 'first' : '';
   const modeClassName = 'car';
 
@@ -39,16 +47,41 @@ export default function CarLeg({ leg, index, focusAction, focusToLeg, children, 
   );
 
   const [address, place] = legPlaceAddress(intl, leg);
+  const values = {
+    ...summary,
+    origin: leg.from.viaLocationType && leg.viaAddress ? leg.viaAddress : summary.origin,
+    ...viaAwareDestination(intl, summary.to, summary.destination, nextLeg),
+  };
 
   return (
     <LegRow
-      srText={<FormattedMessage id="itinerary-details.car-leg" values={values} />}
+      srText={
+        <>
+          {carBoardingLeg?.from.stop && (
+            <>
+              <TransitConnectionMessage
+                connectingLeg={carBoardingLeg}
+                mode="car"
+                direction="from"
+              />
+              .{' '}
+            </>
+          )}
+          <FormattedMessage id="itinerary-details.car-leg" values={values} />
+          {carBoardingLeg?.to.stop && (
+            <>
+              .{' '}
+              <TransitConnectionMessage connectingLeg={carBoardingLeg} mode="car" direction="to" />
+            </>
+          )}
+        </>
+      }
       timeColumn={<LegTimeColumn time={time} />}
       circleLine={circleLine}
       className={`${firstLegClassName} ${leg.mode.toLowerCase()}`}
     >
       <LegPlaceHeader noSeparator={index === 0} target={leg.from.name} focusAction={focusAction}>
-        <AddressPlace address={address} place={place}>
+        <AddressPlace address={address} place={place} srHidden>
           {leg.isViaPoint && <Icon img="icon_mapMarker" className="itinerary-mapmarker-icon" />}
           {leg.from.stop && <LegArrowIcon />}
         </AddressPlace>
@@ -64,12 +97,16 @@ export default function CarLeg({ leg, index, focusAction, focusToLeg, children, 
         />
       )}
       <LegDetails target={leg.from.name} focusAction={focusToLeg}>
-        <FormattedMessage
-          id={
-            config.hideCarSuggestionDuration ? 'car-distance-no-duration' : 'car-distance-duration'
-          }
-          values={{ distance, duration }}
-        />
+        <span aria-hidden="true">
+          <FormattedMessage
+            id={
+              config.hideCarSuggestionDuration
+                ? 'car-distance-no-duration'
+                : 'car-distance-duration'
+            }
+            values={{ distance, duration }}
+          />
+        </span>
       </LegDetails>
       {carBoardingLeg?.to.stop && (
         <TransitConnectionNote
@@ -91,4 +128,5 @@ CarLeg.propTypes = {
   focusToLeg: PropTypes.func.isRequired,
   children: PropTypes.node,
   carBoardingLeg: legShape,
+  nextLeg: legShape,
 };

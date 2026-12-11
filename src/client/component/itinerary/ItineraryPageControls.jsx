@@ -6,6 +6,7 @@ import SearchSettings from './SearchSettings';
 import { streetHash } from '../../../shared/utils/path';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
 import BackButton from '../BackButton';
+import SrMessage from '../SrMessage';
 
 export default function ItineraryPageControls({ toggleSettings }) {
   const breakpoint = useBreakpoint();
@@ -31,12 +32,7 @@ export default function ItineraryPageControls({ toggleSettings }) {
         />
       )}
 
-      <span className="sr-only">
-        <FormattedMessage
-          id="search-fields.sr-instructions"
-          defaultMessage="The search is triggered automatically when origin and destination are set. Changing any search parameters triggers a new search"
-        />
-      </span>
+      <SrMessage id="search-fields.sr-instructions" />
 
       <OriginDestinationBar isMobile={isMobile} />
 

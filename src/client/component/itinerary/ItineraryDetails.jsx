@@ -110,12 +110,12 @@ export default function ItineraryDetails({
   });
   return (
     <div className="itinerary-tab">
-      <h2 className="sr-only">
+      <h2 className="sr-only" id={`itinerary-${tabIndex}-heading`}>
         {intl.formatMessage({ id: 'summary-page.row-label' }, { number: tabIndex + 1 })}
-        <span id={`tab-${tabIndex}-context`}>
-          {`, ${intl.formatMessage({ id: 'leaves' })} ${legTimeStr(itinerary.legs[0].start)}.`}
-        </span>
       </h2>
+      <span className="sr-only" aria-hidden="true" id={`tab-${tabIndex}-context`}>
+        {`${intl.formatMessage({ id: 'leaves' })} ${legTimeStr(itinerary.legs[0].start)}.`}
+      </span>
       {breakpoint === 'large' && !hideTitle && (
         <div className="desktop-title">
           <BackButton title={<FormattedMessage id="itinerary-page.title" />} fallback="pop" />

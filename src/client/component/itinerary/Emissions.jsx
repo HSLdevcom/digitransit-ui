@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import { FormattedMessage } from 'react-intl';
+import SrMessage from '../SrMessage';
 import Icon from '../Icon';
 import { itineraryShape } from '../../utils/shapes';
 import getCo2Value from '../../utils/emissions';
@@ -28,9 +29,7 @@ export default function Emissions({ itinerary, carEmissions, emissionsInfolink }
               <span aria-hidden="true">
                 <FormattedMessage id={co2DescriptionId} values={values} />
               </span>
-              <span className="sr-only">
-                <FormattedMessage id={`${co2DescriptionId}-sr`} values={values} />
-              </span>
+              <SrMessage id={`${co2DescriptionId}-sr`} values={values} />
               {emissionsInfolink && (
                 <a
                   className="emissions-info-link"

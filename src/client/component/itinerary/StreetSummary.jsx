@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import cx from 'classnames';
-import { FormattedMessage, useIntl } from 'react-intl';
+import { useIntl } from 'react-intl';
+import SrMessage from '../SrMessage';
 import Icon from '../Icon';
 import { durationToString } from '../../utils/timeUtils';
 import { displayDistance } from '../../../shared/utils/geo-utils';
@@ -20,12 +21,7 @@ export default function StreetSummary({
   const duration = durationToString(intl, legDuration * 1000);
   return (
     <span className={cx(className)} style={{ whiteSpace: 'nowrap' }}>
-      <span className="sr-only">
-        <FormattedMessage
-          id={`aria-itinerary-summary-${mode}-distance`}
-          values={{ distance, duration }}
-        />
-      </span>
+      <SrMessage id={`aria-itinerary-summary-${mode}-distance`} values={{ distance, duration }} />
       <Icon img={resolvedIcon} className={cx(mode)} />
       {!(config.hideCarSuggestionDuration && mode === 'car') ? (
         <span aria-hidden className="walk-distance">

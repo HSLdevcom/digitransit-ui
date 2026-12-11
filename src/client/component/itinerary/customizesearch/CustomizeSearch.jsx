@@ -34,14 +34,6 @@ export default function CustomizeSearch({ onToggleClick, mobile = false }) {
     setSettings(getSettings(config));
   };
 
-  const closeSettings = () => {
-    // Move focus back to the button that opened settings window
-    const openSettingsButton = document.querySelector('.open-advanced-settings-window-button');
-    if (openSettingsButton) {
-      openSettingsButton.focus();
-    }
-    onToggleClick();
-  };
   const closeLabel = intl.formatMessage({ id: 'close-settings' });
 
   return (
@@ -53,7 +45,7 @@ export default function CustomizeSearch({ onToggleClick, mobile = false }) {
               aria-label={closeLabel}
               type="button"
               className="close-offcanvas"
-              onClick={closeSettings}
+              onClick={onToggleClick}
               // eslint-disable-next-line jsx-a11y/no-autofocus
               autoFocus
             >
@@ -64,7 +56,7 @@ export default function CustomizeSearch({ onToggleClick, mobile = false }) {
               lang={hslfiLocale}
               aria-label={closeLabel}
               className="close-settings"
-              onClick={closeSettings}
+              onClick={onToggleClick}
               autoFocus
             />
           )}

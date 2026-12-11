@@ -27,6 +27,7 @@ import {
   isPlatformChanged,
   getValidatedLegName,
   isLocalCallAgency,
+  getZoneLabel,
 } from '../../utils/legUtils';
 import { legShape } from '../../utils/shapes';
 import StopInfo from './StopInfo';
@@ -123,14 +124,19 @@ export default function TransitLeg({
     />
   );
 
+  const zoneInfo = zoneId => {
+    const zone = config.zones.itinerary && getZoneLabel(zoneId, config);
+    return zone ? intl.formatMessage({ id: 'zone-info' }, { zone }) : '';
+  };
+
   const textVersionAfterLink = (
     <>
       <FormattedMessage
         id="itinerary-details.transit-leg-part-2"
         values={{
           startStop: validatedFromLegName,
-          startZoneInfo: intl.formatMessage({ id: 'zone-info' }, { zone: leg.from.stop.zoneId }),
-          endZoneInfo: intl.formatMessage({ id: 'zone-info' }, { zone: leg.to.stop.zoneId }),
+          startZoneInfo: zoneInfo(leg.from.stop.zoneId),
+          endZoneInfo: zoneInfo(leg.to.stop.zoneId),
           endStop: validatedToLegName,
           duration: durationToString(intl, leg.duration * 1000),
           trackInfo: getBoardingInformationText(intl, leg, false),

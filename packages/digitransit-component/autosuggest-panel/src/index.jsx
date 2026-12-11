@@ -415,12 +415,17 @@ function DTAutosuggestPanelContent({
             >
               {handleRef => (
                 <>
-                  <div className={styles['light-gray-background']}>
+                  <div
+                    className={cx(styles['light-gray-background'], {
+                      [styles['single-viapoint']]: viaPoints.length === 1,
+                    })}
+                  >
                     <div className={styles.row}>
+                      {/* Always rendered, because without a handle the whole row becomes one */}
                       <div
                         ref={handleRef}
                         className={styles['viapoint-before']}
-                        style={viaPoints.length > 1 ? { cursor: 'move' } : {}}
+                        style={viaPoints.length > 1 ? { cursor: 'move' } : { display: 'none' }}
                       >
                         {viaPoints.length > 1 && (
                           <Icon img="ellipsis" rotate={90} color={primary} />

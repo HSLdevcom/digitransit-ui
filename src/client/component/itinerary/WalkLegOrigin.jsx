@@ -6,7 +6,7 @@ import AddressPlace from './AddressPlace';
 export default function WalkLegOrigin({ address, place, showArrow, target, focusAction }) {
   return (
     <LegPlaceHeader noSeparator target={target} focusAction={focusAction}>
-      <AddressPlace address={address} place={place}>
+      <AddressPlace address={address} place={place} srHidden>
         {showArrow && <LegArrowIcon />}
       </AddressPlace>
     </LegPlaceHeader>

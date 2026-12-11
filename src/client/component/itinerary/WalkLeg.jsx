@@ -8,6 +8,7 @@ import {
   legTime,
   legTimeStr,
   legDestination,
+  viaAwareDestination,
   isCallAgencyLeg,
   isTaxiLeg,
   getValidatedLegName,
@@ -129,16 +130,23 @@ export default function WalkLeg({
       <LegRow
         srText={
           <>
-            {returnNotice}{' '}
+            {returnNotice} {alightNotice && `${intl.formatMessage({ id: 'get-off-the-ride' })}. `}
             <FormattedMessage
               id="itinerary-details.walk-leg"
               values={{
                 time: legTimeStr(leg.start),
-                to: legDestination(intl, leg),
                 distance,
                 duration,
-                origin: validatedLegName,
-                destination: destinationLabel,
+                origin:
+                  isWalk && leg.from.viaLocationType && leg.viaAddress
+                    ? leg.viaAddress
+                    : validatedLegName,
+                ...viaAwareDestination(
+                  intl,
+                  legDestination(intl, leg),
+                  destinationLabel,
+                  isWalk ? nextLeg : null,
+                ),
               }}
             />
           </>
@@ -217,11 +225,13 @@ export default function WalkLeg({
                     </>
                   )}
                   {alightNotice && (
-                    <div className="itinerary-leg-action-content">
+                    <div className="itinerary-leg-action-content" aria-hidden="true">
                       <FormattedMessage id="get-off-the-ride" />
                     </div>
                   )}
-                  {showPlainName && (leg.viaAddress || validatedLegName)}
+                  {showPlainName && (
+                    <span aria-hidden="true">{leg.viaAddress || validatedLegName}</span>
+                  )}
                   {alertIcon}
                 </div>
               )}

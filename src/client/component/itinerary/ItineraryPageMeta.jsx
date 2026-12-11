@@ -12,7 +12,7 @@ export default function ItineraryPageMeta() {
   const { router, match } = useRouter();
   const { to, from } = match.params;
   const params = { from: otpToLocation(from).address, to: otpToLocation(to).address };
-  const title = intl.formatMessage(
+  const pageTitle = intl.formatMessage(
     { id: 'summary-page.title', defaultMessage: 'Itinerary suggestions' },
     params,
   );
@@ -20,6 +20,7 @@ export default function ItineraryPageMeta() {
     { id: 'summary-page.description', defaultMessage: '{from} - {to}' },
     params,
   );
+  const title = `${pageTitle}: ${description}`;
   const props = generateMetaData({ description, title }, config, {
     pathname: router.createHref({ pathname: match.location.pathname }),
   });

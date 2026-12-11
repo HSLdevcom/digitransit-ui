@@ -1,6 +1,7 @@
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import { FormattedMessage } from 'react-intl';
+import SrMessage from '../../SrMessage';
 import RouteNumberContainer from '../../RouteNumberContainer';
 import { routeShape } from '../../../utils/shapes';
 import Icon from '../../Icon';
@@ -38,9 +39,7 @@ export default function BoardingInfo({
         />
         {!compact && <div className="headsign">{headsign}</div>}
       </div>
-      <FormattedMessage id="leaves">
-        {msg => <span className="sr-only">{msg}</span>}
-      </FormattedMessage>
+      <SrMessage id="leaves" />
       {!withExpandIcon && (
         <div className="wait-duration">
           <FormattedMessage

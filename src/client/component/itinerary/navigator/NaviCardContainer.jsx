@@ -215,7 +215,6 @@ export default function NaviCardContainer({
     <div
       className={`navi-card-container ${className}`}
       style={{ top: containerTopPosition }}
-      aria-live={legChanging ? undefined : 'polite'}
       aria-hidden={legChanging ? 'true' : 'false'}
     >
       <NaviCard
@@ -228,6 +227,7 @@ export default function NaviCardContainer({
         position={position}
         tailLength={tailLength}
         cardAnimation={className}
+        live={!legChanging}
         platformUpdated={
           platformStatus === PLATFORM_STATUS.CHANGED || platformStatus === PLATFORM_STATUS.RESTORED
         }
