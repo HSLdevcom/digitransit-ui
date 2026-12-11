@@ -8,11 +8,7 @@ const searchSources = ['Favourite', 'History', 'Datasource'];
 
 export default function EntitySearch({ filterId }) {
   const intl = useIntl();
-  const {
-    getAutoSuggestIcons,
-    colors: { iconColors },
-    iconModeSet,
-  } = useConfigContext();
+  const { getAutoSuggestIcons, colors, iconModeSet } = useConfigContext();
   const { selectedFilters, setFilter, removeFilter } = useFilterContext();
 
   const selectHandler = ({ address, gtfsId }) => {
@@ -46,7 +42,7 @@ export default function EntitySearch({ filterId }) {
         targets={['Stops', 'Stations', 'Routes']}
         selectHandler={selectHandler} // prop for context handler
         getAutoSuggestIcons={getAutoSuggestIcons}
-        modeIconColors={iconColors}
+        colors={colors}
         modeSet={iconModeSet}
         onClear={() => removeFilter(filterId)}
       />

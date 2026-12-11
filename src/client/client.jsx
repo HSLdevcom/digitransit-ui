@@ -35,6 +35,7 @@ import { getUser } from './utils/apiUtils';
 import favouriteStore from './data/FavouriteData';
 import searchServices from './data/SearchServices';
 import { initHslfiLocale } from './utils/hslfiLocale';
+import initInputModality from './utils/inputModality';
 import { ConfigProvider } from './hooks/ConfigContext';
 import { FavouriteProvider } from './hooks/FavouriteContext';
 import { MapLayerProvider } from './hooks/MapLayerContext';
@@ -73,6 +74,8 @@ const AppProviders = props => {
 };
 
 async function init() {
+  initInputModality();
+
   // Get additional feedIds and searchParams from localstorage
   if (config.mainMenu.countrySelection) {
     configureCountry(config, getCountries());

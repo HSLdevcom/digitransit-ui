@@ -498,7 +498,9 @@
   // match the roomier spacing used before the design-system refactor.
   --space-fixed-xs: 16px;
 
-  padding-bottom: 4px;
+  // room for the focus ring, which the scroll container would clip
+  padding: 8px;
+  margin: -8px;
   overflow-y: scroll;
 
   .route-title {

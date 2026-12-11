@@ -149,9 +149,8 @@
   font-size: 13px;
   letter-spacing: -0.36px;
 
-  // The button spans the full width, so an outer outline would be clipped.
+  // the button spans the whole container width, so an outer ring would be clipped
   &:focus-visible {
-    outline: 2px solid var(--color-outline-default);
     outline-offset: -2px;
   }
 

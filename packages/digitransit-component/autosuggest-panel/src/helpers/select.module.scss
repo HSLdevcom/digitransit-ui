@@ -25,6 +25,12 @@ $zindex:
     border-color: $theme-primary-color;
   }
 
+  &:has(:focus-visible) {
+    border-color: #888;
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: 2px;
+  }
+
   .left-column {
     display: flex;
     flex-direction: column;

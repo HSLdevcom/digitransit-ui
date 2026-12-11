@@ -3,6 +3,7 @@ import { useIntl } from 'react-intl';
 import Shimmer from '@hsl-fi/shimmer';
 import NearYouButton from './NearYouButton';
 import { isKeyboardSelectionEvent } from './utils';
+import styles from './styles.module.scss';
 
 const MODAL_FONT_WEIGHT = 325;
 
@@ -45,6 +46,7 @@ export default function ModeButton({
   return (
     <div
       ref={linkRef}
+      className={styles['mode-button']}
       aria-label={formatMessage({ id: mode })}
       role="link"
       tabIndex="0"

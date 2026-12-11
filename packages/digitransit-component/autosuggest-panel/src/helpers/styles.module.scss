@@ -170,6 +170,13 @@ $zindex:
     border-left: 1px solid rgba(151, 151, 151, 0.2);
   }
 
+  // inset ring, the neighbouring input and the container would clip an outer one
+  .opposite:focus-visible,
+  .add-via-point:focus-visible,
+  .add-via-point-slack:focus-visible {
+    outline-offset: -2px;
+  }
+
   .opposite {
     display: flex;
     justify-content: center;

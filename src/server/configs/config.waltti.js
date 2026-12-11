@@ -74,7 +74,6 @@ export default {
   vehicles: true,
   showVehiclesOnStopPage: true,
   showVehiclesOnItineraryPage: true,
-  showCO2InItinerarySummary: true,
 
   transportModes: {
     bus: { availableForSelection: true, defaultValue: true },

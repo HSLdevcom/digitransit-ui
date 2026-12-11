@@ -20,6 +20,11 @@ $favourite-highlight-background-color: #f2f5f7;
   &:hover {
     box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
   }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: 2px;
+  }
 }
 
 .shimmer-shared {
