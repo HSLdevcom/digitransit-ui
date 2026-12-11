@@ -128,6 +128,14 @@
     box-shadow: 0 0 2px 1px var(--color-button-hover, #{$theme-primary-color});
   }
 
+  // an input matches :focus-visible also when clicked, so read the keyboard state from the root
+  [data-input-modality='keyboard'] &:has(input:focus) {
+    border-color: $muted-gray;
+    box-shadow: none;
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: 2px;
+  }
+
   .route-schedule__control {
     width: 100%;
     height: 100%;

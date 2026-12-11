@@ -42,12 +42,27 @@
     border: 1px solid $control-border-color;
     border-radius: var(--space-xs);
     position: relative;
-    transition: all 0.2s ease-out;
+    transition:
+      border-color 0.2s ease-out,
+      box-shadow 0.2s ease-out;
 
     &:focus-within {
       outline: none;
       border-color: $theme-primary-color;
       box-shadow: 0 0 3px 0 $theme-secondary-color;
+    }
+
+    &:has(:focus-visible) {
+      border-color: $control-border-color;
+      box-shadow: none;
+      outline: 2px solid var(--color-outline-default, #000);
+      outline-offset: 2px;
+    }
+
+    // the container shows the focus ring, so the toggle inside needs none
+    [role='combobox']:focus-visible,
+    [role='button']:focus-visible {
+      outline: none;
     }
 
     &.pattern-select-container--open {

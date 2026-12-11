@@ -50,6 +50,14 @@ input[type='text'] {
       box-shadow: 0 0 2px 1px var(--hover-color);
     }
 
+    // Keyboard focus gets the black ring; the app sets data-input-modality on the root element
+    :global([data-input-modality='keyboard']) &:focus {
+      border-color: #888;
+      box-shadow: none;
+      outline: 2px solid var(--color-outline-default, #000);
+      outline-offset: 2px;
+    }
+
     @media screen and (min-width: bp.$tablet-min) {
       font-size: 15px;
       height: 44px;

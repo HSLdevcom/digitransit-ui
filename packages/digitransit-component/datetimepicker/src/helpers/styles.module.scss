@@ -322,6 +322,16 @@ $zindex:
       box-shadow: 0 0 2px 1px var(--color-button-hover, #0063a2);
     }
 
+    // react-select's focused control has no :focus-visible state, so read the modality attribute
+    :global([data-input-modality='keyboard'])
+      &
+      :global(.datetimepicker-select__control--is-focused) {
+      border-color: #888;
+      box-shadow: none;
+      outline: 2px solid var(--color-outline-default, #000) !important; // react-select sets outline: 0 !important
+      outline-offset: 2px;
+    }
+
     :global(.datetimepicker-select__value-container) {
       padding: 0;
     }
