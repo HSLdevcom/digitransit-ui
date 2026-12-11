@@ -1,6 +1,6 @@
 {
   "name": "@digitransit-component/digitransit-component-favourite-bar",
-  "version": "9.0.13",
+  "version": "10.0.0",
   "description": "digitransit-component favourite-bar module",
   "type": "module",
   "main": "lib/index.js",
