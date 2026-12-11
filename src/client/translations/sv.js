@@ -186,6 +186,7 @@ export default {
     'disruptions-found-amount':
       '{amount, plural, =0 {Inga störningar hittades} one {Hittades 1 störning} other {Hittades {amount} störningar} }',
     'disruptions-refresh': 'Ladda om',
+    'disruptions-results-per-page': 'Rader per sida',
     'disruptions-tab.sr-disruptions': 'En eller flera kända störningar',
     'disruptions-tab.sr-no-disruptions': 'Inga kända störningar',
     'disruptions-update-available': 'Uppdateringar tillgängliga',

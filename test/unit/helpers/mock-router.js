@@ -10,7 +10,7 @@ export const mockRouter = {
   push: () => {},
   replace: () => {},
   go: () => {},
-  createHref: () => {},
+  createHref: location => location?.pathname,
   createLocation: () => {},
   addNavigationListener: () => {},
   matcher: mockMatcher,

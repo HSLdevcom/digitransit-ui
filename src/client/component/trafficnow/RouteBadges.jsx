@@ -48,7 +48,6 @@ export default function RouteBadges({ entities: rawEntities, compact = false, mo
         return (
           <RouteBadgeGroup
             key={key}
-            stopPropagation
             mode={groupMode}
             routes={visibleEntities.map(({ id, name, url, gtfsId }) => ({ id, name, url, gtfsId }))}
             isStop={!isRoute}
@@ -58,6 +57,7 @@ export default function RouteBadges({ entities: rawEntities, compact = false, mo
                 <EntityBadge
                   entity={{ name: `+${hiddenCount}` }}
                   mode={groupMode}
+                  disableOnClick
                   ariaLabel={intl.formatMessage(
                     { id: 'traffic-now_more-routes' },
                     { count: hiddenCount },

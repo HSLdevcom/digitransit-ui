@@ -1,13 +1,14 @@
 import PropTypes from 'prop-types';
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import { IntlProvider } from 'react-intl';
-import { Settings, DateTime } from 'luxon';
+import { DateTime } from 'luxon';
 import debounce from 'lodash/debounce';
 import Datetimepicker from './helpers/Datetimepicker';
 import translations from './helpers/translations';
+import useLuxonSettings from './helpers/useLuxonSettings';
 
 /**
- * This component renders an input to choose a date and time. Renders separate input fields for date and time selection. Values for timestamp and arriveBy correspond to Digitransit query params time and arriveBy. This component will display a native date input on mobile and a custom one for desktop. Mobile detection is done by parsing user agent.
+ * This component renders an input to choose a date and time. Renders separate input fields for date and time selection. Values for timestamp and arriveBy correspond to Digitransit query params time and arriveBy. Picker mode defaults to user-agent detection.
  *
  * @alias Datetimepicker
  *
@@ -29,6 +30,7 @@ import translations from './helpers/translations';
  * @param {function} props.onClose                  Determine what to do when timepicker is closed. Optional. no default implementation.
  * @param {function} props.openPicker               Determine if timepicker should be open in intial render. Optional. Default is undefined.
  * @param {boolean} props.showUpdateInstructions    Add a hidden instruction that changing the time triggers a new search. Use only where a time change really starts a search. Optional. Default is false.
+ * @param {boolean} props.mobilePicker              Select the mobile or desktop picker. When omitted, detect mobile from the user agent. Unsupported date/time inputs fall back to desktop, with 15-minute intervals for mobile mode and one-minute intervals for desktop mode.
  * @example
  * <Datetimepicker
  *   realtime={true}
@@ -63,123 +65,97 @@ export default function DatetimepickerStateContainer({
   onClose,
   openPicker,
   showUpdateInstructions = false,
+  mobilePicker,
 }) {
-  Settings.defaultLocale = lang;
-  Settings.defaultZone = timeZone;
+  useLuxonSettings(lang, timeZone);
   const initialNow = realtime ? null : DateTime.now().toMillis();
-  const [timestamp, changeTimestampState] = useState(
+  const [timestamp, setTimestamp] = useState(
     initialTimestamp ? initialTimestamp * 1000 : initialNow,
   );
-  const [departureOrArrival, changeDepartureOrArrival] = useState(
-    initialArriveBy === true ? 'arrival' : 'departure',
-  );
+  // true indicates arrival, false indicates departure
+  const [isArriveBy, setIsArriveBy] = useState(!!initialArriveBy);
 
-  // update state if props change
   useEffect(() => {
-    const bothNull = timestamp === null && initialTimestamp === undefined;
-    const oneNull = timestamp === null || initialTimestamp === undefined;
-    const sameTime = Math.round(timestamp / 1000) === initialTimestamp;
-    const timestampChanged = !bothNull && (oneNull || !sameTime);
-    if (timestampChanged) {
-      if (initialTimestamp === undefined) {
-        changeTimestampState(null);
-      } else {
-        changeTimestampState(initialTimestamp * 1000);
-      }
+    const nextTimestamp = initialTimestamp === undefined ? null : initialTimestamp * 1000;
+    const timestampMatches =
+      initialTimestamp === undefined
+        ? timestamp === null
+        : timestamp !== null && Math.round(timestamp / 1000) === initialTimestamp;
+    if (!timestampMatches) {
+      setTimestamp(nextTimestamp);
     }
-    if (!initialArriveBy === (departureOrArrival === 'arrival')) {
-      changeDepartureOrArrival(initialArriveBy === true ? 'arrival' : 'departure');
-    }
-  }, [initialTimestamp, initialArriveBy]);
+  }, [initialTimestamp]);
+
+  useEffect(() => {
+    setIsArriveBy(!!initialArriveBy);
+  }, [initialArriveBy]);
 
   const timeChanged = debounce(newTime => {
     if (newTime === null) {
-      changeTimestampState(DateTime.now().toMillis());
-      onTimeChange(DateTime.now().toUnixInteger(), departureOrArrival === 'arrival');
+      setTimestamp(DateTime.now().toMillis());
+      onTimeChange(DateTime.now().toUnixInteger(), isArriveBy);
       return;
     }
-    changeTimestampState(newTime);
-    onTimeChange(Math.round(newTime / 1000), departureOrArrival === 'arrival');
+    setTimestamp(newTime);
+    onTimeChange(Math.round(newTime / 1000), isArriveBy);
   }, 10);
 
   const dateChanged = debounce(newDate => {
     if (newDate === null) {
-      changeTimestampState(DateTime.now().toMillis());
-      onDateChange(DateTime.now().toUnixInteger(), departureOrArrival === 'arrival');
+      setTimestamp(DateTime.now().toMillis());
+      onDateChange(DateTime.now().toUnixInteger(), isArriveBy);
       return;
     }
-    changeTimestampState(newDate);
-    onDateChange(Math.round(newDate / 1000), departureOrArrival === 'arrival');
+    setTimestamp(newDate);
+    onDateChange(Math.round(newDate / 1000), isArriveBy);
   }, 10);
 
   const nowClicked = () => {
-    changeDepartureOrArrival('departure');
+    setIsArriveBy(false);
     const newTimestamp = realtime ? null : DateTime.now().toMillis();
-    changeTimestampState(newTimestamp);
+    setTimestamp(newTimestamp);
     onNowClick(Math.round(newTimestamp / 1000));
   };
 
-  const departureClicked = () => {
-    let changed = false;
+  const changeMode = () => {
     let newTime = timestamp;
     if (timestamp === null) {
       const now = DateTime.now().toMillis();
-      changeTimestampState(now);
+      setTimestamp(now);
       newTime = now;
-      changed = true;
     }
-    if (departureOrArrival !== 'departure') {
-      changeDepartureOrArrival('departure');
-      changed = true;
-    }
-    if (changed) {
-      onDepartureClick(Math.round(newTime / 1000));
-    }
+    const onChange = !isArriveBy ? onArrivalClick : onDepartureClick;
+    setIsArriveBy(arriveBy => !arriveBy);
+    onChange(Math.round(newTime / 1000));
   };
-
-  const arrivalClicked = () => {
-    let changed = false;
-    let newTime = timestamp;
-    if (timestamp === null) {
-      const now = DateTime.now().toMillis();
-      changeTimestampState(now);
-      newTime = now;
-      changed = true;
-    }
-    if (departureOrArrival !== 'arrival') {
-      changeDepartureOrArrival('arrival');
-      changed = true;
-    }
-    if (changed) {
-      onArrivalClick(Math.round(newTime / 1000));
-    }
-  };
-  const onModalSubmit = (time, mode) => {
-    changeTimestampState(time);
-    changeDepartureOrArrival(mode);
-    onTimeChange(Math.round(time / 1000), mode === 'arrival', true);
+  const onModalSubmit = (time, nextIsArriveBy) => {
+    setTimestamp(time);
+    setIsArriveBy(nextIsArriveBy);
+    onTimeChange(Math.round(time / 1000), nextIsArriveBy, true);
   };
 
   return (
-    <IntlProvider locale={lang} messages={translations[lang]}>
+    <IntlProvider
+      locale={lang}
+      messages={translations[lang] || translations[lang.split('-')[0]] || translations.fi}
+    >
       <Datetimepicker
         timestamp={timestamp}
         onTimeChange={timeChanged}
         onDateChange={dateChanged}
-        departureOrArrival={departureOrArrival}
+        isArriveBy={isArriveBy}
         onNowClick={nowClicked}
-        onDepartureClick={departureClicked}
-        onArrivalClick={arrivalClicked}
+        onModeChange={changeMode}
         embedWhenClosed={embedWhenClosed}
         embedWhenOpen={embedWhenOpen}
         color={color}
-        timeZone={timeZone}
         onModalSubmit={onModalSubmit}
         serviceTimeRange={serviceTimeRange}
         onOpen={onOpen}
         onClose={onClose}
         openPicker={openPicker}
         showUpdateInstructions={showUpdateInstructions}
+        mobilePicker={mobilePicker}
       />
     </IntlProvider>
   );
@@ -204,4 +180,5 @@ DatetimepickerStateContainer.propTypes = {
   onClose: PropTypes.func,
   openPicker: PropTypes.bool,
   showUpdateInstructions: PropTypes.bool,
+  mobilePicker: PropTypes.bool,
 };

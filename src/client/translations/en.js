@@ -185,6 +185,7 @@ export default {
     'disruptions-found-amount':
       '{amount, plural, =0 {No disruptions found} one {1 disruption found} other {{amount} disruptions found} }',
     'disruptions-refresh': 'Load page',
+    'disruptions-results-per-page': 'Rows per page',
     'disruptions-tab.sr-disruptions': 'One or more known disruptions',
     'disruptions-tab.sr-no-disruptions': 'No known disruptions',
     'disruptions-update-available': 'Updates available',

@@ -179,6 +179,7 @@ export default {
     'disruptions-found-amount':
       '{amount, plural, =0 {Tiedotteita ei löytynyt} one {Löytyi 1 tiedote} other {Löytyi {amount} tiedotetta} }',
     'disruptions-refresh': 'Lataa sivu',
+    'disruptions-results-per-page': 'Rivejä per sivu',
     'disruptions-tab.sr-disruptions': 'Yksi tai useampi häiriö tiedossa',
     'disruptions-tab.sr-no-disruptions': 'Ei tiedossa olevia häiriöitä',
     'disruptions-update-available': 'Päivityksiä saatavilla',

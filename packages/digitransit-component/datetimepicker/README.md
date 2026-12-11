@@ -4,7 +4,7 @@
 
 ## Datetimepicker
 
-This component renders an input to choose a date and time. Renders separate input fields for date and time selection. Values for timestamp and arriveBy correspond to Digitransit query params time and arriveBy. This component will display a native date input on mobile and a custom one for desktop. Mobile detection is done by parsing user agent.
+This component renders an input to choose a date and time. Renders separate input fields for date and time selection. Values for timestamp and arriveBy correspond to Digitransit query params time and arriveBy. Picker mode defaults to user-agent detection.
 
 ### Parameters
 
@@ -26,6 +26,7 @@ This component renders an input to choose a date and time. Renders separate inpu
     *   `props.onClose` **[function][4]** Determine what to do when timepicker is closed. Optional. no default implementation.
     *   `props.openPicker` **[function][4]** Determine if timepicker should be open in intial render. Optional. Default is undefined.
     *   `props.showUpdateInstructions` **[boolean][2]** Add a hidden instruction that changing the time triggers a new search. Use only where a time change really starts a search. Optional. Default is false. (optional, default `false`)
+    *   `props.mobilePicker` **[boolean][2]** Select the mobile or desktop picker. When omitted, detect mobile from the user agent. Unsupported date/time inputs fall back to desktop, with 15-minute intervals for mobile mode and one-minute intervals for desktop mode.
     *   `props.color`   (optional, default `'#007ac9'`)
     *   `props.timeZone`   (optional, default `'Europe/Helsinki'`)
 

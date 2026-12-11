@@ -1,6 +1,7 @@
 import { render, fireEvent } from '@testing-library/react';
 import * as found from 'found';
 import RouteBadgeGroup from '../../../../../../src/client/component/trafficnow/components/RouteBadgeGroup';
+import EntityBadge from '../../../../../../src/client/component/trafficnow/components/EntityBadge';
 
 const makeRoute = ({ id = 'HSL:1', name = '1', url = '/route/HSL:1', gtfsId = 'HSL:1' } = {}) => ({
   id,
@@ -13,7 +14,7 @@ describe('<RouteBadgeGroup />', () => {
   let mockRouter;
 
   beforeEach(() => {
-    mockRouter = { push: vi.fn() };
+    mockRouter = { push: vi.fn(), createHref: ({ pathname }) => pathname };
     vi.spyOn(found, 'useRouter').mockReturnValue({ router: mockRouter });
   });
 
@@ -78,28 +79,41 @@ describe('<RouteBadgeGroup />', () => {
       expect(mockRouter.push.mock.calls.some(call => call[0] === '/route/HSL:1')).toBe(true);
     });
 
-    it('calls event.stopPropagation when stopPropagation=true', () => {
+    it('does not let the click bubble to a parent', () => {
       const outerClickSpy = vi.fn();
       const { container } = render(
         // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
         <div onClick={outerClickSpy}>
-          <RouteBadgeGroup mode="bus" routes={[makeRoute()]} stopPropagation />
+          <RouteBadgeGroup mode="bus" routes={[makeRoute()]} />
         </div>,
       );
       fireEvent.click(container.querySelector('a'));
       expect(outerClickSpy.mock.calls.length).toBe(0);
     });
 
-    it('does NOT call event.stopPropagation when stopPropagation=false', () => {
+    it('lets a non-interactive badge click bubble without navigating', () => {
       const outerClickSpy = vi.fn();
       const { container } = render(
         // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
         <div onClick={outerClickSpy}>
-          <RouteBadgeGroup mode="bus" routes={[makeRoute()]} stopPropagation={false} />
+          <RouteBadgeGroup
+            mode="bus"
+            routes={[makeRoute()]}
+            renderSuffix={
+              <EntityBadge
+                className="more-routes"
+                entity={{ name: '+1' }}
+                mode="bus"
+                disableOnClick
+              />
+            }
+          />
         </div>,
       );
-      fireEvent.click(container.querySelector('a'));
-      expect(outerClickSpy.mock.calls.length).toBeGreaterThan(0);
+
+      fireEvent.click(container.querySelector('.more-routes a'));
+      expect(outerClickSpy).toHaveBeenCalledOnce();
+      expect(mockRouter.push).not.toHaveBeenCalled();
     });
   });
 

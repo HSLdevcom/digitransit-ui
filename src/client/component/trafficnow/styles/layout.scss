@@ -39,8 +39,14 @@
     position: relative;
   }
 
-  &__content--mobile {
+  // Fills the space below the header, so the results area spans the screen
+  &__content {
     flex: 1;
+
+    .gutterer-content {
+      display: flex;
+      flex-direction: column;
+    }
   }
 
   &__header {
@@ -83,6 +89,7 @@
 
   &__body {
     display: flex;
+    flex: 1;
     flex-direction: row;
     align-content: center;
     min-height: 0;
@@ -118,9 +125,48 @@
         min-height: calc(100vh - 320px);
 
         .disruptions__scroll {
+          margin-bottom: var(--space-l);
           margin-top: var(--space-l);
           padding: 0 var(--space-m);
           gap: var(--space-l);
+        }
+
+        .disruptions-pagination {
+          justify-content: center;
+        }
+      }
+
+      &-pagination {
+        // The design system pagination defaults to the HSL blue
+        --color-brand-hsl-blue: #{$theme-primary-color};
+        --color-button-primary: #{$theme-primary-color};
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-m);
+        margin-top: var(--space-m);
+
+        // The global list reset adds a left margin that offsets the pager
+        nav ul {
+          margin: 0;
+        }
+
+        &__page-size {
+          display: flex;
+          align-items: center;
+          flex-shrink: 0;
+          margin-left: auto;
+          gap: var(--space-s);
+
+          label {
+            white-space: nowrap;
+          }
+
+          button {
+            flex-shrink: 0;
+            width: 100px;
+          }
         }
       }
 
@@ -135,7 +181,8 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        height: 100%;
+        flex: 1;
+        width: 100%;
         background-color: $white;
         border: 1px solid $light-gray;
         border-radius: var(--radius-l);
@@ -390,4 +437,12 @@
       box-shadow: 0 -10px 10px 0 var(--color-shadow-weaker);
     }
   }
+}
+
+// Radix Select locks the body scroll while open, which hides the scrollbar and
+// shifts the page. Keep the page scrollable so the layout stays put.
+body[data-scroll-locked]:has(.traffic-now) {
+  overflow: visible !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
 }
