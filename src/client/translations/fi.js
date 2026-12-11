@@ -271,7 +271,7 @@ export default {
       'pysäkiltä {startStop} {startZoneInfo} {trackInfo} pysäkille {endStop} {endZoneInfo}. Arvioitu matka-aika {duration}. ',
     'itinerary-details.via-leg': '{arrivalTime} saavu välipisteeseen {viaPoint}. {leaveAction}',
     'itinerary-details.walk-leg':
-      '{time} kävele kohteesta {origin} {to} {destination}. Matka-aika {duration}',
+      '{time} kävele {distance} kohteesta {origin} {to} {destination}. Matka-aika {duration}',
     'itinerary-hide-alternative-legs': 'Piilota vaihtoehdot',
     'itinerary-hide-indoor-route': 'Piilota kulkureitti sisällä',
     'itinerary-hide-stops': 'Piilota pysäkit',
