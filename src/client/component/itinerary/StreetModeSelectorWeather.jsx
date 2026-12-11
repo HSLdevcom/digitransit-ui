@@ -2,6 +2,7 @@ import cx from 'classnames';
 import PropTypes from 'prop-types';
 import { useRef, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
+import SrMessage from '../SrMessage';
 import Icon from '../Icon';
 import WeatherDetailsPopup from './WeatherDetailsPopup';
 
@@ -31,10 +32,10 @@ export default function StreetModeSelectorWeather({ weatherData = EMPTY_WEATHER_
           onClick={() => changeOpen(true)}
         >
           <div className="hover-frame">
-            <span className="sr-only">
+            <SrMessage>
               <FormattedMessage id="weather" />{' '}
               <FormattedMessage id={`weather-icon-${iconMsgId}`} /> {tempLabel}
-            </span>
+            </SrMessage>
             <Icon img={`icon_weather_${iconId}`} />
             <div className="street-mode-selector-panel-weather-text" aria-hidden="true">
               {tempLabel}

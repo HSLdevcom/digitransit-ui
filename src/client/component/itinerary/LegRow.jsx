@@ -1,5 +1,6 @@
 import cx from 'classnames';
 import PropTypes from 'prop-types';
+import SrMessage from '../SrMessage';
 
 /**
  * Layout of one itinerary row: time column, circle line and instruction column.
@@ -17,7 +18,7 @@ export default function LegRow({
 }) {
   return (
     <div className={cx('itinerary-row', rowClassName)}>
-      {srText && <span className="sr-only">{srText}</span>}
+      {srText && <SrMessage value={srText} />}
       {timeColumn}
       {circleLine}
       <div className={cx('itinerary-instruction-column', className)} style={style}>
