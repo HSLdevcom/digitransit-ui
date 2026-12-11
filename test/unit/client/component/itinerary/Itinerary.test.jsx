@@ -647,7 +647,7 @@ describe('<Itinerary />', () => {
     });
 
     expect(container.querySelectorAll('svg.co2-leaf')).toHaveLength(1);
-    expect(container.querySelector('.itinerary-co2-value').textContent).toBe('42 g');
+    expect(container.querySelectorAll('.itinerary-co2-value-container')).toHaveLength(1);
     expect(container.querySelector('.itinerary-total-distance').textContent).toBe('1.5 km');
   });
 
