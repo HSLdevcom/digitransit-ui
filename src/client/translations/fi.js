@@ -386,6 +386,7 @@ export default {
     'modes.to-subway': 'metroasemalle',
     'modes.to-taxi': 'kohteeseen',
     'modes.to-tram': 'raitiovaunupysäkille',
+    'modes.to-via-point': 'välipisteeseen',
     'more-departures': 'Lisää lähtöjä',
     'move-on-map': 'Siirry kartalla',
     'navi-change-info': 'Saat tiedon muutoksista',

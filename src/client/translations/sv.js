@@ -395,6 +395,7 @@ export default {
     'modes.to-subway': 'metrostation',
     'modes.to-taxi': ' ',
     'modes.to-tram': 'spårvagnshållplats',
+    'modes.to-via-point': 'mellanstoppet',
     'more-departures': 'Fler avgångar',
     'move-on-map': 'Flytta på kartan',
     'navi-change-info': 'Du får information om förändringar',

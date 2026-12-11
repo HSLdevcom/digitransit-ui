@@ -8,6 +8,7 @@ import {
   legTime,
   legTimeStr,
   legDestination,
+  viaAwareDestination,
   isCallAgencyLeg,
   isTaxiLeg,
   getValidatedLegName,
@@ -134,11 +135,18 @@ export default function WalkLeg({
               id="itinerary-details.walk-leg"
               values={{
                 time: legTimeStr(leg.start),
-                to: legDestination(intl, leg),
                 distance,
                 duration,
-                origin: validatedLegName,
-                destination: destinationLabel,
+                origin:
+                  isWalk && leg.from.viaLocationType && leg.viaAddress
+                    ? leg.viaAddress
+                    : validatedLegName,
+                ...viaAwareDestination(
+                  intl,
+                  legDestination(intl, leg),
+                  destinationLabel,
+                  isWalk ? nextLeg : null,
+                ),
               }}
             />
           </>

@@ -396,6 +396,7 @@ export default {
     'modes.to-subway': 'subway station',
     'modes.to-taxi': ' ',
     'modes.to-tram': 'tram stop',
+    'modes.to-via-point': 'via point',
     'more-departures': 'More departures',
     'move-on-map': 'Move on the map',
     'navi-change-info': "You'll be informed about any changes",

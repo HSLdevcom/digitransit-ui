@@ -8,17 +8,25 @@ import AddressPlace from './AddressPlace';
 import LegCircleLineWithIcon from './LegCircleLineWithIcon';
 import LegTimeColumn from './LegTimeColumn';
 import LegRow from './LegRow';
-import { legSummaryValues, legPlaceAddress } from '../../utils/legUtils';
+import { legSummaryValues, legPlaceAddress, viaAwareDestination } from '../../utils/legUtils';
 import LegCircleLineLong from './LegCircleLineLong';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import LegArrowIcon from './LegArrowIcon';
 import TransitConnectionNote from './TransitConnectionNote';
 
-export default function CarLeg({ leg, index, focusAction, focusToLeg, children, carBoardingLeg }) {
+export default function CarLeg({
+  leg,
+  index,
+  focusAction,
+  focusToLeg,
+  children,
+  carBoardingLeg,
+  nextLeg,
+}) {
   const intl = useIntl();
   const config = useConfigContext();
-  const values = legSummaryValues(intl, config, leg);
-  const { time, distance, duration } = values;
+  const summary = legSummaryValues(intl, config, leg);
+  const { time, distance, duration } = summary;
   const firstLegClassName = index === 0 ? 'first' : '';
   const modeClassName = 'car';
 
@@ -39,6 +47,11 @@ export default function CarLeg({ leg, index, focusAction, focusToLeg, children, 
   );
 
   const [address, place] = legPlaceAddress(intl, leg);
+  const values = {
+    ...summary,
+    origin: leg.from.viaLocationType && leg.viaAddress ? leg.viaAddress : summary.origin,
+    ...viaAwareDestination(intl, summary.to, summary.destination, nextLeg),
+  };
 
   return (
     <LegRow
@@ -95,4 +108,5 @@ CarLeg.propTypes = {
   focusToLeg: PropTypes.func.isRequired,
   children: PropTypes.node,
   carBoardingLeg: legShape,
+  nextLeg: legShape,
 };

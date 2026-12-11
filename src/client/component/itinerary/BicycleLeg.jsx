@@ -2,7 +2,13 @@ import PropTypes from 'prop-types';
 import { FormattedMessage, useIntl } from 'react-intl';
 import cx from 'classnames';
 import { legShape, relayShape } from '../../utils/shapes';
-import { legTimeStr, legDestination, legPlaceAddress, rentalNetworkId } from '../../utils/legUtils';
+import {
+  legTimeStr,
+  legDestination,
+  legPlaceAddress,
+  rentalNetworkId,
+  viaAwareDestination,
+} from '../../utils/legUtils';
 import LegPlaceHeader from './LegPlaceHeader';
 import LegDetails from './LegDetails';
 import { displayDistance } from '../../../shared/utils/geo-utils';
@@ -59,6 +65,7 @@ export default function BicycleLeg({
   bicycleWalkLeg,
   openSettings,
   nextLegMode,
+  nextLeg,
   relayEnvironment,
 }) {
   const config = useConfigContext();
@@ -145,11 +152,15 @@ export default function BicycleLeg({
         id={isScooter ? 'itinerary-details.scooter-leg' : 'itinerary-details.biking-leg'}
         values={{
           time,
-          to: legDestination(intl, leg, bicycleWalkLeg?.to),
           distance,
           origin: isScooter ? intl.formatMessage({ id: 'from-scooter-location' }) : origin,
-          destination,
           duration,
+          ...viaAwareDestination(
+            intl,
+            legDestination(intl, leg, bicycleWalkLeg?.to),
+            destination,
+            nextLeg,
+          ),
         }}
       />
     </>
@@ -252,5 +263,6 @@ BicycleLeg.propTypes = {
   focusToLeg: PropTypes.func.isRequired,
   openSettings: PropTypes.func.isRequired,
   nextLegMode: PropTypes.string,
+  nextLeg: legShape,
   relayEnvironment: relayShape,
 };
