@@ -20,6 +20,7 @@ export default function ItineraryTabs({
         className={`swipeable-tab ${tabIndex !== i && 'inactive'}`}
         key={`itinerary-${i}`}
         aria-hidden={tabIndex !== i}
+        aria-labelledby={null} // the panel starts with a heading that already names it
       >
         <ItineraryDetails
           itinerary={edge.node}
