@@ -149,6 +149,11 @@
   font-size: 13px;
   letter-spacing: -0.36px;
 
+  // the button spans the whole container width, so an outer ring would be clipped
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
   .icon-container {
     position: relative;
     top: 2px;

@@ -153,6 +153,11 @@
   line-height: 30px;
   display: flex;
 
+  &:focus-visible {
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: -2px;
+  }
+
   @media print {
     margin-left: 28px;
     margin-right: auto;

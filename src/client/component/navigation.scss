@@ -252,6 +252,26 @@ $content-background-color: $background-color;
       height: 1.3em;
       width: 1.3em;
     }
+
+    // the highlight and focus ring are drawn on the square icon so they stay round
+    // when the button is wider than the icon
+    &:hover .icon {
+      border-radius: 50%;
+      background: var(--color-surface-background, #f4f4f4);
+      box-shadow: 0 0 0 6px var(--color-surface-background, #f4f4f4);
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      .icon {
+        border-radius: 50%;
+
+        // the Icon component sets an inline `outline: 0`
+        outline: 2px solid var(--color-outline-default, #000) !important;
+        outline-offset: 6px;
+      }
+    }
   }
 
   h1 {

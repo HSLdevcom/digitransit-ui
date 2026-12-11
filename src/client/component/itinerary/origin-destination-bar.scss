@@ -8,7 +8,9 @@
 
   &.bp-large {
     margin: 0 60px;
-    padding-bottom: 6px;
+
+    // room for the focus ring, which the scroll container above would clip
+    padding: 4px 0 6px;
   }
 }
 

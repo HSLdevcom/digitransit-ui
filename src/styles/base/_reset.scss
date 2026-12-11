@@ -12,8 +12,20 @@
     overflow: visible;
   }
 
-  button:-moz-focusring {
-    outline: 1px dotted ButtonText;
+  // Default keyboard focus ring, same in every browser. Firefox would otherwise draw a dotted one.
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex],
+    [role='button'],
+    [role='link']
+  ):focus-visible {
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: 2px;
   }
 
   legend {

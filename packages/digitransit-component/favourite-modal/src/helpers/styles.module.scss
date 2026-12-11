@@ -41,6 +41,14 @@ $icon-size-small: 18px;
   &.inputs input {
     border-radius: 8px;
   }
+
+  // Keyboard focus gets the black ring; the app sets data-input-modality on the root element
+  :global([data-input-modality='keyboard']) &.inputs input:focus {
+    border-color: var(--color-border-default, #888);
+    box-shadow: none;
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: 2px;
+  }
 }
 
 .iconFieldset {

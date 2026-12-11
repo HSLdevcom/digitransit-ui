@@ -42,12 +42,27 @@
     border: 1px solid $control-border-color;
     border-radius: var(--space-xs);
     position: relative;
-    transition: all 0.2s ease-out;
+    transition:
+      border-color 0.2s ease-out,
+      box-shadow 0.2s ease-out;
 
     &:focus-within {
       outline: none;
       border-color: $theme-primary-color;
       box-shadow: 0 0 3px 0 $theme-secondary-color;
+    }
+
+    &:has(:focus-visible) {
+      border-color: $control-border-color;
+      box-shadow: none;
+      outline: 2px solid var(--color-outline-default, #000);
+      outline-offset: 2px;
+    }
+
+    // the container shows the focus ring, so the toggle inside needs none
+    [role='combobox']:focus-visible,
+    [role='button']:focus-visible {
+      outline: none;
     }
 
     &.pattern-select-container--open {
@@ -150,8 +165,8 @@
     z-index: list.index($zindex, 'autosuggest-suggestion-container');
     position: absolute;
 
-    // top: container min-height (44px) + borders (2px) + visual gap (6px)
-    top: 52px;
+    // below the control with a gap that clears its focus shadow
+    top: calc(100% + 6px);
     left: 0;
     right: 0;
     border-radius: var(--space-xs);
@@ -179,8 +194,10 @@
       border-radius: var(--space-xs) var(--space-xs) 0 0;
     }
 
+    // keeps the highlight of the last item clear of the rounded corners
     &:last-child {
       border-radius: 0 0 var(--space-xs) var(--space-xs);
+      padding: 0 2px 4px;
     }
   }
 
