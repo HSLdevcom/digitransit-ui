@@ -30,11 +30,13 @@ The feature has two user flows:
 1. `CanceledTripsContainer.js` loads only canceled route IDs/names and pattern codes for the
    selected mode in a single `useLazyLoadQuery` request (`CanceledTripsForModeQuery`) - not
    paginated.
-2. `CanceledTrips.js` renders the routes but only reveals `DEFAULT_ROUTES_SHOWN_AMOUNT` (8) at a
+2. `filterCanceledRoutes` applies the active feed, route search, and favourite filters in one
+   place before routes are sorted and rendered.
+3. `CanceledTrips.js` renders the routes but only reveals `DEFAULT_ROUTES_SHOWN_AMOUNT` (8) at a
    time client-side, with a "show more" button to reveal more routes from the loaded summary.
-3. Each revealed route uses `CanceledTripsForRouteQuery` to lazy-load all of its canceled patterns,
+4. Each revealed route uses `CanceledTripsForRouteQuery` to lazy-load all of its canceled patterns,
    so routes hidden behind the "show more" pagination do not fetch departure data.
-4. Within each route, `components/CanceledDepartures.js` groups canceled trips by service date and
+5. Within each route, `components/CanceledDepartures.js` groups canceled trips by service date and
    also caps visible departure times (`DEPARTURE_LIMIT`, default 10) with a per-date "show all" expand.
 
 ## Data Sources and GraphQL
@@ -102,13 +104,16 @@ Rules:
 4. `vehicleModesFilter`
 5. `entityFilter`
 6. `favouriteFilter`
-7. `cancellationsFilter`
+7. `feedIdFilter`
+8. `cancellationsFilter`
 
 Important behavior:
 - `cancellationsFilter` removes GraphQL alerts (`__typename === 'Alert'`) when cancellations-only toggle is active.
 - Canceled trips still remain visible, because they are rendered from separate `canceledTrips` data.
-- `filterCanceledModes` applies only `entityFilter`/`favouriteFilter` to cancellation routes
-  (cancellations have no severity/effect/validity fields to filter on).
+- `filterCanceledModes` applies configured/selected feed, route search, and favourite filters to each
+  cancellation route and removes routes that do not match (cancellations have no
+  severity/effect/validity fields to filter on). The same route filtering is applied in the
+  mode-specific cancellation view.
 
 ### Sorting order
 The validity period filter offers Active (`VALID`, the default) and Upcoming (`UPCOMING`).
