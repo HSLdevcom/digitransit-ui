@@ -1,9 +1,9 @@
 import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
-import defaultConfig from './config.default.js';
-import configMerger from '../utils/configMerger.js';
-import { buildStaticMetaData } from '../utils/metaUtils.js';
+import defaultConfig from '../configs/default.js';
+import configMerger from './configMerger.js';
+import { buildStaticMetaData } from './metaUtils.js';
 import { LightenDarkenColor } from '../../shared/utils/colorUtils.js';
 
 // Node 24 `require()`s an ESM `config.*.js` graph directly (none use
@@ -72,17 +72,15 @@ function mapGeoJsonPaths(url, config) {
   return typeof url === 'string' ? mapUrl(url) : url.map(u => mapUrl(u));
 }
 
+const configsDir = path.join(import.meta.dirname, '../configs');
+
 /**
- * Loads the raw (unmerged) default export of every `config.<name>.js` file
- * in this directory, for boot-time services that need to sweep all regions.
+ * Loads the raw (unmerged) default export of every `<name>.js` file
+ * in the configs directory, for boot-time services that need to sweep all regions.
  */
 export async function loadAllRawConfigurations() {
-  const files = fs
-    .readdirSync(import.meta.dirname)
-    // matches only the per-region `config.<name>.js` files, not this shared
-    // `config.js` module.
-    .filter(file => /^config\.\w+\.js$/.test(file));
-  const modules = await Promise.all(files.map(file => import(`./${file}`)));
+  const files = fs.readdirSync(configsDir).filter(file => /^\w+\.js$/.test(file));
+  const modules = await Promise.all(files.map(file => import(`../configs/${file}`)));
   return modules.map(module => module.default);
 }
 
@@ -92,7 +90,7 @@ export function getNamedConfiguration(configName) {
 
     if (configName !== 'default') {
       // eslint-disable-next-line import/no-dynamic-require
-      additionalConfig = require(`./config.${configName}.js`).default;
+      additionalConfig = require(`../configs/${configName}.js`).default;
     }
 
     // use cached baseConfig that is potentially patched in server start up

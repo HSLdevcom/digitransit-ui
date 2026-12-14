@@ -5,7 +5,7 @@ import util from 'util';
 import process from 'process';
 import { User } from './User.js';
 import { audit, hash } from './authAudit.js';
-import { getConfiguration } from '../configs/config.js';
+import { getConfiguration } from '../utils/config.js';
 import { getLanguageFromPath } from '../../shared/utils/languageUtils.js';
 import { parseLocalUrl } from './localUrl.js';
 
