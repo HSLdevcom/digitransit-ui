@@ -65,6 +65,16 @@ describe('getCanceledModes', () => {
     expect(canceledModes).toEqual([]);
   });
 
+  it('applies entity filters when creating cancellation modes', () => {
+    const canceledModes = getCanceledModes(
+      { bus: { routes: [makeRouteSummary('HSL:1001'), makeRouteSummary('HSL:1002')] } },
+      ['HSL'],
+      { entity: { gtfsId: 'HSL:1002' } },
+    );
+
+    expect(canceledModes).toEqual([{ key: 'bus', routes: [makeRouteSummary('HSL:1002')] }]);
+  });
+
   it('keeps modes with matching routes and drops modes without', () => {
     const canceledModes = getCanceledModes(
       {

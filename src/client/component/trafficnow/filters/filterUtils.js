@@ -1,3 +1,5 @@
+import { splitGtfsId } from '../../../../shared/utils/gtfs';
+
 const SEVERITY_ORDER = ['SEVERE', 'WARNING', 'INFO'];
 
 const severityRank = ({ alertSeverityLevel }) => {
@@ -90,9 +92,23 @@ export function filterAndSortAlerts(alerts, selectedFilters) {
     });
 }
 
-export function filterCanceledModes(canceledModes, selectedFilters) {
+export function filterCanceledRoutes(routes, selectedFilters, configuredFeedIds = []) {
   const filterFns = [entityFilter, favouriteFilter];
-  return canceledModes.filter(({ routes }) =>
-    filterFns.every(fn => fn({ entities: routes.map(r => r.route) }, selectedFilters)),
-  );
+  return routes.filter(({ route }) => {
+    const feed = splitGtfsId(route.gtfsId)?.feedId;
+    const feedMatches =
+      (!configuredFeedIds.length || configuredFeedIds.includes(feed)) &&
+      feedIdFilter({ feed }, selectedFilters);
+
+    return feedMatches && filterFns.every(fn => fn({ entities: [route] }, selectedFilters));
+  });
+}
+
+export function filterCanceledModes(canceledModes, selectedFilters, configuredFeedIds = []) {
+  return canceledModes
+    .map(canceledMode => ({
+      ...canceledMode,
+      routes: filterCanceledRoutes(canceledMode.routes, selectedFilters, configuredFeedIds),
+    }))
+    .filter(({ routes }) => routes.length);
 }

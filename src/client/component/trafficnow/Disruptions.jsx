@@ -22,7 +22,6 @@ import CanceledTripsOverviewQuery from './queries/CanceledTripsOverviewQuery';
 import { buildDisruptionCards } from './utils';
 import { clearOpenedCard } from './cardFocus';
 import { TRAFFICNOW } from '../../../shared/utils/path';
-import { splitGtfsId } from '../../../shared/utils/gtfs';
 
 const POLL_INTERVAL_MS = 60 * 1000;
 const PAGE_SIZE_OPTIONS = [8, 16, 24];
@@ -33,19 +32,13 @@ export const buildAlertsFingerprint = alerts =>
     .sort()
     .join(';');
 
-// filters out routes with non relevant feedId:s and modes without any routes
-export function getCanceledModes(cancelationsByMode, feedIds, selectedFeeds = []) {
-  return Object.entries(cancelationsByMode)
-    .map(([key, value]) => ({
-      key,
-      ...value,
-      routes: value.routes.filter(
-        ({ route }) =>
-          feedIds.includes(splitGtfsId(route.gtfsId).feedId) &&
-          (!selectedFeeds.length || selectedFeeds.includes(splitGtfsId(route.gtfsId).feedId)),
-      ),
-    }))
-    .filter(({ routes }) => routes.length);
+// Filters routes and omits modes without matching cancellations.
+export function getCanceledModes(cancelationsByMode, feedIds, selectedFilters = {}) {
+  return filterCanceledModes(
+    Object.entries(cancelationsByMode).map(([key, value]) => ({ key, ...value })),
+    selectedFilters,
+    feedIds,
+  );
 }
 
 export function paginateResults(canceledModes, disruptionCards, page, pageSize) {
@@ -127,11 +120,7 @@ export default function Disruptions({ dateTime }) {
     fetchKey,
   });
 
-  const canceledModes = getCanceledModes(
-    cancelationsByMode,
-    config.feedIds,
-    selectedFilters.selectedFeeds,
-  );
+  const canceledModes = getCanceledModes(cancelationsByMode, config.feedIds, selectedFilters);
 
   // Capture fingerprint of the currently displayed alerts after each (re)load
   useEffect(() => {
@@ -215,10 +204,7 @@ export default function Disruptions({ dateTime }) {
     setPage(1);
   };
 
-  const canceledModesFiltered =
-    selectedFilters.validityPeriod === 'UPCOMING'
-      ? []
-      : filterCanceledModes(canceledModes, selectedFilters);
+  const canceledModesFiltered = selectedFilters.validityPeriod === 'UPCOMING' ? [] : canceledModes;
 
   const disruptions = filterAndSortAlerts(alerts, selectedFilters);
 
