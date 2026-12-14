@@ -687,6 +687,9 @@
     display: flex;
     flex: auto;
     flex-wrap: wrap;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
     transition: border 0.4s ease;
 
     &:focus-visible {

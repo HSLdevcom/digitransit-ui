@@ -310,6 +310,19 @@
       align-items: center;
       flex-direction: row;
       cursor: pointer;
+      position: relative;
+
+      &:has(:focus-visible) {
+        outline: 2px solid var(--color-outline-default, #000);
+        outline-offset: 2px;
+      }
+
+      .tag-normal {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: var(--space-xs);
+      }
 
       &.mobile {
         padding: var(--space-s);
@@ -417,6 +430,15 @@
         width: tokens.$form-input-size;
         height: tokens.$form-input-size;
         margin: 0;
+      }
+
+      // The native checkbox stays focusable but invisible; the row draws the visible box
+      .traffic-now__filters-mode-option > input[type='checkbox'] {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+        pointer-events: none;
       }
     }
 

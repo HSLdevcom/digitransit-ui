@@ -10,7 +10,6 @@ import ShowDetailsButton from './ShowDetailsButton';
 import { getTotalDistance, getZones, isCallAgencyLeg, isBoardableLeg } from '../../utils/legUtils';
 import { dateOrEmpty, isTomorrow, timeStr } from '../../utils/timeUtils';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
-import { isKeyboardSelectionEvent } from '../../../shared/utils/browser';
 import getCo2Value from '../../utils/emissions';
 import { ItineraryFragment } from './queries/ItineraryFragment';
 import { getTicketString } from '../../utils/fareUtils';
@@ -129,7 +128,8 @@ export default function Itinerary({
       >
         <div className="itinerary-list-row-body">
           <div>
-            <div
+            <button
+              type="button"
               className="itinerary-list-row-button cursor-pointer"
               onClick={e => {
                 if (mobile(breakpoint)) {
@@ -139,9 +139,6 @@ export default function Itinerary({
                   onSelectActive();
                 }
               }}
-              onKeyPress={e => isKeyboardSelectionEvent(e) && onSelectActive()}
-              tabIndex="0"
-              role="button"
               aria-label={rowLabel}
               aria-describedby={descriptionId}
             >
@@ -185,7 +182,7 @@ export default function Itinerary({
                   icon={rental.icon}
                 />
               )}
-            </div>
+            </button>
             {props.giveFeedback && props.recommended && (
               <AnimatedFeedback
                 recommended={props.recommended}

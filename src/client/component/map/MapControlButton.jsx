@@ -1,19 +1,16 @@
 import PropTypes from 'prop-types';
 import Icon from '../Icon';
-import { isKeyboardSelectionEvent } from '../../../shared/utils/browser';
 
 export default function MapControlButton({ handleClick, ariaLabel, color, img }) {
   return (
-    <div
+    <button
+      type="button"
       className="map-control-button"
       onClick={handleClick}
-      onKeyDown={e => isKeyboardSelectionEvent(e) && handleClick()}
-      role="button"
-      tabIndex={0}
       aria-label={ariaLabel}
     >
       <Icon img={img} color={color} />
-    </div>
+    </button>
   );
 }
 
