@@ -164,7 +164,7 @@
     "luxon": "^3.7.2",
     "modern-normalize": "3.0.1",
     "morgan": "1.12.1",
-    "mqtt": "4.3.8",
+    "mqtt": "5.17.0",
     "openid-client": "5.6.4",
     "passport": "0.7.0",
     "pbf": "3.3.0",
