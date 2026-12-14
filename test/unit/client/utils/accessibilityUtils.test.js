@@ -1,5 +1,6 @@
 import {
   getItineraryAccessibilityDetails,
+  getStopAccessibility,
   ItineraryAccessibility,
 } from '../../../../src/client/utils/accessibilityUtils';
 
@@ -83,5 +84,20 @@ describe('getItineraryAccessibility', () => {
       { source: 'legs[0].from.stop.wheelchairBoarding', value: 'POSSIBLE' },
       { source: 'legs[0].to.stop.wheelchairBoarding', value: 'POSSIBLE' },
     ]);
+  });
+});
+
+describe('getStopAccessibility', () => {
+  it('maps wheelchairBoarding to a status', () => {
+    expect(getStopAccessibility({ wheelchairBoarding: 'POSSIBLE' })).toBe(
+      ItineraryAccessibility.Accessible,
+    );
+    expect(getStopAccessibility({ wheelchairBoarding: 'NOT_POSSIBLE' })).toBe(
+      ItineraryAccessibility.NotAccessible,
+    );
+    expect(getStopAccessibility({ wheelchairBoarding: 'NO_INFORMATION' })).toBe(
+      ItineraryAccessibility.Unknown,
+    );
+    expect(getStopAccessibility(undefined)).toBe(ItineraryAccessibility.Unknown);
   });
 });

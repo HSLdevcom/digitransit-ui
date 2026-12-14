@@ -33,6 +33,7 @@ import { getFutureText } from '../../utils/timeUtils';
 import { BreakpointConsumer } from '../../hooks/BreakpointContext';
 import { getSettings } from '../../utils/planParamUtil';
 import BackButton from '../BackButton';
+import AccessibilityBar from './AccessibilityBar';
 import Emissions from './Emissions';
 import EmissionsInfo from './EmissionsInfo';
 import FareDisclaimer from './FareDisclaimer';
@@ -280,6 +281,9 @@ export default function ItineraryDetails({
               />
             </div>
           ),
+          settings.accessibilityOption && (
+            <AccessibilityBar key="accessibility" itinerary={itinerary} />
+          ),
           <ItinerarySummary
             itinerary={itinerary}
             key="summary"
@@ -341,6 +345,7 @@ export default function ItineraryDetails({
                 showCarBoardingInformation={showCarBoardingInformation}
                 usingOwnCarWholeTrip={usingOwnCarWholeTrip}
                 relayEnvironment={relayEnvironment}
+                showAccessibility={!!settings.accessibilityOption}
               />
             </div>
             {config.showCO2InItinerarySummary && !hasLegsWithScooter && (

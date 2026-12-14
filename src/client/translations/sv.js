@@ -28,6 +28,10 @@ export default {
     'accessibility-partial-routes': 'Delvis tillgängliga resor',
     'accessibility-partial-routes-description':
       'Vi visar också resor där vissa hållplatser, förbindelser eller fordons tillgänglighet inte är bekräftad.',
+    'accessibility-route.accessible': 'Tillgänglig resa',
+    'accessibility-route.not-accessible': 'Resan är inte tillgänglig',
+    'accessibility-route.partial': 'Delvis tillgänglig resa',
+    'accessibility-route.unknown': 'Resans tillgänglighet har inte bekräftats',
     'accessibility-statement': 'Tillgänglighetsförklaring',
     'accessibility-toggle': 'Tillgängliga resor',
     'accessible-car-places': 'Tillgänglig med rullstol',

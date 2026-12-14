@@ -6,6 +6,7 @@ import { legTimeStr } from '../../utils/legUtils';
 import ZoneIcon from '../ZoneIcon';
 import { stopPagePath } from '../../../shared/utils/path';
 import Icon from '../Icon';
+import StopAccessibility from './StopAccessibility';
 import { splitGtfsId } from '../../../shared/utils/gtfs';
 import { useConfigContext } from '../../hooks/ConfigContext';
 
@@ -25,6 +26,8 @@ export default function IntermediateLeg({
   isViaPoint = false,
   isCanceled = false,
   isLastPlace = false,
+  showAccessibility = false,
+  stop,
 }) {
   const config = useConfigContext();
   const { feedIds, colors } = config;
@@ -146,6 +149,7 @@ export default function IntermediateLeg({
               </span>
               {` ${name}`}
             </div>
+            {showAccessibility && <StopAccessibility stop={stop} intermediate />}
             {isViaPoint && <Icon img="icon_mapMarker" className="itinerary-mapmarker-icon" />}
             <Icon
               img="icon_arrow-collapse--right"
@@ -175,4 +179,6 @@ IntermediateLeg.propTypes = {
   isLastPlace: PropTypes.bool,
   gtfsId: PropTypes.string,
   isCanceled: PropTypes.bool,
+  showAccessibility: PropTypes.bool,
+  stop: PropTypes.shape({ wheelchairBoarding: PropTypes.string }),
 };

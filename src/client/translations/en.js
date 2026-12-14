@@ -28,6 +28,10 @@ export default {
     'accessibility-partial-routes': 'Partially accessible routes',
     'accessibility-partial-routes-description':
       'We also show routes where individual stops, connections or vehicles do not have confirmed accessibility information.',
+    'accessibility-route.accessible': 'Accessible journey',
+    'accessibility-route.not-accessible': 'Journey not accessible',
+    'accessibility-route.partial': 'Partially accessible journey',
+    'accessibility-route.unknown': 'Journey accessibility not confirmed',
     'accessibility-statement': 'Accessibility statement',
     'accessibility-toggle': 'Accessible routes',
     'accessible-car-places': 'Wheelchair accessible',

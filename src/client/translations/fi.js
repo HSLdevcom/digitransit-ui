@@ -28,6 +28,10 @@ export default {
     'accessibility-partial-routes': 'Osittain esteettömät reitit',
     'accessibility-partial-routes-description':
       'Näytämme myös reitit, joiden yksittäisillä pysäkeillä, kulkuyhteyksillä tai matkan osilla ei ole varmistettua esteettömyystietoa.',
+    'accessibility-route.accessible': 'Reitti esteetön',
+    'accessibility-route.not-accessible': 'Reitti ei ole esteetön',
+    'accessibility-route.partial': 'Reitti osittain esteetön',
+    'accessibility-route.unknown': 'Reitin esteettömyyttä ei varmistettu',
     'accessibility-statement': 'Saavutettavuusseloste',
     'accessibility-toggle': 'Esteettömät reitit',
     'accessible-car-places': 'Pyörätuolilla saavutettava',

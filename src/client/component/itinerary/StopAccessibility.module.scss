@@ -1,0 +1,34 @@
+@use '../../../styles/abstracts' as *;
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-fixed-xxs);
+  padding: var(--space-fixed-xxs) var(--space-fixed-xs) var(--space-fixed-xxs)
+    var(--space-fixed-xxs);
+  border-radius: var(--radius-s);
+  background: var(--color-surface-neutral);
+  color: var(--color-text-link);
+  font-size: $font-size-xxsmall;
+  line-height: 1.25;
+  font-weight: var(--font-weight-medium);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.badge,
+.icon {
+  &[data-accessibility='accessible'],
+  &[data-accessibility='partial'] {
+    --color-icon-accent: #{$accessibility-icon-color};
+  }
+
+  :global(.icon-container),
+  svg {
+    width: var(--space-fixed-s);
+    height: var(--space-fixed-s);
+  }
+}

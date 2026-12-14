@@ -8,26 +8,48 @@ export const ItineraryAccessibility = Object.freeze({
 });
 
 /**
- * Translation message id and icon per accessibility status.
+ * Translation message ids and icon per accessibility status.
  */
 export const ACCESSIBILITY_DISPLAY = Object.freeze({
   [ItineraryAccessibility.Accessible]: {
     messageId: 'itinerary-accessibility.accessible',
+    routeMessageId: 'accessibility-route.accessible',
+    levelMessageId: 'accessibility-levels-modal.accessible.title',
     icon: 'Wheelchair',
   },
   [ItineraryAccessibility.Partial]: {
     messageId: 'itinerary-accessibility.partial',
+    routeMessageId: 'accessibility-route.partial',
+    levelMessageId: 'accessibility-levels-modal.partial.title',
     icon: 'WheelchairEscort',
   },
   [ItineraryAccessibility.Unknown]: {
     messageId: 'itinerary-accessibility.unknown',
+    routeMessageId: 'accessibility-route.unknown',
+    levelMessageId: 'accessibility-levels-modal.unknown.title',
     img: 'icon_accessibility-unknown',
   },
   [ItineraryAccessibility.NotAccessible]: {
     messageId: 'itinerary-accessibility.not-accessible',
+    routeMessageId: 'accessibility-route.not-accessible',
+    levelMessageId: 'accessibility-levels-modal.not-accessible.title',
     img: 'icon_accessibility-none',
   },
 });
+
+/**
+ * Maps a stop's wheelchairBoarding value to an accessibility status.
+ */
+export function getStopAccessibility(stop) {
+  switch (stop?.wheelchairBoarding) {
+    case WheelchairBoarding.Possible:
+      return ItineraryAccessibility.Accessible;
+    case WheelchairBoarding.NotPossible:
+      return ItineraryAccessibility.NotAccessible;
+    default:
+      return ItineraryAccessibility.Unknown;
+  }
+}
 
 const getEntranceAccessibility = leg =>
   (leg.steps || [])

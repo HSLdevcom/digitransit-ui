@@ -186,6 +186,7 @@ export const ItineraryDetailsFragment = graphql`
           platformCode
           vehicleMode
           zoneId
+          wheelchairBoarding
           alerts {
             alertSeverityLevel
             effectiveEndDate
@@ -235,6 +236,7 @@ export const ItineraryDetailsFragment = graphql`
           zoneId
           name
           vehicleMode
+          wheelchairBoarding
           alerts {
             alertSeverityLevel
             effectiveEndDate
@@ -280,6 +282,7 @@ export const ItineraryDetailsFragment = graphql`
             code
             platformCode
             zoneId
+            wheelchairBoarding
             parentStation {
               gtfsId
             }
@@ -338,6 +341,7 @@ export const ItineraryDetailsFragment = graphql`
       trip {
         gtfsId
         tripHeadsign
+        wheelchairAccessible
         isReplacement
         tripShortName
         pattern {

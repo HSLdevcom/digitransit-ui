@@ -52,6 +52,7 @@ import {
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { splitGtfsId } from '../../../shared/utils/gtfs';
 import useCanceledStopIds from './useCanceledStopIds';
+import StopAccessibility from './StopAccessibility';
 
 const stopCode = code => code && <StopCode code={code} />;
 
@@ -78,6 +79,7 @@ export default function TransitLeg({
   tabIndex,
   usingOwnCarWholeTrip,
   mobile,
+  showAccessibility = false,
 }) {
   const intl = useIntl();
   const config = useConfigContext();
@@ -201,6 +203,8 @@ export default function TransitLeg({
               (isLastPlace && nextZoneIdDiffers && getZoneLabel(nextZoneId, config)) || undefined
             }
             isViaPoint={place.isViaPoint}
+            showAccessibility={showAccessibility}
+            stop={place.stop}
             isLastPlace={isLastPlace}
             isCanceled={isCanceled}
           />
@@ -506,6 +510,7 @@ export default function TransitLeg({
 
               <div className="stop-code-container">
                 {stopCode(leg.from.stop && leg.from.stop.code)}
+                {showAccessibility && <StopAccessibility stop={leg.from.stop} />}
                 <PlatformNumber
                   number={leg.from.stop.platformCode}
                   short
@@ -642,4 +647,5 @@ TransitLeg.propTypes = {
   tabIndex: PropTypes.number,
   usingOwnCarWholeTrip: PropTypes.bool,
   mobile: PropTypes.bool,
+  showAccessibility: PropTypes.bool,
 };

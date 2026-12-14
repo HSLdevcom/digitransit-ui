@@ -28,11 +28,19 @@ import {
 import { getTripOrRouteMode } from '../../utils/modeUtils';
 import { addAnalyticsEvent } from '../../../shared/utils/analyticsUtils';
 import Profile from './Profile';
+import StopAccessibility from './StopAccessibility';
 import BikeParkLeg from './BikeParkLeg';
 import { getIntermediatePlaces } from '../../../shared/utils/otpStrings';
 import { useConfigContext } from '../../hooks/ConfigContext';
 
-const stopCode = stop => stop && stop.code && <StopCode code={stop.code} />;
+const stopCode = (stop, showAccessibility) =>
+  stop &&
+  (stop.code || showAccessibility) && (
+    <>
+      {stop.code && <StopCode code={stop.code} />}
+      {showAccessibility && <StopAccessibility stop={stop} />}
+    </>
+  );
 
 export default function Legs({
   itinerary,
@@ -46,6 +54,7 @@ export default function Legs({
   showCarBoardingInformation,
   usingOwnCarWholeTrip,
   relayEnvironment,
+  showAccessibility = false,
 }) {
   const config = useConfigContext();
   const { match } = useRouter();
@@ -115,6 +124,7 @@ export default function Legs({
       changeHash,
       tabIndex,
       usingOwnCarWholeTrip,
+      showAccessibility,
     };
 
     let waitLeg;
@@ -147,7 +157,7 @@ export default function Legs({
             icon={usingOwnCarWholeTrip ? 'icon_wait-car' : 'icon_wait_standing'}
             hasPreviousTransitLeg={leg.transitLeg}
           >
-            {stopCode(leg.to.stop)}
+            {stopCode(leg.to.stop, showAccessibility)}
           </WaitLeg>
         );
       }
@@ -171,7 +181,7 @@ export default function Legs({
           nextLeg={nextLeg}
           focusToPoint={focusToPoint}
         >
-          {stopCode(leg.from.stop)}
+          {stopCode(leg.from.stop, showAccessibility)}
         </WalkLeg>,
       );
     } else if (
@@ -233,7 +243,7 @@ export default function Legs({
       const carBoardingLeg = getBoardingLeg(nextLeg, previousLeg, waitLeg, leg, 'CAR_BOARDING');
       legs.push(
         <CarLeg {...legProps} carBoardingLeg={carBoardingLeg}>
-          {stopCode(leg.from.stop)}
+          {stopCode(leg.from.stop, showAccessibility)}
         </CarLeg>,
       );
     }
@@ -257,7 +267,7 @@ export default function Legs({
         focusToLeg={focusLeg(lastLeg)}
         focusToPoint={focusToPoint}
       >
-        {stopCode(lastLeg.to.stop)}
+        {stopCode(lastLeg.to.stop, showAccessibility)}
       </WalkLeg>,
     );
   }
@@ -301,4 +311,5 @@ Legs.propTypes = {
   showCarBoardingInformation: PropTypes.bool,
   usingOwnCarWholeTrip: PropTypes.bool,
   relayEnvironment: relayShape,
+  showAccessibility: PropTypes.bool,
 };
