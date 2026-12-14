@@ -142,6 +142,8 @@ export function createPositionService(config, language, dispatch, getPosition) {
         return;
       }
 
+      // supported check above; iOS Safari 15.6-15.8 lacks the Permissions API
+      // eslint-disable-next-line compat/compat
       navigator.permissions
         .query({ name: 'geolocation' })
         .then(permissionStatus => {
