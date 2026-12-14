@@ -322,7 +322,8 @@ div.leaflet-marker-icon.vehicle-icon {
   max-width: calc(100% - 2em);
   position: absolute;
 
-  [role='button'] {
+  [role='button'],
+  .map-control-button {
     max-height: 36px;
     max-width: 36px;
     cursor: pointer;
