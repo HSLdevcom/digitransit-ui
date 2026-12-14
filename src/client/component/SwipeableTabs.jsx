@@ -83,7 +83,11 @@ export default function SwipeableTabs({
 
   const disabled = tabs.length < 2;
   const tabsWithId = tabs.map((tab, i) =>
-    cloneElement(tab, { id: `tabpanel-${i}`, role: 'tabpanel', 'aria-labelledby': `tab-${i}` }),
+    cloneElement(tab, {
+      id: `tabpanel-${i}`,
+      role: 'tabpanel',
+      'aria-labelledby': 'aria-labelledby' in tab.props ? tab.props['aria-labelledby'] : `tab-${i}`,
+    }),
   );
   return (
     <div

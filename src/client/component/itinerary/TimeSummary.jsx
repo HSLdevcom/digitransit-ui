@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import cx from 'classnames';
-import { FormattedMessage, useIntl } from 'react-intl';
+import { useIntl } from 'react-intl';
+import SrMessage from '../SrMessage';
 import Icon from '../Icon';
 import { durationToString, timeStr } from '../../utils/timeUtils';
 
@@ -21,17 +22,15 @@ export default function TimeSummary({
   const departureTime = futureTextStr ? `${futureTextStr}, ${startTimeStr}` : startTimeStr;
   return (
     <span className={cx(className)}>
-      <span className="sr-only">
-        <FormattedMessage
-          id="aria-itinerary-summary"
-          values={{
-            duration: durationStr,
-            inFuture: futureTextStr,
-            departureTime,
-            arrivalTime: endTimeStr,
-          }}
-        />{' '}
-      </span>
+      <SrMessage
+        id="aria-itinerary-summary"
+        values={{
+          duration: durationStr,
+          inFuture: futureTextStr,
+          departureTime,
+          arrivalTime: endTimeStr,
+        }}
+      />
       <Icon img="icon_clock" className="clock" />
       <span className="duration" aria-hidden>
         {durationStr}

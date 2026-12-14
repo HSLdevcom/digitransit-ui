@@ -213,6 +213,7 @@ export default function Legs({
           focusEnd={focus(leg.to)}
           openSettings={openSettings}
           nextLegMode={nextLeg?.mode}
+          nextLeg={nextLeg}
           relayEnvironment={relayEnvironment}
         />,
       );
@@ -220,7 +221,7 @@ export default function Legs({
       // If there is a transit leg after or before a car leg, render a car boarding leg without distance information.
       const carBoardingLeg = getBoardingLeg(nextLeg, previousLeg, waitLeg, leg, 'CAR_BOARDING');
       legs.push(
-        <CarLeg {...legProps} carBoardingLeg={carBoardingLeg}>
+        <CarLeg {...legProps} carBoardingLeg={carBoardingLeg} nextLeg={nextLeg}>
           {stopCode(leg.from.stop)}
         </CarLeg>,
       );

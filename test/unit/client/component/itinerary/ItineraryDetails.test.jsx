@@ -218,11 +218,11 @@ describe('<ItineraryDetails />', () => {
       expect(container.querySelector('.itinerary-tab')).toBeNull();
     });
 
-    it('announces the departure time of the first leg in the heading', () => {
+    it('keeps the departure time out of the heading but in the tab context', () => {
       const container = renderDetails({ props: { tabIndex: 3 } });
       const heading = container.querySelector('h2.sr-only');
-      expect(heading.textContent).toContain('10:00');
-      expect(heading.querySelector('#tab-3-context')).not.toBeNull();
+      expect(heading.textContent).not.toContain('10:00');
+      expect(container.querySelector('#tab-3-context').textContent).toContain('10:00');
     });
   });
 
@@ -1296,11 +1296,9 @@ describe('<ItineraryDetails />', () => {
   });
 
   describe('heading and accessibility', () => {
-    it('includes departure time in screen reader heading', () => {
+    it('has a screen reader heading', () => {
       const container = renderDetails();
-      const heading = container.querySelector('h2.sr-only');
-      expect(heading).not.toBeNull();
-      expect(heading.textContent).toContain('10:00');
+      expect(container.querySelector('h2.sr-only')).not.toBeNull();
     });
 
     it('includes itinerary number in screen reader heading', () => {

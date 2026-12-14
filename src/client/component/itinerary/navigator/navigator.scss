@@ -252,6 +252,13 @@
   font-weight: $font-weight-book;
   z-index: 1;
 
+  .navi-card-toggle {
+    display: flex;
+    width: 100%;
+    text-align: left;
+    cursor: default;
+  }
+
   .navi-top-card-arrow {
     .inverted {
       transform: rotate(180deg);

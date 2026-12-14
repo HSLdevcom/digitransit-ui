@@ -70,10 +70,16 @@ export default function EndLeg(props) {
             >
               <LegPlaceLink to={`/${PREFIX_STOPS}/${stop.gtfsId}`}>{address}</LegPlaceLink>
             </PlaceWithStopCode>
-            <div className="place">{place || placeFromUrl}</div>
+            <div className="place" aria-hidden="true">
+              {place || placeFromUrl}
+            </div>
           </div>
         ) : (
-          <AddressPlace address={!stop ? address : addressFromUrl} place={place || placeFromUrl} />
+          <AddressPlace
+            address={!stop ? address : addressFromUrl}
+            place={place || placeFromUrl}
+            srHidden
+          />
         )}
       </LegPlaceHeader>
     </LegRow>

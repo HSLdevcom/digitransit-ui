@@ -71,6 +71,11 @@ $zindex:
       border-radius: 5px;
       width: 100%;
 
+      &.single-viapoint {
+        padding: 0;
+        background: none;
+      }
+
       .viapoint-before {
         display: flex;
         min-width: 27px;

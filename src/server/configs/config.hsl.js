@@ -96,8 +96,6 @@ export default {
   useCookiesPrompt: true,
   copyrightText: '© Copyright HSL',
 
-  useRoutingFeedbackPrompt: true,
-
   feedIds: ['HSL', 'HSLlautta', 'Sipoo'],
   externalFeedIds: ['HSLlautta', 'Uber'],
   externalFerryByStopCode: true, // no stop code means external ferry

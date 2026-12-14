@@ -874,6 +874,19 @@ export const legDestination = (intl, leg, secondary, nextLeg = null) => {
 };
 
 /**
+ * Names the destination of a leg that ends at a via point by the address given for the via point.
+ * @param {object} intl react-intl instance
+ * @param {string} to default "to" word of the destination
+ * @param {string} destination default destination name
+ * @param {object} nextLeg the leg that starts from the destination
+ * @returns {{to: string, destination: string}}
+ */
+export const viaAwareDestination = (intl, to, destination, nextLeg) =>
+  nextLeg?.from.viaLocationType && nextLeg.viaAddress
+    ? { to: intl.formatMessage({ id: 'modes.to-via-point' }), destination: nextLeg.viaAddress }
+    : { to, destination };
+
+/**
  * Values for the leg description messages (itinerary-details.*-leg) and the leg's visible texts.
  * @param {object} intl react-intl instance
  * @param {object} config app config

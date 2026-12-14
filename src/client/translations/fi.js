@@ -271,7 +271,7 @@ export default {
       'pysäkiltä {startStop} {startZoneInfo} {trackInfo} pysäkille {endStop} {endZoneInfo}. Arvioitu matka-aika {duration}. ',
     'itinerary-details.via-leg': '{arrivalTime} saavu välipisteeseen {viaPoint}. {leaveAction}',
     'itinerary-details.walk-leg':
-      '{time} kävele kohteesta {origin} {to} {destination}. Matka-aika {duration}',
+      '{time} kävele {distance} kohteesta {origin} {to} {destination}. Matka-aika {duration}',
     'itinerary-hide-alternative-legs': 'Piilota vaihtoehdot',
     'itinerary-hide-indoor-route': 'Piilota kulkureitti sisällä',
     'itinerary-hide-stops': 'Piilota pysäkit',
@@ -299,7 +299,12 @@ export default {
     'itinerary-list-row.no-transit-legs': 'Lähde, kun sinulle sopii',
     'itinerary-list-row.transfers': 'Vaihto {vehicle} pysäkillä {stopName}',
     'itinerary-list-row.transfers-to-rental': 'Vaihto {vehicle}',
-    'itinerary-page.itineraries-loaded': 'Hakutulokset ladattu',
+    'itinerary-page.itineraries-added-bottom':
+      '{count, plural, one {Ladattu 1 reittiehdotus lisää listan loppuun} other {Ladattu {count} reittiehdotusta lisää listan loppuun}}',
+    'itinerary-page.itineraries-added-top':
+      '{count, plural, one {Ladattu 1 reittiehdotus lisää listan alkuun} other {Ladattu {count} reittiehdotusta lisää listan alkuun}}',
+    'itinerary-page.itineraries-loaded':
+      '{count, plural, =0 {Ei reittiehdotuksia välille {from} - {to}} one {1 reittiehdotus välille {from} - {to}} other {{count} reittiehdotusta välille {from} - {to}}}',
     'itinerary-page.loading-itineraries': 'Ladataan hakutuloksia',
     'itinerary-page.show-details': 'Näytä reittiohje',
     'itinerary-page.show-details-label': 'Avaa reittiehdotus {number}',
@@ -381,6 +386,7 @@ export default {
     'modes.to-subway': 'metroasemalle',
     'modes.to-taxi': 'kohteeseen',
     'modes.to-tram': 'raitiovaunupysäkille',
+    'modes.to-via-point': 'välipisteeseen',
     'more-departures': 'Lisää lähtöjä',
     'move-on-map': 'Siirry kartalla',
     'navi-change-info': 'Saat tiedon muutoksista',

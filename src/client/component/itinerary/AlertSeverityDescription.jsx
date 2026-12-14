@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { FormattedMessage } from 'react-intl';
+import SrMessage from '../SrMessage';
 import { AlertSeverityLevelType } from '../../../shared/utils/constants';
 
 const descriptionIds = {
@@ -13,13 +13,12 @@ const descriptionIds = {
  */
 export default function AlertSeverityDescription({ severityLevel }) {
   return (
-    <span className="sr-only">
-      {severityLevel && (
-        <FormattedMessage
-          id={descriptionIds[severityLevel] || 'itinerary-details.route-has-unknown-alert'}
-        />
-      )}
-    </span>
+    <SrMessage
+      id={
+        severityLevel &&
+        (descriptionIds[severityLevel] || 'itinerary-details.route-has-unknown-alert')
+      }
+    />
   );
 }
 
