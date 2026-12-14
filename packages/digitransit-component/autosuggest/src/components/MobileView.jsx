@@ -10,12 +10,7 @@ import mobileStyles from './MobileSearch.module.scss';
 import mobileNoScrollStyles from './MobileNoScroll.module.scss';
 import { Suggestions } from './Suggestions';
 import { Input } from './Input';
-import {
-  isKeyboardSelectionEvent,
-  getSuggestionValue,
-  isPOISearch,
-  scrollItemIntoView,
-} from '../utils/utils';
+import { getSuggestionValue, isPOISearch, scrollItemIntoView } from '../utils/utils';
 
 /**
  * @typedef AutosuggestState
@@ -195,14 +190,7 @@ export default function MobileView({
               setHighlightedIndex(-1);
               dispatch({ type: 'TOGGLE_MENU', isMobile: true });
             }}
-            onKeyDown={e => {
-              if (isKeyboardSelectionEvent(e)) {
-                setHighlightedIndex(-1);
-                dispatch({ type: 'TOGGLE_MENU', isMobile: true });
-              }
-            }}
             aria-label={formatMessage({ id: 'cancel' })}
-            tabIndex={0}
           >
             <Icon img="arrow" color={colors.primary} />
           </button>

@@ -72,7 +72,7 @@ describe('Testing @digitransit-component/digitransit-component-favourite-bar mod
     expect(screen.queryByText('Gym')).toBeNull();
   });
 
-  it('calls onAddPlace when selecting the add place item with keyboard', () => {
+  it('calls onAddPlace when selecting the add place item', () => {
     let addPlaceCalled = false;
     render(
       <FavouriteBar
@@ -84,9 +84,7 @@ describe('Testing @digitransit-component/digitransit-component-favourite-bar mod
       />,
     );
     fireEvent.click(screen.getByLabelText('Open favourites'));
-    fireEvent.keyDown(document.getElementById('favourite-suggestion-list--item-1'), {
-      key: 'Enter',
-    });
+    fireEvent.click(document.getElementById('favourite-suggestion-list--item-1'));
     expect(addPlaceCalled).toBe(true);
   });
 

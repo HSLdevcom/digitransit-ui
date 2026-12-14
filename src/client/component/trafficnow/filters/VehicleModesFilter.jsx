@@ -46,35 +46,32 @@ export default function VehicleModesFilter({ filterId }) {
           defaultMessage: 'Filter by vehicle mode',
         })}
       </legend>
-      {availableModes.map(option => (
-        <div
-          key={option}
-          role="checkbox"
-          aria-checked={selectedFilters[filterId]?.includes(option) || false}
-          aria-label={intl.formatMessage({ id: option.toLowerCase() })}
-          tabIndex={0}
-          className={cx(['traffic-now__filters-mode-option', { mobile: isMobile }])}
-          onClick={() => handleCheck(option)}
-          onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && handleCheck(option)}
-        >
-          <label className="tag-normal">
-            <Icon
-              img={`icon_${option.toLowerCase()}`}
-              className={option.toLowerCase()}
-              height={1.5}
-              width={1.5}
-            />
-            {intl.formatMessage({ id: option.toLowerCase() })}
-          </label>
-          <span
-            className={`traffic-now__filters-mode-option-checkbox${
-              selectedFilters[filterId]?.includes(option) ? ' checked' : ''
-            }`}
+      {availableModes.map(option => {
+        const isChecked = selectedFilters[filterId]?.includes(option) || false;
+        return (
+          <label
+            key={option}
+            className={cx(['traffic-now__filters-mode-option', { mobile: isMobile }])}
           >
-            <Icon img="icon_checkbox" height={1.5} width={1.5} />
-          </span>
-        </div>
-      ))}
+            <input type="checkbox" checked={isChecked} onChange={() => handleCheck(option)} />
+            <span className="tag-normal">
+              <Icon
+                img={`icon_${option.toLowerCase()}`}
+                className={option.toLowerCase()}
+                height={1.5}
+                width={1.5}
+              />
+              {intl.formatMessage({ id: option.toLowerCase() })}
+            </span>
+            <span
+              className={`traffic-now__filters-mode-option-checkbox${isChecked ? ' checked' : ''}`}
+              aria-hidden="true"
+            >
+              <Icon img="icon_checkbox" height={1.5} width={1.5} />
+            </span>
+          </label>
+        );
+      })}
     </fieldset>
   );
 }

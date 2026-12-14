@@ -24,7 +24,17 @@ export default function IndoorSteps({ steps, indoorLegType, focusToPoint }) {
 }
 
 IndoorSteps.propTypes = {
-  steps: PropTypes.arrayOf(PropTypes.object).isRequired,
+  steps: PropTypes.arrayOf(
+    PropTypes.shape({
+      lat: PropTypes.number,
+      lon: PropTypes.number,
+      feature: PropTypes.shape({
+        __typename: PropTypes.string,
+        verticalDirection: PropTypes.string,
+        to: PropTypes.shape({ name: PropTypes.string }),
+      }),
+    }),
+  ).isRequired,
   indoorLegType: PropTypes.string,
   focusToPoint: PropTypes.func.isRequired,
 };

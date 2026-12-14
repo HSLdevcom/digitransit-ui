@@ -219,6 +219,11 @@ $favourite-highlight-background-color: #f2f5f7;
   }
 
   .favourite-suggestion-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+
     &.custom {
       font-size: 15px;
       font-weight: var(--font-weight-medium, 500);

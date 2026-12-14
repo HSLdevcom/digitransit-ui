@@ -4,7 +4,6 @@ import { useLeaflet } from 'react-leaflet/es/context';
 import { locationShape } from '../../utils/shapes';
 import { addAnalyticsEvent } from '../../../shared/utils/analyticsUtils';
 
-/* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */
 export default function MarkerPopupBottom({
   location,
   onSelectLocation,
@@ -43,17 +42,21 @@ export default function MarkerPopupBottom({
 
   return (
     <div className="bottom location">
-      <div onClick={() => routeFrom()} className="route cursor-pointer">
+      <button type="button" onClick={() => routeFrom()} className="route cursor-pointer">
         <FormattedMessage id="route-from-here" defaultMessage="Route from here" />
-      </div>
+      </button>
       {locationPopup === 'all' && (
-        <div onClick={() => routeAddViaPoint()} className="route cursor-pointer route-add-viapoint">
+        <button
+          type="button"
+          onClick={() => routeAddViaPoint()}
+          className="route cursor-pointer route-add-viapoint"
+        >
           <FormattedMessage id="route-add-viapoint" defaultMessage="Via point" />
-        </div>
+        </button>
       )}
-      <div onClick={() => routeTo()} className="route cursor-pointer">
+      <button type="button" onClick={() => routeTo()} className="route cursor-pointer">
         <FormattedMessage id="route-here" defaultMessage="Route here" />
-      </div>
+      </button>
     </div>
   );
 }
