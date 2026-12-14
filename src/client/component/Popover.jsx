@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import { useIntl } from 'react-intl';
 import { Text, Button, Spacer } from '@hsl-fi/layout-primitives';
 import Icon from './Icon';
-import { isKeyboardSelectionEvent } from '../../shared/utils/browser';
 
 export default function Popover({
   icon,
@@ -43,13 +42,6 @@ export default function Popover({
     onClose();
   };
 
-  const handleKeyboardClose = e => {
-    if (isKeyboardSelectionEvent(e)) {
-      e.stopPropagation();
-      dismiss();
-    }
-  };
-
   const buttonLabel = buttonText || intl.formatMessage({ id: 'acknowledged' });
   return (
     <>
@@ -87,7 +79,6 @@ export default function Popover({
                 e.stopPropagation();
                 dismiss();
               }}
-              onKeyDown={handleKeyboardClose}
               aria-label={buttonLabel}
             >
               <span className="button-label"> {buttonLabel} </span>
@@ -100,7 +91,6 @@ export default function Popover({
               e.stopPropagation();
               dismiss();
             }}
-            onKeyDown={handleKeyboardClose}
             aria-label={closeLabel}
             title={closeLabel}
             className="noborder cursor-pointer popover-close-button"
