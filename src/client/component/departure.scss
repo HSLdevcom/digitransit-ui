@@ -211,6 +211,33 @@
     color: $dark-gray;
   }
 
+  .departure-details {
+    display: flex;
+    align-items: center;
+    gap: var(--space-fixed-xxs);
+    margin-top: var(--space-fixed-xxs);
+    padding-bottom: var(--space-fixed-xs);
+
+    .capacity-icon-container {
+      display: flex;
+      cursor: pointer;
+    }
+  }
+
+  .departure-details-bullet {
+    width: var(--space-fixed-xxs);
+    height: var(--space-fixed-xxs);
+    border-radius: 50%;
+    background: var(--color-icon-weakest);
+  }
+
+  .departure-accessibility {
+    display: flex;
+    align-items: center;
+
+    --color-icon-accent: #{$accessibility-icon-color};
+  }
+
   .route-arrival {
     color: $dark-gray;
 

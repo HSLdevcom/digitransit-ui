@@ -1,10 +1,10 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */
 import cx from 'classnames';
 import { Link } from 'found';
 import PropTypes from 'prop-types';
 import { useIntl } from 'react-intl';
 import { alertSeverityCompare, getAlertsForObject, isAlertValid } from '../utils/alertUtils';
 import { addAnalyticsEvent } from '../../shared/utils/analyticsUtils';
+import { ACCESSIBILITY_DISPLAY, getAccessibilityStatus } from '../utils/accessibilityUtils';
 import { getHeadsignFromRouteLongName } from '../utils/legUtils';
 import { getRouteMode } from '../utils/modeUtils';
 import { capacityToTranslationId, getCapacity } from '../utils/occupancyUtil';
@@ -14,6 +14,7 @@ import { epochToTime } from '../utils/timeUtils';
 import Icon from './Icon';
 import IconBackground from './icon/IconBackground';
 import PlatformNumber from './PlatformNumber';
+import AccessibilityIcon from './itinerary/AccessibilityIcon';
 import { useConfigContext } from '../hooks/ConfigContext';
 
 const getMostSevereAlert = route => {
@@ -26,6 +27,7 @@ export default function DepartureRow({
   departureTime,
   currentTime,
   showPlatformCode = false,
+  capacityColumn = false,
   canceled = false,
   className = '',
   onCapacityClick,
@@ -82,12 +84,30 @@ export default function DepartureRow({
       shortName
     );
 
+  // null means the feed gives no data at all, which differs from an explicit NO_INFORMATION
+  const accessibilityStatus = trip.wheelchairAccessible
+    ? getAccessibilityStatus(trip.wheelchairAccessible)
+    : null;
   const capacity = getCapacity(config, trip.occupancy?.occupancyStatus, departureTimeMs);
 
+  // The row's own click handler must not fire for the capacity icon
   const handleCapacityClick = e => {
     e.preventDefault();
+    e.stopPropagation();
     onCapacityClick();
   };
+
+  // The row link already announces the occupancy, so the icon is a mouse-only shortcut, not a nested control
+  const renderCapacityIcon = size => (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+    <span className="capacity-icon-container" onClick={onCapacityClick && handleCapacityClick}>
+      <Icon width={size} height={size} img={`icon_${capacity}`} color={config.colors.primary} />
+    </span>
+  );
+
+  // The near-you list still shows occupancy in its own column
+  const detailsCapacity = capacity && !capacityColumn;
+  const hasDetailsLine = detailsCapacity || accessibilityStatus;
 
   const ariaLabel = `${intl.formatMessage(
     { id: 'departure-page-sr' },
@@ -96,7 +116,11 @@ export default function DepartureRow({
     departure.stop?.platformCode
       ? intl.formatMessage({ id: 'platform-num' }, { platformCode: departure.stop?.platformCode })
       : ''
-  }${capacity ? `, ${intl.formatMessage({ id: capacityToTranslationId(capacity) })}` : ''}`;
+  }${capacity ? `, ${intl.formatMessage({ id: capacityToTranslationId(capacity) })}` : ''}${
+    accessibilityStatus
+      ? `, ${intl.formatMessage({ id: ACCESSIBILITY_DISPLAY[accessibilityStatus].levelMessageId })}`
+      : ''
+  }`;
 
   return (
     <Link
@@ -124,6 +148,7 @@ export default function DepartureRow({
         'clickable',
         mode,
         departure.bottomRow ? 'bottom' : '',
+        { 'with-details': hasDetailsLine },
         className,
       )}
       key={trip.gtfsId}
@@ -154,6 +179,19 @@ export default function DepartureRow({
         <div className="headsign">
           {headsign} {departure.bottomRow}
         </div>
+        {hasDetailsLine && (
+          <div className="departure-details">
+            {detailsCapacity && renderCapacityIcon(1)}
+            {detailsCapacity && accessibilityStatus && (
+              <span className="departure-details-bullet" aria-hidden="true" />
+            )}
+            {accessibilityStatus && (
+              <span className="departure-accessibility" aria-hidden="true">
+                <AccessibilityIcon status={accessibilityStatus} size="s" />
+              </span>
+            )}
+          </div>
+        )}
       </td>
       <td className="time-cell">
         {shownTime && (
@@ -194,12 +232,10 @@ export default function DepartureRow({
           </div>
         </td>
       )}
-      {capacity && (
+      {capacity && capacityColumn && (
         // Use inline styles here for simplicity, some overrides make it impossible via the SASS-file
         <td className="capacity-cell" style={{ marginRight: '8px', color: config.colors.primary }}>
-          <span className="capacity-icon-container" onClick={handleCapacityClick}>
-            <Icon width={1.5} height={1.5} img={`icon_${capacity}`} color={config.colors.primary} />
-          </span>
+          {renderCapacityIcon(1.5)}
         </td>
       )}
     </Link>
@@ -211,6 +247,7 @@ DepartureRow.propTypes = {
   departureTime: PropTypes.number.isRequired,
   currentTime: PropTypes.number.isRequired,
   showPlatformCode: PropTypes.bool,
+  capacityColumn: PropTypes.bool,
   canceled: PropTypes.bool,
   className: PropTypes.string,
   onCapacityClick: PropTypes.func,

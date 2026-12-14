@@ -1,5 +1,7 @@
 @use '../../../styles/abstracts' as *;
 
+$departure-line-height: 1.5em;
+
 @media print {
   .desktop-title {
     display: none;
@@ -368,9 +370,30 @@
       }
     }
 
+    // Row content is top-aligned so the accessibility icon can sit under the headsign
+    &.with-details {
+      align-items: flex-start;
+      padding-top: var(--space-fixed-xs);
+
+      .route-number-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .route-headsign,
+      .time-cell {
+        line-height: $departure-line-height;
+      }
+
+      .time-cell {
+        min-height: $departure-line-height;
+      }
+    }
+
     .route-number-container {
       width: 3em;
-      height: 1.5em;
+      height: $departure-line-height;
       min-width: 2.25em;
       padding: 0 2px;
 

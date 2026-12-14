@@ -149,6 +149,7 @@ const DepartureListContainerFragment = graphql`
       gtfsId
       directionId
       tripHeadsign
+      wheelchairAccessible
       stops {
         id
       }

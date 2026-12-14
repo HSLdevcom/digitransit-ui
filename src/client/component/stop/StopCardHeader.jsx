@@ -9,6 +9,7 @@ import { saveSearch } from '../../data/SearchHistory';
 import { isIOS } from '../../../shared/utils/browser';
 import FavouriteStopContainer from '../FavouriteStopContainer';
 import { useConfigContext } from '../../hooks/ConfigContext';
+import StopAccessibility from '../itinerary/StopAccessibility';
 
 export default function StopCardHeader({
   stop: stopRef,
@@ -29,6 +30,7 @@ export default function StopCardHeader({
         desc
         zoneId
         vehicleMode
+        wheelchairBoarding
         alerts {
           alertSeverityLevel
           effectiveEndDate
@@ -123,6 +125,7 @@ export default function StopCardHeader({
       stop={stop}
       isTerminal={isTerminal}
       favouriteContainer={<FavouriteStopContainer stop={stop} isTerminal={isTerminal} />}
+      accessibility={<StopAccessibility stop={stop} />}
     />
   );
 }

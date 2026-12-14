@@ -27,6 +27,7 @@ export default function CardHeader({
   showBackButton = false,
   favouriteContainer,
   isTerminal = false,
+  accessibility,
 }) {
   const config = useConfigContext();
   const headerTitle = stop.name ? stop.name : name;
@@ -64,6 +65,7 @@ export default function CardHeader({
                 config.feedIds.includes(splitGtfsId(stop.gtfsId).feedId) && (
                   <ZoneIcon zoneId={getZoneLabel(zoneId, config)} showUnknown={false} />
                 )}
+              {accessibility && <div className="card-accessibility">{accessibility}</div>}
             </div>
           </div>
           {icons && icons.length ? <SplitBars>{icons}</SplitBars> : null}
@@ -91,4 +93,5 @@ CardHeader.propTypes = {
   favouriteContainer: PropTypes.element,
   name: PropTypes.string,
   isTerminal: PropTypes.bool,
+  accessibility: PropTypes.node,
 };

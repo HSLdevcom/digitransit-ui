@@ -24,6 +24,7 @@ export default function StopNearYouDepartureRowContainer({
         currentTime={currentTime}
         showPlatformCode={isStation}
         showLink
+        capacityColumn
         onCapacityClick={openCapacityModal}
         isParentTabActive={isParentTabActive}
       />

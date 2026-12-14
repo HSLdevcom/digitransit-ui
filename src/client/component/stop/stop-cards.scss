@@ -35,6 +35,12 @@
     .card-name-container {
       display: flex;
     }
+
+    .card-accessibility {
+      display: flex;
+      align-items: center;
+      margin-left: var(--space-fixed-xxs);
+    }
   }
 
   a {

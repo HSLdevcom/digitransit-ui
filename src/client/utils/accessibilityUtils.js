@@ -38,10 +38,10 @@ export const ACCESSIBILITY_DISPLAY = Object.freeze({
 });
 
 /**
- * Maps a stop's wheelchairBoarding value to an accessibility status.
+ * Maps a wheelchairBoarding value of a stop or trip to an accessibility status.
  */
-export function getStopAccessibility(stop) {
-  switch (stop?.wheelchairBoarding) {
+export function getAccessibilityStatus(wheelchairBoarding) {
+  switch (wheelchairBoarding) {
     case WheelchairBoarding.Possible:
       return ItineraryAccessibility.Accessible;
     case WheelchairBoarding.NotPossible:
@@ -49,6 +49,13 @@ export function getStopAccessibility(stop) {
     default:
       return ItineraryAccessibility.Unknown;
   }
+}
+
+/**
+ * Maps a stop's wheelchairBoarding value to an accessibility status.
+ */
+export function getStopAccessibility(stop) {
+  return getAccessibilityStatus(stop?.wheelchairBoarding);
 }
 
 const getEntranceAccessibility = leg =>
