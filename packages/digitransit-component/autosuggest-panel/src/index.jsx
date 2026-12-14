@@ -26,22 +26,14 @@ const ItinerarySearchControl = ({
   className,
   enabled,
   onClick,
-  onKeyPress,
   wide = false,
   ...rest
 }) => (
   <div className={styles['itinerary-search-control']} style={{ '--width': wide ? '47px' : '40px' }}>
     {onClick && enabled && (
-      <div
-        {...rest}
-        className={className}
-        onClick={onClick}
-        onKeyPress={onKeyPress}
-        role="button"
-        tabIndex="0"
-      >
+      <button type="button" {...rest} className={className} onClick={onClick}>
         {children}
-      </div>
+      </button>
     )}
   </div>
 );
@@ -55,17 +47,6 @@ const updateViaPointSlack = (
   return viaPointRemoved
     ? remaining.map(index => (index > updatedViaPointIndex ? index - 1 : index))
     : remaining;
-};
-
-const isKeyboardSelectionEvent = event => {
-  const space = [13, ' ', 'Spacebar'];
-  const enter = [32, 'Enter'];
-  const key = (event && (event.key || event.which || event.keyCode)) || '';
-  if (!key || !space.concat(enter).includes(key)) {
-    return false;
-  }
-  event.preventDefault();
-  return true;
 };
 
 const value = location =>
@@ -92,7 +73,6 @@ ItinerarySearchControl.propTypes = {
   className: PropTypes.string.isRequired,
   enabled: PropTypes.bool.isRequired,
   onClick: PropTypes.func.isRequired,
-  onKeyPress: PropTypes.func.isRequired,
   wide: PropTypes.bool,
 };
 
@@ -391,7 +371,6 @@ function DTAutosuggestPanelContent({
             className={styles.opposite}
             enabled={showSwapControl}
             onClick={() => handleSwapOrderClick()}
-            onKeyPress={e => isKeyboardSelectionEvent(e) && handleSwapOrderClick()}
             aria-label={formatMessage({ id: 'swap-order-button-label' })}
           >
             <Icon img="opposite" color={primary} />
@@ -466,9 +445,6 @@ function DTAutosuggestPanelContent({
                           className={styles['add-via-point-slack']}
                           enabled={showViapointControl}
                           onClick={() => handleToggleViaPointSlackClick(i)}
-                          onKeyPress={e =>
-                            isKeyboardSelectionEvent(e) && handleToggleViaPointSlackClick(i)
-                          }
                           aria-label={formatMessage(
                             {
                               id: isViaPointSlackTimeInputActive(i)
@@ -518,7 +494,6 @@ function DTAutosuggestPanelContent({
                     className={styles['remove-via-point']}
                     enabled={showViapointControl}
                     onClick={() => handleRemoveViaPointClick(i)}
-                    onKeyPress={e => isKeyboardSelectionEvent(e) && handleRemoveViaPointClick(i)}
                     aria-label={formatMessage({ id: 'remove-via-button-label' }, { index: i + 1 })}
                   >
                     <Icon img="trash" color={primary} />
@@ -563,7 +538,6 @@ function DTAutosuggestPanelContent({
             })}
             enabled={showViapointControl && viaPoints.length === 0}
             onClick={() => handleAddViaPointClick()}
-            onKeyPress={e => isKeyboardSelectionEvent(e) && handleAddViaPointClick()}
             aria-label={formatMessage({ id: 'add-via-button-label' })}
           >
             <Icon img="viapoint" width={1.25} height={1.375} color={primary} />

@@ -1,7 +1,6 @@
 import PropTypes from 'prop-types';
 import cx from 'classnames';
 import { ClearButton } from './ClearButton';
-import { isKeyboardSelectionEvent } from '../utils/utils';
 
 export function Input({
   id,
@@ -70,7 +69,6 @@ export function Input({
           styles={styles}
           color={clearButtonColor}
           onBlur={inputOnBlur}
-          onKeyDown={e => isKeyboardSelectionEvent(e) && clearInput(inputRef)}
         />
       )}
     </div>

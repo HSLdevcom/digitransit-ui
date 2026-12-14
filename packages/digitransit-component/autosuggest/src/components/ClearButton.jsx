@@ -7,12 +7,11 @@ import PropTypes from 'prop-types';
  * @typedef {object} ClearButtonProps
  * @property {string} color // hex color string
  * @property {() => void} clearInput
- * @property {() => void} [onKeyDown]
  * @property {(e: FocusEvent) => void} [onBlur]
  * @param {ClearButtonProps} props
  * @returns {JSX.Element}
  */
-export const ClearButton = ({ color, clearInput, onKeyDown, onBlur, styles }) => {
+export const ClearButton = ({ color, clearInput, onBlur, styles }) => {
   const { formatMessage } = useIntl();
   return (
     <button
@@ -20,7 +19,6 @@ export const ClearButton = ({ color, clearInput, onKeyDown, onBlur, styles }) =>
       className={styles['clear-input']}
       onClick={clearInput}
       aria-label={formatMessage({ id: 'clear-button-label' })}
-      onKeyDown={onKeyDown}
       onBlur={onBlur}
     >
       <Icon img="close" color={color} />
@@ -31,7 +29,6 @@ export const ClearButton = ({ color, clearInput, onKeyDown, onBlur, styles }) =>
 ClearButton.propTypes = {
   color: PropTypes.string.isRequired,
   clearInput: PropTypes.func.isRequired,
-  onKeyDown: PropTypes.func.isRequired,
   onBlur: PropTypes.func,
   styles: PropTypes.objectOf(PropTypes.string).isRequired,
 };
