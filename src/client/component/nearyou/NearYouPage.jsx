@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, Suspense } from 'react';
-import { FormattedMessage } from 'react-intl';
+import { useIntl } from 'react-intl';
 import { graphql, QueryRenderer, useRelayEnvironment } from 'react-relay';
 import distance from '@digitransit-search-util/digitransit-search-util-distance';
 import { useRouter } from 'found';
@@ -81,6 +81,7 @@ function extendModes(modes, currentMode) {
 }
 
 export default function NearYouPage() {
+  const intl = useIntl();
   const { router, match } = useRouter();
   const { mode } = match.params;
   const config = useConfigContext();
@@ -305,9 +306,22 @@ export default function NearYouPage() {
 
   const noFavourites = !hasOtpLocationFavourites;
 
+  const tabTitle = tabMode =>
+    tabMode === 'FAVORITE'
+      ? intl.formatMessage({ id: 'nearest-favourites' })
+      : intl.formatMessage(
+          { id: 'nearest', defaultMessage: 'Stops near you' },
+          { mode: intl.formatMessage({ id: `nearest-stops-${tabMode.toLowerCase()}` }) },
+        );
+
   const renderContent = () => {
     const index = modes.indexOf(mode);
-    const tabs = modes.map(tabMode => {
+    const tabs = modes.map((tabMode, tabIdx) => {
+      const tabContext = (
+        <span className="sr-only" aria-hidden="true" id={`tab-${tabIdx}-context`}>
+          {tabTitle(tabMode)}
+        </span>
+      );
       const renderStopRouteSearch = tabMode !== 'FERRY' && tabMode !== 'FAVORITE';
       const isActive = tabMode === mode;
 
@@ -317,7 +331,9 @@ export default function NearYouPage() {
             key={tabMode}
             className={`near-you-page swipeable-tab ${!isActive && 'inactive'}`}
             aria-hidden={!isActive}
+            aria-labelledby={`tab-${tabIdx}-context`}
           >
+            {tabContext}
             {centerOfMapChanged && !noFavourites && (
               <UpdateLocationButton mode={tabMode} onClick={updateLocation} />
             )}
@@ -342,7 +358,9 @@ export default function NearYouPage() {
           className={`swipeable-tab ${!isActive && 'inactive'}`}
           key={tabMode}
           aria-hidden={!isActive}
+          aria-labelledby={`tab-${tabIdx}-context`}
         >
+          {tabContext}
           <QueryRenderer
             query={graphql`
               query NearYouPageContentQuery(
@@ -532,17 +550,7 @@ export default function NearYouPage() {
 
   const desktop = () => (
     <DesktopView
-      title={
-        mode === 'FAVORITE' ? (
-          <FormattedMessage id="nearest-favourites" />
-        ) : (
-          <FormattedMessage
-            id="nearest"
-            defaultMessage="Stops near you"
-            values={{ mode: <FormattedMessage id={`nearest-stops-${mode.toLowerCase()}`} /> }}
-          />
-        )
-      }
+      title={tabTitle(mode)}
       bckBtnFallback="back"
       content={renderContent()}
       scrollable={modes.length === 1}
