@@ -89,7 +89,7 @@ export default function DepartureRow({
   const ariaLabel = `${intl.formatMessage(
     { id: 'departure-page-sr' },
     { shortName: lowerCaseShortName, destination: headsign, time },
-  )}${
+  )}${departure.realtime ? ` ${intl.formatMessage({ id: 'realtime' })},` : ''}${
     departure.stop?.platformCode
       ? intl.formatMessage({ id: 'platform-num' }, { platformCode: departure.stop?.platformCode })
       : ''
