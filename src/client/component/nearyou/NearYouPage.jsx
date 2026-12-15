@@ -20,6 +20,7 @@ import { getGeolocationState } from '../../utils/localStorage';
 import { PREFIX_NEARYOU } from '../../../shared/utils/path';
 import NearYouContainer from './NearYouContainer';
 import SwipeableTabs, { setFocusables } from '../SwipeableTabs';
+import SrMessage from '../SrMessage';
 import NearYouFavourites from './NearYouFavourites';
 import { getDefaultNetworks } from '../../../shared/utils/vehicleRentalUtils';
 import { getMapLayerOptions } from '../../utils/mapLayerUtils';
@@ -318,9 +319,7 @@ export default function NearYouPage() {
     const index = modes.indexOf(mode);
     const tabs = modes.map((tabMode, tabIdx) => {
       const tabContext = (
-        <span className="sr-only" aria-hidden="true" id={`tab-${tabIdx}-context`}>
-          {tabTitle(tabMode)}
-        </span>
+        <SrMessage aria-hidden="true" htmlId={`tab-${tabIdx}-context`} value={tabTitle(tabMode)} />
       );
       const renderStopRouteSearch = tabMode !== 'FERRY' && tabMode !== 'FAVORITE';
       const isActive = tabMode === mode;

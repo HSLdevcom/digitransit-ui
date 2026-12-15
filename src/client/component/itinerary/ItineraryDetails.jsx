@@ -28,6 +28,7 @@ import ItinerarySummary from './ItinerarySummary';
 import ItineraryDisclaimers from './ItineraryDisclaimers';
 import Legs from './Legs';
 import StartNavi from './StartNavi';
+import SrMessage from '../SrMessage';
 import VehicleRentalDurationInfo from './VehicleRentalDurationInfo';
 import { ItineraryDetailsFragment } from './queries/ItineraryDetailsFragment';
 import { useConfigContext } from '../../hooks/ConfigContext';
@@ -113,9 +114,11 @@ export default function ItineraryDetails({
       <h2 className="sr-only" id={`itinerary-${tabIndex}-heading`}>
         {intl.formatMessage({ id: 'summary-page.row-label' }, { number: tabIndex + 1 })}
       </h2>
-      <span className="sr-only" aria-hidden="true" id={`tab-${tabIndex}-context`}>
-        {`${intl.formatMessage({ id: 'leaves' })} ${legTimeStr(itinerary.legs[0].start)}.`}
-      </span>
+      <SrMessage
+        aria-hidden="true"
+        htmlId={`tab-${tabIndex}-context`}
+        value={`${intl.formatMessage({ id: 'leaves' })} ${legTimeStr(itinerary.legs[0].start)}.`}
+      />
       {breakpoint === 'large' && !hideTitle && (
         <div className="desktop-title">
           <BackButton title={<FormattedMessage id="itinerary-page.title" />} fallback="pop" />

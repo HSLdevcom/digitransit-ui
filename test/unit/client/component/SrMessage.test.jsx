@@ -13,4 +13,13 @@ describe('<SrMessage />', () => {
     const { getByText } = renderWithProviders(<SrMessage value="hello" />);
     expect(getByText('hello').classList.contains('sr-only')).to.equal(true);
   });
+
+  it('should set the html id and pass aria attributes to the span', () => {
+    const { getByText } = renderWithProviders(
+      <SrMessage htmlId="my-id" aria-hidden="true" value="hello" />,
+    );
+    const el = getByText('hello');
+    expect(el.id).to.equal('my-id');
+    expect(el.getAttribute('aria-hidden')).to.equal('true');
+  });
 });

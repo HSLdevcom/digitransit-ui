@@ -22,6 +22,7 @@ import useOverflowDetection from './useOverflowDetection';
 import TimeRow from './TimeRow';
 import LegStrip from './LegStrip';
 import RentalDurationWarning from './RentalDurationWarning';
+import SrMessage from '../SrMessage';
 
 export default function Itinerary({
   itinerary: itineraryRef,
@@ -118,9 +119,7 @@ export default function Itinerary({
         { passive, 'bp-large': breakpoint === 'large', 'no-border': hideSelectionIndicator },
       ])}
     >
-      <div id={descriptionId} className="sr-only" aria-hidden="true">
-        {screenReaderText}
-      </div>
+      <SrMessage aria-hidden="true" htmlId={descriptionId} value={screenReaderText} />
       <div
         className="itinerary-list-row-content"
         style={{ display: 'flex' }}
