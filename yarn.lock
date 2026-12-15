@@ -10025,7 +10025,6 @@ __metadata:
     git-precommit-checks: "npm:3.1.0"
     graphql: "npm:16.15.0"
     helmet: "npm:4.6.0"
-    hoist-non-react-statics: "npm:2.5.5"
     husky: "npm:4.3.8"
     jsdom: "npm:26.1.0"
     leaflet: "npm:1.6.0"
@@ -12731,13 +12730,6 @@ __metadata:
   version: 10.7.3
   resolution: "highlight.js@npm:10.7.3"
   checksum: 10/db8d10a541936b058e221dbde77869664b2b45bca75d660aa98065be2cd29f3924755fbc7348213f17fd931aefb6e6597448ba6fe82afba6d8313747a91983ee
-  languageName: node
-  linkType: hard
-
-"hoist-non-react-statics@npm:2.5.5":
-  version: 2.5.5
-  resolution: "hoist-non-react-statics@npm:2.5.5"
-  checksum: 10/5cd8f04dc3adec5e19fa4dd05a03216b0237e98d870064f4232e6339e9bbe1bd07b41cca2bb6e999c328b409271c1eefde299a69ca75aff510acdd4e7b3d340e
   languageName: node
   linkType: hard
 
