@@ -134,7 +134,7 @@ export default function DepartureRow({
         <div aria-hidden="true" className="route-number">
           {nameOrIcon}
         </div>
-        {lowerCaseShortName && <span className="sr-only">{lowerCaseShortName}</span>}
+        {lowerCaseShortName && <SrMessage value={lowerCaseShortName} />}
         {icon && (
           <>
             <Icon
@@ -167,16 +167,14 @@ export default function DepartureRow({
         >
           {time}
         </span>
-        <span className="sr-only">
-          {intl.formatMessage(
-            { id: 'departure-time-sr' },
-            {
-              when: shownTime,
-              time,
-              realTime: departure.realtime ? intl.formatMessage({ id: 'realtime' }) : '',
-            },
-          )}
-        </span>
+        <SrMessage
+          id="departure-time-sr"
+          values={{
+            when: shownTime,
+            time,
+            realTime: departure.realtime ? intl.formatMessage({ id: 'realtime' }) : '',
+          }}
+        />
       </td>
       {showPlatformCode && (
         <td className="platform-cell">

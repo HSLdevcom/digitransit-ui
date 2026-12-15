@@ -23,6 +23,7 @@ import RouteNotificationButton from './RouteNotificationButton';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { isLocalCallAgency } from '../../utils/legUtils';
 import RoutePageFragment from './queries/RoutePageFragment';
+import SrMessage from '../SrMessage';
 
 function resolveHeadsign(pattern) {
   if (!pattern) {
@@ -99,14 +100,14 @@ export default function RoutePage({ route: routeRef = null, error = undefined })
               tabIndex={-1}
               style={{ color: shortNameColor }}
             >
-              <span className="sr-only">
+              <SrMessage>
                 {[
                   intl.formatMessage({ id: modeToTranslationId(mode, config) }),
                   label?.toLowerCase(),
                 ]
                   .filter(Boolean)
                   .join(', ')}
-              </span>
+              </SrMessage>
               <span aria-hidden="true">{label}</span>
             </h1>
             {tripId && headsign && (
