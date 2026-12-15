@@ -2087,8 +2087,8 @@ __metadata:
   peerDependencies:
     "@digitransit-component/digitransit-component-icon": "workspace:^"
     "@hsl-fi/design-tokens": ^1.25.0
-    "@hsl-fi/dialog": ^3.2.0
-    "@hsl-fi/layout-primitives": ^4.10.0
+    "@hsl-fi/dialog": ^3.2.2
+    "@hsl-fi/layout-primitives": ^4.10.1
     "@hsl-fi/shimmer": ^0.1.2
     prop-types: ^15.8.1
     react: ^18.3.1
@@ -2122,7 +2122,7 @@ __metadata:
   dependencies:
     "@digitransit-ui/vite-config": "workspace:^"
   peerDependencies:
-    "@hsl-fi/dialog": ^3.2.0
+    "@hsl-fi/dialog": ^3.2.2
     prop-types: ^15.8.1
     react: ^18.3.1
   languageName: unknown
@@ -2156,8 +2156,8 @@ __metadata:
     "@digitransit-component/digitransit-component-icon": "workspace:^"
     "@dnd-kit/react": ^0.5.3
     "@hsl-fi/design-tokens": ^1.25.0
-    "@hsl-fi/dialog": ^3.2.0
-    "@hsl-fi/layout-primitives": ^4.10.0
+    "@hsl-fi/dialog": ^3.2.2
+    "@hsl-fi/layout-primitives": ^4.10.1
     "@hsl-fi/loading-indicators": ^2.0.0
     lodash: ^4.18.1
     prop-types: ^15.8.1
@@ -2174,9 +2174,9 @@ __metadata:
   peerDependencies:
     "@digitransit-component/digitransit-component-icon": "workspace:^"
     "@hsl-fi/design-tokens": ^1.25.0
-    "@hsl-fi/dialog": ^3.2.0
-    "@hsl-fi/form": ^5.1.0
-    "@hsl-fi/layout-primitives": ^4.10.0
+    "@hsl-fi/dialog": ^3.2.2
+    "@hsl-fi/form": ^5.1.1
+    "@hsl-fi/layout-primitives": ^4.10.1
     classnames: ^2.5.1
     prop-types: ^15.8.1
     react: ^18.3.1
@@ -3092,6 +3092,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@hsl-fi/accessibility@npm:^2.0.1":
+  version: 2.0.1
+  resolution: "@hsl-fi/accessibility@npm:2.0.1"
+  peerDependencies:
+    "@hsl-fi/design-tokens": ^1.25.0
+    react: ">=16"
+  checksum: 10/7980b11107eff84117fe61590dc90bdd61962551a2a79ba37673177a6693677e8512eecf1680196180f48a91040004d8621ffa6e13c4907e4da7ac3b8471a626
+  languageName: node
+  linkType: hard
+
 "@hsl-fi/animations@npm:^1.11.0, @hsl-fi/animations@npm:^1.11.1":
   version: 1.11.1
   resolution: "@hsl-fi/animations@npm:1.11.1"
@@ -3106,16 +3116,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hsl-fi/assets@npm:^2.1.1":
-  version: 2.1.1
-  resolution: "@hsl-fi/assets@npm:2.1.1"
+"@hsl-fi/assets@npm:^2.1.2":
+  version: 2.1.2
+  resolution: "@hsl-fi/assets@npm:2.1.2"
   dependencies:
     "@hsl-fi/i18n": "npm:^1.7.0"
   peerDependencies:
     "@hsl-fi/design-tokens": ^1.20.0
     classnames: ^2.3.2
     react: ">=16"
-  checksum: 10/d7173376d3fcce8b83d4f692020f4741d9c47425af0b655867eb2b000d12c73d4c3bef86fc13fbe237b47662661e023c64b33425e2b4379753175c2693f45d9e
+  checksum: 10/35360e71034cd690ee43c0a811f9f02bb5d65e7578d4227ddb3c765afa2ba7960928f4e39165c49fcb1785f6ea9c04a6995d6fe2e585c848da2350c71b9e1c10
   languageName: node
   linkType: hard
 
@@ -3149,12 +3159,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hsl-fi/dialog@npm:^3.2.0":
-  version: 3.2.0
-  resolution: "@hsl-fi/dialog@npm:3.2.0"
+"@hsl-fi/dialog@npm:^3.2.2":
+  version: 3.2.2
+  resolution: "@hsl-fi/dialog@npm:3.2.2"
   dependencies:
-    "@hsl-fi/accessibility": "npm:^2.0.0"
-    "@hsl-fi/assets": "npm:^2.1.1"
+    "@hsl-fi/accessibility": "npm:^2.0.1"
+    "@hsl-fi/assets": "npm:^2.1.2"
     "@hsl-fi/i18n": "npm:^1.7.0"
     "@radix-ui/react-dialog": "npm:^1.0.5"
     classnames: "npm:^2.3.2"
@@ -3162,7 +3172,7 @@ __metadata:
     "@hsl-fi/design-tokens": ^1.20.0
     "@hsl-fi/layout-primitives": ^4.4.0
     react: ">=16"
-  checksum: 10/432c0dfd7400afc5911abcb436681e97c9c07b5676a63763ab5bfcb6bb757287f93699a9dd844d0c5be4e4305244e219e579ecd17ba9dee6422e398e9cf9a6a4
+  checksum: 10/e50caaca99bba0e33f7db2e9a8380755fd5ff0d1bf611dc3d29c4bd78ec0a82b6131c4b2de55a66aab910fe8c33930e27f3f1f44ddb8d751e3e281f4a76e3e92
   languageName: node
   linkType: hard
 
@@ -3175,16 +3185,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hsl-fi/form@npm:^5.1.0":
-  version: 5.1.0
-  resolution: "@hsl-fi/form@npm:5.1.0"
+"@hsl-fi/form@npm:^5.1.1":
+  version: 5.1.1
+  resolution: "@hsl-fi/form@npm:5.1.1"
   dependencies:
-    "@hsl-fi/accessibility": "npm:^2.0.0"
+    "@hsl-fi/accessibility": "npm:^2.0.1"
     "@hsl-fi/animations": "npm:^1.11.1"
     "@hsl-fi/hooks": "npm:^1.2.4"
     "@hsl-fi/i18n": "npm:^1.7.0"
-    "@hsl-fi/icons": "npm:^2.5.0"
-    "@hsl-fi/sass": "npm:^1.0.0"
+    "@hsl-fi/icons": "npm:^2.5.1"
     "@hsl-fi/utilities": "npm:^0.4.0"
     "@radix-ui/react-dropdown-menu": "npm:^2.1.16"
     "@radix-ui/react-select": "npm:^2.2.6"
@@ -3197,7 +3206,7 @@ __metadata:
     "@hsl-fi/design-tokens": ^1.20.0
     "@hsl-fi/layout-primitives": ^4.4.0
     react: ">=16"
-  checksum: 10/e6a6f24fd1f3ac34c183c09be56786857c2ce9f7ac6af0985e1dd397e5ee4243addfb04a7edad238ae953dbf1afae4a7c1641bf2d215fa0997157b6e1a117fcb
+  checksum: 10/256584db4d8a73242aa3cf0f2bbbd16f3bdc5b37143c6b111e9cf43af071a1733362ce099e19791629c49cf7e151d43516c4fa8231735362eeb3622568b9d2bf
   languageName: node
   linkType: hard
 
@@ -3244,6 +3253,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@hsl-fi/icons@npm:^2.5.1":
+  version: 2.5.1
+  resolution: "@hsl-fi/icons@npm:2.5.1"
+  dependencies:
+    classnames: "npm:^2.5.1"
+  peerDependencies:
+    "@hsl-fi/design-tokens": ^1.20.0
+    react: ">=16"
+  checksum: 10/099924a7524c1bcb025ead9fcbed86361344ea41c22158320f78c0b9d46855a5f7cfd17e052ac17307dae787dedb7bb4a6e9972fa8dd08e3184d1975666249f5
+  languageName: node
+  linkType: hard
+
 "@hsl-fi/layout-primitives@npm:^4.10.0":
   version: 4.10.0
   resolution: "@hsl-fi/layout-primitives@npm:4.10.0"
@@ -3257,6 +3278,22 @@ __metadata:
     "@hsl-fi/design-tokens": ^1.25.0
     react: ">=16"
   checksum: 10/084839f367dd7d0b2b212c28a6f7bfe4310808fab8436a00f274aac24c1c1d53b978b3628bc14904a356cb4b2cebde83cb37e9909c7e079ce9e8bef74116f973
+  languageName: node
+  linkType: hard
+
+"@hsl-fi/layout-primitives@npm:^4.10.1":
+  version: 4.10.1
+  resolution: "@hsl-fi/layout-primitives@npm:4.10.1"
+  dependencies:
+    "@hsl-fi/accessibility": "npm:^2.0.1"
+    "@hsl-fi/i18n": "npm:^1.7.0"
+    "@hsl-fi/icons": "npm:^2.5.1"
+    "@hsl-fi/loading-indicators": "npm:^2.0.0"
+    classnames: "npm:^2.3.2"
+  peerDependencies:
+    "@hsl-fi/design-tokens": ^1.25.0
+    react: ">=16"
+  checksum: 10/8e29ae1eca9ad9a64ec2bbe2fc254c2eb4c9613dbbd5f6946acaf6b7cbd778a78c05108123991fa8b93eb8e1b244f6876a1e255b079caf5e8ec6cace7d2d3be0
   languageName: node
   linkType: hard
 
@@ -3285,48 +3322,48 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hsl-fi/navigation@npm:^3.4.0":
-  version: 3.4.0
-  resolution: "@hsl-fi/navigation@npm:3.4.0"
+"@hsl-fi/navigation@npm:^3.5.0":
+  version: 3.5.0
+  resolution: "@hsl-fi/navigation@npm:3.5.0"
   dependencies:
-    "@hsl-fi/accessibility": "npm:^2.0.0"
+    "@hsl-fi/accessibility": "npm:^2.0.1"
     "@hsl-fi/hooks": "npm:^1.2.4"
     "@hsl-fi/i18n": "npm:^1.7.0"
-    "@hsl-fi/icons": "npm:^2.5.0"
+    "@hsl-fi/icons": "npm:^2.5.1"
     classnames: "npm:^2.3.2"
     uuid: "npm:^14.0.0"
   peerDependencies:
     "@hsl-fi/design-tokens": ^1.20.0
     "@hsl-fi/layout-primitives": ^4.4.0
     react: ">=16"
-  checksum: 10/a07da80f509fcfef56c12f2ee006b220d0716b176905e394d1d57c0873dacd303f6662a004bc17d55c7fc126c8a55169f53e824443a83a940cd37f6d63267b61
+  checksum: 10/41db10ab2841dd7383dd32f977bf25814db1beafe5ad0907a340c2bc7f53cc4afacb27a5e440c31b337a01a4ee0d5a7db22d2bef9caf260c70c52c33ccc16139
   languageName: node
   linkType: hard
 
-"@hsl-fi/notifications@npm:^4.2.0":
-  version: 4.2.0
-  resolution: "@hsl-fi/notifications@npm:4.2.0"
+"@hsl-fi/notifications@npm:^5.0.0":
+  version: 5.0.0
+  resolution: "@hsl-fi/notifications@npm:5.0.0"
   dependencies:
     "@hsl-fi/animations": "npm:^1.11.1"
-    "@hsl-fi/assets": "npm:^2.1.1"
+    "@hsl-fi/assets": "npm:^2.1.2"
     "@hsl-fi/i18n": "npm:^1.7.0"
-    "@hsl-fi/icons": "npm:^2.5.0"
-    "@hsl-fi/navigation": "npm:^3.4.0"
+    "@hsl-fi/icons": "npm:^2.5.1"
+    "@hsl-fi/navigation": "npm:^3.5.0"
     "@radix-ui/react-accordion": "npm:^1.2.0"
     classnames: "npm:^2.3.2"
   peerDependencies:
     "@hsl-fi/design-tokens": ^1.20.0
     "@hsl-fi/layout-primitives": ^4.4.0
     react: ">=16"
-  checksum: 10/6e3b9a84512c949ebffa98d76f82146a327f81422ba78931ee12e04ca81243d968f9c0892ed12ed006605019aea68db94a91e7c329c661080960219a01e07fc8
+  checksum: 10/10444f4006526b897db0e057e98c5271f53bf0a07ac025a9778ea4e52c8180dec42e023f3ca5ecf344b7121d0b578dab4e022358f64ede2eccc2901f1e263af7
   languageName: node
   linkType: hard
 
-"@hsl-fi/overlays@npm:^3.1.0":
-  version: 3.1.0
-  resolution: "@hsl-fi/overlays@npm:3.1.0"
+"@hsl-fi/overlays@npm:^3.2.0":
+  version: 3.2.0
+  resolution: "@hsl-fi/overlays@npm:3.2.0"
   dependencies:
-    "@hsl-fi/accessibility": "npm:^2.0.0"
+    "@hsl-fi/accessibility": "npm:^2.0.1"
     "@radix-ui/react-popover": "npm:^1.0.7"
     "@radix-ui/react-tooltip": "npm:^1.1.2"
     classnames: "npm:^2.3.2"
@@ -3334,7 +3371,7 @@ __metadata:
     "@hsl-fi/design-tokens": ^1.20.0
     "@hsl-fi/layout-primitives": ^4.4.0
     react: ">=16"
-  checksum: 10/bc75334735d2b6161ace885ea605f4475a15c5723130b444e048a8812c14f24f65dcb7f8d706eb6b5a55ecdbf74cb0cb0a49b7cd35cf4293737d16c0d908a629
+  checksum: 10/9cfb84ed8cf29738a5b8ae21cd27752c0b55c7e2de432dc994c2033b445b3ef888dcc4b5e7350891e508b360327d3c65d9493fb29dd8da2fdf40f7e572e1a44b
   languageName: node
   linkType: hard
 
@@ -3347,15 +3384,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hsl-fi/sass@npm:^1.0.0":
-  version: 1.0.0
-  resolution: "@hsl-fi/sass@npm:1.0.0"
-  peerDependencies:
-    sass: ^1.37.2
-  checksum: 10/f85a5e30ddb15e69a2f4445327b548df56e7d26aedab67c69e402fca410462a5d31801e59b7225d2ec7c02ec14b66616c6858f96bc3157c4ef64ff34d2a94e9a
-  languageName: node
-  linkType: hard
-
 "@hsl-fi/shimmer@npm:0.1.2":
   version: 0.1.2
   resolution: "@hsl-fi/shimmer@npm:0.1.2"
@@ -3365,45 +3393,45 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hsl-fi/site-footer@npm:^6.0.2":
-  version: 6.0.2
-  resolution: "@hsl-fi/site-footer@npm:6.0.2"
+"@hsl-fi/site-footer@npm:^6.0.3":
+  version: 6.0.3
+  resolution: "@hsl-fi/site-footer@npm:6.0.3"
   dependencies:
-    "@hsl-fi/assets": "npm:^2.1.1"
+    "@hsl-fi/assets": "npm:^2.1.2"
     "@hsl-fi/i18n": "npm:^1.7.0"
-    "@hsl-fi/icons": "npm:^2.5.0"
-    "@hsl-fi/navigation": "npm:^3.4.0"
+    "@hsl-fi/icons": "npm:^2.5.1"
+    "@hsl-fi/navigation": "npm:^3.5.0"
     classnames: "npm:^2.3.2"
   peerDependencies:
     "@hsl-fi/design-tokens": ^1.20.0
     "@hsl-fi/layout-primitives": ^4.4.0
     react: ">=16"
-  checksum: 10/af9230fb8f6c553c95f1f67aa31f9027756fa703b0bc0c6b66b87cc841fe116751731346a4575466c1491c172904e95813b1ab680d471be12ce5b33ddaa0e26b
+  checksum: 10/f3a1e00e59a80704ba33eeb2fa00afc267863da2522ef48685b3c1fcdedd42e5bebb5d88f681b839d98f8d3e67bd6cb2f9a95f2ef30364ad1394313662aae7ac
   languageName: node
   linkType: hard
 
-"@hsl-fi/site-header@npm:6.5.2":
-  version: 6.5.2
-  resolution: "@hsl-fi/site-header@npm:6.5.2"
+"@hsl-fi/site-header@npm:6.5.4":
+  version: 6.5.4
+  resolution: "@hsl-fi/site-header@npm:6.5.4"
   dependencies:
-    "@hsl-fi/accessibility": "npm:^2.0.0"
+    "@hsl-fi/accessibility": "npm:^2.0.1"
     "@hsl-fi/animations": "npm:^1.11.1"
-    "@hsl-fi/assets": "npm:^2.1.1"
-    "@hsl-fi/dialog": "npm:^3.2.0"
-    "@hsl-fi/form": "npm:^5.1.0"
+    "@hsl-fi/assets": "npm:^2.1.2"
+    "@hsl-fi/dialog": "npm:^3.2.2"
+    "@hsl-fi/form": "npm:^5.1.1"
     "@hsl-fi/i18n": "npm:^1.7.0"
-    "@hsl-fi/icons": "npm:^2.5.0"
+    "@hsl-fi/icons": "npm:^2.5.1"
     "@hsl-fi/loading-indicators": "npm:^2.0.0"
-    "@hsl-fi/navigation": "npm:^3.4.0"
-    "@hsl-fi/notifications": "npm:^4.2.0"
-    "@hsl-fi/overlays": "npm:^3.1.0"
+    "@hsl-fi/navigation": "npm:^3.5.0"
+    "@hsl-fi/notifications": "npm:^5.0.0"
+    "@hsl-fi/overlays": "npm:^3.2.0"
     "@radix-ui/react-popover": "npm:^1.0.7"
     classnames: "npm:^2.3.2"
   peerDependencies:
     "@hsl-fi/design-tokens": ^1.20.0
     "@hsl-fi/layout-primitives": ^4.4.0
     react: ">=16"
-  checksum: 10/e616597d2f505306d46e0e2e6cc1ac51f7fd41f6ccc43883e6153651775d614f4651f97715915e94fa1d6a295101c46a710762e597b343b52f5cfc1758ce7cb2
+  checksum: 10/dbc8d5e7ee2dd0114014b4c27dc711af18f021bc5be45715497b23e7a3c9e466efd1597aeb8f0287d29cc8e7a0924ec40cdb865e519cffd9af67c93ee052e640
   languageName: node
   linkType: hard
 
@@ -9862,20 +9890,20 @@ __metadata:
     "@changesets/cli": "npm:3.0.3"
     "@dnd-kit/react": "npm:0.5.3"
     "@graphql-eslint/eslint-plugin": "npm:3.20.1"
-    "@hsl-fi/assets": "npm:^2.1.1"
+    "@hsl-fi/assets": "npm:^2.1.2"
     "@hsl-fi/design-system-core": "npm:^2.7.2"
     "@hsl-fi/design-tokens": "npm:^1.25.0"
-    "@hsl-fi/dialog": "npm:^3.2.0"
-    "@hsl-fi/form": "npm:^5.1.0"
-    "@hsl-fi/icons": "npm:^2.5.0"
-    "@hsl-fi/layout-primitives": "npm:^4.10.0"
+    "@hsl-fi/dialog": "npm:^3.2.2"
+    "@hsl-fi/form": "npm:^5.1.1"
+    "@hsl-fi/icons": "npm:^2.5.1"
+    "@hsl-fi/layout-primitives": "npm:^4.10.1"
     "@hsl-fi/loading-indicators": "npm:^2.0.0"
     "@hsl-fi/modal": "npm:^0.3.2"
-    "@hsl-fi/navigation": "npm:^3.4.0"
-    "@hsl-fi/notifications": "npm:^4.2.0"
+    "@hsl-fi/navigation": "npm:^3.5.0"
+    "@hsl-fi/notifications": "npm:^5.0.0"
     "@hsl-fi/shimmer": "npm:0.1.2"
-    "@hsl-fi/site-footer": "npm:^6.0.2"
-    "@hsl-fi/site-header": "npm:6.5.2"
+    "@hsl-fi/site-footer": "npm:^6.0.3"
+    "@hsl-fi/site-header": "npm:6.5.4"
     "@mapbox/sphericalmercator": "npm:1.1.0"
     "@mapbox/vector-tile": "npm:1.3.1"
     "@prettier/plugin-xml": "npm:3.4.2"
