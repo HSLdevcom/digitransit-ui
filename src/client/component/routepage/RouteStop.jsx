@@ -9,6 +9,7 @@ import FuzzyTripLink from './FuzzyTripLink';
 import ServiceAlertIcon from '../ServiceAlertIcon';
 import { fromStopTime } from './DepartureTime';
 import ZoneIcon from '../ZoneIcon';
+import StopAccessibility from '../itinerary/StopAccessibility';
 import { getActiveAlertSeverityLevel } from '../../utils/alertUtils';
 import { PREFIX_STOPS } from '../../../shared/utils/path';
 import { addAnalyticsEvent } from '../../../shared/utils/analyticsUtils';
@@ -278,6 +279,9 @@ export default function RouteStop({
               ) : (
                 <div className="itinerary-zone-icon" />
               )}
+              <div className="route-stop-accessibility">
+                {stop.wheelchairBoarding && <StopAccessibility stop={stop} intermediate />}
+              </div>
               {nextDeparture && displayNextDeparture && (
                 <div key={nextDeparture.scheduledDeparture} className="route-stop-time">
                   {!hideDepartures && fromStopTime(nextDeparture, currentTime, true, true)}
@@ -306,6 +310,7 @@ RouteStop.propTypes = {
     desc: PropTypes.string,
     gtfsId: PropTypes.string,
     zoneId: PropTypes.string,
+    wheelchairBoarding: PropTypes.string,
     scheduledDeparture: PropTypes.number,
     platformCode: PropTypes.string,
     alerts: PropTypes.arrayOf(alertShape),

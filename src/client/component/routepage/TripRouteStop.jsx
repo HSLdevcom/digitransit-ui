@@ -12,6 +12,7 @@ import { stopPagePath } from '../../../shared/utils/path';
 import { getActiveAlertSeverityLevel } from '../../utils/alertUtils';
 import { estimateItineraryDistance } from '../../../shared/utils/geo-utils';
 import ZoneIcon from '../ZoneIcon';
+import StopAccessibility from '../itinerary/StopAccessibility';
 import { getZoneLabel } from '../../utils/legUtils';
 import getVehicleState from '../../utils/vehicleStateUtils';
 import Icon from '../Icon';
@@ -175,6 +176,9 @@ export default function TripRouteStop({
               ) : (
                 <div className="itinerary-zone-icon" />
               )}
+              <div className="route-stop-accessibility">
+                {stop.wheelchairBoarding && <StopAccessibility stop={stop} intermediate />}
+              </div>
             </div>
           </div>
         </Link>
@@ -195,6 +199,7 @@ TripRouteStop.propTypes = {
     gtfsId: PropTypes.string,
     alerts: PropTypes.arrayOf(alertShape),
     zoneId: PropTypes.string,
+    wheelchairBoarding: PropTypes.string,
     firstDeparture: PropTypes.arrayOf(
       PropTypes.shape({ serviceDay: PropTypes.number, realtimeDeparture: PropTypes.number }),
     ),

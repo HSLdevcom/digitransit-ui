@@ -74,6 +74,7 @@ export default graphql`
       activeDates: trips {
         serviceId
         day: activeDates
+        wheelchairAccessible
       }
     }
   }

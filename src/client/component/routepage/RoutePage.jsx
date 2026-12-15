@@ -22,6 +22,9 @@ import FavouriteRouteContainer from './FavouriteRouteContainer';
 import RouteNotificationButton from './RouteNotificationButton';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { isLocalCallAgency } from '../../utils/legUtils';
+import AccessibilityStatus from '../itinerary/AccessibilityStatus';
+import TripAccessibilityStatus from './TripAccessibilityStatus';
+import { getTripsAccessibility } from '../../utils/accessibilityUtils';
 import RoutePageFragment from './queries/RoutePageFragment';
 
 function resolveHeadsign(pattern) {
@@ -42,6 +45,11 @@ export default function RoutePage({ route: routeRef = null, error = undefined })
   const { router, match } = useRouter();
   const breakpoint = useBreakpoint();
   const route = useFragment(RoutePageFragment, routeRef);
+  // Accessibility is a stable trip property, so the route is summarized over all trips of all
+  // patterns regardless of date.
+  const accessibilityStatus = getTripsAccessibility(
+    (route?.patterns || []).flatMap(pattern => pattern.activeDates || []),
+  );
 
   const headingRef = useRef(null);
   useEffect(() => {
@@ -128,6 +136,15 @@ export default function RoutePage({ route: routeRef = null, error = undefined })
             </div>
           )}
         </div>
+        {(tripId || accessibilityStatus) && (
+          <div className="route-header-accessibility">
+            {tripId ? (
+              <TripAccessibilityStatus tripId={tripId} />
+            ) : (
+              <AccessibilityStatus status={accessibilityStatus} />
+            )}
+          </div>
+        )}
         <RouteAgencyInfo route={route} />
       </div>
       {route.patterns && !tripId && TABS.includes(match.params.type) && (

@@ -239,8 +239,14 @@
         }
 
         .itinerary-zone-icon {
-          flex: 1;
+          flex: 0 0 auto;
+          margin-right: var(--space-fixed-xxs);
           font-family: $font-family;
+        }
+
+        .route-stop-accessibility {
+          flex: 1;
+          display: flex;
         }
       }
 

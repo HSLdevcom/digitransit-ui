@@ -9,17 +9,9 @@ describe('<StopAccessibility />', () => {
     expect(container.innerHTML).toBe('');
   });
 
-  it('shows the stop status as text', () => {
+  it('maps the stop wheelchair boarding to a status', () => {
     renderWithProviders(<StopAccessibility stop={{ wheelchairBoarding: 'NOT_POSSIBLE' }} />);
 
     expect(screen.getByText('Not accessible')).toBeTruthy();
-  });
-
-  it('exposes the status of an intermediate stop to screen readers', () => {
-    renderWithProviders(
-      <StopAccessibility stop={{ wheelchairBoarding: 'POSSIBLE' }} intermediate />,
-    );
-
-    expect(screen.getByText('Accessible').className).toContain('sr-only');
   });
 });

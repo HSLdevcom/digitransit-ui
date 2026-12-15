@@ -1,3 +1,5 @@
+import { screen } from '@testing-library/react';
+import { relayMock } from '../../../helpers/mock-relay';
 import { mockMatch, mockRouter } from '../../../helpers/mock-router';
 import { createTestConfig } from '../../../helpers/mock-context';
 import { renderWithProviders } from '../../../helpers/mock-providers';
@@ -361,6 +363,67 @@ describe('<RoutePage />', () => {
       const { container } = renderView({ route: { ...baseRoute, color: null } });
       const heading = container.querySelector('h1.route-short-name');
       expect(heading.style.color).toBe('rgb(51, 51, 51)');
+    });
+  });
+
+  describe('Accessibility', () => {
+    const withPatterns = (...tripLists) => ({
+      route: {
+        ...baseRoute,
+        patterns: tripLists.map((activeDates, i) => ({
+          ...baseRoute.patterns[0],
+          code: `HSL:1001:0:0${i + 1}`,
+          activeDates,
+        })),
+      },
+    });
+    const trip = wheelchairAccessible => ({ day: [], wheelchairAccessible });
+
+    it('summarizes the trips of all patterns, not only the selected one', () => {
+      renderView(withPatterns([trip('POSSIBLE')], [trip('NOT_POSSIBLE')]));
+      expect(screen.getByText('Partially accessible')).toBeTruthy();
+    });
+
+    it('is accessible only when every trip is', () => {
+      renderView(withPatterns([trip('POSSIBLE')], [trip('POSSIBLE')]));
+      expect(screen.getByText('Accessible')).toBeTruthy();
+    });
+
+    it('counts trips without a value as unknown', () => {
+      renderView(withPatterns([trip('POSSIBLE'), trip(null)]));
+      expect(screen.getByText('Partially accessible')).toBeTruthy();
+    });
+
+    it('shows an unknown badge when all trips have no information', () => {
+      renderView(withPatterns([trip('NO_INFORMATION'), trip('NO_INFORMATION')]));
+      expect(screen.getByText('Accessibility not confirmed')).toBeTruthy();
+    });
+
+    it('shows nothing when no trip has accessibility data', () => {
+      const { container } = renderView(withPatterns([trip(null), trip(null)]));
+      expect(container.querySelector('.route-header-accessibility')).toBeNull();
+    });
+
+    it('shows the accessibility of the trip on a trip page, not the route summary', () => {
+      relayMock.query('TripAccessibilityStatusQuery', variables => ({
+        trip: variables.tripId === 'HSL:other' ? { wheelchairAccessible: 'POSSIBLE' } : null,
+      }));
+      renderView({
+        ...withPatterns([trip('POSSIBLE'), trip('NOT_POSSIBLE')]),
+        match: { ...baseMatch, params: { ...baseMatch.params, tripId: 'HSL:other' } },
+      });
+      expect(screen.getByText('Accessible')).toBeTruthy();
+      expect(screen.queryByText('Partially accessible')).toBeNull();
+    });
+
+    it('shows nothing when the trip has no accessibility data', () => {
+      relayMock.query('TripAccessibilityStatusQuery', { trip: { wheelchairAccessible: null } });
+      renderView({
+        ...withPatterns([trip('POSSIBLE'), trip('NOT_POSSIBLE')]),
+        match: { ...baseMatch, params: { ...baseMatch.params, tripId: 'HSL:t1' } },
+      });
+      expect(screen.queryByText('Accessible')).toBeNull();
+      expect(screen.queryByText('Partially accessible')).toBeNull();
     });
   });
 });

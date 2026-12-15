@@ -1,3 +1,4 @@
+import { screen } from '@testing-library/react';
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import { mockContext } from '../../../helpers/mock-context';
 import RouteStop from '../../../../../src/client/component/routepage/RouteStop';
@@ -75,5 +76,19 @@ describe('<RouteStop />', () => {
     });
     expect(container.querySelector('.route-stop-status-badge')).not.toBeNull();
     expect(container.querySelector('.route-stop-now_circleline circle')).toBeNull();
+  });
+
+  it('should show the stop accessibility only when it is known', () => {
+    const config = { ...mockContext.config, minutesToDepartureLimit: 0, zones: { stops: true } };
+    const props = { currentTime: 1471515614, color: '' };
+    const { unmount } = renderWithProviders(
+      <RouteStop {...props} stop={{ alerts: [], wheelchairBoarding: 'POSSIBLE' }} />,
+      { config },
+    );
+    expect(screen.getByText('Accessible')).toBeTruthy();
+    unmount();
+
+    renderWithProviders(<RouteStop {...props} stop={{ alerts: [] }} />, { config });
+    expect(screen.queryByText('Accessible')).toBeNull();
   });
 });

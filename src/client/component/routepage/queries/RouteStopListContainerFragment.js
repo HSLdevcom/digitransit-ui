@@ -53,6 +53,7 @@ export default graphql`
       code
       platformCode
       zoneId
+      wheelchairBoarding
     }
   }
 `;

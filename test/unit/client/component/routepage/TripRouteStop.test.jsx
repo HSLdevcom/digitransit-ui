@@ -1,3 +1,4 @@
+import { screen } from '@testing-library/react';
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import { mockContext } from '../../../helpers/mock-context';
 import TripRouteStop from '../../../../../src/client/component/routepage/TripRouteStop';
@@ -69,5 +70,19 @@ describe('<TripRouteStop />', () => {
     });
     expect(container.querySelector('.route-stop-status-badge')).not.toBeNull();
     expect(container.querySelector('.route-stop-now_circleline circle')).toBeNull();
+  });
+
+  it('should show the stop accessibility only when it is known', () => {
+    const { unmount } = renderWithProviders(
+      <TripRouteStop {...statusProps} stop={{ alerts: [], wheelchairBoarding: 'POSSIBLE' }} />,
+      { config: statusConfig },
+    );
+    expect(screen.getByText('Accessible')).toBeTruthy();
+    unmount();
+
+    renderWithProviders(<TripRouteStop {...statusProps} stop={{ alerts: [] }} />, {
+      config: statusConfig,
+    });
+    expect(screen.queryByText('Accessible')).toBeNull();
   });
 });

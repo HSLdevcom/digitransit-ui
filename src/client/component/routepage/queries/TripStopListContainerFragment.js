@@ -26,6 +26,7 @@ const TripStopListContainerFragment = graphql`
         lat
         lon
         zoneId
+        wheelchairBoarding
         alerts {
           alertEffect
           alertSeverityLevel

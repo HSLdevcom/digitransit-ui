@@ -58,6 +58,41 @@ export function getStopAccessibility(stop) {
   return getAccessibilityStatus(stop?.wheelchairBoarding);
 }
 
+/**
+ * Summarizes the wheelchair accessibility of several trips, or returns null when no trip has a value:
+ * - accessible: all trips are accessible
+ * - partial: some trips are accessible, the rest are not or have no information
+ * - not accessible: all trips are explicitly not accessible
+ * - unknown: otherwise, including a mix of not accessible and no information
+ * Trips without a value count as having no information.
+ */
+export function getTripsAccessibility(trips) {
+  let known = 0;
+  let possible = 0;
+  let notPossible = 0;
+  (trips || []).forEach(({ wheelchairAccessible: value }) => {
+    if (value != null) {
+      known += 1;
+    }
+    if (value === WheelchairBoarding.Possible) {
+      possible += 1;
+    } else if (value === WheelchairBoarding.NotPossible) {
+      notPossible += 1;
+    }
+  });
+  if (known === 0) {
+    return null;
+  }
+  if (possible > 0) {
+    return possible === trips.length
+      ? ItineraryAccessibility.Accessible
+      : ItineraryAccessibility.Partial;
+  }
+  return notPossible === trips.length
+    ? ItineraryAccessibility.NotAccessible
+    : ItineraryAccessibility.Unknown;
+}
+
 const getEntranceAccessibility = leg =>
   (leg.steps || [])
     .filter(

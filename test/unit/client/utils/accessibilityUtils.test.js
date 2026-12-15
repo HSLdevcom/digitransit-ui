@@ -1,6 +1,7 @@
 import {
   getItineraryAccessibilityDetails,
   getStopAccessibility,
+  getTripsAccessibility,
   ItineraryAccessibility,
 } from '../../../../src/client/utils/accessibilityUtils';
 
@@ -99,5 +100,45 @@ describe('getStopAccessibility', () => {
       ItineraryAccessibility.Unknown,
     );
     expect(getStopAccessibility(undefined)).toBe(ItineraryAccessibility.Unknown);
+  });
+});
+
+describe('getTripsAccessibility', () => {
+  const trips = (...values) => values.map(wheelchairAccessible => ({ wheelchairAccessible }));
+
+  it('is accessible when all trips are', () => {
+    expect(getTripsAccessibility(trips('POSSIBLE', 'POSSIBLE'))).toBe(
+      ItineraryAccessibility.Accessible,
+    );
+  });
+
+  it('is partial when at least one trip is accessible', () => {
+    expect(getTripsAccessibility(trips('POSSIBLE', 'NO_INFORMATION'))).toBe(
+      ItineraryAccessibility.Partial,
+    );
+    expect(getTripsAccessibility(trips('POSSIBLE', 'NOT_POSSIBLE'))).toBe(
+      ItineraryAccessibility.Partial,
+    );
+    expect(
+      getTripsAccessibility(trips('NOT_POSSIBLE', 'NOT_POSSIBLE', 'NOT_POSSIBLE', 'POSSIBLE')),
+    ).toBe(ItineraryAccessibility.Partial);
+  });
+
+  it('is not accessible only when all trips are explicitly not', () => {
+    expect(getTripsAccessibility(trips('NOT_POSSIBLE', 'NOT_POSSIBLE'))).toBe(
+      ItineraryAccessibility.NotAccessible,
+    );
+    expect(getTripsAccessibility(trips('NO_INFORMATION', 'NOT_POSSIBLE'))).toBe(
+      ItineraryAccessibility.Unknown,
+    );
+  });
+
+  it('is unknown when trips only have no information', () => {
+    expect(getTripsAccessibility(trips('NO_INFORMATION'))).toBe(ItineraryAccessibility.Unknown);
+  });
+
+  it('is null when no trip has a value', () => {
+    expect(getTripsAccessibility(trips(null, undefined))).toBeNull();
+    expect(getTripsAccessibility([])).toBeNull();
   });
 });
