@@ -17,9 +17,23 @@ import PlatformNumber from './PlatformNumber';
 import AccessibilityIcon from './itinerary/AccessibilityIcon';
 import { useConfigContext } from '../hooks/ConfigContext';
 
-const getMostSevereAlert = route => {
-  const alerts = [...getAlertsForObject(route)];
-  return alerts.sort(alertSeverityCompare)[0];
+/** Returns the icon props and screen reader flag for the most severe valid alert of the route. */
+const getAlertIcon = (route, currentTime, config) => {
+  const [alert] = getAlertsForObject(route)
+    .filter(a => isAlertValid(a, currentTime))
+    .sort(alertSeverityCompare);
+  if (!alert) {
+    return null;
+  }
+  if (alert.alertSeverityLevel === 'INFO') {
+    return {
+      img: 'icon_info',
+      color: '#888',
+      background: <IconBackground shape="circle" />,
+      className: 'circle',
+    };
+  }
+  return { img: 'icon_caution-white-excl-stroke', color: config.colors.caution };
 };
 
 export default function DepartureRow({
@@ -41,28 +55,7 @@ export default function DepartureRow({
   const departureTimeMs = departureTime * 1000;
   const time = epochToTime(departureTimeMs, config);
   const timeDiffInMinutes = Math.floor((departureTime - currentTime) / 60);
-  let icon;
-  let iconColor;
-  let background;
-  let backgroundClass;
-  let sr;
-  if (route.alerts?.filter(alert => isAlertValid(alert, currentTime))?.length > 0) {
-    const alert = getMostSevereAlert(route);
-    sr = (
-      <span className="sr-only">
-        {intl.formatMessage({ id: 'disruptions-tab.sr-disruptions' })}
-      </span>
-    );
-    if (alert.alertSeverityLevel === 'INFO') {
-      icon = 'icon_info';
-      iconColor = '#888';
-      background = <IconBackground shape="circle" />;
-      backgroundClass = 'circle';
-    } else {
-      icon = 'icon_caution-white-excl-stroke';
-      iconColor = config.colors.caution;
-    }
-  }
+  const alertIcon = getAlertIcon(route, currentTime, config);
   const headsign = departure.headsign || trip.tripHeadsign || getHeadsignFromRouteLongName(route);
   let shownTime;
   if (timeDiffInMinutes <= 0) {
@@ -109,39 +102,45 @@ export default function DepartureRow({
   const detailsCapacity = capacity && !capacityColumn;
   const hasDetailsLine = detailsCapacity || accessibilityStatus;
 
-  const ariaLabel = `${intl.formatMessage(
-    { id: 'departure-page-sr' },
-    { shortName: lowerCaseShortName, destination: headsign, time },
-  )}${
-    departure.stop?.platformCode
-      ? intl.formatMessage({ id: 'platform-num' }, { platformCode: departure.stop?.platformCode })
-      : ''
-  }${capacity ? `, ${intl.formatMessage({ id: capacityToTranslationId(capacity) })}` : ''}${
-    accessibilityStatus
-      ? `, ${intl.formatMessage({ id: ACCESSIBILITY_DISPLAY[accessibilityStatus].levelMessageId })}`
-      : ''
-  }`;
+  const { platformCode } = departure.stop || {};
+  // The base message already ends with a comma
+  const ariaLabel = [
+    intl.formatMessage(
+      { id: 'departure-page-sr' },
+      { shortName: lowerCaseShortName, destination: headsign, time },
+    ),
+    [
+      platformCode && intl.formatMessage({ id: 'platform-num' }, { platformCode }),
+      capacity && intl.formatMessage({ id: capacityToTranslationId(capacity) }),
+      accessibilityStatus &&
+        intl.formatMessage({ id: ACCESSIBILITY_DISPLAY[accessibilityStatus].levelMessageId }),
+    ]
+      .filter(Boolean)
+      .join(', '),
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const handleClick = () => {
+    addAnalyticsEvent({ category: 'Stop', action: 'OpenRouteViewFromStop', name: 'RightNowTab' });
+  };
+
+  // A <tr> has no native link activation, so Enter triggers the click
+  const handleKeyDown = e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      e.currentTarget.click();
+    }
+  };
 
   return (
     <Link
       as="tr"
       role="link"
-      tabIndex={isParentTabActive ? '0' : '-1'}
+      tabIndex={isParentTabActive ? 0 : -1}
       to={routePagePath(trip.pattern.route.gtfsId, PREFIX_STOPS, trip.pattern.code, trip.gtfsId)}
-      onClick={() => {
-        addAnalyticsEvent({
-          category: 'Stop',
-          action: 'OpenRouteViewFromStop',
-          name: 'RightNowTab',
-        });
-      }}
-      // A <tr> has no native link activation, so Enter triggers the click
-      onKeyDown={e => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          e.currentTarget.click();
-        }
-      }}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
       aria-label={ariaLabel}
       className={cx(
         'departure-row',
@@ -151,7 +150,6 @@ export default function DepartureRow({
         { 'with-details': hasDetailsLine },
         className,
       )}
-      key={trip.gtfsId}
     >
       <td
         className={cx('route-number-container', {
@@ -163,15 +161,17 @@ export default function DepartureRow({
           {nameOrIcon}
         </div>
         {lowerCaseShortName && <span className="sr-only">{lowerCaseShortName}</span>}
-        {icon && (
+        {alertIcon && (
           <>
             <Icon
-              className={backgroundClass}
-              img={icon}
-              color={iconColor}
-              background={background}
+              className={alertIcon.className}
+              img={alertIcon.img}
+              color={alertIcon.color}
+              background={alertIcon.background}
             />
-            {sr}
+            <span className="sr-only">
+              {intl.formatMessage({ id: 'disruptions-tab.sr-disruptions' })}
+            </span>
           </>
         )}
       </td>
@@ -221,9 +221,9 @@ export default function DepartureRow({
       </td>
       {showPlatformCode && (
         <td className="platform-cell">
-          <div className={!departure.stop?.platformCode ? 'platform-code empty' : 'platform-code'}>
+          <div className={!platformCode ? 'platform-code empty' : 'platform-code'}>
             <PlatformNumber
-              number={departure.stop?.platformCode}
+              number={platformCode}
               short
               mode={mode}
               withText={false}
