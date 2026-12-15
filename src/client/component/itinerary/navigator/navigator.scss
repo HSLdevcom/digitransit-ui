@@ -755,7 +755,7 @@
     }
 
     &.slide-out-right {
-      animation: slideLeft 0.5s cubic-bezier(0.3, -0.05, 0.7, -0.5);
+      animation: slideLeft 0.5s cubic-bezier(0.3, -0.05, 0.7, -0.5) forwards;
       pointer-events: none;
     }
 
