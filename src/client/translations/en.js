@@ -715,6 +715,8 @@ export default {
     'shared-itinerary-creating': 'Creating share link...',
     'shared-itinerary-error': 'Could not load the shared itinerary. Please try again later.',
     'shared-itinerary-invalid-link': 'This shared itinerary link is invalid.',
+    'shared-itinerary-invalid-response':
+      'The server returned an invalid or incomplete shared itinerary.',
     'shared-itinerary-invalid-snapshot': 'This itinerary cannot be shared.',
     'shared-itinerary-legacy-navigation-description':
       'Search for current routes to use navigation.',

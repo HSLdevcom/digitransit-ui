@@ -29,6 +29,7 @@ import { getSettings } from '../../utils/planParamUtil';
 import { compressLegs } from '../../utils/legUtils';
 import { getLegGeometryPoints } from '../../utils/itineraryGeometry';
 import { locationToUri } from '../../../shared/utils/otpStrings';
+import { validateSharedItinerarySnapshot } from '../../../shared/utils/sharedItinerary';
 import styles from './SharedItineraryPage.module.scss';
 
 function JourneyTimingNote({ onSearch, desktop, legacyNavigable = false }) {
@@ -76,19 +77,37 @@ function getRetrievalErrorMessage(result) {
       defaultMessage: 'This shared itinerary link is invalid.',
     };
   }
+  if (
+    result.error?.code === 'invalid_response' ||
+    result.error?.serverCode === 'invalid_snapshot'
+  ) {
+    return {
+      id: 'shared-itinerary-invalid-response',
+      defaultMessage: 'The server returned an invalid or incomplete shared itinerary.',
+    };
+  }
+  if (result.error?.serverCode === 'invalid_id' || result.error?.status === 400) {
+    return {
+      id: 'shared-itinerary-invalid-link',
+      defaultMessage: 'This shared itinerary link is invalid.',
+    };
+  }
   if (result.error?.status === 404) {
     return {
       id: 'shared-itinerary-unavailable',
       defaultMessage: 'This shared itinerary is unavailable or has expired.',
     };
   }
-  if (result.error?.status === 429) {
+  if (result.error?.status === 429 || result.error?.serverCode === 'rate_limited') {
     return {
       id: 'shared-itinerary-rate-limited',
       defaultMessage: 'Too many requests. Please wait a moment and try again.',
     };
   }
-  if (result.error?.status === 503) {
+  if (
+    [500, 502, 503, 504].includes(result.error?.status) ||
+    result.error?.serverCode === 'share_store_unavailable'
+  ) {
     return {
       id: 'shared-itinerary-store-unavailable',
       defaultMessage: 'The shared itinerary service is temporarily unavailable.',
@@ -216,6 +235,9 @@ function SharedItineraryJourney() {
       (!leg.transitLeg || (leg.legId && leg.route && leg.from.stop && leg.to.stop)),
   );
   const legacyNavigable = navigationEnabled && !hasNavigatorData;
+  const replanningPath = validateSharedItinerarySnapshot(snapshot, { timeZone }).ok
+    ? getCurrentRoutesPath(snapshot)
+    : null;
   const { naviMode, startNavigation, setNavigation, naviContent, explicitItinerary } =
     useNavigatorSession({
       mapFocus,
@@ -268,12 +290,12 @@ function SharedItineraryJourney() {
       focusToPoint={focusToPoint}
       focusToLeg={focusToLeg}
       afterSummary={
-        isItineraryStarted(itinerary, Date.now()) || legacyNavigable ? (
+        replanningPath && (isItineraryStarted(itinerary, Date.now()) || legacyNavigable) ? (
           <JourneyTimingNote
             key={id}
             desktop={breakpoint === 'large'}
             legacyNavigable={legacyNavigable}
-            onSearch={() => router.push(getCurrentRoutesPath(snapshot))}
+            onSearch={() => router.push(replanningPath)}
           />
         ) : null
       }

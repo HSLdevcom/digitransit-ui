@@ -701,6 +701,8 @@ export default {
     'shared-itinerary-creating': 'Luodaan jakolinkkiä...',
     'shared-itinerary-error': 'Jaetun reitin lataaminen epäonnistui. Yritä myöhemmin uudelleen.',
     'shared-itinerary-invalid-link': 'Jaetun reitin linkki on virheellinen.',
+    'shared-itinerary-invalid-response':
+      'Palvelin palautti virheelliset tai puutteelliset jaetun reitin tiedot.',
     'shared-itinerary-invalid-snapshot': 'Tätä reittiä ei voi jakaa.',
     'shared-itinerary-legacy-navigation-description':
       'Hae ajantasaiset reittiehdotukset käyttääksesi navigaattoria.',

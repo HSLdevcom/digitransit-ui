@@ -352,6 +352,28 @@ describe('shared itinerary route', () => {
     expect(screen.getByRole('button', { name: 'Try again' })).not.toBeNull();
   });
 
+  it.each([
+    [{ code: 'network' }, 'A network error prevented loading this itinerary.'],
+    [
+      { status: 429, serverCode: 'rate_limited' },
+      'Too many requests. Please wait a moment and try again.',
+    ],
+    [
+      { code: 'invalid_response' },
+      'The server returned an invalid or incomplete shared itinerary.',
+    ],
+    [
+      { status: 503, serverCode: 'share_store_unavailable' },
+      'The shared itinerary service is temporarily unavailable.',
+    ],
+  ])('reports retrieval failure %o explicitly', async (error, message) => {
+    getShare.mockRejectedValue(error);
+    const Component = await getRoute('/share').props.getComponent();
+    render(withLocation(Component, `?journey=${firstId}`));
+
+    expect((await screen.findByRole('alert')).textContent).toBe(message);
+  });
+
   it('offers the configured front page for invalid shares', async () => {
     vi.spyOn(Link, 'render').mockImplementation(({ to, children }) => <a href={to}>{children}</a>);
     const Component = await getRoute('/share').props.getComponent();
