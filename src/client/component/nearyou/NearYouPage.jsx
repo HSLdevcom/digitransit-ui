@@ -319,7 +319,9 @@ export default function NearYouPage() {
     const index = modes.indexOf(mode);
     const tabs = modes.map((tabMode, tabIdx) => {
       const tabContext = (
-        <SrMessage aria-hidden="true" htmlId={`tab-${tabIdx}-context`} value={tabTitle(tabMode)} />
+        <SrMessage aria-hidden="true" htmlId={`tab-${tabIdx}-context`}>
+          {tabTitle(tabMode)}
+        </SrMessage>
       );
       const renderStopRouteSearch = tabMode !== 'FERRY' && tabMode !== 'FAVORITE';
       const isActive = tabMode === mode;

@@ -134,7 +134,7 @@ export default function DepartureRow({
         <div aria-hidden="true" className="route-number">
           {nameOrIcon}
         </div>
-        {lowerCaseShortName && <SrMessage value={lowerCaseShortName} />}
+        {lowerCaseShortName && <SrMessage>{lowerCaseShortName}</SrMessage>}
         {icon && (
           <>
             <Icon

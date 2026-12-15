@@ -147,7 +147,7 @@ export default function RouteNumber({
             >
               {filteredText}
             </span>
-            {textFieldIsText && <SrMessage value={filteredText?.toLowerCase()} />}
+            {textFieldIsText && <SrMessage>{filteredText?.toLowerCase()}</SrMessage>}
           </div>
         )}
         {((!config.hideWalkLegDurationSummary && isTransitLeg === false) || isTaxi) &&

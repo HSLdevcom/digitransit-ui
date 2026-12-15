@@ -119,7 +119,9 @@ export default function Itinerary({
         { passive, 'bp-large': breakpoint === 'large', 'no-border': hideSelectionIndicator },
       ])}
     >
-      <SrMessage aria-hidden="true" htmlId={descriptionId} value={screenReaderText} />
+      <SrMessage aria-hidden="true" htmlId={descriptionId}>
+        {screenReaderText}
+      </SrMessage>
       <div
         className="itinerary-list-row-content"
         style={{ display: 'flex' }}

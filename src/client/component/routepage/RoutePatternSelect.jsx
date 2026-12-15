@@ -39,7 +39,7 @@ export function patternTextWithIcon(pattern) {
         img="icon_arrow-right-long"
         viewBox="0 0 17 10"
       />
-      <SrMessage value="➔" />
+      <SrMessage>➔</SrMessage>
       {text.slice(arrowIndex + 1)}
     </>
   );
@@ -304,7 +304,7 @@ export default function RoutePatternSelect({
       >
         <label {...getLabelProps()}>
           <SrMessage id="route-page.pattern-select-title" />
-          <SrMessage value={patternOptionText(currentPattern)} />
+          <SrMessage>{patternOptionText(currentPattern)}</SrMessage>
         </label>
         {isMobile ? (
           <div

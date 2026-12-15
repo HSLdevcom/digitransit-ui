@@ -9,14 +9,16 @@ describe('<SrMessage />', () => {
     expect(getByText('Wait 5 min').classList.contains('sr-only')).to.equal(true);
   });
 
-  it('should render a given value', () => {
-    const { getByText } = renderWithProviders(<SrMessage value="hello" />);
+  it('should render children', () => {
+    const { getByText } = renderWithProviders(<SrMessage>hello</SrMessage>);
     expect(getByText('hello').classList.contains('sr-only')).to.equal(true);
   });
 
   it('should set the html id and pass aria attributes to the span', () => {
     const { getByText } = renderWithProviders(
-      <SrMessage htmlId="my-id" aria-hidden="true" value="hello" />,
+      <SrMessage htmlId="my-id" aria-hidden="true">
+        hello
+      </SrMessage>,
     );
     const el = getByText('hello');
     expect(el.id).to.equal('my-id');

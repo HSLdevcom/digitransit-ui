@@ -18,7 +18,7 @@ export default function LegRow({
 }) {
   return (
     <div className={cx('itinerary-row', rowClassName)}>
-      {srText && <SrMessage value={srText} />}
+      {srText && <SrMessage>{srText}</SrMessage>}
       {timeColumn}
       {circleLine}
       <div className={cx('itinerary-instruction-column', className)} style={style}>
