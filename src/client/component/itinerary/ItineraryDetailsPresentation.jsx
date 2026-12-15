@@ -133,7 +133,8 @@ export default function ItineraryDetailsPresentation({
         isMultiRow={isMultiRow}
         isMobile={isMobile}
         hideBottomDivider={
-          liveData && shouldShowMobilePurchaseInfo(config, itinerary.legs, fares, isMobile)
+          isMobile ||
+          (liveData && shouldShowMobilePurchaseInfo(config, itinerary.legs, fares, isMobile))
         }
       />
       {afterSummary && <div>{afterSummary}</div>}

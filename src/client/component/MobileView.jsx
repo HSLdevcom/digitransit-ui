@@ -21,6 +21,7 @@ import {
   PREFIX_CARPARK,
   PREFIX_STOPS,
   PREFIX_TERMINALS,
+  SHARED_ITINERARY_PATH,
 } from '../../shared/utils/path';
 
 const noBottomSheetResetAtContentChange = [
@@ -166,8 +167,17 @@ const MobileView = forwardRef(
                 })}
                 ref={contentRef}
               >
-                {enableBottomScroll && <div className="drag-line" />}
                 <div className="content-container" id="content-container">
+                  {enableBottomScroll && (
+                    <div
+                      className={cx('drawer-handle', {
+                        'drawer-handle--bordered':
+                          match.location.pathname === SHARED_ITINERARY_PATH,
+                      })}
+                    >
+                      <div className="drag-line" />
+                    </div>
+                  )}
                   {header}
                   {content}
                 </div>

@@ -12,6 +12,7 @@ import { getLegGeometryPoints } from '../../utils/itineraryGeometry';
 import { hasTaxiLegs } from '../../utils/legUtils';
 import { DEFAULT_ITINERARY_MAP_LAYER_OPTIONS, getItineraryMapProps } from './ItineraryPageUtils';
 import { ItineraryLiveDataProvider } from './ItineraryLiveDataContext';
+import styles from './SharedItineraryPage.module.scss';
 
 const noop = () => {};
 const EMPTY_MAP_STATE = {};
@@ -131,7 +132,7 @@ export default function SharedItineraryPresentation({
   return (
     <ItineraryPageLayout
       breakpoint={breakpoint}
-      header={header}
+      header={breakpoint === 'large' ? <div className={styles.header}>{header}</div> : header}
       content={safeContent}
       map={safeMap}
       bckBtnVisible={false}

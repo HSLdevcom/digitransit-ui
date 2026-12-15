@@ -1,5 +1,9 @@
 @use '../../../styles/abstracts' as *;
 
+.header {
+  padding: var(--space-xl) var(--space-xl) var(--space-s);
+}
+
 .timingNote {
   margin: 0 16px 16px;
 }

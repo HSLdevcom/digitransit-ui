@@ -105,6 +105,14 @@ div.map {
         flex-basis: fit-content;
       }
 
+      .drawer-handle {
+        padding: var(--space-s) var(--space-l) var(--space-m);
+      }
+
+      .drawer-handle--bordered {
+        border-bottom: 0.5px solid $light-gray;
+      }
+
       .drag-line {
         width: 48px;
         height: 4px;
@@ -113,8 +121,6 @@ div.map {
         display: block;
         z-index: list.index($zindex, mobile-drawer-drag-line);
         margin: auto;
-        position: relative;
-        top: -5px;
 
         @media print {
           display: none;

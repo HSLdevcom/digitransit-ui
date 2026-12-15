@@ -461,7 +461,7 @@ describe('<ItineraryDetails />', () => {
               itinerary={snapshot.itinerary}
               focusToPoint={props.focusToPoint}
               focusToLeg={props.focusToLeg}
-              isMobile={false}
+              isMobile
               tabIndex={0}
               openSettings={props.openSettings}
               itineraryIndex={2}
@@ -479,6 +479,7 @@ describe('<ItineraryDetails />', () => {
       expect(container.querySelector('.itinerary-ticket-information')).toBeNull();
       expect(container.querySelector('.unknown-fare-disclaimer__leg')).toBeNull();
       expect(container.querySelector('.itinerary-ticket-information-purchase')).toBeNull();
+      expect(container.querySelector('.divider-bottom')).toBeNull();
       expect(container.querySelector('.itinerary-leg-agency a')?.getAttribute('href')).toBe(
         'https://example.com',
       );
@@ -736,7 +737,7 @@ describe('<ItineraryDetails />', () => {
       expect(purchaseBlock(container)).toBeNull();
       expect(container.querySelector('.unknown-fare-container')).not.toBeNull();
       expect(disclaimerTexts(container)).toHaveLength(1);
-      expect(container.querySelector('.divider-bottom')).not.toBeNull();
+      expect(container.querySelector('.divider-bottom')).toBeNull();
       expect(container.querySelector('.legs-stub').dataset.fares).toBe('unknown');
     });
 
@@ -1062,8 +1063,8 @@ describe('<ItineraryDetails />', () => {
   describe('summary and divider', () => {
     const divider = container => container.querySelector('.divider-bottom');
 
-    it('shows the bottom divider by default', () => {
-      expect(divider(renderDetails())).not.toBeNull();
+    it('hides the bottom divider by default on mobile', () => {
+      expect(divider(renderDetails())).toBeNull();
     });
 
     it('hides the bottom divider on mobile when the purchase block is shown', () => {
@@ -1086,13 +1087,13 @@ describe('<ItineraryDetails />', () => {
       ).not.toBeNull();
     });
 
-    it('shows the divider on mobile when fare info is hidden despite a purchase config', () => {
+    it('hides the divider on mobile when fare info is hidden', () => {
       const container = renderDetails({
         itinerary: makeItinerary([makeWalkLeg(), makeRailLeg({ fareProducts: knownFareProducts })]),
         config: makePurchaseConfig({ showTicketLinkOnlyWhenTesting: true }),
       });
       expect(container.querySelector('.itinerary-ticket-information-purchase')).toBeNull();
-      expect(divider(container)).not.toBeNull();
+      expect(divider(container)).toBeNull();
     });
 
     it('shows the divider on desktop with a purchase config', () => {

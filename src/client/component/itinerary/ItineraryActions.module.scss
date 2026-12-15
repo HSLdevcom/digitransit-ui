@@ -12,6 +12,10 @@
   }
 }
 
+:global(.mobile) .actions {
+  padding-inline: var(--space-m);
+}
+
 .action {
   flex: 1;
   min-width: 0;
