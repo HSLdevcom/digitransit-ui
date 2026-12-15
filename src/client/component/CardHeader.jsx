@@ -27,6 +27,7 @@ export default function CardHeader({
   showBackButton = false,
   favouriteContainer,
   isTerminal = false,
+  headingRef,
 }) {
   const config = useConfigContext();
   const headerTitle = stop.name ? stop.name : name;
@@ -43,7 +44,7 @@ export default function CardHeader({
             </div>
           ) : null}
           <div className="card-header-wrapper">
-            <h1 className={headingStyle}>
+            <h1 className={headingStyle} ref={headingRef} tabIndex={headingRef ? -1 : undefined}>
               {headerTitle !== description || headingStyle ? headerTitle : ''}
               {externalLink || null}
               {headerIcon}
@@ -91,4 +92,5 @@ CardHeader.propTypes = {
   favouriteContainer: PropTypes.element,
   name: PropTypes.string,
   isTerminal: PropTypes.bool,
+  headingRef: PropTypes.shape({ current: PropTypes.any }),
 };
