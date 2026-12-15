@@ -9,8 +9,10 @@ describe('shared itinerary router', () => {
   let app;
   let redisClient;
   let records;
+  let logError;
 
   beforeEach(() => {
+    logError = vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.spyOn(config, 'getConfiguration').mockReturnValue({
       CONFIG: 'hsl',
       timeZone: 'Europe/Helsinki',
@@ -46,6 +48,49 @@ describe('shared itinerary router', () => {
     expect(response.status).toBe(200);
     expect(response.headers['cache-control']).toBe('no-store');
     expect(response.body).toMatchObject({ ...created.body, deployment: 'hsl', snapshot });
+  });
+
+  it('does not expose a share in another deployment', async () => {
+    const created = await request(app)
+      .post('/api/shared-itineraries')
+      .send({ version: 1, snapshot: createSnapshot() });
+    config.getConfiguration.mockReturnValue({ CONFIG: 'tampere', timeZone: 'Europe/Helsinki' });
+
+    const response = await request(app).get(
+      `/api/shared-itineraries/${created.body.id}?deployment=hsl`,
+    );
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe('share_unavailable');
+    expect(redisClient.get).toHaveBeenCalledWith(
+      `shared-itinerary:v1:tampere:${created.body.id}`,
+      expect.any(Function),
+    );
+  });
+
+  it.each([
+    { timeZone: 'Europe/Helsinki' },
+    { CONFIG: 'hsl' },
+    { CONFIG: 'hsl', timeZone: 'invalid/timezone' },
+  ])('reports missing or invalid deployment configuration as an outage', async region => {
+    config.getConfiguration.mockReturnValue(region);
+    const id = '123e4567-e89b-42d3-a456-426614174000';
+
+    const read = await request(app).get(`/api/shared-itineraries/${id}`);
+    const write = await request(app)
+      .post('/api/shared-itineraries')
+      .send({ version: 1, snapshot: createSnapshot() });
+
+    expect([read.status, write.status]).toEqual([503, 503]);
+    expect([read.body.error.code, write.body.error.code]).toEqual([
+      'share_store_unavailable',
+      'share_store_unavailable',
+    ]);
+    expect(redisClient.get).not.toHaveBeenCalled();
+    expect(redisClient.eval).not.toHaveBeenCalled();
+    expect(logError).toHaveBeenCalledWith('Shared itinerary API failed', {
+      code: 'invalid_deployment',
+    });
   });
 
   it('rejects invalid content types, JSON and request envelopes before storage', async () => {
@@ -118,11 +163,16 @@ describe('shared itinerary router', () => {
       [invalid, unavailable, corrupt, failure].map(response => response.body.error.code),
     ).toEqual(['invalid_id', 'share_unavailable', 'share_unavailable', 'share_store_unavailable']);
     expect(failure.text).not.toContain('private Redis detail');
+    expect(logError.mock.calls).toEqual([
+      ['Shared itinerary API failed', { code: 'corrupt_record' }],
+      ['Shared itinerary API failed', { code: 'store_unavailable' }],
+    ]);
+    expect(JSON.stringify(logError.mock.calls)).not.toContain(id);
+    expect(JSON.stringify(logError.mock.calls)).not.toContain('private Redis detail');
   });
 
   it('logs unexpected failure types without logging error messages', async () => {
     const id = '123e4567-e89b-42d3-a456-426614174000';
-    const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
     config.getConfiguration.mockImplementationOnce(() => {
       throw new TypeError('private request detail');
     });
@@ -134,7 +184,6 @@ describe('shared itinerary router', () => {
       errorType: 'TypeError',
     });
     expect(JSON.stringify(logError.mock.calls)).not.toContain('private request detail');
-    logError.mockRestore();
   });
 
   it('returns a rate-limit error when aggregate share capacity is full', async () => {
@@ -146,5 +195,8 @@ describe('shared itinerary router', () => {
 
     expect(response.status).toBe(429);
     expect(response.body.error.code).toBe('rate_limited');
+    expect(logError).toHaveBeenCalledWith('Shared itinerary API failed', {
+      code: 'capacity_exceeded',
+    });
   });
 });

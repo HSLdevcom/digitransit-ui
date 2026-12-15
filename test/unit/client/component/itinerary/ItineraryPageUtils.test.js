@@ -62,6 +62,20 @@ describe('itineraryPageUtils', () => {
       });
       expect(location.search).toBe('');
     });
+
+    it('keeps URL-like endpoint names inside the planner path', () => {
+      const path = getCurrentRoutesPath({
+        from: { name: 'https://example.net/?redirect=1#fragment', lat: 60, lon: 24 },
+        to: { name: '//example.net/another', lat: 61, lon: 25 },
+      });
+
+      const location = new URL(path, 'https://example.com');
+      expect(location.origin).toBe('https://example.com');
+      expect(location.pathname.split('/')).toHaveLength(4);
+      expect(location.pathname.startsWith('/reitti/')).toBe(true);
+      expect(location.search).toBe('');
+      expect(location.hash).toBe('');
+    });
   });
 
   describe('getItineraryMapProps', () => {

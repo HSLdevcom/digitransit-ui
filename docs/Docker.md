@@ -75,6 +75,32 @@ The app separately caps active shares across all deployments using the same Redi
 100 when `RUN_ENV=development`, otherwise 2,000. Cloudflare rule configuration is external to
 the application and is not checked by the feature flag.
 
+Shares contain journey details and are accessible to anyone with the link. A record expires
+seven days after creation or the latest identical submission; reading it does not extend its
+TTL. Identical submissions can renew it repeatedly. Eviction, data loss or an outage can make
+a share unavailable earlier; expiry is not a guarantee of availability. Redis backups and
+replicas can retain copies beyond the live record's TTL, so their access and retention must
+follow the deployment's privacy policy.
+
+Sharing and OIDC sessions use separate connections to the same Redis instance, not separate
+memory. The accepted capacity arrangement permits session eviction under memory pressure.
+The share count limit is not a memory reservation: snapshots can be up to 64 KiB each, plus
+envelope, index and Redis overhead. Monitor memory, evictions, session availability and sharing
+capacity. Redis eviction or loss of the non-expiring sharing indexes can also affect the
+capacity accounting; verify the deployed eviction policy and recovery procedures.
+
+When Redis is unavailable, the API returns 503; reaching the share cap returns 429. Clients
+can retry, but a timed-out create may already have succeeded. Sharing API operational logs
+identify storage, capacity and configuration failures without including the identifier,
+snapshot or exception message.
+
+Before enabling sharing, audit Cloudflare, proxy and application logs to ensure that share
+query strings, API identifier paths and request bodies are not recorded. Also verify the
+actual analytics tags and their network requests on direct loads and client-side navigation:
+third-party scripts may read the browser URL even when the app's own pageview omits the query.
+The app's referrer policy and metadata do not prevent those scripts or infrastructure logs
+from seeing a share URL.
+
 ## CI
 
 `.github/workflows/dev-pipeline.yml` runs on every push to `v3`, `next` or `hotfix`. It:

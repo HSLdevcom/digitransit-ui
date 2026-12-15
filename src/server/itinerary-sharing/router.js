@@ -1,4 +1,5 @@
 import express from 'express';
+import { DateTime } from 'luxon';
 import { getConfiguration } from '../configs/config.js';
 import { SHARED_ITINERARY_VERSION } from '../../shared/utils/sharedItinerary.js';
 import { SharedItineraryStoreError } from './redis.js';
@@ -20,6 +21,18 @@ function sendError(res, code) {
 
 function resolveDeployment(req) {
   const { CONFIG, timeZone } = getConfiguration(req);
+  if (
+    typeof CONFIG !== 'string' ||
+    !CONFIG ||
+    typeof timeZone !== 'string' ||
+    !timeZone ||
+    !DateTime.now().setZone(timeZone).isValid
+  ) {
+    throw new SharedItineraryStoreError(
+      'invalid_deployment',
+      'The sharing deployment configuration is invalid.',
+    );
+  }
   return { deployment: CONFIG, timeZone };
 }
 
@@ -83,9 +96,17 @@ export default function createSharedItineraryRouter({ store }) {
       return sendError(res, 'invalid_request');
     }
     if (error instanceof SharedItineraryStoreError) {
+      if (
+        ['invalid_deployment', 'corrupt_record', 'capacity_exceeded', 'store_unavailable'].includes(
+          error.code,
+        )
+      ) {
+        console.error('Shared itinerary API failed', { code: error.code });
+      }
       const code = {
         invalid_snapshot: 'invalid_snapshot',
         invalid_id: 'invalid_id',
+        invalid_deployment: 'share_store_unavailable',
         not_found: 'share_unavailable',
         corrupt_record: 'share_unavailable',
         capacity_exceeded: 'rate_limited',
