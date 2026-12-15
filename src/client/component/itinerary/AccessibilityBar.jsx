@@ -5,6 +5,7 @@ import AccessibilityIcon from './AccessibilityIcon';
 import ItineraryAccessibilityModal from './ItineraryAccessibilityModal';
 import {
   ACCESSIBILITY_DISPLAY,
+  ItineraryAccessibility,
   getItineraryAccessibilityDetails,
 } from '../../utils/accessibilityUtils';
 import { itineraryShape } from '../../utils/shapes';
@@ -18,7 +19,10 @@ export default function AccessibilityBar({ itinerary }) {
   const { status } = getItineraryAccessibilityDetails(itinerary);
   const display = ACCESSIBILITY_DISPLAY[status];
 
-  if (!display) {
+  if (
+    !display ||
+    (status !== ItineraryAccessibility.Accessible && status !== ItineraryAccessibility.Partial)
+  ) {
     return null;
   }
 
