@@ -757,7 +757,7 @@ export default {
     'subway-entrance.sr-description': 'Metro station entrance {entranceName}',
     'subway-entrance.sr-description.accessible':
       'Metro station entrance {entranceName}, accessible',
-    'subway-exit.sr-description': 'Metro station exit {entranceName}}',
+    'subway-exit.sr-description': 'Metro station exit {entranceName}',
     'subway-exit.sr-description.accessible': 'Metro station exit {entranceName}, accessible',
     'summary-page.description': '{from} - {to}',
     'summary-page.row-label': 'Itinerary suggestion {number}',
