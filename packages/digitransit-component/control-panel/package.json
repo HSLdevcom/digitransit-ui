@@ -48,6 +48,6 @@
     "@hsl-fi/shimmer": "^0.1.2",
     "prop-types": "^15.8.1",
     "react": "^18.3.1",
-    "react-intl": "^12.1.6"
+    "react-intl": "^12.2.3"
   }
 }

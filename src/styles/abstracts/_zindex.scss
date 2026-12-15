@@ -33,7 +33,7 @@ $global-zindex: (
   'mobile-menu-content': 1300,
   // Toast-style notification, portaled to document.body so it always
   // escapes ancestor stacking contexts - see src/client/component/Snackbar.jsx.
-  'snackbar': 9999
+  'snackbar': 9999,
 );
 
 /// Returns the z-index for a named global layer defined in $global-zindex.
