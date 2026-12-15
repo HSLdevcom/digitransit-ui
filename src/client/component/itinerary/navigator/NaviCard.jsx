@@ -12,6 +12,7 @@ import usePrevious from './hooks/usePrevious';
 import { IndoorLegType, NaviCardType } from '../../../../shared/utils/constants';
 import { getIndoorLegType } from '../../../utils/indoorUtils';
 import { useConfigContext } from '../../../hooks/ConfigContext';
+import SrMessage from '../../SrMessage';
 
 const iconMap = {
   BICYCLE: 'icon_cyclist',
@@ -118,9 +119,7 @@ export default function NaviCard({
 
   return (
     <div className={`navi-top-card ${cardAnimation}`}>
-      <div className="sr-only" role="status">
-        {announcement}
-      </div>
+      <SrMessage role="status">{announcement}</SrMessage>
       <div className={cx('main-card', `${currentCard.toLowerCase()}-card-type`)}>
         <button
           type="button"
