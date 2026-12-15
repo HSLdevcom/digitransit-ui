@@ -2,14 +2,12 @@ import PropTypes from 'prop-types';
 import { FormattedMessage } from 'react-intl';
 import cx from 'classnames';
 import Icon from '../../../Icon';
-import { isKeyboardSelectionEvent } from '../../../../../shared/utils/browser';
 import { NaviCardType } from '../../../../../shared/utils/constants';
 
 export default function NaviIndoorButton({ currentCard = NaviCardType.Default, setCurrentCard }) {
   return (
-    <div
-      role="button"
-      tabIndex="0"
+    <button
+      type="button"
       className={cx('indoor-container-clickable', 'cursor-pointer')}
       onClick={e => {
         e.stopPropagation();
@@ -17,35 +15,27 @@ export default function NaviIndoorButton({ currentCard = NaviCardType.Default, s
           currentCard === NaviCardType.Indoor ? NaviCardType.Default : NaviCardType.Indoor,
         );
       }}
-      onKeyPress={e => {
-        if (isKeyboardSelectionEvent(e)) {
-          e.stopPropagation();
-          setCurrentCard(
-            currentCard === NaviCardType.Indoor ? NaviCardType.Default : NaviCardType.Indoor,
-          );
-        }
-      }}
     >
       {currentCard === NaviCardType.Indoor ? (
         <>
-          <div className="indoor-arrow-icon">
+          <span className="indoor-arrow-icon">
             <Icon img="icon_arrow-collapse--right" className="open" />
-          </div>
-          <div className="indoor-text">
+          </span>
+          <span className="indoor-text">
             <FormattedMessage id="itinerary-hide-indoor-route" defaultMessage="Hide indoor route" />
-          </div>
+          </span>
         </>
       ) : (
         <>
-          <div className="indoor-text">
+          <span className="indoor-text">
             <FormattedMessage id="itinerary-indoor-route" defaultMessage="Indoor route" />
-          </div>
-          <div className="indoor-arrow-icon">
+          </span>
+          <span className="indoor-arrow-icon">
             <Icon img="icon_arrow-collapse--right" />
-          </div>
+          </span>
         </>
       )}
-    </div>
+    </button>
   );
 }
 

@@ -87,7 +87,7 @@ yarn add-theme <name> '#RRGGBB' <optional navbar logo>
 
 Fails if a package changed since the merge-base with `origin/$BASE_REF` (default `v3`) isn't
 released by a changeset, or if a package's `version` was edited by hand. Changed packages include
-their dependents, so a change to a private package such as the schema or `rollup-config` needs
+their dependents, so a change to a private package such as the schema or `vite-config` needs
 changesets for the packages that depend on it. Packages Changesets bumps automatically count as
 released. Only committed changes are seen. CI runs it on pull requests (the `check-changesets`
 job), except on the "Version packages" PR. See "Publishing" in `docs/Packages.md`.
@@ -103,7 +103,8 @@ Checks each package's `dependencies`/`peerDependencies` against the code it publ
 a relative import that doesn't resolve fails the check). Wired into `yarn lint`; the rules are
 documented in `docs/Packages.md` ("Dependency Classification"):
 
-1. Every imported package (JS/JSX, and `~`-prefixed SCSS imports) is declared.
+1. Every imported package (JS/JSX, and SCSS `@use`/`@import`s that don't resolve to a local file)
+   is declared.
 2. Every declared dependency/peer is imported, except peers passed through for a sibling
    `@digitransit-*` dependency's own peers (the bundle packages).
 3. Every peer of a sibling `@digitransit-*` dependency is declared too (passed through).
@@ -129,6 +130,18 @@ source JSDoc and regenerate instead.
 
 ```
 node scripts/packages/generate-readmes.js
+```
+
+## Using `packages/watch.js`
+
+Rebuilds every buildable package (those with a `@digitransit-ui/vite-config` devDependency)
+whenever its source changes, with one Vite watcher per package in a single Node process. It
+prints one line once all initial builds end and one line per rebuild; build errors are labelled
+with the package and don't stop watching. `yarn dev` (`scripts/dev.sh`) starts it; see the
+`packages-watch` script in [`package.json`](/package.json).
+
+```
+yarn packages-watch
 ```
 
 ## Using `generate-schema.js`

@@ -1,30 +1,15 @@
 import PropTypes from 'prop-types';
-import { useFragment } from 'react-relay';
-import { useRouter } from 'found';
 import CanceledDepartures from './CanceledDepartures';
 import './PatternWithCancellations.scss';
-import CanceledTripsPatternFragment from '../queries/CanceledTripsPatternFragment';
 import { patternShape } from '../../../utils/shapes';
 import EntityBadge from './EntityBadge';
-import { PREFIX_TIMETABLE, routePagePath } from '../../../../shared/utils/path';
 
-export default function PatternWithCancellations({ routeId, pattern: patternRef, mode }) {
-  const pattern = useFragment(CanceledTripsPatternFragment, patternRef);
-  const { router } = useRouter();
-  const url = routePagePath(routeId, PREFIX_TIMETABLE, pattern.code);
-
-  const handleClick = e => {
-    e.preventDefault();
-    e.stopPropagation();
-    router.push(url);
-  };
-
+export default function PatternWithCancellations({ routeId, pattern, mode }) {
   return (
     <div className="pattern-column">
       <EntityBadge
         mode={mode}
-        entity={{ __typename: 'Pattern', ...pattern }}
-        handleClick={handleClick}
+        entity={{ __typename: 'Pattern', ...pattern, route: { ...pattern.route, gtfsId: routeId } }}
         isPattern
       />
       <CanceledDepartures patterns={[pattern]} />

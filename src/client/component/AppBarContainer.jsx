@@ -30,9 +30,12 @@ export default function AppBarContainer({ homeUrl, logo, style, ...args }) {
           logo={logo}
           homeUrl={homeUrl}
           breakpoint={breakpoint}
-          titleClicked={() =>
+          titleClicked={() => {
+            // Via points belong to the itinerary search and must not carry over to the front page
+            const { intermediatePlaces, ...query } = match.location.query || {};
             router.push({
               ...match.location,
+              query,
               pathname: homeUrl,
               state: {
                 ...match.location.state,
@@ -41,8 +44,8 @@ export default function AppBarContainer({ homeUrl, logo, style, ...args }) {
                     ? match.location.state.errorBoundaryKey + 1
                     : 1,
               },
-            })
-          }
+            });
+          }}
         />
       )}
     </>

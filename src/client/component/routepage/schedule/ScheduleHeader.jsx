@@ -22,7 +22,7 @@ export default function ScheduleHeader({ stops, from, to, onFromSelectChange, on
   const toDisplayName = toOptions.find(o => o.value === to)?.label || '';
 
   return (
-    <div className="route-schedule-header row">
+    <div className="route-schedule-header">
       <PrintableStopHeader fromDisplayName={fromDisplayName} toDisplayName={toDisplayName} />
       <div className="route-schedule-dropdowns">
         <ScheduleDropdown

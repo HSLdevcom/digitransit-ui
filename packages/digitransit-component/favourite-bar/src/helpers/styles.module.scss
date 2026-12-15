@@ -1,6 +1,4 @@
-@import '~@hsl-fi/sass/colors';
-@import '~@hsl-fi/sass/mixins/screen';
-@import '~@hsl-fi/sass/mixins/text';
+@use 'sass:list';
 
 $zindex:
   base, map-container, map-gradient, map-fullscreen-toggle, map-buttons, context-panel,
@@ -21,6 +19,11 @@ $favourite-highlight-background-color: #f2f5f7;
 
   &:hover {
     box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: 2px;
   }
 }
 
@@ -204,7 +207,7 @@ $favourite-highlight-background-color: #f2f5f7;
     list-style-type: none;
     padding: 0;
     position: absolute;
-    z-index: index($zindex, autosuggest-suggestion-container);
+    z-index: list.index($zindex, autosuggest-suggestion-container);
     width: 100%;
     margin: 0 auto;
     border-radius: 5px;
@@ -216,6 +219,11 @@ $favourite-highlight-background-color: #f2f5f7;
   }
 
   .favourite-suggestion-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+
     &.custom {
       font-size: 15px;
       font-weight: var(--font-weight-medium, 500);

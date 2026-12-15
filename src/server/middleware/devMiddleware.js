@@ -41,7 +41,18 @@ function setAssets(req, res, next) {
  */
 export default function createDevMiddleware() {
   const compiler = webpack(webpackConfig);
-  const middleware = webpackDevMiddleware(compiler, { serverSideRender: true, hot: true });
+  const middleware = webpackDevMiddleware(compiler, {
+    serverSideRender: true,
+    hot: {
+      client: {
+        // Applies updates in place (CSS) and reloads the page when it can't.
+        apply: 'hmr',
+        // CSS "conflicting order" warnings (see `ignoreOrder` in
+        // webpack.config.js) stay in the terminal instead of covering the page.
+        overlay: { errors: true, warnings: false },
+      },
+    },
+  });
 
   const devMiddleware = (req, res, next) =>
     middleware(req, res, err => (err ? next(err) : setAssets(req, res, next)));

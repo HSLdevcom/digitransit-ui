@@ -1,4 +1,8 @@
-import { filterAndSortAlerts } from '../../../../../../src/client/component/trafficnow/filters/filterUtils';
+import {
+  filterAndSortAlerts,
+  filterCanceledModes,
+  filterCanceledRoutes,
+} from '../../../../../../src/client/component/trafficnow/filters/filterUtils';
 
 const NOW_MS = 1_000_000;
 
@@ -35,6 +39,55 @@ describe('filterAndSortAlerts', () => {
       const alert = makeAlert({ effectiveEndDate: 500 }); // 500_000 ms
       const result = filterAndSortAlerts([alert], { ...defaultFilters, now: 1_000_000 });
       expect(result).toEqual(expect.not.arrayContaining([alert]));
+    });
+  });
+
+  describe('canceled route filters', () => {
+    const routes = [
+      { route: { gtfsId: 'HSL:1' } },
+      { route: { gtfsId: 'HSL:2' } },
+      { route: { gtfsId: 'MATKA:3' } },
+    ];
+
+    it('keeps only the route selected by the entity filter', () => {
+      expect(filterCanceledRoutes(routes, { entity: { gtfsId: 'HSL:2' } })).toEqual([routes[1]]);
+    });
+
+    it('keeps only favourite routes', () => {
+      expect(filterCanceledRoutes(routes, { favourites: new Set(['HSL:2']) })).toEqual([routes[1]]);
+    });
+
+    it('applies configured and selected feed filters', () => {
+      expect(filterCanceledRoutes(routes, { selectedFeeds: ['MATKA'] }, ['HSL', 'MATKA'])).toEqual([
+        routes[2],
+      ]);
+      expect(filterCanceledRoutes(routes, {}, ['HSL'])).toEqual(routes.slice(0, 2));
+    });
+
+    it('removes unmatched routes from modes while retaining matching modes', () => {
+      expect(
+        filterCanceledModes(
+          [
+            { key: 'bus', routes },
+            { key: 'tram', routes: [routes[0]] },
+          ],
+          { entity: { gtfsId: 'HSL:2' } },
+        ),
+      ).toEqual([{ key: 'bus', routes: [routes[1]] }]);
+    });
+
+    it('requires a route to match every active filter', () => {
+      expect(
+        filterCanceledRoutes(
+          routes,
+          {
+            entity: { gtfsId: 'HSL:2' },
+            favourites: new Set(['HSL:1', 'HSL:2']),
+            selectedFeeds: ['HSL'],
+          },
+          ['HSL'],
+        ),
+      ).toEqual([routes[1]]);
     });
   });
 

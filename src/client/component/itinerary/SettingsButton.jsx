@@ -3,7 +3,6 @@ import { useState, useCallback, useRef } from 'react';
 import cx from 'classnames';
 import { FormattedMessage, useIntl } from 'react-intl';
 import Icon from '../Icon';
-import { isKeyboardSelectionEvent } from '../../../shared/utils/browser';
 import { hasCustomizedSettings, getSettings } from '../../utils/planParamUtil';
 import { isPersonalizationEnabled } from '../../utils/modeUtils';
 import Popover from '../Popover';
@@ -66,28 +65,26 @@ export default function SettingsButton({ onToggleClick }) {
           message={formatMessage({ id: 'settings-changed-by-you' })}
         />
       )}
-      <div
+      <button
         ref={buttonRef}
-        role="button"
-        tabIndex="0"
+        type="button"
         onClick={onToggleClick}
-        onKeyPress={e => isKeyboardSelectionEvent(e) && onToggleClick()}
         aria-label={label}
         title={label}
         className={cx('noborder', 'cursor-pointer', 'open-advanced-settings-window-button')}
       >
-        <div className="icon-holder">
+        <span className="icon-holder">
           <Icon img="icon_settings" />
           {userHasCustomizedSettings && (
             <span className="customized-settings-indicator">
               <Icon img="icon_checkmark" />
             </span>
           )}
-        </div>
+        </span>
         <span className="settings-button-text">
           <FormattedMessage id="settings" />
         </span>
-      </div>
+      </button>
     </div>
   );
 }

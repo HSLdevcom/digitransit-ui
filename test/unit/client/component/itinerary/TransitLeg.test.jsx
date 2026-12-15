@@ -1,3 +1,4 @@
+import { fireEvent, screen } from '@testing-library/react';
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import TransitLeg from '../../../../../src/client/component/itinerary/TransitLeg';
 import * as useCanceledStopIdsModule from '../../../../../src/client/component/itinerary/useCanceledStopIds';
@@ -438,5 +439,57 @@ describe('<TransitLeg />', () => {
 
     const { container } = renderLeg(props, { ...config, showAlertHeader: true });
     expect(container.querySelector('.description').textContent).toBe('unknown header');
+  });
+
+  describe('intermediate stops toggle', () => {
+    const place = (id, name, t) => ({
+      arrival: { scheduledTime: new Date(t).toISOString() },
+      stop: { gtfsId: id, name },
+    });
+    const baseLeg = {
+      duration: 600,
+      mode: 'BUS',
+      route: { gtfsId: 'HSL:A' },
+      trip: { gtfsId: 'A1', pattern: { code: 'A' }, tripHeadsign: 'foo' },
+      interlineWithPreviousLeg: false,
+    };
+    const leg = {
+      ...baseLeg,
+      from: { name: 'Start', stop: {} },
+      to: { name: 'Junction', stop: { gtfsId: 'junction', name: 'Junction' } },
+      start: { scheduledTime: new Date(1553856000000).toISOString() },
+      end: { scheduledTime: new Date(1553856300000).toISOString() },
+      intermediatePlaces: [place('first', 'First stop', 1553856100000)],
+    };
+    const interliningLeg = {
+      ...baseLeg,
+      from: { name: 'Junction', stop: {} },
+      to: { name: 'End', stop: {} },
+      start: { scheduledTime: new Date(1553856300000).toISOString() },
+      end: { scheduledTime: new Date(1553856600000).toISOString() },
+      intermediatePlaces: [place('second', 'Second stop', 1553856400000)],
+    };
+
+    it('should start collapsed and include interlining stops in the toggle', () => {
+      renderLeg({ leg, interliningLegs: [interliningLeg], mode: 'bus' });
+      const toggle = screen.getByRole('button', { expanded: false });
+      expect(toggle.textContent).toContain('3');
+      expect(screen.queryByText('First stop')).toBeNull();
+
+      fireEvent.click(toggle);
+      expect(screen.getByRole('button', { expanded: true })).toBe(toggle);
+      ['First stop', 'Junction', 'Second stop'].forEach(name =>
+        expect(screen.getAllByText(name).length).toBeGreaterThan(0),
+      );
+
+      fireEvent.click(toggle);
+      expect(screen.queryByText('First stop')).toBeNull();
+    });
+
+    it('should not show a toggle and should list the stop when there is only one', () => {
+      renderLeg({ leg, interliningLegs: [], mode: 'bus' });
+      expect(screen.queryByRole('button', { expanded: false })).toBeNull();
+      expect(screen.getByText('First stop')).toBeTruthy();
+    });
   });
 });

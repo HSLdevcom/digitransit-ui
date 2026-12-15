@@ -68,7 +68,7 @@ describe('<NaviCard />', () => {
           from: {},
         },
       });
-      expect(container.querySelector('.navi-top-card')).toBeTruthy();
+      expect(container.querySelector('.navi-card-toggle')).toBeTruthy();
       expect(container.textContent).toContain('55');
     });
 
@@ -137,12 +137,14 @@ describe('<NaviCard />', () => {
       nextLeg: undefined,
     });
 
-    const button = container.querySelector('.navi-top-card');
+    const button = container.querySelector('.navi-card-toggle');
     fireEvent.click(button);
     expect(button.getAttribute('aria-expanded')).toBe('true');
 
     rerender(<NaviCard {...baseProps} legType={LEGTYPE.MOVE} leg={bikeLeg} nextLeg={undefined} />);
 
-    expect(container.querySelector('.navi-top-card').getAttribute('aria-expanded')).toBe('false');
+    expect(container.querySelector('.navi-card-toggle').getAttribute('aria-expanded')).toBe(
+      'false',
+    );
   });
 });

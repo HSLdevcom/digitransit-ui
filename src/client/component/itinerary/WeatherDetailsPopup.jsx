@@ -5,20 +5,24 @@ import { useIntl } from 'react-intl';
 import Icon from '../Icon';
 import { hslfiLocale } from '../../utils/hslfiLocale';
 
-export default function WeatherDetailsPopup({ weatherData, onClose }) {
+export default function WeatherDetailsPopup({ weatherData, onClose, onCloseAutoFocus }) {
   const intl = useIntl();
   // Icons for night time is represented adding a 100 to an id. For example:
   // iconId 1 (clear sky) for a day is 101 for a night. Subtract this so we don't need duplicate translations.
   const weatherIdForDescription = weatherData.iconId % 100;
   const title = (
     <span style={{ display: 'block', maxWidth: 250, margin: '0 auto', textAlign: 'center' }}>
-      {intl.formatMessage({ id: 'weather-detail-title' })}
-      {weatherData.time}
+      {`${intl.formatMessage({ id: 'weather-detail-title' })}${weatherData.time}`}
     </span>
   );
   return (
     <Modal lang={hslfiLocale} open onOpenChange={onClose}>
-      <ModalContent title={title} lang={hslfiLocale} className="weather-modal-sheet">
+      <ModalContent
+        title={title}
+        lang={hslfiLocale}
+        className="weather-modal-sheet"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <FlexColumn alignItems="center" gap="m">
           <FlexRow alignItems="center" gap="s">
             <Icon img={`icon_weather_${weatherData.iconId}`} width={2.5625} height={2.5625} />
@@ -47,4 +51,5 @@ WeatherDetailsPopup.propTypes = {
     time: PropTypes.string,
   }).isRequired,
   onClose: PropTypes.func.isRequired,
+  onCloseAutoFocus: PropTypes.func.isRequired,
 };

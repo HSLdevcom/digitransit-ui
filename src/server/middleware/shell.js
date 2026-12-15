@@ -8,8 +8,14 @@ import { createLanguageHref } from '../../shared/utils/languageUtils.js';
 import { pathSegments } from '../../shared/utils/normalizePath.js';
 import { getAnalyticsInitCode } from '../../shared/utils/analyticsUtils.js';
 
-function getThemeCss(config, manifest) {
-  return manifest.entrypoints[`${config.CONFIG}_theme`]?.assets.css ?? [];
+function getThemeAssets(config, manifest) {
+  const themeEntry = manifest.entrypoints[`${config.CONFIG}_theme`];
+  if (!themeEntry) {
+    throw new Error(
+      `No ${config.CONFIG}_theme entry in the build. Build with a CONFIG that includes it.`,
+    );
+  }
+  return themeEntry.assets;
 }
 
 /**
@@ -56,7 +62,7 @@ function buildHead(config, req, language, { manifest, mainAssets }) {
   // Write preload hints before doing anything else
   const ASSET_URL = process.env.ASSET_URL || '';
   // The theme comes first because it declares the cascade layer order.
-  const assets = [...getThemeCss(config, manifest), ...mainAssets];
+  const assets = [...getThemeAssets(config, manifest).css, ...mainAssets];
   const preloads = [
     { as: 'style', href: config.URL.FONT },
     ...assets.map(asset => ({
@@ -120,11 +126,17 @@ function buildBody(config, { manifest, mainAssets, manifestScript }) {
     html.push('\n</script>\n');
   }
   html.push(`<script>window.ASSET_URL="${ASSET_URL}/"</script>\n`);
-  mainAssets
-    .filter(asset => !asset.endsWith('.css'))
-    .forEach(asset =>
-      html.push(`<script src="${ASSET_URL}/${asset}" crossorigin defer></script>\n`),
-    );
+  // In development the theme's script lets hot updates apply theme.scss edits;
+  // in production it does nothing. Its runtime is the shared, inlined one.
+  const themeScripts =
+    process.env.NODE_ENV === 'development'
+      ? getThemeAssets(config, manifest).js.filter(
+          asset => !manifest.entrypoints.main.assets.js.includes(asset),
+        )
+      : [];
+  [...themeScripts, ...mainAssets.filter(asset => !asset.endsWith('.css'))].forEach(asset =>
+    html.push(`<script src="${ASSET_URL}/${asset}" crossorigin defer></script>\n`),
+  );
 
   html.push('</body>\n');
   return html.join('');

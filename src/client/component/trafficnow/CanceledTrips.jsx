@@ -1,9 +1,10 @@
-import { useState, Fragment } from 'react';
+import { useState, Fragment, Suspense } from 'react';
 import { Button, Text } from '@hsl-fi/layout-primitives';
 import PropTypes from 'prop-types';
 import { useIntl } from 'react-intl';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import Card from '../Card';
+import Loading from '../Loading';
 import CancellationContainer from './components/CancellationContainer';
 import ResultsProgressBar from './components/ResultsProgressBar';
 import { patternShape, routeShape } from '../../utils/shapes';
@@ -11,7 +12,7 @@ import CTAContainer from './components/CTAContainer';
 
 const DEFAULT_ROUTES_SHOWN_AMOUNT = 8;
 
-export default function CanceledTrips({ canceledRoutes = [], mode, isMobile = false }) {
+export default function CanceledTrips({ canceledRoutes = [], mode, isMobile = false, dateTime }) {
   const { colors } = useConfigContext();
   const { formatMessage } = useIntl();
   const [showAmount, setShowAmount] = useState(
@@ -25,13 +26,22 @@ export default function CanceledTrips({ canceledRoutes = [], mode, isMobile = fa
       <div className="canceled-trips__body">
         {canceledRoutes.slice(0, showAmount).map((routeSummary, i) => {
           const cancellationContainer = (
-            <CancellationContainer
-              routeSummary={routeSummary}
-              mode={mode.toLowerCase()}
-              isMobile={isMobile}
-              colors={colors}
-              separator={!isMobile && i + 1 < canceledRoutes.length}
-            />
+            <Suspense
+              fallback={
+                <div className="canceled-trips__placeholder">
+                  <Loading />
+                </div>
+              }
+            >
+              <CancellationContainer
+                routeSummary={routeSummary}
+                mode={mode.toLowerCase()}
+                isMobile={isMobile}
+                colors={colors}
+                separator={!isMobile && i + 1 < canceledRoutes.length}
+                dateTime={dateTime}
+              />
+            </Suspense>
           );
 
           return isMobile ? (
@@ -86,16 +96,11 @@ export default function CanceledTrips({ canceledRoutes = [], mode, isMobile = fa
 CanceledTrips.propTypes = {
   canceledRoutes: PropTypes.arrayOf(
     PropTypes.shape({
-      cancellationCount: PropTypes.number.isRequired,
       route: routeShape.isRequired,
-      patterns: PropTypes.arrayOf(
-        PropTypes.shape({
-          cancellationCount: PropTypes.number.isRequired,
-          pattern: patternShape.isRequired,
-        }),
-      ).isRequired,
+      patterns: PropTypes.arrayOf(PropTypes.shape({ pattern: patternShape.isRequired })).isRequired,
     }),
   ),
   mode: PropTypes.string.isRequired,
   isMobile: PropTypes.bool,
+  dateTime: PropTypes.string.isRequired,
 };

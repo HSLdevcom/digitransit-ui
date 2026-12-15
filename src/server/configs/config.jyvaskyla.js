@@ -15,6 +15,9 @@ export default configMerger(walttiConfig, {
 
   feedIds: ['LINKKI'],
 
+  // The feed has emissions data. Turning this on forces the search for car routes.
+  showCO2InItinerarySummary: true,
+
   useSearchPolygon: true,
 
   areaPolygon: [

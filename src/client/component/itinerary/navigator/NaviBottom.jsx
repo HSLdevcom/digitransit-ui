@@ -1,6 +1,7 @@
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import { FormattedMessage, useIntl } from 'react-intl';
+import SrMessage from '../../SrMessage';
 import { addAnalyticsEvent } from '../../../../shared/utils/analyticsUtils';
 import { legShape } from '../../../utils/shapes';
 import { epochToTime, durationToString } from '../../../utils/timeUtils';
@@ -39,13 +40,9 @@ export default function NaviBottom({ setNavigation, arrival, time, legs }) {
 
   const durationDiv = remainingDuration && (
     <div className="navi-time" aria-live="polite" role="status">
-      <FormattedMessage id="travel-time-label">
-        {msg => <span className="sr-only">{msg}</span>}
-      </FormattedMessage>
+      <SrMessage id="travel-time-label" />
       {remainingDuration}
-      <FormattedMessage id="arriving-at">
-        {msg => <span className="sr-only">{msg}</span>}
-      </FormattedMessage>
+      <SrMessage id="arriving-at" />
       <FormattedMessage id="at-time">
         {msg => (
           <span className="navi-daytime">

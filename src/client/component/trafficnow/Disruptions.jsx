@@ -5,6 +5,9 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useRouter } from 'found';
 import { useLazyLoadQuery } from 'react-relay/hooks';
 import { Text } from '@hsl-fi/layout-primitives';
+import { Pagination } from '@hsl-fi/navigation';
+import { DsSelect, SelectOption } from '../DsSelect';
+import { hslfiLocale } from '../../utils/hslfiLocale';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { TransportMode } from '../../../shared/utils/constants';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
@@ -19,9 +22,9 @@ import CanceledTripsOverviewQuery from './queries/CanceledTripsOverviewQuery';
 import { buildDisruptionCards } from './utils';
 import { clearOpenedCard } from './cardFocus';
 import { TRAFFICNOW } from '../../../shared/utils/path';
-import { splitGtfsId } from '../../../shared/utils/gtfs';
 
 const POLL_INTERVAL_MS = 60 * 1000;
+const PAGE_SIZE_OPTIONS = [8, 16, 24];
 
 export const buildAlertsFingerprint = alerts =>
   alerts
@@ -29,19 +32,31 @@ export const buildAlertsFingerprint = alerts =>
     .sort()
     .join(';');
 
-// filters out routes with non relevant feedId:s and modes without any routes
-export function getCanceledModes(cancelationsByMode, feedIds, selectedFeeds = []) {
-  return Object.entries(cancelationsByMode)
-    .map(([key, value]) => ({
-      key,
-      ...value,
-      routes: value.routes.filter(
-        ({ route }) =>
-          feedIds.includes(splitGtfsId(route.gtfsId).feedId) &&
-          (!selectedFeeds.length || selectedFeeds.includes(splitGtfsId(route.gtfsId).feedId)),
-      ),
-    }))
-    .filter(({ routes }) => routes.length);
+// Filters routes and omits modes without matching cancellations.
+export function getCanceledModes(cancelationsByMode, feedIds, selectedFilters = {}) {
+  return filterCanceledModes(
+    Object.entries(cancelationsByMode).map(([key, value]) => ({ key, ...value })),
+    selectedFilters,
+    feedIds,
+  );
+}
+
+export function paginateResults(canceledModes, disruptionCards, page, pageSize) {
+  const resultAmount = canceledModes.length + disruptionCards.length;
+  const totalPages = Math.ceil(resultAmount / pageSize);
+  const activePage = Math.min(page, Math.max(totalPages, 1));
+  const pageStart = (activePage - 1) * pageSize;
+  const pageEnd = pageStart + pageSize;
+
+  return {
+    activePage,
+    totalPages,
+    pageCanceledModes: canceledModes.slice(pageStart, pageEnd),
+    pageDisruptionCards: disruptionCards.slice(
+      Math.max(pageStart - canceledModes.length, 0),
+      Math.max(pageEnd - canceledModes.length, 0),
+    ),
+  };
 }
 
 export default function Disruptions({ dateTime }) {
@@ -54,6 +69,8 @@ export default function Disruptions({ dateTime }) {
 
   const [hasUpdates, setHasUpdates] = useState(null);
   const [fetchKey, setFetchKey] = useState(0);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
   const displayedFingerprintRef = useRef(null);
   const scrollRef = useRef(null);
   const isInitialFiltersRender = useRef(true);
@@ -103,11 +120,7 @@ export default function Disruptions({ dateTime }) {
     fetchKey,
   });
 
-  const canceledModes = getCanceledModes(
-    cancelationsByMode,
-    config.feedIds,
-    selectedFilters.selectedFeeds,
-  );
+  const canceledModes = getCanceledModes(cancelationsByMode, config.feedIds, selectedFilters);
 
   // Capture fingerprint of the currently displayed alerts after each (re)load
   useEffect(() => {
@@ -140,6 +153,7 @@ export default function Disruptions({ dateTime }) {
       isInitialFiltersRender.current = false;
       return;
     }
+    setPage(1);
     scrollResultsToTop();
   }, [selectedFilters]);
 
@@ -187,18 +201,33 @@ export default function Disruptions({ dateTime }) {
 
   const handleRefresh = () => {
     setFetchKey(k => k + 1);
+    setPage(1);
   };
 
-  const canceledModesFiltered =
-    selectedFilters.validityPeriod === 'UPCOMING'
-      ? []
-      : filterCanceledModes(canceledModes, selectedFilters);
+  const canceledModesFiltered = selectedFilters.validityPeriod === 'UPCOMING' ? [] : canceledModes;
 
   const disruptions = filterAndSortAlerts(alerts, selectedFilters);
 
   const disruptionCards = buildDisruptionCards(disruptions, selectedFilters, config);
 
   const resultAmount = canceledModesFiltered.length + disruptionCards.length;
+  const { activePage, totalPages, pageCanceledModes, pageDisruptionCards } = paginateResults(
+    canceledModesFiltered,
+    disruptionCards,
+    page,
+    pageSize,
+  );
+
+  const handlePageChange = newPage => {
+    setPage(newPage);
+    scrollResultsToTop();
+  };
+
+  const handlePageSizeChange = value => {
+    setPageSize(Number(value));
+    setPage(1);
+    scrollResultsToTop();
+  };
 
   return (
     <div className={cx('disruptions', { 'disruptions--mobile': mobile })}>
@@ -231,16 +260,17 @@ export default function Disruptions({ dateTime }) {
               )}
             </Text>
             <div className="disruptions-list">
-              {canceledModesFiltered.map(({ key, routes }) => (
+              {pageCanceledModes.map(({ key, routes }) => (
                 <CanceledTripCard
                   isMobile={mobile}
                   key={key}
                   cardKey={key}
                   mode={key}
                   routes={routes}
+                  dateTime={dateTime}
                 />
               ))}
-              {disruptionCards.map(({ key, alert, mode }) => (
+              {pageDisruptionCards.map(({ key, alert, mode }) => (
                 <DisruptionCard
                   key={key}
                   alert={alert}
@@ -251,6 +281,35 @@ export default function Disruptions({ dateTime }) {
                 />
               ))}
             </div>
+            {resultAmount > PAGE_SIZE_OPTIONS[0] && (
+              <div className="disruptions-pagination">
+                {totalPages > 1 && (
+                  <Pagination
+                    currentPage={activePage}
+                    totalPages={totalPages}
+                    onPageChange={handlePageChange}
+                    lang={hslfiLocale}
+                  />
+                )}
+                {!mobile && (
+                  <div className="disruptions-pagination__page-size">
+                    <label htmlFor="disruptions-page-size">
+                      {formatMessage({ id: 'disruptions-results-per-page' })}
+                    </label>
+                    <DsSelect
+                      id="disruptions-page-size"
+                      value={String(pageSize)}
+                      valueLabel={String(pageSize)}
+                      onChange={handlePageSizeChange}
+                    >
+                      {PAGE_SIZE_OPTIONS.map(size => (
+                        <SelectOption key={size} value={String(size)} label={String(size)} />
+                      ))}
+                    </DsSelect>
+                  </div>
+                )}
+              </div>
+            )}
           </>
         )}
       </div>

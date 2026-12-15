@@ -179,6 +179,7 @@ export default {
     'disruptions-found-amount':
       '{amount, plural, =0 {Tiedotteita ei löytynyt} one {Löytyi 1 tiedote} other {Löytyi {amount} tiedotetta} }',
     'disruptions-refresh': 'Lataa sivu',
+    'disruptions-results-per-page': 'Rivejä per sivu',
     'disruptions-tab.sr-disruptions': 'Yksi tai useampi häiriö tiedossa',
     'disruptions-tab.sr-no-disruptions': 'Ei tiedossa olevia häiriöitä',
     'disruptions-update-available': 'Päivityksiä saatavilla',
@@ -270,7 +271,7 @@ export default {
       'pysäkiltä {startStop} {startZoneInfo} {trackInfo} pysäkille {endStop} {endZoneInfo}. Arvioitu matka-aika {duration}. ',
     'itinerary-details.via-leg': '{arrivalTime} saavu välipisteeseen {viaPoint}. {leaveAction}',
     'itinerary-details.walk-leg':
-      '{time} kävele kohteesta {origin} {to} {destination}. Matka-aika {duration}',
+      '{time} kävele {distance} kohteesta {origin} {to} {destination}. Matka-aika {duration}',
     'itinerary-hide-alternative-legs': 'Piilota vaihtoehdot',
     'itinerary-hide-indoor-route': 'Piilota kulkureitti sisällä',
     'itinerary-hide-stops': 'Piilota pysäkit',
@@ -278,29 +279,37 @@ export default {
     'itinerary-in-the-past-link': 'Muuta lähtöajaksi nyt ›',
     'itinerary-in-the-past-title': 'Reittivaihtoehtoja ei voida näyttää',
     'itinerary-indoor-route': 'Kulkureitti sisällä',
-    'itinerary-page.itineraries-loaded': 'Hakutulokset ladattu',
+    'itinerary-list-row.call-agency-description': 'Kutsuliikennettä, lisätiedot reittiohjeessa.',
+    'itinerary-list-row.clickable-area-description': 'Näytä kartalla',
+    'itinerary-list-row.description':
+      'Lähtö {departureDate} kello {departureTime}. Perillä {arrivalDate} kello {arrivalTime}. {firstDeparture} {transfers} Matka-aika {totalTime}',
+    'itinerary-list-row.first-leg-start-time':
+      'Lähtee klo {firstDepartureTime} {firstDepartureStopType} {firstDepartureStop}{firstDeparturePlatform}',
+    'itinerary-list-row.first-leg-start-time-citybike':
+      'Lähtö klo {firstDepartureTime} kaupunkipyöräasemalta {firstDepartureStop}',
+    'itinerary-list-row.first-leg-start-time-scooter':
+      'Lähtö klo {firstDepartureTime} sähköpotkulaudan noutopaikasta',
+    'itinerary-list-row.first-leg-start-time-sr':
+      '{vehicle} lähtee {firstDepartureStopType} {firstDepartureStop} kello {firstDepartureTime} {firstDeparturePlatform}.',
+    'itinerary-list-row.first-leg-start-time-taxi':
+      'Lähtö klo {firstDepartureTime} taksin noutopaikasta',
+    'itinerary-list-row.hint-open': 'Avaa reittiohje.',
+    'itinerary-list-row.hint-select': 'Valitse näyttääksesi kartalla.',
+    'itinerary-list-row.hint-selected': 'Valittu. Avaa reittiohje painamalla uudelleen.',
+    'itinerary-list-row.no-transit-legs': 'Lähde, kun sinulle sopii',
+    'itinerary-list-row.transfers': 'Vaihto {vehicle} pysäkillä {stopName}',
+    'itinerary-list-row.transfers-to-rental': 'Vaihto {vehicle}',
+    'itinerary-page.itineraries-added-bottom':
+      '{count, plural, one {Ladattu 1 reittiehdotus lisää listan loppuun} other {Ladattu {count} reittiehdotusta lisää listan loppuun}}',
+    'itinerary-page.itineraries-added-top':
+      '{count, plural, one {Ladattu 1 reittiehdotus lisää listan alkuun} other {Ladattu {count} reittiehdotusta lisää listan alkuun}}',
+    'itinerary-page.itineraries-loaded':
+      '{count, plural, =0 {Ei reittiehdotuksia välille {from} - {to}} one {1 reittiehdotus välille {from} - {to}} other {{count} reittiehdotusta välille {from} - {to}}}',
     'itinerary-page.loading-itineraries': 'Ladataan hakutuloksia',
     'itinerary-page.show-details': 'Näytä reittiohje',
-    'itinerary-page.show-details-label': 'Näytä reittiohje {number}',
+    'itinerary-page.show-details-label': 'Avaa reittiehdotus {number}',
     'itinerary-page.title': 'Reittiohje',
     'itinerary-summary-page.description': 'Reittiehdotukset',
-    'itinerary-summary-row.call-agency-description': 'Kutsuliikennettä, lisätiedot reittiohjeessa.',
-    'itinerary-summary-row.clickable-area-description': 'Näytä kartalla',
-    'itinerary-summary-row.description':
-      'Lähtö {departureDate} kello {departureTime}. Perillä {arrivalDate} kello {arrivalTime}. {firstDeparture} {transfers} Matka-aika {totalTime}',
-    'itinerary-summary-row.first-leg-start-time':
-      'Lähtee klo {firstDepartureTime} {firstDepartureStopType} {firstDepartureStop}{firstDeparturePlatform}',
-    'itinerary-summary-row.first-leg-start-time-citybike':
-      'Lähtö klo {firstDepartureTime} kaupunkipyöräasemalta {firstDepartureStop}',
-    'itinerary-summary-row.first-leg-start-time-scooter':
-      'Lähtö klo {firstDepartureTime} sähköpotkulaudan noutopaikasta',
-    'itinerary-summary-row.first-leg-start-time-sr':
-      '{vehicle} lähtee {firstDepartureStopType} {firstDepartureStop} kello {firstDepartureTime} {firstDeparturePlatform}.',
-    'itinerary-summary-row.first-leg-start-time-taxi':
-      'Lähtö klo {firstDepartureTime} taksin noutopaikasta',
-    'itinerary-summary-row.no-transit-legs': 'Lähde, kun sinulle sopii',
-    'itinerary-summary-row.transfers': 'Vaihto {vehicle} pysäkillä {stopName}',
-    'itinerary-summary-row.transfers-to-rental': 'Vaihto {vehicle}',
     'itinerary-summary.bike-boarding-information':
       'Kulkuneuvossa mahdollisuus kuljettaa pyörää. Tarkasta pyörän kuljettamisen mahdollinen maksullisuus operaattorilta.',
     'itinerary-summary.bikeAndPublic-bus-title': 'Ota pyöräsi mukaan bussiin',
@@ -377,6 +386,7 @@ export default {
     'modes.to-subway': 'metroasemalle',
     'modes.to-taxi': 'kohteeseen',
     'modes.to-tram': 'raitiovaunupysäkille',
+    'modes.to-via-point': 'välipisteeseen',
     'more-departures': 'Lisää lähtöjä',
     'move-on-map': 'Siirry kartalla',
     'navi-change-info': 'Saat tiedon muutoksista',

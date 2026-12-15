@@ -1,7 +1,6 @@
 import { Fragment } from 'react';
 import PropTypes from 'prop-types';
 import cx from 'classnames';
-import { useRouter } from 'found';
 import Icon from '../../Icon';
 import IconBackground from '../../icon/IconBackground';
 import { useFavourites } from '../../../hooks/FavouriteContext';
@@ -18,20 +17,10 @@ export default function RouteBadgeGroup({
   renderRouteSuffix = null,
   renderSuffix = null,
   headsignGroupClassName = undefined,
-  stopPropagation = false,
 }) {
-  const { router } = useRouter();
   const favourites = useFavourites();
 
   const favouriteRoutesAndStops = favourites.map(({ gtfsId }) => gtfsId);
-
-  const handleRouteBadgeClick = url => e => {
-    e.preventDefault();
-    if (stopPropagation) {
-      e.stopPropagation();
-    }
-    router.push(url);
-  };
 
   return (
     <div className="badges__group">
@@ -54,7 +43,6 @@ export default function RouteBadgeGroup({
                 <EntityBadge
                   entity={route}
                   isFavourite={isFavourite}
-                  handleClick={handleRouteBadgeClick}
                   mode={mode}
                   highlighted={highlightedGtfsId === route.gtfsId}
                 />
@@ -67,7 +55,6 @@ export default function RouteBadgeGroup({
               <EntityBadge
                 entity={route}
                 isFavourite={isFavourite}
-                handleClick={handleRouteBadgeClick}
                 mode={mode}
                 highlighted={highlightedGtfsId === route.gtfsId}
               />
@@ -96,5 +83,4 @@ RouteBadgeGroup.propTypes = {
   renderRouteSuffix: PropTypes.func,
   renderSuffix: PropTypes.node,
   headsignGroupClassName: PropTypes.string,
-  stopPropagation: PropTypes.bool,
 };

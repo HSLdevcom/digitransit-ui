@@ -9,8 +9,8 @@ export default function SubwayEntranceInfo({
   entranceAccessible = WheelchairBoarding.NoInformation,
 }) {
   return (
-    <div className="subway-entrance-info-container" aria-labelledby="subway-entrance-label">
-      <span id="subway-entrance-label" className="sr-only">
+    <div className="subway-entrance-info-container">
+      <span className="sr-only">
         <FormattedMessage
           id={
             entranceAccessible === WheelchairBoarding.Possible

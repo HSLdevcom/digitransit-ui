@@ -2,7 +2,7 @@
 // location-details layout used for each stop item.
 
 @use '../../../styles/abstracts' as *;
-@use '@hsl-fi/sass/mixins/screen';
+@use '@hsl-fi/design-tokens/css/breakpoints' as bp;
 
 // Address text style for .route-stop-address-row.
 %route-address-text {
@@ -77,7 +77,7 @@
     z-index: 4;
     left: 12px;
 
-    @include screen.min-width(tablet) {
+    @media screen and (min-width: bp.$tablet-min) {
       // Fixed 45px: aligns with the wider left gutter on tablet+
       left: 45px;
     }
@@ -87,7 +87,7 @@
       // -44px: vehicle halfway above the stop row at arrival
       top: -44px;
 
-      @include screen.min-width(tablet) {
+      @media screen and (min-width: bp.$tablet-min) {
         // -49px: slightly higher on tablet due to taller row padding
         top: -49px;
       }
@@ -104,9 +104,20 @@
       // 16px: vehicle below the stop row after departure
       top: 16px;
 
-      @include screen.min-width(tablet) {
+      @media screen and (min-width: bp.$tablet-min) {
         top: 12px;
       }
+    }
+  }
+
+  // the link has no size of its own (the icon is absolutely positioned), so the ring goes on the icon
+  .route-stop-now a:focus-visible {
+    outline: none;
+
+    svg {
+      border-radius: 8px;
+      outline: 2px solid var(--color-outline-default, #000);
+      outline-offset: 2px;
     }
   }
 
@@ -141,7 +152,7 @@
       top: 11px;
       left: 4px;
 
-      @include screen.min-width(tablet) {
+      @media screen and (min-width: bp.$tablet-min) {
         left: 4.25px;
       }
     }
@@ -170,6 +181,10 @@
       height: 100%;
       padding: 10px 0;
       text-decoration: none;
+
+      &:focus-visible {
+        outline-offset: -2px;
+      }
 
       .route-details_container {
         flex-grow: 1;

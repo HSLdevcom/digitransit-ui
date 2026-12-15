@@ -1,8 +1,10 @@
+@use '@hsl-fi/design-tokens/css/breakpoints' as bp;
+
 // The design-system Modal has no narrow-size variant; its sheet is up to
 // 560px wide on desktop. Narrow it down to match the old small modal size
 // for this short weather popup.
 .weather-modal-sheet {
-  @media (min-width: 500px) {
+  @media (min-width: bp.$phone-large-min) {
     max-width: 335px;
     margin: 0 auto;
   }

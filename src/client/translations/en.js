@@ -185,6 +185,7 @@ export default {
     'disruptions-found-amount':
       '{amount, plural, =0 {No disruptions found} one {1 disruption found} other {{amount} disruptions found} }',
     'disruptions-refresh': 'Load page',
+    'disruptions-results-per-page': 'Rows per page',
     'disruptions-tab.sr-disruptions': 'One or more known disruptions',
     'disruptions-tab.sr-no-disruptions': 'No known disruptions',
     'disruptions-update-available': 'Updates available',
@@ -287,30 +288,38 @@ export default {
     'itinerary-in-the-past-link': 'Depart now ›',
     'itinerary-in-the-past-title': 'The route options cannot be displayed',
     'itinerary-indoor-route': 'Indoor route',
-    'itinerary-page.itineraries-loaded': 'Search results downloaded',
+    'itinerary-list-row.call-agency-description':
+      'Dial-a-ride service; see the itinerary for details.',
+    'itinerary-list-row.clickable-area-description': 'Show on map',
+    'itinerary-list-row.description':
+      'Itinerary departing at {departureDate} {departureTime} and arriving at {arrivalDate} {arrivalTime}. {firstDeparture} {transfers} Total time {totalTime}.',
+    'itinerary-list-row.first-leg-start-time':
+      'Leaves at {firstDepartureTime} from {firstDepartureStopType} {firstDepartureStop}{firstDeparturePlatform}',
+    'itinerary-list-row.first-leg-start-time-citybike':
+      'Departure at {firstDepartureTime} from {firstDepartureStop} bike station',
+    'itinerary-list-row.first-leg-start-time-scooter':
+      'Departure at {firstDepartureTime} from the scooter pickup location',
+    'itinerary-list-row.first-leg-start-time-sr':
+      '{vehicle} leaves at {firstDepartureTime} from {firstDepartureStopType} {firstDepartureStop} {firstDeparturePlatform}.',
+    'itinerary-list-row.first-leg-start-time-taxi':
+      'Departure at {firstDepartureTime} from the taxi pickup location',
+    'itinerary-list-row.hint-open': 'Open itinerary details.',
+    'itinerary-list-row.hint-select': 'Select to show on map.',
+    'itinerary-list-row.hint-selected': 'Selected. Activate again to open itinerary details.',
+    'itinerary-list-row.no-transit-legs': 'Leave when it suits you',
+    'itinerary-list-row.transfers': 'Transfer to {vehicle} on stop {stopName}',
+    'itinerary-list-row.transfers-to-rental': 'Transfer to {vehicle}',
+    'itinerary-page.itineraries-added-bottom':
+      '{count, plural, one {Loaded 1 more itinerary at the bottom of the list} other {Loaded {count} more itineraries at the bottom of the list}}',
+    'itinerary-page.itineraries-added-top':
+      '{count, plural, one {Loaded 1 more itinerary at the top of the list} other {Loaded {count} more itineraries at the top of the list}}',
+    'itinerary-page.itineraries-loaded':
+      '{count, plural, =0 {No itinerary suggestions from {from} to {to}} one {1 itinerary suggestion from {from} to {to}} other {{count} itinerary suggestions from {from} to {to}}}',
     'itinerary-page.loading-itineraries': 'Downloading search results',
     'itinerary-page.show-details': 'Show itinerary details',
-    'itinerary-page.show-details-label': 'Show itinerary {number} details',
+    'itinerary-page.show-details-label': 'Open itinerary suggestion {number}',
     'itinerary-page.title': 'Itinerary',
     'itinerary-summary-page.description': 'Route suggestions',
-    'itinerary-summary-row.call-agency-description':
-      'Dial-a-ride service; see the itinerary for details.',
-    'itinerary-summary-row.clickable-area-description': 'Show on map',
-    'itinerary-summary-row.description':
-      'Itinerary departing at {departureDate} {departureTime} and arriving at {arrivalDate} {arrivalTime}. {firstDeparture} {transfers} Total time {totalTime}.',
-    'itinerary-summary-row.first-leg-start-time':
-      'Leaves at {firstDepartureTime} from {firstDepartureStopType} {firstDepartureStop}{firstDeparturePlatform}',
-    'itinerary-summary-row.first-leg-start-time-citybike':
-      'Departure at {firstDepartureTime} from {firstDepartureStop} bike station',
-    'itinerary-summary-row.first-leg-start-time-scooter':
-      'Departure at {firstDepartureTime} from the scooter pickup location',
-    'itinerary-summary-row.first-leg-start-time-sr':
-      '{vehicle} leaves at {firstDepartureTime} from {firstDepartureStopType} {firstDepartureStop} {firstDeparturePlatform}.',
-    'itinerary-summary-row.first-leg-start-time-taxi':
-      'Departure at {firstDepartureTime} from the taxi pickup location',
-    'itinerary-summary-row.no-transit-legs': 'Leave when it suits you',
-    'itinerary-summary-row.transfers': 'Transfer to {vehicle} on stop {stopName}',
-    'itinerary-summary-row.transfers-to-rental': 'Transfer to {vehicle}',
     'itinerary-summary.bike-boarding-information':
       'You are allowed to bring your bicycle on board the vehicle. Check with the transport operator if the transportation of bicycles is subject to a fee',
     'itinerary-summary.bikeAndPublic-bus-title': 'Take your bike with you on the bus',
@@ -387,6 +396,7 @@ export default {
     'modes.to-subway': 'subway station',
     'modes.to-taxi': ' ',
     'modes.to-tram': 'tram stop',
+    'modes.to-via-point': 'via point',
     'more-departures': 'More departures',
     'move-on-map': 'Move on the map',
     'navi-change-info': "You'll be informed about any changes",

@@ -34,6 +34,9 @@ export default configMerger(walttiConfig, {
 
   feedIds: ['Kuopio', 'digitraffic'],
 
+  // The feed has emissions data for some routes. Turning this on forces the search for car routes.
+  showCO2InItinerarySummary: true,
+
   useTicketIcons: true,
   showTicketPrice: true,
   showTicketInformation: true,

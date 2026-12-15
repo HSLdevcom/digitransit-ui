@@ -25,17 +25,6 @@ const FAVOURITE_ICON_ID_TO_NAME = {
   icon_work: 'work',
 };
 
-const isKeyboardSelectionEvent = event => {
-  const space = [13, ' ', 'Spacebar'];
-  const enter = [32, 'Enter'];
-  const key = (event && (event.key || event.which || event.keyCode)) || '';
-  if (!key || !space.concat(enter).includes(key)) {
-    return false;
-  }
-  event.preventDefault();
-  return true;
-};
-
 /**
  * Utility to format location [name, address] pair.
  * @param {LocationProperties} favourite
@@ -53,10 +42,8 @@ const FavouriteLocation = ({ clickItem, iconId, text, label, isLoading = false, 
   return (
     <button
       type="button"
-      tabIndex="0"
       className={cx(styles['favourite-content'])}
       onClick={clickItem}
-      onKeyDown={e => isKeyboardSelectionEvent(e) && clickItem()}
       aria-label={ariaLabel}
     >
       <Shimmer active={isLoading} className={styles.shimmer}>
@@ -183,13 +170,7 @@ function FavouriteBarContent({
 
   const handleKeyDown = (event, index) => {
     const key = (event && (event.key || event.which || event.keyCode)) || '';
-    if (isKeyboardSelectionEvent(event)) {
-      if (!listOpen) {
-        toggleList();
-      } else {
-        suggestionSelected(index);
-      }
-    } else if (key === 'Escape' || key === 27) {
+    if (key === 'Escape' || key === 27) {
       if (listOpen) {
         toggleList();
       }
@@ -206,10 +187,8 @@ function FavouriteBarContent({
     const id = `favourite-suggestion-list--item-${index}`;
     return (
       <li key={`favourite-suggestion-item-${index}`}>
-        <div
-          role="button"
+        <button
           type="button"
-          tabIndex="0"
           id={id}
           className={cx(styles['favourite-suggestion-item'])}
           onClick={() => suggestionSelected(index)}
@@ -220,7 +199,7 @@ function FavouriteBarContent({
           aria-label={`${item?.name || ''} ${item?.address || ''} ${ariaLabelSuffix}`}
         >
           <SuggestionItem item={item} colors={colors} />
-        </div>
+        </button>
       </li>
     );
   };

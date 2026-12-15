@@ -2,7 +2,7 @@
 // and print-specific overrides.
 
 @use '../../../styles/abstracts' as *;
-@use '@hsl-fi/sass/mixins/screen';
+@use '@hsl-fi/design-tokens/css/breakpoints' as bp;
 
 // ─── Timetable tabpanel (flex column root for the schedule view) ─────────────
 
@@ -90,12 +90,6 @@
 
   .route-schedule-header {
     padding: 10px 0 2px;
-    margin-left: 0;
-    margin-right: 0;
-
-    @media print {
-      margin-right: auto;
-    }
   }
 }
 
@@ -159,6 +153,11 @@
   line-height: 30px;
   display: flex;
 
+  &:focus-visible {
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: -2px;
+  }
+
   @media print {
     margin-left: 28px;
     margin-right: auto;
@@ -202,7 +201,7 @@
 .after-scrollable-area {
   display: none;
 
-  @include screen.min-width(tablet) {
+  @media screen and (min-width: bp.$tablet-min) {
     display: block;
   }
 

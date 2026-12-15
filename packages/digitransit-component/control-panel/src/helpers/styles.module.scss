@@ -1,6 +1,4 @@
-@import '~@hsl-fi/sass/colors';
-@import '~@hsl-fi/sass/mixins/screen';
-@import '~@hsl-fi/sass/mixins/text';
+@use '@hsl-fi/design-tokens/css/breakpoints' as bp;
 
 .input {
   width: 200px;
@@ -33,7 +31,7 @@
   margin-bottom: 25px;
   padding-bottom: 21px;
 
-  @include min-width(tablet) {
+  @media screen and (min-width: bp.$tablet-min) {
     padding-bottom: 31px;
     margin-bottom: 20px;
   }
@@ -46,7 +44,7 @@
   margin-bottom: 15px;
   padding-bottom: 21px;
 
-  @include min-width(tablet) {
+  @media screen and (min-width: bp.$tablet-min) {
     margin-bottom: 26px;
     padding-bottom: 21px;
   }
@@ -62,7 +60,7 @@
   right: -5px;
   left: -5px;
 
-  @include min-width(tablet) {
+  @media screen and (min-width: bp.$tablet-min) {
     right: -10px;
     left: -10px;
   }
@@ -72,7 +70,7 @@
   background-color: var(--color-border-weak);
   height: 1px;
 
-  @media (min-width: 500px) {
+  @media (min-width: bp.$phone-large-min) {
     // reach slightly beyond the content width
     margin: 0 -8px;
   }
@@ -84,13 +82,39 @@
 
   --iconSize: 24px;
 
-  @media (min-width: 500px) {
+  @media (min-width: bp.$phone-large-min) {
     --iconSize: 32px;
 
     margin-top: 0;
 
     // mirrors the gap below the description, plus the description's line-height whitespace
     margin-bottom: calc(var(--space-s) + var(--space-fixed-xxs) - var(--space-fixed-m));
+  }
+}
+
+// Keyboard focus lands on the link wrapper around a mode button
+.mode-button:focus-visible {
+  outline: 2px solid var(--color-outline-default, #000);
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+
+// The modal rows fill the scrolling dialog, so an outer ring would be clipped, and an inset
+// outline would be painted under the row content. Draw the ring over the row instead.
+.near-you-buttons-container-wide .mode-button {
+  position: relative;
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 2px solid var(--color-outline-default, #000);
+      border-radius: 8px;
+      pointer-events: none;
+    }
   }
 }
 
@@ -105,7 +129,7 @@
     color: #333;
     font-size: 1.125em;
 
-    @include min-width(tablet) {
+    @media screen and (min-width: bp.$tablet-min) {
       letter-spacing: -0.6px;
       font-size: 1.25em;
       margin: 0 0 18px 0;
@@ -118,7 +142,7 @@
     & > div:not(:last-child) {
       margin-right: 7px;
 
-      @include min-width(tablet) {
+      @media screen and (min-width: bp.$tablet-min) {
         margin-right: 8px;
       }
     }
@@ -133,7 +157,7 @@
       width: 100%;
       height: 42px;
 
-      @include min-width(tablet) {
+      @media screen and (min-width: bp.$tablet-min) {
         min-width: 50px;
         max-width: 72px;
         height: 50px;
@@ -166,7 +190,7 @@
         height: 15px !important;
         width: 15px !important;
 
-        @include min-width(tablet) {
+        @media screen and (min-width: bp.$tablet-min) {
           width: 18px !important;
           height: 18px !important;
         }
@@ -178,7 +202,7 @@
       height: 30px;
       margin: auto;
 
-      @include min-width(tablet) {
+      @media screen and (min-width: bp.$tablet-min) {
         width: 34px;
         height: 34px;
       }
@@ -230,7 +254,7 @@
             height: 15px !important;
             width: 15px !important;
 
-            @include min-width(tablet) {
+            @media screen and (min-width: bp.$tablet-min) {
               width: 18px !important;
               height: 18px !important;
             }

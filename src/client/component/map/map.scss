@@ -1,5 +1,6 @@
 @use 'sass:list';
 @use '../../../styles/abstracts' as *;
+@use '@hsl-fi/design-tokens/css/breakpoints' as bp;
 
 // In the vendor layer so that Leaflet's more specific link colors still win.
 @layer vendor {
@@ -224,6 +225,12 @@ div.leaflet-bottom.leaflet-right div.leaflet-control-zoom {
     line-height: 18px;
     font-size: 18px;
     color: $theme-primary-color;
+
+    // at the zoom limit
+    &.leaflet-disabled {
+      color: $gray;
+      background-color: $white;
+    }
   }
 }
 
@@ -315,7 +322,8 @@ div.leaflet-marker-icon.vehicle-icon {
   max-width: calc(100% - 2em);
   position: absolute;
 
-  [role='button'] {
+  [role='button'],
+  .map-control-button {
     max-height: 36px;
     max-width: 36px;
     cursor: pointer;
@@ -362,6 +370,16 @@ div.leaflet-marker-icon.vehicle-icon {
     padding: 5px 10px;
     letter-spacing: -0.3px;
   }
+
+  // same hover as the design system primary button
+  &:hover {
+    background: var(--color-button-hover, #{$theme-primary-color});
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: 2px;
+  }
 }
 
 .stop-itinerary-button {
@@ -381,15 +399,21 @@ div.leaflet-marker-icon.vehicle-icon {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   border-radius: 8px;
 
+  // same hover as the design system secondary button
   &:hover {
-    color: $theme-primary-color;
-    background: #e6e6e6;
+    color: var(--color-button-hover, #{$theme-primary-color});
+    box-shadow:
+      0 4px 20px rgba(0, 0, 0, 0.15),
+      inset 0 0 0 1px var(--color-button-hover, #{$theme-primary-color});
+
+    .stop-itinerary-button-icon {
+      color: inherit;
+    }
   }
 
-  &:focus {
-    background: $white;
-    outline: 1px solid black;
-    color: $theme-primary-color;
+  &:focus-visible {
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: 2px;
   }
 
   .stop-itinerary-button-icon {
@@ -401,7 +425,7 @@ div.leaflet-marker-icon.vehicle-icon {
 // @hsl-fi/dialog has no size variants and the sheet is 560px wide on desktop.
 // Narrow it down to match the old small modal for this short list of options.
 .stop-itinerary-modal-sheet {
-  @media (min-width: 500px) {
+  @media (min-width: bp.$phone-large-min) {
     max-width: 335px;
     margin: 0 auto;
   }

@@ -1,5 +1,18 @@
 @use 'sass:list';
 @use '../../../styles/abstracts' as *;
+@use '@hsl-fi/design-tokens/css/breakpoints' as bp;
+
+@mixin pill-button-states {
+  &:hover {
+    color: var(--color-button-hover, #{$theme-primary-color});
+    border-color: var(--color-button-hover, #{$theme-primary-color});
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: 2px;
+  }
+}
 
 .near-you-location-search {
   position: fixed;
@@ -133,6 +146,8 @@
     min-height: 28px;
     border-radius: 16px;
     font-size: 0.9375rem;
+
+    @include pill-button-states;
   }
 
   .nearest-stops-update-container {
@@ -158,6 +173,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
+
+      @include pill-button-states;
 
       .icon-container {
         display: flex;
@@ -188,6 +205,11 @@
       justify-content: space-between;
       padding: 14px 15px 1px 20px;
 
+      // the button is a flex item, without this it stretches and gets an oval ring
+      > .favourite-icon {
+        align-self: flex-start;
+      }
+
       .stop-near-you-name {
         font-size: 1.125rem;
         line-height: 24px;
@@ -199,6 +221,8 @@
         width: 100%;
 
         a {
+          // a block child (the heading) inside an inline link gets no outline
+          display: block;
           text-decoration: none;
           color: $dark-gray;
         }
@@ -283,6 +307,8 @@
       font-size: 16px;
       font-weight: $font-weight-medium;
       color: $theme-primary-color;
+
+      @include pill-button-states;
     }
   }
 
@@ -371,6 +397,7 @@
 
 .scrollable-content-wrapper {
   .near-you-search-container {
+    margin-top: 4px; // room for the focus shadow
     margin-bottom: 22px;
   }
 }
@@ -531,17 +558,10 @@
 // modal, so overflow needs to be visible here instead.
 // The selector is repeated to double its specificity (0,2,0) so this
 // override always wins over @hsl-fi/dialog's own
-// ".modalSheet { overflow: hidden }" rule (0,1,0), regardless of which
-// stylesheet happens to be injected into the page last. In production
-// server.js deliberately links the theme CSS after the digitransit-
-// components CSS so plain equal-specificity overrides like this one
-// win there, but style-loader in development injects <style>
-// tags in JS module execution order instead, which can (and did) end
-// up loading the theme CSS before @hsl-fi/dialog's CSS in dev mode,
-// silently reintroducing the clipping. Relying on specificity instead
-// of load order keeps this override correct in both cases.
+// ".modalSheet { overflow: hidden }" rule (0,1,0), whatever order the
+// extracted stylesheets load in.
 .location-modal-content.location-modal-content {
-  @media (min-width: 500px) {
+  @media (min-width: bp.$phone-large-min) {
     overflow: visible;
   }
 }

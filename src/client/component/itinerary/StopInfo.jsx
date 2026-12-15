@@ -2,7 +2,6 @@ import PropTypes from 'prop-types';
 import cx from 'classnames';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { durationToString } from '../../utils/timeUtils';
-import { isKeyboardSelectionEvent } from '../../../shared/utils/browser';
 import Icon from '../Icon';
 import { useConfigContext } from '../../hooks/ConfigContext';
 
@@ -23,44 +22,28 @@ export default function StopInfo({
       defaultMessage="{number, plural, =0 {No stops} one {1 stop} other {{number} stops} }"
     />
   );
+  const durationText = (
+    <span className="intermediate-stops-duration" aria-hidden="true">
+      ({durationToString(intl, duration)})
+    </span>
+  );
+
   return (
-    <div
-      role="button"
-      tabIndex="0"
-      className={cx('intermediate-stops-clickable', {
-        'cursor-pointer': intermediateStopCount > 0,
-      })}
-      onClick={e => {
-        e.stopPropagation();
-        if (intermediateStopCount > 0) {
-          toggleFunction();
-        }
-      }}
-      onKeyPress={e => {
-        if (isKeyboardSelectionEvent(e)) {
-          e.stopPropagation();
-          toggleFunction();
-        }
-      }}
+    <button
+      type="button"
+      aria-expanded={showIntermediateStops}
+      className="intermediate-stops-clickable cursor-pointer"
+      onClick={toggleFunction}
     >
-      <div className={cx('intermediate-stop-info-container', { open: showIntermediateStops })}>
-        {intermediateStopCount === 0 ? (
-          <span className="intermediate-stop-no-stops">{message}</span>
-        ) : (
-          <span className="intermediate-stops-amount">{message}</span>
-        )}{' '}
-        <span className="intermediate-stops-duration" aria-hidden="true">
-          ({durationToString(intl, duration)})
-        </span>
-        {intermediateStopCount !== 0 && (
-          <Icon
-            img="icon_arrow-collapse--right"
-            className="itinerary-search-icon"
-            color={config.colors.primary}
-          />
-        )}
-      </div>
-    </div>
+      <span className={cx('intermediate-stop-info-container', { open: showIntermediateStops })}>
+        <span className="intermediate-stops-amount">{message}</span> {durationText}
+        <Icon
+          img="icon_arrow-collapse--right"
+          className="itinerary-search-icon"
+          color={config.colors.primary}
+        />
+      </span>
+    </button>
   );
 }
 

@@ -4,7 +4,7 @@ import NaviMessage from './NaviMessage';
 
 export default function NaviStack({ messages, handleRemove, cardAnimation }) {
   return (
-    <div className={cx('info-stack', cardAnimation)} aria-live="polite" role="status">
+    <div className={cx('info-stack', cardAnimation)}>
       {messages.map((notification, index) => (
         <NaviMessage
           key={notification.id}

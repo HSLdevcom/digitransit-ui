@@ -16,7 +16,6 @@ import Icon from './Icon';
 import MessageBarMessage from './MessageBarMessage';
 import { getReadMessageIds } from '../utils/localStorage';
 import { mapAlertSource } from '../utils/alertUtils';
-import { isKeyboardSelectionEvent } from '../../shared/utils/browser';
 import hashCode from '../utils/hashUtil';
 
 /* Small version has constant height,
@@ -253,11 +252,6 @@ export default function MessageBar({ getServiceAlertsAsync = fetchServiceAlerts,
               defaultMessage: 'Close banner',
             })}
             onClick={handleClose}
-            onKeyDown={e => {
-              if (isKeyboardSelectionEvent(e)) {
-                handleClose();
-              }
-            }}
             className="noborder close-button  cursor-pointer"
             type="button"
           >

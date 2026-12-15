@@ -153,14 +153,14 @@ export default function OnDemandInfo({ routeNumber, route, pickupBookingInfo, mo
                 )}
               </div>
             </div>
-            <div className="divider invisible" />
+            <div className="divider hidden" />
             <CallAgencyDisclaimer
               key="on-demand-disclaimer"
               header={intl.formatMessage({ id: 'pay-attention' })}
               text={intl.formatMessage({ id: 'on-demand-service-route-disclaimer' })}
               mobile={mobile}
             />
-            <div className="divider invisible" />
+            <div className="divider hidden" />
           </div>
         </div>,
         container,
