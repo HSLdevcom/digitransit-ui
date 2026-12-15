@@ -3,11 +3,12 @@ import { FormattedMessage } from 'react-intl';
 
 /**
  * Text that only screen readers get. Give either a translation id with optional values,
- * or a ready made value (or children).
+ * or a ready made value (or children). Other props, such as role and aria-live, are passed
+ * to the span.
  */
-export default function SrMessage({ id, values, value, children }) {
+export default function SrMessage({ id, values, value, children, ...rest }) {
   return (
-    <span className="sr-only">
+    <span {...rest} className="sr-only">
       {id ? <FormattedMessage id={id} values={values} /> : (value ?? children)}
     </span>
   );
