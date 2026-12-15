@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import Link from 'found/Link';
 import { useIntl } from 'react-intl';
+import { isDotPathSegment } from '../../../shared/utils/path';
 import Icon from '../Icon';
 import LegArrowIcon from './LegArrowIcon';
 
@@ -20,6 +21,7 @@ export default function LegPlaceLink({
   children,
 }) {
   const intl = useIntl();
+  const canLink = !to.split('/').some(isDotPathSegment);
   const content = (
     <>
       {children}
@@ -29,9 +31,17 @@ export default function LegPlaceLink({
           <span className="sr-only">{intl.formatMessage({ id: 'via-point' })}</span>
         </>
       )}
-      <LegArrowIcon />
+      {canLink && <LegArrowIcon />}
     </>
   );
+  if (!canLink) {
+    return (
+      <>
+        {asAddress ? <div className="address">{content}</div> : content}
+        {trailing}
+      </>
+    );
+  }
   return (
     <Link
       aria-label={ariaLabel}

@@ -22,6 +22,8 @@ export const SHARED_ITINERARY_PATH = '/share';
 export const PREFIX_RENTALVEHICLES = 'skuutit';
 export const TRAFFICNOW = 'liikenne';
 
+export const isDotPathSegment = value => value === '.' || value === '..';
+
 export const isSharedItineraryPath = (pathname, config) => {
   const [language] = pathname.slice(1).split('/');
   const path =

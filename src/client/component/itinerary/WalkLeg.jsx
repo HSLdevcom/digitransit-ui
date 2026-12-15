@@ -24,7 +24,7 @@ import PlatformNumber from '../PlatformNumber';
 import WalkLegDetails from './WalkLegDetails';
 import ServiceAlertIcon from '../ServiceAlertIcon';
 import { getActiveAlertSeverityLevel } from '../../utils/alertUtils';
-import { PREFIX_STOPS } from '../../../shared/utils/path';
+import { stopPagePath } from '../../../shared/utils/path';
 import {
   RentalNetworkType,
   getRentalNetworkConfig,
@@ -194,7 +194,7 @@ export default function WalkLeg({
             <div className="itinerary-leg-row">
               {showStopLink ? (
                 <LegPlaceLink
-                  to={`/${PREFIX_STOPS}/${walkPlace.stop.gtfsId}`}
+                  to={stopPagePath(false, walkPlace.stop.gtfsId)}
                   isViaPoint={leg.isViaPoint}
                   trailing={alertIcon}
                 >

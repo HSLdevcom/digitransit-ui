@@ -5,7 +5,7 @@ import { stopShape } from '../../utils/shapes';
 import Icon from '../Icon';
 import LegPlaceHeader from './LegPlaceHeader';
 import PlaceWithStopCode from './PlaceWithStopCode';
-import { PREFIX_STOPS } from '../../../shared/utils/path';
+import { stopPagePath } from '../../../shared/utils/path';
 import { timeStr } from '../../utils/timeUtils';
 import { getValidatedLegName } from '../../utils/legUtils';
 import LegTimeColumn from './LegTimeColumn';
@@ -62,7 +62,7 @@ export default function EndLeg(props) {
                 </>
               }
             >
-              <LegPlaceLink to={`/${PREFIX_STOPS}/${stop.gtfsId}`}>{address}</LegPlaceLink>
+              <LegPlaceLink to={stopPagePath(false, stop.gtfsId)}>{address}</LegPlaceLink>
             </PlaceWithStopCode>
             <div className="place">{place || destinationPlace}</div>
           </div>

@@ -10,7 +10,7 @@ import { useConfigContext } from '../../hooks/ConfigContext';
 import ErrorBoundary from '../ErrorBoundary';
 import SharedItineraryPresentation from './SharedItineraryPresentation';
 import { SharedItineraryProvider, useSharedItineraryState } from './SharedItineraryContext';
-import { SHARED_ITINERARY_PATH } from '../../../shared/utils/path';
+import { isDotPathSegment, SHARED_ITINERARY_PATH } from '../../../shared/utils/path';
 import { hslfiLocale } from '../../utils/hslfiLocale';
 import useItineraryMapFocus from './useItineraryMapFocus';
 import {
@@ -228,12 +228,20 @@ function SharedItineraryJourney() {
     config.navigation &&
     isItineraryInNavigationWindow(itinerary, Date.now()) &&
     areNavigationModesSupported(compressLegs(itinerary.legs));
-  const hasNavigatorData = itinerary.legs.every(
+  const hasUnsafeNavigatorIds = itinerary.legs.some(
     leg =>
-      getLegGeometryPoints(leg).length >= 2 &&
-      [leg.from.lat, leg.from.lon, leg.to.lat, leg.to.lon].every(Number.isFinite) &&
-      (!leg.transitLeg || (leg.legId && leg.route && leg.from.stop && leg.to.stop)),
+      leg.transitLeg &&
+      [leg.route?.gtfsId, leg.trip?.gtfsId, leg.from.stop?.gtfsId, leg.to.stop?.gtfsId].some(
+        isDotPathSegment,
+      ),
   );
+  const hasNavigatorData =
+    itinerary.legs.every(
+      leg =>
+        getLegGeometryPoints(leg).length >= 2 &&
+        [leg.from.lat, leg.from.lon, leg.to.lat, leg.to.lon].every(Number.isFinite) &&
+        (!leg.transitLeg || (leg.legId && leg.route && leg.from.stop && leg.to.stop)),
+    ) && !hasUnsafeNavigatorIds;
   const legacyNavigable = navigationEnabled && !hasNavigatorData;
   const replanningPath = validateSharedItinerarySnapshot(snapshot, { timeZone }).ok
     ? getCurrentRoutesPath(snapshot)
@@ -251,6 +259,7 @@ function SharedItineraryJourney() {
       isRelevant: stored =>
         breakpoint !== 'large' &&
         config.navigation &&
+        !hasUnsafeNavigatorIds &&
         Date.parse(stored.itinerary?.end) > Date.now() &&
         stored.params?.sharedItineraryId === id,
       clearIrrelevant: false,
@@ -259,7 +268,10 @@ function SharedItineraryJourney() {
       settings: getSettings(config),
       mapLayerRef,
     });
-  const topics = useMemo(() => getTopics(itinerary.legs, config), [itinerary]);
+  const topics = useMemo(
+    () => (hasUnsafeNavigatorIds ? [] : getTopics(itinerary.legs, config)),
+    [itinerary, hasUnsafeNavigatorIds],
+  );
 
   useEffect(() => {
     if (!naviMode) {

@@ -3,6 +3,7 @@ import { ReactRelayContext } from 'react-relay';
 import Link from 'found/Link';
 import * as MapModule from '../../../../../src/client/component/map/MapWithTracking';
 import SharedItineraryPresentation from '../../../../../src/client/component/itinerary/SharedItineraryPresentation';
+import LegInfo from '../../../../../src/client/component/itinerary/LegInfo';
 import { useItineraryLiveData } from '../../../../../src/client/component/itinerary/ItineraryLiveDataContext';
 import { ItineraryLocationProvider } from '../../../../../src/client/hooks/ItineraryLocationContext';
 import { renderWithProviders } from '../../../helpers/mock-providers';
@@ -115,10 +116,13 @@ describe('<SharedItineraryPresentation />', () => {
   });
 
   it.each([
-    ['Alighting stop', 2, true],
-    ['Another destination', 3, false],
-    [undefined, 3, false],
-  ])('uses the saved destination %s for the final stop row', (destination, rowCount, linked) => {
+    ['Alighting stop', 2, 'HSL:2', '/pysakit/HSL%3A2'],
+    ['Alighting stop', 2, '../other?query=1', '/pysakit/..%2Fother%3Fquery%3D1'],
+    ['Alighting stop', 2, '.', null],
+    ['Alighting stop', 2, '..', null],
+    ['Another destination', 3, 'HSL:2', null],
+    [undefined, 3, 'HSL:2', null],
+  ])('uses the saved destination %s for the final stop row', (destination, rowCount, id, href) => {
     vi.spyOn(Link, 'render').mockImplementation(({ to, children, 'aria-label': ariaLabel }) => (
       <a href={to} aria-label={ariaLabel}>
         {children}
@@ -140,7 +144,7 @@ describe('<SharedItineraryPresentation />', () => {
         to: {
           ...leg.to,
           name: 'Alighting stop',
-          stop: { gtfsId: 'HSL:2', name: 'Alighting stop', zoneId: 'A' },
+          stop: { gtfsId: id, name: 'Alighting stop', zoneId: 'A' },
         },
         route: { gtfsId: 'HSL:42', type: 3, shortName: '42' },
         trip: null,
@@ -166,7 +170,35 @@ describe('<SharedItineraryPresentation />', () => {
       rowCount,
     );
     const stopLink = container.querySelector('.itinerary-instruction-column.end a');
-    expect(stopLink?.getAttribute('href') ?? null).toBe(linked ? '/pysakit/HSL:2' : null);
+    expect(stopLink?.getAttribute('href') ?? null).toBe(href);
+    if (id === '.' || id === '..') {
+      expect(container.querySelector('.itinerary-instruction-column.end').textContent).toContain(
+        'Alighting stop',
+      );
+    }
+  });
+
+  it.each([
+    ['.', null],
+    ['..', null],
+    ['HSL:42', { pattern: { code: '.' }, gtfsId: 'HSL:trip' }],
+    ['HSL:42', { pattern: { code: 'HSL:pattern' }, gtfsId: '..' }],
+  ])('renders route information without a link for dot-only identifiers', (routeId, trip) => {
+    const link = vi.spyOn(Link, 'render');
+    const leg = {
+      ...createSnapshot().itinerary.legs[0],
+      mode: 'BUS',
+      transitLeg: true,
+      route: { gtfsId: routeId, type: 3, shortName: '42' },
+      trip,
+    };
+
+    const { container } = renderWithProviders(
+      <LegInfo leg={leg} headsign="Destination" isAlternativeLeg={false} />,
+    );
+
+    expect(container.textContent).toContain('42');
+    expect(link).not.toHaveBeenCalled();
   });
 
   it('enables live map data in navigation mode', () => {

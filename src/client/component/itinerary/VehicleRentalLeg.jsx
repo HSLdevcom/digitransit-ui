@@ -14,7 +14,7 @@ import {
 import { useBreakpoint } from '../../hooks/BreakpointContext';
 import Icon from '../Icon';
 import LegPlaceHeader from './LegPlaceHeader';
-import { PREFIX_BIKESTATIONS } from '../../../shared/utils/path';
+import { isDotPathSegment, PREFIX_BIKESTATIONS } from '../../../shared/utils/path';
 import {
   getVehicleAvailabilityTextColor,
   getVehicleAvailabilityIndicatorColor,
@@ -71,7 +71,10 @@ export default function VehicleRentalLeg({
     ? getVehicleCapacity(config, vehicleRentalStation?.rentalNetwork.networkId)
     : null;
 
-  const rentalStationLink = `/${PREFIX_BIKESTATIONS}/${vehicleRentalStation?.stationId}`;
+  const rentalStationLink = `/${PREFIX_BIKESTATIONS}/${encodeURIComponent(
+    vehicleRentalStation?.stationId,
+  )}`;
+  const canLinkToStation = !isDotPathSegment(vehicleRentalStation?.stationId);
 
   const header = (
     <div
@@ -126,9 +129,13 @@ export default function VehicleRentalLeg({
 
             <div className="itinerary-with-link-text-container">
               <span className={cx('headsign', isScooter && 'scooter-headsign')}>
-                <Link style={{ textDecoration: 'none', color: 'black' }} to={rentalStationLink}>
-                  {stationName}
-                </Link>
+                {canLinkToStation ? (
+                  <Link style={{ textDecoration: 'none', color: 'black' }} to={rentalStationLink}>
+                    {stationName}
+                  </Link>
+                ) : (
+                  stationName
+                )}
               </span>
 
               <span className="citybike-station-text">
@@ -142,11 +149,13 @@ export default function VehicleRentalLeg({
             </div>
           </div>
 
-          <div className="link-to-stop">
-            <Link to={rentalStationLink}>
-              <Icon img="icon_arrow-collapse--right" height={1.3} width={1.3} />
-            </Link>
-          </div>
+          {canLinkToStation && (
+            <div className="link-to-stop">
+              <Link to={rentalStationLink}>
+                <Icon img="icon_arrow-collapse--right" height={1.3} width={1.3} />
+              </Link>
+            </div>
+          )}
         </div>
       )}
 

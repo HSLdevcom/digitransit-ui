@@ -12,6 +12,7 @@ import routes from '../../../../src/client/routes/routes';
 import * as sharedItineraryApi from '../../../../src/client/data/sharedItineraryApi';
 import * as positionService from '../../../../src/client/data/PositionService';
 import * as analyticsUtils from '../../../../src/shared/utils/analyticsUtils';
+import { validateSharedItinerarySnapshot } from '../../../../src/shared/utils/sharedItinerary';
 import * as IntroModule from '../../../../src/client/component/itinerary/navigator/navigatorintro/NavigatorIntroModal';
 import * as NaviModule from '../../../../src/client/component/itinerary/navigator/NaviContainer';
 import * as positionContext from '../../../../src/client/hooks/PositionContext';
@@ -233,6 +234,35 @@ describe('shared itinerary route', () => {
         expect(startLocationWatch).not.toHaveBeenCalled();
       },
     );
+
+    it.each([
+      ['route', '.'],
+      ['trip', '..'],
+    ])('displays a snapshot without starting navigation for dot-only %s ids', async (field, id) => {
+      const [leg] = transitSnapshot.itinerary.legs;
+      if (field === 'route') {
+        leg.route.gtfsId = id;
+      } else {
+        leg.trip = {
+          gtfsId: id,
+          isReplacement: false,
+          pattern: { code: 'HSL:pattern' },
+          stoptimesForDate: [{ scheduledDeparture: 28800 }],
+        };
+      }
+
+      expect(
+        validateSharedItinerarySnapshot(transitSnapshot, { timeZone: config.timeZone }).ok,
+      ).toBe(true);
+      await renderJourney();
+
+      expect(screen.queryByRole('button', { name: /Let's get you there/ })).toBeNull();
+      expect(
+        screen.getByText('Navigation is not available for this shared journey'),
+      ).not.toBeNull();
+      expect(startLocationWatch).not.toHaveBeenCalled();
+      expect(updateClient).not.toHaveBeenCalled();
+    });
 
     it('stores the shared id on explicit start, shows the intro and cancels back to the snapshot', async () => {
       await renderJourney();

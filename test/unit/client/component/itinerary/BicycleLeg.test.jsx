@@ -1,4 +1,5 @@
 import { fireEvent } from '@testing-library/react';
+import Link from 'found/Link';
 import { ReactRelayContext } from 'react-relay';
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import { createTestConfig } from '../../../helpers/mock-context';
@@ -14,6 +15,44 @@ const baseConfig = createTestConfig({
 });
 
 describe('<BicycleLeg />', () => {
+  it('encodes rental station identifiers in link paths', () => {
+    const link = vi.spyOn(Link, 'render');
+    const station = { stationId: '../other?query=1', rentalNetwork: { networkId: 'foobar' } };
+    const config = {
+      ...baseConfig,
+      vehicleRental: { networks: { foobar: { type: RentalNetworkType.CityBike } } },
+    };
+    renderWithProviders(
+      <ItineraryLiveDataProvider live={false}>
+        <VehicleRentalLeg stationName="Station" vehicleRentalStation={station} />
+      </ItineraryLiveDataProvider>,
+      { config },
+    );
+
+    expect(link.mock.calls.map(([props]) => props.to)).toEqual([
+      '/pyoraasemat/..%2Fother%3Fquery%3D1',
+      '/pyoraasemat/..%2Fother%3Fquery%3D1',
+    ]);
+  });
+
+  it.each(['.', '..'])('renders a rental station without links for id %s', id => {
+    const link = vi.spyOn(Link, 'render');
+    const station = { stationId: id, rentalNetwork: { networkId: 'foobar' } };
+    const config = {
+      ...baseConfig,
+      vehicleRental: { networks: { foobar: { type: RentalNetworkType.CityBike } } },
+    };
+    const { getByText } = renderWithProviders(
+      <ItineraryLiveDataProvider live={false}>
+        <VehicleRentalLeg stationName="Station" vehicleRentalStation={station} />
+      </ItineraryLiveDataProvider>,
+      { config },
+    );
+
+    expect(getByText('Station')).not.toBeNull();
+    expect(link).not.toHaveBeenCalled();
+  });
+
   it.each([
     [true, null],
     [false, null],

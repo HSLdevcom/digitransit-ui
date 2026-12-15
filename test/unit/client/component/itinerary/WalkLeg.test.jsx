@@ -41,6 +41,26 @@ describe('<WalkLeg />', () => {
     expect(focusAction).toHaveBeenCalledOnce();
   });
 
+  it('encodes stop identifiers in the link path', () => {
+    const snapshot = createSnapshot();
+    const [leg] = snapshot.itinerary.legs;
+    leg.from.stop = { gtfsId: '../other?query=1' };
+    const { getByRole } = renderWithProviders(
+      <WalkLeg
+        leg={leg}
+        index={1}
+        focusAction={() => {}}
+        focusToLeg={() => {}}
+        focusToPoint={() => {}}
+      />,
+      { router: { ...mockRouter, createHref: to => to } },
+    );
+
+    expect(getByRole('link', { name: leg.from.name }).getAttribute('href')).toBe(
+      '/pysakit/..%2Fother%3Fquery%3D1',
+    );
+  });
+
   it.each(['WALK', 'BUS'])(
     'should render a flex arrival as an address without a stop link (%s)',
     mode => {
