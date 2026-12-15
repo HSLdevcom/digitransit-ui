@@ -12,6 +12,27 @@ requests, and pending results are ignored when the itinerary page unmounts.
 Unmounting the itinerary page always stops its MQTT client, including subscriptions
 started by the navigator, regardless of whether itinerary vehicles are displayed.
 
+## Mobile map and bottom sheet
+
+`MobileView` keeps the bottom sheet stationary while `enableBottomScroll` is false
+in Navigator. The drawer has no spacer or user scrolling in this mode, and pointer
+events above the sheet pass through to the map. Leaving Navigator restores the
+ordinary scrollable drawer at its middle position.
+
+`MapBottomsheetContext` supplies the measured overlap between the map's bottom and
+the visible `.content-container` top, plus a `setMapElement` ref for `MapContainer`.
+Drawer scrolling, resize observation and window resizing update this measurement.
+`MapContainer` exposes it as `--bottom-sheet-overlap` for map controls and passes it
+to `Map` for bounds padding. Control spacing accounts for the sheet's raised edge;
+it must not depend on drawer `scrollTop` or a percentage of the viewport.
+The positioning rules apply only to maps with a bottom sheet.
+
+For these maps, `Map` also observes the Leaflet container size and rebuilds bounds
+options when its dimensions or requested focus change, using the latest sheet
+overlap. This refits the current itinerary or point focus into the visible map area
+after resizing, even when the sheet height stays unchanged. Scrolling the sheet
+alone moves the controls without recentering the map.
+
 ## Shared itinerary viewer
 
 `/share?journey=<uuid>` loads a server-stored snapshot in a read-only viewer

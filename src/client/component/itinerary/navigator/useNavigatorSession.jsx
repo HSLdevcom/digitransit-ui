@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { GeodeticToEcef } from '../../../../shared/utils/geo-utils';
 import { addAnalyticsEvent } from '../../../../shared/utils/analyticsUtils';
 import {
@@ -20,7 +20,6 @@ const NO_FOCUS = { center: undefined, zoom: undefined, bounds: undefined };
 
 /** Owns the user-started navigator session for planner and shared itineraries. */
 export default function useNavigatorSession({
-  mobileRef,
   mapFocus,
   getNavigatorParams,
   isRelevant,
@@ -36,17 +35,9 @@ export default function useNavigatorSession({
   const [introDismissed, setIntroDismissed] = useState(() => getDialogState('navi-intro'));
   const [permissionState, setPermissionState] = useState(LOADSTATE.UNSET);
   const [geolocationInfoOpen, setGeolocationInfoOpen] = useState(false);
-  const sheetTimeout = useRef();
   const { setMapState, navigateMap, focusToLeg, focusToPoint, mwtRef } = mapFocus;
 
   const setNavigation = enabled => {
-    clearTimeout(sheetTimeout.current);
-    if (mobileRef.current) {
-      sheetTimeout.current = setTimeout(
-        () => mobileRef.current?.setBottomSheet(enabled ? 'bottom' : 'middle'),
-        10,
-      );
-    }
     if (!enabled) {
       setMapState(NO_FOCUS);
       navigateMap();
@@ -63,7 +54,6 @@ export default function useNavigatorSession({
     } else if (clearIrrelevant) {
       clearLatestNavigatorItinerary();
     }
-    return () => clearTimeout(sheetTimeout.current);
   }, []);
 
   useEffect(() => {

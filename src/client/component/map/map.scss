@@ -11,6 +11,7 @@
 
 $small-map-height: 10rem;
 $stop-thin-opacity: 0.2;
+$bottom-sheet-edge-offset: 15px;
 
 div.map {
   max-height: 100%;
@@ -129,12 +130,27 @@ div.map {
 
       .content-container {
         position: relative;
-        top: -15px;
-        margin-bottom: -15px;
+        top: -$bottom-sheet-edge-offset;
+        margin-bottom: -$bottom-sheet-edge-offset;
         box-shadow: 0 -10px 10px -10px rgba(0, 0, 0, 0.3);
         border-radius: 15px 15px 0 0;
         padding-top: 15px;
         background-color: white;
+      }
+    }
+
+    &.drawer-container--stationary {
+      bottom: 0;
+      justify-content: flex-end;
+      overflow: clip;
+      pointer-events: none;
+
+      .drawer-content {
+        pointer-events: auto;
+      }
+
+      @media print {
+        overflow: visible;
       }
     }
   }
@@ -159,6 +175,22 @@ div.map {
   .map-with-tracking-buttons {
     right: 15px;
     bottom: 45px;
+  }
+
+  .map--with-bottom-sheet {
+    .overlay-mover {
+      bottom: var(--bottom-sheet-overlap);
+      transition: none;
+    }
+
+    .leaflet-bottom {
+      bottom: max(0px, calc(var(--bottom-sheet-overlap) - $bottom-sheet-edge-offset));
+      transition: none;
+    }
+
+    .map-with-tracking-buttons {
+      bottom: 45px - $bottom-sheet-edge-offset;
+    }
   }
 
   .back-button {

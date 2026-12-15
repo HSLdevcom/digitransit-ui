@@ -218,7 +218,6 @@ function SharedItineraryJourney() {
   const legacyNavigable = navigationEnabled && !hasNavigatorData;
   const { naviMode, startNavigation, setNavigation, naviContent, explicitItinerary } =
     useNavigatorSession({
-      mobileRef: mobileViewRef,
       mapFocus,
       getNavigatorParams: () => ({
         from: locationToUri({ ...snapshot.from, lat: snapshot.from.lat || '0' }),

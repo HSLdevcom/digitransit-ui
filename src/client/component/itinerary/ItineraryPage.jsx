@@ -209,7 +209,6 @@ function ItineraryPageContent(props) {
   const personalization = isPersonalizationEnabled(config, settings);
   const { naviMode, startNavigation, setNavigation, naviContent, explicitItinerary } =
     useNavigatorSession({
-      mobileRef,
       mapFocus,
       getNavigatorParams: () => ({
         from: params.from,

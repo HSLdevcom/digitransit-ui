@@ -73,7 +73,6 @@ describe('useNavigatorSession', () => {
   function renderSession({ relevant = false, clearIrrelevant = true } = {}) {
     function Session() {
       const { startNavigation, naviContent } = useNavigatorSession({
-        mobileRef: { current: null },
         mapFocus,
         getNavigatorParams: () => ({ from: 'origin', to: 'destination', sharedItineraryId: 'id' }),
         isRelevant: () => relevant,
