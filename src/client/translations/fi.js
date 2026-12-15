@@ -728,7 +728,6 @@ export default {
     'stop-virtual-monitor': 'Pysäkkinäyttö',
     stops: 'Pysäkit',
     'stops-near-you.description': 'Lähialueesi pysäkkiaikataulut ja ajoneuvot kartalla.',
-    'stops-near-you.title': 'Lähipysäkkien aikataulut',
     'street-mode-bike-aria': 'Näytä pyöräilyreitti. Kesto {duration}, pituus {length}',
     'street-mode-bikeandvehicle-aria':
       'Näytä pyöräilyn ja julkisen liikenteen yhdistelmä. Kesto {duration}, pyöräilyn pituus {length}',

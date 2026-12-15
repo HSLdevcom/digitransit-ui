@@ -743,7 +743,6 @@ export default {
     'stop-virtual-monitor': 'Stop display',
     stops: 'Stops',
     'stops-near-you.description': 'Stop timetables and vehicles near you',
-    'stops-near-you.title': 'Near by stops timetables',
     'street-mode-bike-aria': 'Show cycle route. Duration {duration}, distance {length}',
     'street-mode-bikeandvehicle-aria':
       'Show a combination of cycling and public transport. Duration {duration}, distance {length}',

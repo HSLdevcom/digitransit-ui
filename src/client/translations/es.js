@@ -137,7 +137,6 @@ export default {
     'stop-page.title-short': 'Parada',
     stops: 'Paradas',
     'stops-near-you.description': 'Stop timetables and vehicles near your',
-    'stops-near-you.title': 'Near by stops timetables',
     subway: 'Metro',
     'terminal-page.description': 'Terminal {name}',
     'terminal-page.title': 'Terminal {name}',

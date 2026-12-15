@@ -740,7 +740,6 @@ export default {
     'stop-virtual-monitor': 'Stoppdisplay',
     stops: 'Hållplatser',
     'stops-near-you.description': 'Tidtabeller för hållplatser och fordon nära dig',
-    'stops-near-you.title': 'Tidtabeller för hållplatser nära dig',
     'street-mode-bike-aria': 'Visa cykelrutten. Tid {duration}, längd {length}',
     'street-mode-bikeandvehicle-aria':
       'Visa kombinationen av cykling och kollektivtrafik. Tid {duration}, längd {length}',
