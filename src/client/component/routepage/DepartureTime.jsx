@@ -5,6 +5,7 @@ import cx from 'classnames';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { epochToTime } from '../../utils/timeUtils';
 import Icon from '../Icon';
+import SrMessage from '../SrMessage';
 
 export default function DepartureTime({
   className = '',
@@ -49,11 +50,7 @@ export default function DepartureTime({
           <span className={cx('time', { realtime, canceled }, className)} aria-hidden>
             {shownTime}
           </span>
-          {realtime && (
-            <span className="sr-only">
-              {intl.formatMessage({ id: 'realtime', defaultMessage: 'Realtime' })}
-            </span>
-          )}
+          {realtime && <SrMessage id="realtime" />}
         </>
       )}
       <span

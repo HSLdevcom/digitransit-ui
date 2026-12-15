@@ -5,6 +5,7 @@ import { renderZoneTicket } from './ZoneTicket';
 import { getAlternativeFares, formatFare } from '../../utils/fareUtils';
 import { addAnalyticsEvent } from '../../../shared/utils/analyticsUtils';
 import { useConfigContext } from '../../hooks/ConfigContext';
+import SrMessage from '../SrMessage';
 
 const EMPTY_FARES = [];
 const EMPTY_ZONES = [];
@@ -30,13 +31,10 @@ export default function MobileTicketPurchaseInformation({
     })}:`;
     return (
       <div className="ticket-container">
-        <div className="sr-only">
-          <FormattedMessage
-            id="mobile-ticket-purchase-aria"
-            values={{ ticketName: fare.ticketName, price }}
-            defaultMessage="Mobile ticket purchase information. Buy {ticketName} for {price}"
-          />
-        </div>
+        <SrMessage
+          id="mobile-ticket-purchase-aria"
+          values={{ ticketName: fare.ticketName, price }}
+        />
         <div>{header}</div>
         <div className="ticket-type-zone">
           <div className="ticket-identifier">

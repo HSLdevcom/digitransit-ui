@@ -15,6 +15,7 @@ import Icon from './Icon';
 import IconBackground from './icon/IconBackground';
 import PlatformNumber from './PlatformNumber';
 import { useConfigContext } from '../hooks/ConfigContext';
+import SrMessage from './SrMessage';
 
 const getMostSevereAlert = route => {
   const alerts = [...getAlertsForObject(route)];
@@ -46,11 +47,7 @@ export default function DepartureRow({
   let sr;
   if (route.alerts?.filter(alert => isAlertValid(alert, currentTime))?.length > 0) {
     const alert = getMostSevereAlert(route);
-    sr = (
-      <span className="sr-only">
-        {intl.formatMessage({ id: 'disruptions-tab.sr-disruptions' })}
-      </span>
-    );
+    sr = <SrMessage id="disruptions-tab.sr-disruptions" />;
     if (alert.alertSeverityLevel === 'INFO') {
       icon = 'icon_info';
       iconColor = '#888';

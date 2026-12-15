@@ -11,6 +11,7 @@ import DepartureRow from './DepartureRow';
 import { useRealTimeActions } from '../hooks/RealTimeInformationContext';
 import { getHeadsignFromRouteLongName, isPlatformChanged } from '../utils/legUtils';
 import { splitGtfsId } from '../../shared/utils/gtfs';
+import SrMessage from './SrMessage';
 
 const getDropoffMessage = (hasOnlyDropoff, hasNoStop) => {
   if (hasNoStop) {
@@ -367,12 +368,7 @@ export default function DepartureListContainer({
   return (
     <>
       <span className="sr-only" role="alert" ref={pageLoadedAlertRef} />
-      <span className="sr-only">
-        <FormattedMessage
-          id="departure-list-update.sr-instructions"
-          default="The departure list and estimated departure times will update in real time."
-        />
-      </span>
+      <SrMessage id="departure-list-update.sr-instructions" />
       <table className={cx('departure-list', className)} role="presentation">
         <thead className="sr-only">
           <tr>
