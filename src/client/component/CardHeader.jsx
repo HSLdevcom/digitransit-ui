@@ -36,7 +36,6 @@ export default function CardHeader({
   return (
     <Fragment>
       <div className={cx('card-header', className)}>
-        {showBackButton && <BackButton />}
         <div className="card-header-content">
           {icon ? (
             <div className="left" style={{ fontSize: 32, paddingRight: 10, height: 32 }}>
@@ -66,6 +65,10 @@ export default function CardHeader({
                   <ZoneIcon zoneId={getZoneLabel(zoneId, config)} showUnknown={false} />
                 )}
             </div>
+            {/* After the heading and sub header, so that they are read together and Tab moves
+                from the focused heading to the button. It is positioned absolutely, so its place
+                in the DOM does not show. */}
+            {showBackButton && <BackButton />}
           </div>
           {icons && icons.length ? <SplitBars>{icons}</SplitBars> : null}
           {favouriteContainer}

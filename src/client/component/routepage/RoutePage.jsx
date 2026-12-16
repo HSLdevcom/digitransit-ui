@@ -83,7 +83,6 @@ export default function RoutePage({ route: routeRef = null, error = undefined })
       </div>
       <div className={cx('route-container', { 'bp-large': breakpoint === 'large' })}>
         <div className="route-header">
-          {breakpoint === 'large' && <BackButton />}
           <div aria-hidden="true">
             <RouteNumber
               color={route.color ? `#${route.color}` : null}
@@ -117,6 +116,9 @@ export default function RoutePage({ route: routeRef = null, error = undefined })
               </div>
             )}
           </div>
+          {/* After the heading in the DOM, so that Tab moves from the focused heading to the
+              button. CSS keeps it first visually. */}
+          {breakpoint === 'large' && <BackButton />}
           {!tripId && (
             <div className="route-header-actions">
               {matchingNotification?.closeButtonLabel?.[intl.locale] && (
