@@ -1,6 +1,14 @@
 import * as utils from '../../../../src/client/utils/mapLayerUtils';
 
 describe('mapLayerUtils', () => {
+  describe('getLayerBaseUrl', () => {
+    it('should select the url by language, falling back to default', () => {
+      const urls = { default: 'http://tiles/fi/', sv: 'http://tiles/sv/' };
+      expect(utils.getLayerBaseUrl(urls, 'sv')).toBe('http://tiles/sv/');
+      expect(utils.getLayerBaseUrl(urls, 'en')).toBe('http://tiles/fi/');
+    });
+  });
+
   describe('isLayerEnabled', () => {
     it('should return false if all underlying features are disabled', () => {
       const mapLayers = { stop: { bus: false, rail: false, subway: false } };

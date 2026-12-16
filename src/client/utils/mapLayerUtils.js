@@ -98,10 +98,8 @@ export const getMapLayerOptions = (options = {}) => {
  * Return correct map URL based on defined lang. If no URL for lang is found,
  * returns default.
  *
- * @param {*} urlOrUrlMap Object containing urls with locale keys and a default URL
- *                   with 'default' key or just an URL.
+ * @param {Object} urlMap Object containing urls with locale keys and a default URL
+ *                   with 'default' key.
  * @param {String} lang The preferred language.
  */
-export const getLayerBaseUrl = (urlOrUrlMap, lang) => {
-  return urlOrUrlMap instanceof String ? urlOrUrlMap : urlOrUrlMap[lang] || urlOrUrlMap.default;
-};
+export const getLayerBaseUrl = (urlMap, lang) => urlMap[lang] || urlMap.default;
