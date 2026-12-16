@@ -5,6 +5,7 @@ import MobileView from '../../../../src/client/component/MobileView';
 import MapContainer from '../../../../src/client/component/map/MapContainer';
 import * as MapModule from '../../../../src/client/component/map/Map';
 import { renderWithProviders } from '../../helpers/mock-providers';
+import { mockContext } from '../../helpers/mock-context';
 
 function MapPadding({ bottomPadding }) {
   return (
@@ -91,6 +92,27 @@ describe('<MobileView />', () => {
     view.rerender(<MobileView ref={mobileRef} map={map} content={<span>Next leg</span>} />);
 
     expect(drawer.scrollTop).toBe(Math.floor((window.innerHeight - 64) * 0.45));
+  });
+
+  it('keeps the shared itinerary sheet position on content changes', () => {
+    const mobileRef = createRef();
+    const map = <MapContainer />;
+    const match = {
+      ...mockContext.match,
+      location: { ...mockContext.match.location, pathname: '/share' },
+    };
+    const view = renderWithProviders(
+      <MobileView ref={mobileRef} map={map} content={<span>Current leg</span>} />,
+      { breakpoint: 'small', match },
+    );
+    const drawer = screen.getByRole('main');
+
+    act(() => mobileRef.current.setBottomSheet('bottom'));
+    expect(drawer.scrollTop).toBe(20);
+
+    view.rerender(<MobileView ref={mobileRef} map={map} content={<span>Next leg</span>} />);
+
+    expect(drawer.scrollTop).toBe(20);
   });
 
   it.each([true, false])(

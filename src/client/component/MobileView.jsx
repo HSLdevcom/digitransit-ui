@@ -31,6 +31,7 @@ const noBottomSheetResetAtContentChange = [
   PREFIX_ITINERARY_SUMMARY,
   PREFIX_STOPS,
   PREFIX_TERMINALS,
+  SHARED_ITINERARY_PATH.slice(1),
 ];
 
 // short content: sheet height fits the content instead of the default minimum
