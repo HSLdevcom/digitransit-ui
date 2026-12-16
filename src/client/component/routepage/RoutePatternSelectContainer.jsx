@@ -130,13 +130,27 @@ export default function RoutePatternSelectContainer({
     mainRoutes = [mainRoutes[0]];
   }
   const specialRoutes = nonFutureOptions.slice(mainRoutes.length);
+  let mainFutureRoutes = futureOptions.slice(0, 2);
+  if (
+    mainFutureRoutes.length === 2 &&
+    mainFutureRoutes[0].directionId === mainFutureRoutes[1].directionId
+  ) {
+    mainFutureRoutes = [mainFutureRoutes[0]];
+  }
 
-  const canSwapDirection = mainRoutes.length === 2;
-  const otherPattern = canSwapDirection
-    ? mainRoutes.find(
-        o => o.code !== params.patternId && o.directionId !== currentPattern?.directionId,
-      )
-    : undefined;
+  let otherPattern;
+  if (currentPattern?.directionId != null && currentPattern.directionId !== -1) {
+    const opposite = [...mainRoutes, ...mainFutureRoutes].filter(
+      o =>
+        o.directionId != null &&
+        o.directionId !== -1 &&
+        o.directionId !== currentPattern.directionId,
+    );
+    const currentOptions = opposite.filter(o => !!o.inFuture === !!currentPattern.inFuture);
+    const alternativeOptions = opposite.filter(o => !!o.inFuture !== !!currentPattern.inFuture);
+    otherPattern = currentOptions[0] ?? alternativeOptions[0];
+  }
+  const canSwapDirection = !!otherPattern;
 
   const origin = currentPattern?.stops[0].name ?? '';
   const destination =

@@ -68,6 +68,162 @@ describe('<RoutePatternSelectContainer />', () => {
     expect(container.querySelector('.route-pattern-location-name').textContent).toBe('Origin');
   });
 
+  it('should swap to a future pattern in the opposite direction', () => {
+    const futureDate = DateTime.now().plus({ days: 8 }).toFormat('yyyyLLdd');
+    let selectedCode;
+    const { container } = renderWithProviders(
+      <RoutePatternSelectContainer
+        {...baseProps}
+        onSelectChange={code => {
+          selectedCode = code;
+        }}
+        route={{
+          shortName: '1',
+          mode: 'BUS',
+          gtfsId: 'ROUTE:1',
+          patterns: [
+            makePattern('ROUTE:1:0:01', 0, 'Destination', [makeTripForDate()]),
+            {
+              ...makePattern('ROUTE:1:1:01', 1, 'Origin'),
+              activeDates: [{ serviceId: 'future-service', day: [futureDate] }],
+            },
+          ],
+        }}
+      />,
+      { config: baseConfig, match: baseMatch },
+    );
+    fireEvent.click(container.querySelector('.route-pattern-swap-button'));
+    expect(selectedCode).toBe('ROUTE:1:1:01');
+  });
+
+  it('should prefer a current pattern when the selected pattern is current', () => {
+    const futureDate = DateTime.now().plus({ days: 8 }).toFormat('yyyyLLdd');
+    let selectedCode;
+    const { container } = renderWithProviders(
+      <RoutePatternSelectContainer
+        {...baseProps}
+        onSelectChange={code => {
+          selectedCode = code;
+        }}
+        route={{
+          shortName: '1',
+          mode: 'BUS',
+          gtfsId: 'ROUTE:1',
+          patterns: [
+            makePattern('ROUTE:1:0:01', 0, 'Destination', [makeTripForDate()]),
+            makePattern('ROUTE:1:1:02', 1, 'Current', [makeTripForDate()]),
+            {
+              ...makePattern('ROUTE:1:1:01', 1, 'Future'),
+              activeDates: [{ serviceId: 'future-service', day: [futureDate] }],
+            },
+          ],
+        }}
+      />,
+      { config: baseConfig, match: baseMatch },
+    );
+    fireEvent.click(container.querySelector('.route-pattern-swap-button'));
+    expect(selectedCode).toBe('ROUTE:1:1:02');
+  });
+
+  it('should not swap to a special route', () => {
+    const { container } = renderWithProviders(
+      <RoutePatternSelectContainer
+        {...baseProps}
+        route={{
+          shortName: '1',
+          mode: 'BUS',
+          gtfsId: 'ROUTE:1',
+          patterns: [
+            makePattern('ROUTE:1:0:01', 0, 'Destination', [makeTripForDate()]),
+            makePattern('ROUTE:1:0:02', 0, 'Variant', [makeTripForDate()]),
+            makePattern('ROUTE:1:1:02', 1, 'Special', [makeTripForDate()]),
+          ],
+        }}
+      />,
+      { config: baseConfig, match: baseMatch },
+    );
+    expect(container.querySelector('.route-pattern-swap-button')).toBeNull();
+  });
+
+  it('should not use a third future pattern as a main direction', () => {
+    const futureDate = DateTime.now().plus({ days: 8 }).toFormat('yyyyLLdd');
+    const future = (code, directionId) => ({
+      ...makePattern(code, directionId, 'Future'),
+      activeDates: [{ serviceId: 'future-service', day: [futureDate] }],
+    });
+    const { container } = renderWithProviders(
+      <RoutePatternSelectContainer
+        {...baseProps}
+        route={{
+          shortName: '1',
+          mode: 'BUS',
+          gtfsId: 'ROUTE:1',
+          patterns: [
+            makePattern('ROUTE:1:0:01', 0, 'Destination', [makeTripForDate()]),
+            future('ROUTE:1:0:02', 0),
+            future('ROUTE:1:0:03', 0),
+            future('ROUTE:1:1:01', 1),
+          ],
+        }}
+      />,
+      { config: baseConfig, match: baseMatch },
+    );
+    expect(container.querySelector('.route-pattern-swap-button')).toBeNull();
+  });
+
+  it('should swap when both directions are future patterns', () => {
+    const futureDate = DateTime.now().plus({ days: 8 }).toFormat('yyyyLLdd');
+    const future = (code, dir) => ({
+      ...makePattern(code, dir, 'Future'),
+      activeDates: [{ serviceId: 'future-service', day: [futureDate] }],
+    });
+    const { container } = renderWithProviders(
+      <RoutePatternSelectContainer
+        {...baseProps}
+        route={{
+          shortName: '1',
+          mode: 'BUS',
+          gtfsId: 'ROUTE:1',
+          patterns: [future('ROUTE:1:0:01', 0), future('ROUTE:1:1:01', 1)],
+        }}
+      />,
+      { config: baseConfig, match: baseMatch },
+    );
+    expect(container.querySelector('.route-pattern-swap-button')).not.toBeNull();
+  });
+
+  it('should prefer a future pattern when the selected pattern is future', () => {
+    const futureDate = DateTime.now().plus({ days: 8 }).toFormat('yyyyLLdd');
+    let selectedCode;
+    const { container } = renderWithProviders(
+      <RoutePatternSelectContainer
+        {...baseProps}
+        onSelectChange={code => {
+          selectedCode = code;
+        }}
+        route={{
+          shortName: '1',
+          mode: 'BUS',
+          gtfsId: 'ROUTE:1',
+          patterns: [
+            makePattern('ROUTE:1:1:01', 1, 'Current', [makeTripForDate()]),
+            {
+              ...makePattern('ROUTE:1:0:01', 0, 'Selected future'),
+              activeDates: [{ serviceId: 'future-service', day: [futureDate] }],
+            },
+            {
+              ...makePattern('ROUTE:1:1:02', 1, 'Future'),
+              activeDates: [{ serviceId: 'future-service', day: [futureDate] }],
+            },
+          ],
+        }}
+      />,
+      { config: baseConfig, match: baseMatch },
+    );
+    fireEvent.click(container.querySelector('.route-pattern-swap-button'));
+    expect(selectedCode).toBe('ROUTE:1:1:02');
+  });
+
   it('should select the other pattern when the swap button is clicked', () => {
     let selectedCode;
     const { container } = renderWithProviders(
@@ -161,6 +317,25 @@ describe('<RoutePatternSelectContainer />', () => {
       { config: baseConfig, match: baseMatch },
     );
     expect(container.innerHTML).not.toBe('');
+    expect(container.querySelector('.route-pattern-swap-button')).toBeNull();
+  });
+
+  it('should not swap when directions are unknown', () => {
+    const { container } = renderWithProviders(
+      <RoutePatternSelectContainer
+        {...baseProps}
+        route={{
+          shortName: '1',
+          mode: 'BUS',
+          gtfsId: 'ROUTE:1',
+          patterns: [
+            makePattern('ROUTE:1:0:01', null, 'Destination', [makeTripForDate()]),
+            makePattern('ROUTE:1:1:01', 1, 'Origin', [makeTripForDate()]),
+          ],
+        }}
+      />,
+      { config: baseConfig, match: baseMatch },
+    );
     expect(container.querySelector('.route-pattern-swap-button')).toBeNull();
   });
 
