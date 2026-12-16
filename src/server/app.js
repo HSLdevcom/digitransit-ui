@@ -3,7 +3,7 @@ import express from 'express';
 import expressStaticGzip from 'express-static-gzip';
 import logger from 'morgan';
 import helmet from 'helmet';
-import { getConfiguration } from './configs/config.js';
+import { getConfiguration } from './utils/config.js';
 import setUpOIDC from './passport-openid-connect/openidConnect.js';
 import slashMiddleware from './middleware/slashMiddleware.js';
 import languageMiddleware from './middleware/languageMiddleware.js';

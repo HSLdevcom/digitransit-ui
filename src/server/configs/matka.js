@@ -1,11 +1,11 @@
-import HSLConfig from './config.hsl.js';
-import TurkuConfig from './config.turku.js';
-import LappeenrantaConfig from './config.lappeenranta.js';
-import TampereConfig from './config.tampere.js';
-import KotkaConfig from './config.kotka.js';
-import KouvolaConfig from './config.kouvola.js';
-import KuopioConfig from './config.kuopio.js';
-import LahtiConfig from './config.lahti.js';
+import HSLConfig from './hsl.js';
+import TurkuConfig from './turku.js';
+import LappeenrantaConfig from './lappeenranta.js';
+import TampereConfig from './tampere.js';
+import KotkaConfig from './kotka.js';
+import KouvolaConfig from './kouvola.js';
+import KuopioConfig from './kuopio.js';
+import LahtiConfig from './lahti.js';
 import { isDevRunEnv } from '../utils/envUtils.js';
 
 const CONFIG = 'matka';

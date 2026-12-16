@@ -1,5 +1,5 @@
 import legacyParamParser from '../utils/legacyParamParser.js';
-import { getConfiguration } from '../configs/config.js';
+import { getConfiguration } from '../utils/config.js';
 import { getLanguagePrefix } from '../../shared/utils/languageUtils.js';
 import { addQueryParams, getSearchParams } from '../../shared/utils/path.js';
 

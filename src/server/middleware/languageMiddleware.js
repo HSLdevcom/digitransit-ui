@@ -1,4 +1,4 @@
-import { getConfiguration } from '../configs/config.js';
+import { getConfiguration } from '../utils/config.js';
 import { pathSegments } from '../../shared/utils/normalizePath.js';
 import { addQueryParams, EMBEDDED_SEARCH_PATH, getSearchParams } from '../../shared/utils/path.js';
 import { getLanguageFromPath } from '../../shared/utils/languageUtils.js';

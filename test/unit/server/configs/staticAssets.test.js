@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { getNamedConfiguration } from '../../../../src/server/configs/config';
+import { getNamedConfiguration } from '../../../../src/server/utils/config';
 
 const configsDir = path.join(process.cwd(), 'src', 'server', 'configs');
 const staticDir = path.join(process.cwd(), 'static');
@@ -12,8 +12,8 @@ const IGNORED_FILES = /(^\.)|(~$)/;
 
 const configNames = fs
   .readdirSync(configsDir)
-  .filter(file => /^config\.\w+\.js$/.test(file))
-  .map(file => file.replace('config.', '').replace('.js', ''));
+  .filter(file => /^\w+\.js$/.test(file))
+  .map(file => file.replace('.js', ''));
 
 function localAssetPaths(config) {
   const urls = [config.socialMedia.image.url];

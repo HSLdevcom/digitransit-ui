@@ -9,13 +9,13 @@ Consumed via the `build` script (`webpack --progress --color`, run with
 webpack-dev-middleware (`src/server/middleware/devMiddleware.js`).
 Two env vars change its behavior: `NODE_ENV` (production vs. anything else)
 and `CONFIG` (regional deployment — `hsl`/`tampere`/`matka`/etc., see
-`src/server/configs/config.*.js`).
+`src/server/configs/*.js`).
 
 ## Bootstrapping
 
 The repo is `"type": "module"`, so this config is native ESM — no
 `@babel/register` bootstrap needed to `import` `./scripts/build/
-contextHelper.js` (and, transitively, `src/server/configs/config.js` and the regional
+contextHelper.js` (and, transitively, `src/server/utils/config.js` and the regional
 configs). `import.meta.dirname` (as `rootDir`) replaces `__dirname`;
 `createRequire(import.meta.url)` is kept only for the two
 `require.resolve(...)` polyfill lookups in `resolve.fallback`/`plugins`
@@ -35,7 +35,7 @@ and output settings.
   which content-hashes it into `manifest.json`. The sprite itself is
   generated before webpack runs (see "SVG sprite sheets" below). With `CONFIG`
   set, only the `default` theme and the selected config's theme build;
-  otherwise every `src/server/configs/config.*.js` deployment does.
+  otherwise every `src/server/configs/*.js` deployment does.
   The shell links the theme's CSS before everything else, because it declares the
   cascade layer order, and throws if the build lacks the config's theme entry. In
   development the shell also links the theme's script, so that editing `theme.scss`
@@ -131,7 +131,7 @@ JS or HTML, that would need a small plugin emitting the file instead.
 
 All configs' assets are copied regardless of `$CONFIG`, because a deployment
 with no `$CONFIG` set resolves its config per request from the `Host` header
-(`getConfiguration` in `src/server/configs/config.js`) and so can serve any
+(`getConfiguration` in `src/server/utils/config.js`) and so can serve any
 region, and because `ASSEMBLE_GEOJSON` deployments reference *every* region's
 zone layer.
 

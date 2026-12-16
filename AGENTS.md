@@ -1,7 +1,7 @@
 # Digitransit-ui
 
 A React journey planner built on Relay and OpenTripPlanner's GraphQL API. One codebase serves many
-regions (HSL, Tampere, Matka, …), and `CONFIG` selects the region's `src/server/configs/config.<region>.js`.
+regions (HSL, Tampere, Matka, …), and `CONFIG` selects the region's `src/server/configs/<region>.js`.
 
 ## Code review
 
@@ -20,7 +20,7 @@ src/
     translations/ one file per locale
     utils/        client-only helpers
   server/         Express, native ESM, never bundled; renders only the HTML shell
-    configs/      config.js (resolves the config by host) and one config.<region>.js per deployment
+    configs/      one <region>.js per deployment, plus default.js and the shared waltti.js
     utils/        server-only helpers, mostly for assembling configs
   shared/utils/   helpers used by both the client and the server
   styles/         main.scss, abstracts/, base/, themes/<theme>/theme.scss

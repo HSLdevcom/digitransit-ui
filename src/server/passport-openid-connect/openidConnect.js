@@ -6,7 +6,7 @@ import axios from 'axios';
 import connectRedis from 'connect-redis';
 import { Strategy as LoginStrategy } from './Strategy.js';
 import { audit, hash, privateNoStore } from './authAudit.js';
-import { getConfiguration } from '../configs/config.js';
+import { getConfiguration } from '../utils/config.js';
 import { getLanguageFromPath, getLanguagePrefix } from '../../shared/utils/languageUtils.js';
 import {
   getLoginPath,

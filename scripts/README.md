@@ -11,7 +11,7 @@ locales and keys. See the `sort-translations` and `format` scripts in [`package.
 ## `dev.sh` API options
 
 `scripts/dev.sh` (run via `yarn run dev`) reads env vars to pick which API/config to run against.
-See the `themeMap` in `src/server/configs/config.default.js` for `CONFIG` options.
+See the `themeMap` in `src/server/configs/default.js` for `CONFIG` options.
 
 - `CONFIG` — deployment config to use, e.g. `hsl`, `matka` (default: `default`).
 - `API_TYPE` — `development` (default, `dev-api.digitransit.fi`), `production`
@@ -76,8 +76,8 @@ half-saved file doesn't stop `yarn dev`. See [`docs/Webpack.md`](/docs/Webpack.m
 ## Using `theme/add-theme.js`
 
 Scaffolds a new theme: creates `src/styles/themes/<name>`, a config file at
-`src/server/configs/config.<name>.js` (from `theme/template.waltti.js`), and registers the theme
-in `config.default.js`'s host-name mapping. See [`docs/Themes.md`](/docs/Themes.md).
+`src/server/configs/<name>.js` (from `theme/template.waltti.js`), and registers the theme
+in `default.js`'s host-name mapping. See [`docs/Themes.md`](/docs/Themes.md).
 
 ```
 yarn add-theme <name> '#RRGGBB' <optional navbar logo>

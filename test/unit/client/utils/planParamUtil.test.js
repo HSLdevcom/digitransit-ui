@@ -1,4 +1,4 @@
-import defaultConfig from '../../../../src/server/configs/config.default';
+import defaultConfig from '../../../../src/server/configs/default';
 import * as utils from '../../../../src/client/utils/planParamUtil';
 import { setCustomizedSettings } from '../../../../src/client/utils/localStorage';
 
