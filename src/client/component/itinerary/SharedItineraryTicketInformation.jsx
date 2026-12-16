@@ -1,7 +1,6 @@
 import PropTypes from 'prop-types';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useConfigContext } from '../../hooks/ConfigContext';
-import ExternalLink from '../ExternalLink';
 import {
   getFaresFromLegs,
   shouldShowFareInfo,
@@ -14,27 +13,17 @@ import { FareInfo } from './FareInfo';
 import MobileTicketPurchaseInformation from './MobileTicketPurchaseInformation';
 import { hasUsableFares } from './useSharedItineraryFares';
 
-function TicketStatus({ messageId, href, linkLabel = 'ticket-information', role = 'status' }) {
+function TicketStatus({ messageId, role = 'status' }) {
   return (
     <div className="itinerary-ticket-information" role={role}>
       <p>
         <FormattedMessage id={messageId} />
       </p>
-      {href && (
-        <ExternalLink href={href}>
-          <FormattedMessage id={linkLabel} />
-        </ExternalLink>
-      )}
     </div>
   );
 }
 
-TicketStatus.propTypes = {
-  messageId: PropTypes.string.isRequired,
-  href: PropTypes.string,
-  linkLabel: PropTypes.string,
-  role: PropTypes.string,
-};
+TicketStatus.propTypes = { messageId: PropTypes.string.isRequired, role: PropTypes.string };
 
 export default function SharedItineraryTicketInformation({ itinerary, isMobile, result }) {
   const config = useConfigContext();
@@ -51,13 +40,7 @@ export default function SharedItineraryTicketInformation({ itinerary, isMobile, 
     return null;
   }
   if (result.snapshot.itinerary !== itinerary || result.status === 'loading') {
-    return (
-      <TicketStatus
-        messageId="shared-itinerary-fares-checking"
-        href={ticketLink}
-        linkLabel={linkLabel}
-      />
-    );
+    return <TicketStatus messageId="shared-itinerary-fares-checking" />;
   }
 
   const current = result.status === 'ready';
@@ -75,13 +58,7 @@ export default function SharedItineraryTicketInformation({ itinerary, isMobile, 
     (!current && !fares.some(fare => !fare.isUnknown)) ||
     !shouldShowFareInfo(config, legs, fares)
   ) {
-    return (
-      <TicketStatus
-        messageId="shared-itinerary-fares-unavailable"
-        href={ticketLink}
-        linkLabel={linkLabel}
-      />
-    );
+    return <TicketStatus messageId="shared-itinerary-fares-unavailable" />;
   }
 
   const savedMobileTicket =
@@ -98,18 +75,8 @@ export default function SharedItineraryTicketInformation({ itinerary, isMobile, 
       ) : (
         <FareInfo config={config} legs={legs} fares={fares} isMobile={current && isMobile} />
       )}
-      {!current && !savedMobileTicket && !informationLink && ticketLink && (
-        <ExternalLink href={ticketLink}>
-          <FormattedMessage id={linkLabel} />
-        </ExternalLink>
-      )}
       {current && fares.some(fare => fare.isUnknown) && (
-        <TicketStatus
-          messageId="shared-itinerary-fares-partial"
-          href={ticketLink}
-          linkLabel={linkLabel}
-          role="note"
-        />
+        <TicketStatus messageId="shared-itinerary-fares-partial" role="note" />
       )}
     </>
   );

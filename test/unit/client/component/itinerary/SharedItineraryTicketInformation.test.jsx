@@ -32,11 +32,15 @@ function createTransitSnapshot() {
   return snapshot;
 }
 
-function renderJourney(snapshot, overrides = {}) {
+function renderJourney(snapshot, overrides = {}, isMobile = true) {
   function TicketInformation() {
     const result = useSharedItineraryFares(snapshot, true);
     return (
-      <SharedItineraryTicketInformation itinerary={snapshot.itinerary} isMobile result={result} />
+      <SharedItineraryTicketInformation
+        itinerary={snapshot.itinerary}
+        isMobile={isMobile}
+        result={result}
+      />
     );
   }
   return renderWithProviders(<TicketInformation />, {
@@ -86,6 +90,7 @@ describe('<SharedItineraryTicketInformation />', () => {
     renderJourney(snapshot);
 
     expect(screen.getByText('Checking current ticket information...')).not.toBeNull();
+    expect(screen.queryByRole('link', { name: 'Ticket information' })).toBeNull();
     expect(relayMock.fetchCalls).toHaveLength(1);
     expect(relayMock.fetchCalls[0]).toMatchObject({
       query: { params: { name: 'PlanConnectionQuery' } },
@@ -160,6 +165,23 @@ describe('<SharedItineraryTicketInformation />', () => {
     expect(screen.getByRole('link', { name: 'Open the app' }).getAttribute('href')).toBe(
       'https://tickets.example/app',
     );
+  });
+
+  it('does not show a generic navigator app link for desktop fares', async () => {
+    relayMock.fetch('PlanConnectionQuery', { plan: { edges: [] } });
+    renderJourney(
+      createTransitSnapshot(),
+      {
+        ticketLink: undefined,
+        navigatorTicketLink: { en: 'https://tickets.example/app' },
+        ticketButtonTextId: 'open-app',
+      },
+      false,
+    );
+
+    await waitForFares();
+    expect(screen.getByText('AB')).not.toBeNull();
+    expect(screen.queryByRole('link', { name: 'Open the app' })).toBeNull();
   });
 
   it('does not present an incomplete current fare as verified', async () => {
