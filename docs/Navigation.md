@@ -51,6 +51,12 @@ When the saved journey has started, an information note offers a new search at t
 current time with the same origin and destination. Journeys that have not yet
 started do not show this note unless their snapshot lacks the data needed for
 navigation.
+The viewer tries to confirm fares by matching a new planner result against the
+saved journey. If no unique match with usable fares is found, saved fares are
+shown and only a general ticket or app link is provided. Saved fares may be
+outdated.
+The navigator likewise avoids treating saved fares as current. Ended journeys
+do not trigger a fare-refresh request.
 
 On mobile, supported journeys ending in the future and starting less than 24 hours
 ahead offer the ordinary navigator when navigation is enabled and transit leg IDs,

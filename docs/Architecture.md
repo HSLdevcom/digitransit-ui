@@ -65,6 +65,11 @@ uses the ordinary itinerary details and map. The saved view disables live data
 through the shared live-data provider; the navigator map enables it only during
 an explicitly started navigation session. The shared page owns the read-only
 interaction restrictions and reuses the ordinary map focus and responsive layout.
+Snapshots include the fares available when shared. The viewer makes a separate
+planner request to look for the same journey; only a unique matching result
+provides current fares. The result is kept in memory and never replaces the
+snapshot. A failed or unmatched lookup displays the saved fares, which may be
+outdated, and uses a general ticket or app link.
 After an explicit mobile start, `useNavigatorSession` stores the shared journey in
 the ordinary navigator storage with a `sharedItineraryId` resume key. The navigator
 refreshes its own legs without modifying the server snapshot. Shared-page vehicle

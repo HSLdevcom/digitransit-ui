@@ -82,6 +82,11 @@ a share unavailable earlier; expiry is not a guarantee of availability. Redis ba
 replicas can retain copies beyond the live record's TTL, so their access and retention must
 follow the deployment's privacy policy.
 
+Snapshots may include fare products captured at sharing time. New readers accept
+older snapshots without them, but older readers reject snapshots containing fares.
+Avoid mixed-version operation when enabling this change; on rollback, older
+versions cannot read new fare-bearing records.
+
 Sharing and OIDC sessions use separate connections to the same Redis instance, not separate
 memory. The accepted capacity arrangement permits session eviction under memory pressure.
 The share count limit is not a memory reservation: snapshots can be up to 64 KiB each, plus
@@ -93,6 +98,11 @@ When Redis is unavailable, the API returns 503; reaching the share cap returns 4
 can retry, but a timed-out create may already have succeeded. Sharing API operational logs
 identify storage, capacity and configuration failures without including the identifier,
 snapshot or exception message.
+
+Eligible shared views make a planner request to refresh fares, using the saved
+journey endpoints, via points and planning time. The request does not replace
+the saved journey. Monitor the resulting planner traffic and apply the same
+privacy controls as for ordinary planning requests.
 
 Before enabling sharing, audit Cloudflare, proxy and application logs to ensure that share
 query strings, API identifier paths and request bodies are not recorded. Also verify the

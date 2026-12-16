@@ -48,6 +48,8 @@ The shared-itinerary Redis integration test is skipped unless
 `SHARED_ITINERARY_REDIS_TEST_PORT` is set. It requires a dedicated, isolated
 Redis database on localhost that is empty before the test starts. Never use a
 shared or production instance.
+Shared-ticket unit tests mock planner responses to exercise matching and fare
+fallbacks; use a live OTP smoke test to verify real planner results separately.
 
 Run a single test file (any part of its path) or tests by describe/it name. Use
 `test-unit-server` instead for server tests.
