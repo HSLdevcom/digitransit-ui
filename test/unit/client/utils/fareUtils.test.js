@@ -141,11 +141,7 @@ describe('fareUtils', () => {
     );
 
     expect(result).toHaveLength(1);
-    expect(result[0].agency).toEqual({
-      fareUrl: undefined,
-      gtfsId: undefined,
-      name: undefined,
-    });
+    expect(result[0].agency).toEqual({ fareUrl: undefined, gtfsId: undefined, name: undefined });
   });
 
   it('should map route and agency props for unknown fares, even without known fares', () => {

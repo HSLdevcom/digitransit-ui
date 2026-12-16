@@ -62,7 +62,9 @@ export default function MobileTicketPurchaseInformation({
         <a
           className={fallbackLink ? undefined : config.analyticsClass}
           onClick={
-            fallbackLink ? undefined : () => addAnalyticsEvent({ event: 'journey_planner_open_app' })
+            fallbackLink
+              ? undefined
+              : () => addAnalyticsEvent({ event: 'journey_planner_open_app' })
           }
           href={fallbackLink || config.ticketPurchaseLink(fare, config.availableTickets)}
           target="_blank"

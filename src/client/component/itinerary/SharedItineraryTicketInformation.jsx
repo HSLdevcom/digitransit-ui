@@ -39,9 +39,7 @@ TicketStatus.propTypes = {
 export default function SharedItineraryTicketInformation({ itinerary, isMobile, result }) {
   const config = useConfigContext();
   const intl = useIntl();
-  const ticketableLegs = itinerary.legs.some(
-    leg => leg.transitLeg && leg.route && !isTaxiLeg(leg),
-  );
+  const ticketableLegs = itinerary.legs.some(leg => leg.transitLeg && leg.route && !isTaxiLeg(leg));
   const enabled = ticketableLegs && shouldShowFareInfo(config, itinerary.legs);
   const informationLink = localizedUrl(config.ticketLink, intl.locale);
   const ticketLink = informationLink || localizedUrl(config.navigatorTicketLink, intl.locale);

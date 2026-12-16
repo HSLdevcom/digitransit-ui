@@ -6,9 +6,7 @@ import { createTestConfig } from '../../../helpers/mock-context';
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import createSnapshot from '../../../helpers/sharedItineraryFixture';
 
-const FARE_PRODUCTS = [
-  { id: 'fare-product', product: { id: 'HSL:AB', price: { amount: 3.1 } } },
-];
+const FARE_PRODUCTS = [{ id: 'fare-product', product: { id: 'HSL:AB', price: { amount: 3.1 } } }];
 function createTransitSnapshot() {
   const snapshot = createSnapshot();
   const [leg] = snapshot.itinerary.legs;
@@ -98,15 +96,13 @@ describe('<SharedItineraryTicketInformation />', () => {
       resolve(
         planResponse({
           ...snapshot.itinerary.legs[0],
-          fareProducts: [
-            { id: 'current-fare', product: { id: 'HSL:BC', price: { amount: 3.1 } } },
-          ],
+          fareProducts: [{ id: 'current-fare', product: { id: 'HSL:BC', price: { amount: 3.1 } } }],
         }),
       );
     });
-    expect((await screen.findByRole('link', { name: 'Ticket information' })).getAttribute('href')).toBe(
-      'https://tickets.example/BC',
-    );
+    expect(
+      (await screen.findByRole('link', { name: 'Ticket information' })).getAttribute('href'),
+    ).toBe('https://tickets.example/BC');
   });
 
   it('uses the saved fare and a general link when the planner returns a different journey', async () => {
@@ -120,8 +116,9 @@ describe('<SharedItineraryTicketInformation />', () => {
     expect(screen.getByRole('link', { name: 'Ticket information' }).getAttribute('href')).toBe(
       'https://tickets.example/info',
     );
-    expect(document.querySelector('.itinerary-ticket-information-purchase a')?.getAttribute('href'))
-      .toBe('https://tickets.example/info');
+    expect(
+      document.querySelector('.itinerary-ticket-information-purchase a')?.getAttribute('href'),
+    ).toBe('https://tickets.example/info');
   });
 
   it('does not match a journey with a different access leg', async () => {
@@ -129,13 +126,16 @@ describe('<SharedItineraryTicketInformation />', () => {
     const walk = createSnapshot().itinerary.legs[0];
     snapshot.itinerary.legs.unshift(walk);
     relayMock.fetch('PlanConnectionQuery', {
-      plan: { edges: [{ node: { legs: [{ ...walk, mode: 'BICYCLE' }, snapshot.itinerary.legs[1]] } }] },
+      plan: {
+        edges: [{ node: { legs: [{ ...walk, mode: 'BICYCLE' }, snapshot.itinerary.legs[1]] } }],
+      },
     });
     renderJourney(snapshot);
 
     await waitForFares();
-    expect(document.querySelector('.itinerary-ticket-information-purchase a')?.getAttribute('href'))
-      .toBe('https://tickets.example/info');
+    expect(
+      document.querySelector('.itinerary-ticket-information-purchase a')?.getAttribute('href'),
+    ).toBe('https://tickets.example/info');
   });
 
   it('uses the saved fare and a general link when the planner request fails', async () => {
@@ -143,8 +143,9 @@ describe('<SharedItineraryTicketInformation />', () => {
     renderJourney(createTransitSnapshot());
 
     await waitForFares();
-    expect(document.querySelector('.itinerary-ticket-information-purchase a')?.getAttribute('href'))
-      .toBe('https://tickets.example/info');
+    expect(
+      document.querySelector('.itinerary-ticket-information-purchase a')?.getAttribute('href'),
+    ).toBe('https://tickets.example/info');
   });
 
   it('uses the generic navigator app link when no ticket information link is configured', async () => {
@@ -168,8 +169,9 @@ describe('<SharedItineraryTicketInformation />', () => {
     renderJourney(snapshot);
 
     await waitForFares();
-    expect(document.querySelector('.itinerary-ticket-information-purchase a')?.getAttribute('href'))
-      .toBe('https://tickets.example/info');
+    expect(
+      document.querySelector('.itinerary-ticket-information-purchase a')?.getAttribute('href'),
+    ).toBe('https://tickets.example/info');
   });
 
   it('falls back to general information for an older snapshot without fares', async () => {
@@ -192,7 +194,8 @@ describe('<SharedItineraryTicketInformation />', () => {
 
     await waitForFares();
     expect(relayMock.fetchCalls).toHaveLength(0);
-    expect(document.querySelector('.itinerary-ticket-information-purchase a')?.getAttribute('href'))
-      .toBe('https://tickets.example/info');
+    expect(
+      document.querySelector('.itinerary-ticket-information-purchase a')?.getAttribute('href'),
+    ).toBe('https://tickets.example/info');
   });
 });

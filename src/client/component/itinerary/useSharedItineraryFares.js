@@ -73,10 +73,13 @@ export default function useSharedItineraryFares(snapshot, enabled) {
 
     let active = true;
     setResult({ snapshot, status: 'loading' });
-    const expiration = setTimeout(() => {
-      active = false;
-      setResult({ snapshot, status: 'unavailable' });
-    }, Math.min(Date.parse(snapshot.itinerary.end) - Date.now(), 2147483647));
+    const expiration = setTimeout(
+      () => {
+        active = false;
+        setResult({ snapshot, status: 'unavailable' });
+      },
+      Math.min(Date.parse(snapshot.itinerary.end) - Date.now(), 2147483647),
+    );
     const timeout = setTimeout(() => {
       active = false;
       setResult({ snapshot, status: 'unavailable' });
