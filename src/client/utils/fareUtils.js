@@ -40,9 +40,9 @@ export const getFaresFromLegs = (legs, config) => {
     .filter(l => l.fareProducts.length === 0 && l.route && !isTaxiLeg(l))
     .map(leg => ({
       agency: {
-        fareUrl: leg.route.agency.fareUrl,
-        gtfsId: leg.route.agency.gtfsId,
-        name: leg.route.agency.name,
+        fareUrl: leg.route.agency?.fareUrl,
+        gtfsId: leg.route.agency?.gtfsId,
+        name: leg.route.agency?.name,
       },
       isUnknown: true,
       routeGtfsId: leg.route.gtfsId,
@@ -103,7 +103,7 @@ export const shouldShowFareInfo = (config, legs, fares) => {
       leg =>
         isCallAgencyLeg(leg) &&
         leg.route &&
-        config.flex.internal.agencies.includes(leg.route.agency.gtfsId),
+        config.flex?.internal?.agencies?.includes(leg.route.agency?.gtfsId),
     )
   ) {
     return false;

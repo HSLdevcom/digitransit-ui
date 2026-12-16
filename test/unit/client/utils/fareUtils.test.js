@@ -134,6 +134,20 @@ describe('fareUtils', () => {
     expect(unknown.routeName).toBe('Merisataman lautta');
   });
 
+  it('should map unknown fares when route agency details are missing', () => {
+    const result = getFaresFromLegs(
+      [{ fareProducts: [], route: { gtfsId: 'HSL:1003', longName: 'Bus route' } }],
+      defaultConfig,
+    );
+
+    expect(result).toHaveLength(1);
+    expect(result[0].agency).toEqual({
+      fareUrl: undefined,
+      gtfsId: undefined,
+      name: undefined,
+    });
+  });
+
   it('should map route and agency props for unknown fares, even without known fares', () => {
     const fares = [
       {
