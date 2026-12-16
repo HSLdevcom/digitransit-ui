@@ -154,8 +154,10 @@
   }
 }
 
-.departure-row:focus-within {
-  outline: 2px auto $dark-gray;
+.departure-row:focus-visible,
+.departure-row:has(a:focus-visible) {
+  outline: 2px solid var(--color-outline-default, #000);
+  outline-offset: -2px;
 }
 
 .departure-row {

@@ -1,29 +1,48 @@
 import PropTypes from 'prop-types';
+import { useRouter } from 'found';
 import cx from 'classnames';
 import { Text } from '@hsl-fi/layout-primitives';
 import Icon from '../../Icon';
 import { entityShape } from '../../../utils/shapes';
+import { PREFIX_TIMETABLE, routePagePath } from '../../../../shared/utils/path';
 
 export default function EntityBadge({
   entity,
   mode,
   ariaLabel,
   className,
-  handleClick = () => {},
   isFavourite = false,
   isPattern = false,
   highlighted = false,
+  disableOnClick = false,
 }) {
-  const { name, url } = entity;
+  const { router } = useRouter();
+  const { name } = entity;
+  const url =
+    isPattern && !entity.url && entity.route?.gtfsId
+      ? routePagePath(entity.route.gtfsId, PREFIX_TIMETABLE, entity.code)
+      : entity.url;
+
+  const href = url ? router.createHref({ pathname: url }) : undefined;
+
+  const handleClick = e => {
+    e.preventDefault();
+    e.stopPropagation();
+    router.push(url);
+  };
 
   const link = !isPattern ? (
-    <a onClick={handleClick(url)} href={url} className={cx(mode, { highlight: highlighted })}>
+    <a
+      onClick={disableOnClick ? undefined : handleClick}
+      href={href}
+      className={cx(mode, { highlight: highlighted })}
+    >
       <Text variant="routes-s-narrow" as="span" color="default">
         {name}
       </Text>
     </a>
   ) : (
-    <a onClick={handleClick} href={url} className={mode}>
+    <a onClick={disableOnClick ? undefined : handleClick} href={href} className={mode}>
       <Text variant="routes-s-narrow" as="span" color="default">
         {entity.stops[0].name}
       </Text>
@@ -47,8 +66,8 @@ EntityBadge.propTypes = {
   mode: PropTypes.string,
   ariaLabel: PropTypes.string,
   className: PropTypes.string,
-  handleClick: PropTypes.func,
   isFavourite: PropTypes.bool,
   isPattern: PropTypes.bool,
   highlighted: PropTypes.bool,
+  disableOnClick: PropTypes.bool,
 };

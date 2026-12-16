@@ -64,12 +64,15 @@ export default function EndLeg(props) {
             >
               <LegPlaceLink to={stopPagePath(false, stop.gtfsId)}>{address}</LegPlaceLink>
             </PlaceWithStopCode>
-            <div className="place">{place || destinationPlace}</div>
+            <div className="place" aria-hidden="true">
+              {place || destinationPlace}
+            </div>
           </div>
         ) : (
           <AddressPlace
             address={stop ? destinationAddress || address : address}
             place={place || destinationPlace}
+            srHidden
           />
         )}
       </LegPlaceHeader>

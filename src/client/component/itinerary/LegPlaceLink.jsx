@@ -1,9 +1,9 @@
 import PropTypes from 'prop-types';
 import Link from 'found/Link';
-import { useIntl } from 'react-intl';
 import { isDotPathSegment } from '../../../shared/utils/path';
 import Icon from '../Icon';
 import LegArrowIcon from './LegArrowIcon';
+import SrMessage from '../SrMessage';
 
 /**
  * Link from a leg to the page of the place where the leg starts or ends.
@@ -20,7 +20,6 @@ export default function LegPlaceLink({
   trailing,
   children,
 }) {
-  const intl = useIntl();
   const canLink = !to.split('/').some(isDotPathSegment);
   const content = (
     <>
@@ -28,7 +27,7 @@ export default function LegPlaceLink({
       {isViaPoint && (
         <>
           <Icon img="icon_mapMarker" className="itinerary-mapmarker-icon" />
-          <span className="sr-only">{intl.formatMessage({ id: 'via-point' })}</span>
+          <SrMessage id="via-point" />
         </>
       )}
       {canLink && <LegArrowIcon />}

@@ -109,7 +109,9 @@ export default function TaxiLeg({ leg, index, focusAction, focusToLeg }) {
           />
         ))}
         <LegDetails focusAction={focusToLeg} target={leg.from.name}>
-          <FormattedMessage id="taxi-distance-duration" values={{ distance, duration }} />
+          <span aria-hidden="true">
+            <FormattedMessage id="taxi-distance-duration" values={{ distance, duration }} />
+          </span>
         </LegDetails>
       </LegRow>
     </>

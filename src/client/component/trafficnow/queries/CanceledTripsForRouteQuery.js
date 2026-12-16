@@ -8,6 +8,9 @@ export default graphql`
     patterns: patternsByIds(ids: $patternIds) {
       code
       headsign
+      route {
+        gtfsId
+      }
       stops {
         name
       }

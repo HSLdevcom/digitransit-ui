@@ -10,13 +10,6 @@ $zindex:
   viapoint-input-4, viapoint-input-3, viapoint-input-2, viapoint-input-1, origin-input,
   search-input-focus, search-input-icon, rectangle, suggestion-container, front;
 
-@mixin default-focus-outline {
-  /* First apply outline that is used in Edge and Firefox */
-
-  /* Then override outline for webkit browsers like Chrome, this has no effect on other browsers */
-  outline: 5px auto -webkit-focus-ring-color;
-}
-
 input[type='text'] {
   margin: 0;
 }
@@ -55,6 +48,14 @@ input[type='text'] {
       outline: none;
       border: solid 1px var(--color);
       box-shadow: 0 0 2px 1px var(--hover-color);
+    }
+
+    // Keyboard focus gets the black ring; the app sets data-input-modality on the root element
+    :global([data-input-modality='keyboard']) &:focus {
+      border-color: #888;
+      box-shadow: none;
+      outline: 2px solid var(--color-outline-default, #000);
+      outline-offset: 2px;
     }
 
     @media screen and (min-width: bp.$tablet-min) {
@@ -221,8 +222,11 @@ button.clear-input {
   &:focus {
     background-color: transparent;
     color: inherit;
+  }
 
-    @include default-focus-outline;
+  &:focus-visible {
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: -2px;
   }
 
   &:active {

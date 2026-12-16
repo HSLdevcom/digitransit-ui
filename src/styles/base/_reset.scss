@@ -12,8 +12,27 @@
     overflow: visible;
   }
 
-  button:-moz-focusring {
-    outline: 1px dotted ButtonText;
+  // Default keyboard focus ring, same in every browser. Firefox would otherwise draw a dotted one.
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex],
+    [role='button'],
+    [role='link']
+  ):focus-visible {
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: 2px;
+  }
+
+  // Script-focused targets such as page headings match :focus-visible after a keypress in a
+  // text input (Enter to search) or on page load, e.g. when arriving from another site.
+  // Show their ring only after Tab has been pressed.
+  :root:not([data-input-modality='keyboard']) [tabindex='-1']:focus-visible {
+    outline: none;
   }
 
   legend {

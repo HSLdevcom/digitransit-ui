@@ -6,7 +6,7 @@
 //
 // - Every config's folder is copied whatever $CONFIG is. A deployment with no
 //   $CONFIG set resolves its config per request from the Host header
-//   (getConfiguration in src/server/configs/config.js), so one server can serve
+//   (getConfiguration in src/server/utils/config.js), so one server can serve
 //   any region; and with ASSEMBLE_GEOJSON, src/server/services/geoJsonZones.js
 //   makes a config load every config's zone GeoJSON.
 // - GeoJSON files are minified.

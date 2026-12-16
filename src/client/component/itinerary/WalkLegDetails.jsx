@@ -33,10 +33,12 @@ export default function WalkLegDetails({
             'subway-entrance-info': showSubwayExit || showSubwayEntrance,
           })}
         >
-          <FormattedMessage
-            id="walk-distance-duration"
-            values={{ distance: emphasizeDistance ? <b>{distance}</b> : distance, duration }}
-          />
+          <span aria-hidden="true">
+            <FormattedMessage
+              id="walk-distance-duration"
+              values={{ distance: emphasizeDistance ? <b>{distance}</b> : distance, duration }}
+            />
+          </span>
           <ShowOnMapButton
             target=""
             ariaLabelId="itinerary-list-row.clickable-area-description"

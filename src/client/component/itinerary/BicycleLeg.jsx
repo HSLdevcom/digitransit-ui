@@ -4,7 +4,13 @@ import { ReactRelayContext } from 'react-relay';
 import { FormattedMessage, useIntl } from 'react-intl';
 import cx from 'classnames';
 import { legShape } from '../../utils/shapes';
-import { legTimeStr, legDestination, legPlaceAddress, rentalNetworkId } from '../../utils/legUtils';
+import {
+  legTimeStr,
+  legDestination,
+  legPlaceAddress,
+  rentalNetworkId,
+  viaAwareDestination,
+} from '../../utils/legUtils';
 import LegPlaceHeader from './LegPlaceHeader';
 import LegDetails from './LegDetails';
 import { displayDistance } from '../../../shared/utils/geo-utils';
@@ -28,7 +34,7 @@ import { useConfigContext } from '../../hooks/ConfigContext';
 import { useItineraryLiveData } from './ItineraryLiveDataContext';
 import LegPlaceLink from './LegPlaceLink';
 import AddressPlace from './AddressPlace';
-import TransitConnectionNote from './TransitConnectionNote';
+import TransitConnectionNote, { TransitConnectionMessage } from './TransitConnectionNote';
 import ScooterSettingsPrompt from './ScooterSettingsPrompt';
 
 const rentedModes = { BICYCLE: 'CITYBIKE', WALK: 'CITYBIKE_WALK' };
@@ -62,6 +68,7 @@ export default function BicycleLeg({
   bicycleWalkLeg,
   openSettings,
   nextLegMode,
+  nextLeg,
 }) {
   const config = useConfigContext();
   const liveData = useItineraryLiveData();
@@ -132,6 +139,16 @@ export default function BicycleLeg({
 
   const srDescription = (
     <>
+      {boardingStop && (
+        <>
+          <TransitConnectionMessage
+            connectingLeg={bicycleWalkLeg}
+            mode="bicycle"
+            direction="from"
+          />
+          .{' '}
+        </>
+      )}
       {leg.rentedBike && (
         <>
           <FormattedMessage
@@ -146,13 +163,23 @@ export default function BicycleLeg({
         id={isScooter ? 'itinerary-details.scooter-leg' : 'itinerary-details.biking-leg'}
         values={{
           time,
-          to: legDestination(intl, leg, bicycleWalkLeg?.to),
           distance,
           origin: isScooter ? intl.formatMessage({ id: 'from-scooter-location' }) : origin,
-          destination,
           duration,
+          ...viaAwareDestination(
+            intl,
+            legDestination(intl, leg, bicycleWalkLeg?.to),
+            destination,
+            nextLeg,
+          ),
         }}
       />
+      {alightingStop && (
+        <>
+          .{' '}
+          <TransitConnectionMessage connectingLeg={bicycleWalkLeg} mode="bicycle" direction="to" />
+        </>
+      )}
     </>
   );
 
@@ -177,6 +204,7 @@ export default function BicycleLeg({
               )
             }
             place={place}
+            srHidden={!fromStop}
             details={
               boardingStop?.code && (
                 <>
@@ -217,7 +245,7 @@ export default function BicycleLeg({
         ariaLabelId="itinerary-list-row.clickable-area-description"
         focusAction={focusToLeg}
       >
-        {stopsDescription}
+        <span aria-hidden="true">{stopsDescription}</span>
       </LegDetails>
       {alightingStop && (
         <TransitConnectionNote
@@ -252,4 +280,5 @@ BicycleLeg.propTypes = {
   focusToLeg: PropTypes.func.isRequired,
   openSettings: PropTypes.func.isRequired,
   nextLegMode: PropTypes.string,
+  nextLeg: legShape,
 };

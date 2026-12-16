@@ -68,7 +68,7 @@ describe('<CanceledTripCard />', () => {
   let router;
 
   beforeEach(() => {
-    router = { push: vi.fn() };
+    router = { push: vi.fn(), createHref: ({ pathname }) => pathname };
     vi.spyOn(found, 'useRouter').mockReturnValue({ router });
     // sinon can't stub this repo's own ESM exports (the binding read by
     // FiltersContext's real importers stays live/un-replaced); vi.spyOn can,

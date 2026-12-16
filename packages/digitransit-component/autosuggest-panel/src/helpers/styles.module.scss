@@ -71,6 +71,11 @@ $zindex:
       border-radius: 5px;
       width: 100%;
 
+      &.single-viapoint {
+        padding: 0;
+        background: none;
+      }
+
       .viapoint-before {
         display: flex;
         min-width: 27px;
@@ -163,6 +168,23 @@ $zindex:
 
   & + .itinerary-search-control {
     border-left: 1px solid rgba(151, 151, 151, 0.2);
+  }
+
+  // native button chrome reset, so that the package does not rely on the host app
+  button {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    appearance: none;
+  }
+
+  // inset ring, the neighbouring input and the container would clip an outer one
+  .opposite:focus-visible,
+  .add-via-point:focus-visible,
+  .add-via-point-slack:focus-visible {
+    outline-offset: -2px;
   }
 
   .opposite {

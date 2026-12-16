@@ -28,7 +28,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "git://github.com/HSLdevcom/digitransit-ui.git"
+    "url": "git+https://github.com/HSLdevcom/digitransit-ui.git",
+    "directory": "packages/digitransit-component/suggestion-item"
   },
   "keywords": [
     "digitransit-component",

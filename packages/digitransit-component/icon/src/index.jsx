@@ -87,7 +87,7 @@ export const defaultColors = {
   rail: '#8c4799',
   tram: '#008151',
   speedtram: '#007e79',
-  subway: '#ed8c00',
+  subway: '#ca4000',
   ferry: '#007a97',
   'ferry-external': '#666666',
   funicular: '#ff00ff',

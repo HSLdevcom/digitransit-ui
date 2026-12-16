@@ -60,7 +60,9 @@ export default function WaitLeg({
         </PlaceWithStopCode>
       </LegPlaceHeader>
       <LegDetails focusAction={focusAction}>
-        <FormattedMessage id="wait-amount-of-time" values={{ duration: `(${duration})` }} />
+        <span aria-hidden="true">
+          <FormattedMessage id="wait-amount-of-time" values={{ duration: `(${duration})` }} />
+        </span>
       </LegDetails>
     </LegRow>
   );

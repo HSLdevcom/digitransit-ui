@@ -1,5 +1,5 @@
 import { CosmosClient } from '@azure/cosmos';
-import { loadAllRawConfigurations, setAvailableCitybikeConfigurations } from '../configs/config.js';
+import { loadAllRawConfigurations, setAvailableCitybikeConfigurations } from '../utils/config.js';
 
 async function fetchCitybikeSeasons() {
   const client = new CosmosClient(process.env.CITYBIKE_DB_CONN_STRING);

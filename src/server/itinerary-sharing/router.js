@@ -1,6 +1,6 @@
 import express from 'express';
 import { DateTime } from 'luxon';
-import { getConfiguration } from '../configs/config.js';
+import { getConfiguration } from '../utils/config.js';
 import { SHARED_ITINERARY_VERSION } from '../../shared/utils/sharedItinerary.js';
 import { SharedItineraryStoreError } from './redis.js';
 

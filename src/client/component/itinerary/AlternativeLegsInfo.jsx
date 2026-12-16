@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import cx from 'classnames';
 import { FormattedMessage } from 'react-intl';
+import SrMessage from '../SrMessage';
 import Icon from '../Icon';
 import { legShape } from '../../utils/shapes';
 import { legTimeStr } from '../../utils/legUtils';
@@ -10,7 +11,7 @@ function RouteName({ leg }) {
   return (
     <>
       <span aria-hidden="true">{shortName}</span>
-      <span className="sr-only">{shortName?.toLowerCase()}</span>
+      <SrMessage value={shortName?.toLowerCase()} />
     </>
   );
 }
@@ -21,11 +22,7 @@ function StartTime({ leg }) {
   return (
     <span className={cx({ realtime: leg.realTime })} style={{ fontWeight: 500 }}>
       {legTimeStr(leg.start)}
-      {leg.realTime && (
-        <span className="sr-only">
-          <FormattedMessage id="realtime" />
-        </span>
-      )}
+      {leg.realTime && <SrMessage id="realtime" />}
     </span>
   );
 }

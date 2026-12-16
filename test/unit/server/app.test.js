@@ -2,7 +2,7 @@ import fs, { existsSync, readdirSync, readFileSync } from 'fs';
 import path from 'path';
 import request from 'supertest';
 import createApp, { onError } from '../../../src/server/app';
-import { getConfiguration } from '../../../src/server/configs/config';
+import { getConfiguration } from '../../../src/server/utils/config';
 import setUpOIDC from '../../../src/server/passport-openid-connect/openidConnect';
 import createRedisClient from '../../../src/server/services/redisClient';
 

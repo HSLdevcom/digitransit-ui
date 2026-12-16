@@ -1,11 +1,59 @@
 import PropTypes from 'prop-types';
-import { useState, useEffect } from 'react';
-import { DateTime, Settings } from 'luxon';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { DateTime } from 'luxon';
 import { useIntl } from 'react-intl';
-import Select from 'react-select';
+import Select, { components } from 'react-select';
 import cx from 'classnames';
-import { parseTypedTime, validateInput, getTs } from './utils';
+import { parseTypedTime, validateInput, getTs, getDateDisplay, getTimeDisplay } from './utils';
 import styles from './styles.module.scss';
+
+function FocusTrackingOption(props) {
+  const { data, isFocused, selectProps } = props;
+  const { onFocusedOptionChange } = selectProps;
+  useEffect(() => {
+    if (isFocused) {
+      onFocusedOptionChange(data);
+      return () => onFocusedOptionChange(null);
+    }
+    return undefined;
+  }, [data, isFocused, onFocusedOptionChange]);
+  return <components.Option {...props} />;
+}
+
+FocusTrackingOption.propTypes = {
+  data: PropTypes.shape({ value: PropTypes.string.isRequired, label: PropTypes.string.isRequired })
+    .isRequired,
+  isFocused: PropTypes.bool.isRequired,
+  selectProps: PropTypes.shape({ onFocusedOptionChange: PropTypes.func.isRequired }).isRequired,
+};
+
+function filterTimeOption(option, input, showAllOptions) {
+  const [inputHour, inputMinutes] = input.split(':');
+  const [optionHour, optionMinutes] = option.label.split(':');
+  const isQuarterHour = optionMinutes % 15 === 0;
+  const completeInput = input.length === 5 || (input.length === 4 && inputHour.length === 1);
+
+  if (showAllOptions && isQuarterHour) {
+    return true;
+  }
+  if (inputMinutes?.length === 1) {
+    const paddedHour = inputHour.length === 1 ? `0${inputHour}` : inputHour;
+    if (paddedHour === optionHour) {
+      const difference = Number(optionMinutes) - Number(inputMinutes) * 10;
+      return difference >= 0 && difference <= 9;
+    }
+  }
+  if (completeInput && !showAllOptions) {
+    return (input.length === 4 ? `0${input}` : input) === option.label;
+  }
+  if (isQuarterHour) {
+    const hour = input.length <= 2 ? input : inputHour;
+    const isValidHour = /^([0-1]?[0-9]|2[0-3])$/.test(hour);
+    const paddedInput = hour.length === 1 ? `0${input}` : input;
+    return !isValidHour || optionHour === paddedInput.split(':')[0];
+  }
+  return false;
+}
 
 /**
  * Component to display a date or time input on desktop.
@@ -13,7 +61,6 @@ import styles from './styles.module.scss';
  * @param {Object} props
  * @param {Number} props.value    Currently selected time. Unix timestamp in milliseconds
  * @param {function} props.onChange     This is called with new timestamp when input is changed
- * @param {function} props.getDisplay   Function to get a string representation from a timestamp
  * @param {array}    props.timeChoices  Array of timestamps to choose from
  * @param {string} id                   Id prefix for labels and aria attributes. Should be unique in page
  * @param {string} label                Text to show as input label
@@ -25,7 +72,6 @@ import styles from './styles.module.scss';
  * <DesktopDatetimepicker
  *   value={1590133823000}
  *   onChange={timestamp => update(timestamp)}
- *   getDisplay={timestamp => formatTime(timestamp)}
  *   timeChoices={[1590133823000]}
  *   id="timeinput"
  *   icon="<Icon />"
@@ -35,27 +81,31 @@ import styles from './styles.module.scss';
 export default function DesktopDatetimepicker({
   value,
   onChange,
-  getDisplay,
   timeChoices,
   id,
   label,
   icon,
   disableTyping = false,
-  timeZone = 'Europe/Helsinki',
   datePicker = false,
 }) {
-  Settings.defaultZone = timeZone;
-  const { formatMessage } = useIntl();
+  const { formatMessage, locale } = useIntl();
+  const t = messageId => formatMessage({ id: messageId });
+  const getDisplay = ts => (datePicker ? getDateDisplay(ts, t) : getTimeDisplay(ts));
   const [displayValue, changeDisplayValue] = useState(getDisplay(value));
   const [typing, setTyping] = useState(false);
   const [showAllOptions, setShowAllOptions] = useState(true);
   const [invalidInput, setinvalidInput] = useState(false);
+  const focusedOptionRef = useRef(null);
+  const navigatingOptionsRef = useRef(false);
+  const onFocusedOptionChange = useCallback(option => {
+    focusedOptionRef.current = option;
+  }, []);
   useEffect(() => {
     changeDisplayValue(getDisplay(value));
     if (!datePicker) {
       setinvalidInput(false);
     }
-  }, [value]);
+  }, [value, locale]);
 
   // newValue is string
   const handleTimestamp = newValue => {
@@ -68,32 +118,32 @@ export default function DesktopDatetimepicker({
     }
     onChange(asNumber);
   };
-  function isinvalidInput(str) {
-    const regex = /[a-zA-Z§ÄäÖö.-\s]/g;
-    if (str.length < displayValue?.length) {
-      const valid = validateInput(str);
-      setinvalidInput(!valid);
-
-      return true;
-    }
-    if (regex.test(str)) {
+  // Typed text is accepted when it can be part of a time. Anything else is ignored and the previous text stays.
+  function acceptTypedText(text) {
+    if (!/^[0-9:]*$/.test(text) || text.length > 5) {
       return false;
     }
-    const time = str.length > 5 ? str.slice(0, -1) : str;
-    const valid = validateInput(time);
-    setinvalidInput(!valid);
-    return str.length <= 5;
+    setinvalidInput(!validateInput(text));
+    return true;
   }
   const onInputChange = (newValue, { action }) => {
     if (action === 'menu-close') {
       setShowAllOptions(true);
+      if (navigatingOptionsRef.current) {
+        changeDisplayValue(getDisplay(value));
+      }
+      navigatingOptionsRef.current = false;
+      focusedOptionRef.current = null;
+    } else if (action === 'set-value') {
+      navigatingOptionsRef.current = false;
     } else if (showAllOptions) {
       setShowAllOptions(false);
     }
-    if (disableTyping || (newValue && !isinvalidInput(newValue))) {
+    if (disableTyping || (newValue && !acceptTypedText(newValue))) {
       return;
     }
     if (action === 'input-change') {
+      navigatingOptionsRef.current = false;
       const validated = parseTypedTime(newValue);
       changeDisplayValue(validated);
       setTyping(true);
@@ -116,13 +166,7 @@ export default function DesktopDatetimepicker({
       : undefined;
   const inputId = `${id}-input`;
   const labelId = `${id}-label`;
-  const filterOptions = (option, input) => {
-    const hour = input.length <= 2 ? input : input.split(':')[0];
-    const isValidHour = /^([0-1]?[0-9]|2[0-3])$/.test(hour);
-    const comp = hour.length === 1 ? '0'.concat(input) : input;
-    return isValidHour ? option.label.split(':')[0] === comp.split(':')[0] : true;
-  };
-  const ariaError = formatMessage({ id: 'invalid-input' });
+  const ariaError = t('invalid-input');
   return (
     <label className={styles['combobox-container']} htmlFor={inputId}>
       <span className={styles['sr-only']} id={labelId}>
@@ -155,25 +199,9 @@ export default function DesktopDatetimepicker({
         options={options}
         inputId={inputId}
         onChange={time => {
-          const currentTime = DateTime.fromMillis(value).toFormat('HH:mm');
-          const ts = getTs(displayValue, value);
           if (typing) {
-            if (ts !== null) {
-              if (currentTime !== displayValue && time.value === value) {
-                handleTimestamp(ts);
-              } else {
-                handleTimestamp(time.value);
-              }
-              setTyping(false);
-            } else {
-              if (time.value !== value) {
-                handleTimestamp(time.value);
-              } else {
-                // reset value
-                changeDisplayValue(getDisplay(value));
-              }
-              setTyping(false);
-            }
+            handleTimestamp(time.value);
+            setTyping(false);
             if (!datePicker) {
               setinvalidInput(false);
             }
@@ -184,7 +212,8 @@ export default function DesktopDatetimepicker({
           }
           handleTimestamp(time.value);
         }}
-        components={{ IndicatorsContainer: () => null }}
+        components={{ IndicatorsContainer: () => null, Option: FocusTrackingOption }}
+        onFocusedOptionChange={onFocusedOptionChange}
         className={cx(
           styles['datetimepicker-select-container'],
           invalidInput ? 'datetimepicker-invalid-input' : '',
@@ -196,44 +225,9 @@ export default function DesktopDatetimepicker({
         noOptionsMessage={() => {
           return '';
         }}
-        filterOption={(option, input) => {
-          if (datePicker) {
-            return true;
-          }
-          const completeInput =
-            input.length === 5 || (input.length === 4 && input.split(':')[0].length === 1);
-          const isMod15 = option.label.split(':')[1] % 15 === 0;
-          const minuteInput = input.split(':')[1]?.length === 1;
-
-          if (showAllOptions && isMod15) {
-            return true;
-          }
-          if (minuteInput) {
-            const inputH =
-              input.split(':')[0].length === 1
-                ? '0'.concat(input.split(':')[0])
-                : input.split(':')[0];
-            const inputM = input.split(':')[1];
-            const optH = option.label.split(':')[0];
-            const optM = option.label.split(':')[1];
-            if (inputH === optH) {
-              const time = Number(inputM) * 10;
-              const total = Number(optM) - time;
-              if (total >= 0 && total <= 9) {
-                return true;
-              }
-              return false;
-            }
-          }
-          if (completeInput && !showAllOptions) {
-            return input.length === 4 ? '0'.concat(input) === option.label : input === option.label;
-          }
-          if (isMod15) {
-            return filterOptions(option, input);
-          }
-
-          return false;
-        }}
+        filterOption={(option, input) =>
+          datePicker || filterTimeOption(option, input, showAllOptions)
+        }
         controlShouldRenderValue={disableTyping}
         tabSelectsValue={false}
         placeholder=""
@@ -248,19 +242,33 @@ export default function DesktopDatetimepicker({
             const validated = getTs(displayValue, value);
             if (validated !== null) {
               handleTimestamp(validated);
-              setTyping(false);
             } else {
               changeDisplayValue(getDisplay(value));
-              setTyping(false);
             }
+            setTyping(false);
+          } else if (navigatingOptionsRef.current) {
+            changeDisplayValue(getDisplay(value));
           }
           if (!datePicker) {
             setinvalidInput(false);
           }
+          navigatingOptionsRef.current = false;
         }}
         onKeyDown={e => {
           if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
+            navigatingOptionsRef.current = true;
             setTyping(false);
+          } else if (
+            e.key === 'Tab' &&
+            !datePicker &&
+            navigatingOptionsRef.current &&
+            focusedOptionRef.current
+          ) {
+            const option = focusedOptionRef.current;
+            navigatingOptionsRef.current = false;
+            changeDisplayValue(option.label);
+            setinvalidInput(false);
+            handleTimestamp(option.value);
           }
         }}
         isSearchable={!disableTyping}
@@ -271,12 +279,10 @@ export default function DesktopDatetimepicker({
 DesktopDatetimepicker.propTypes = {
   value: PropTypes.number.isRequired,
   onChange: PropTypes.func.isRequired,
-  getDisplay: PropTypes.func.isRequired,
   timeChoices: PropTypes.arrayOf(PropTypes.number).isRequired,
   id: PropTypes.string.isRequired,
   label: PropTypes.node.isRequired,
   icon: PropTypes.node.isRequired,
   disableTyping: PropTypes.bool,
-  timeZone: PropTypes.string,
   datePicker: PropTypes.bool,
 };

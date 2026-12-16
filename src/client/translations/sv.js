@@ -186,6 +186,7 @@ export default {
     'disruptions-found-amount':
       '{amount, plural, =0 {Inga störningar hittades} one {Hittades 1 störning} other {Hittades {amount} störningar} }',
     'disruptions-refresh': 'Ladda om',
+    'disruptions-results-per-page': 'Rader per sida',
     'disruptions-tab.sr-disruptions': 'En eller flera kända störningar',
     'disruptions-tab.sr-no-disruptions': 'Inga kända störningar',
     'disruptions-update-available': 'Uppdateringar tillgängliga',
@@ -307,7 +308,12 @@ export default {
     'itinerary-list-row.no-transit-legs': 'Avgå när det passar för dig',
     'itinerary-list-row.transfers': 'Byte {vehicle} vid hållplats {stopName}',
     'itinerary-list-row.transfers-to-rental': 'Byte {vehicle}',
-    'itinerary-page.itineraries-loaded': 'Ruttbeskrivningen laddade',
+    'itinerary-page.itineraries-added-bottom':
+      '{count, plural, one {Laddade 1 ytterligare ruttförslag i slutet av listan} other {Laddade {count} ytterligare ruttförslag i slutet av listan}}',
+    'itinerary-page.itineraries-added-top':
+      '{count, plural, one {Laddade 1 ytterligare ruttförslag i början av listan} other {Laddade {count} ytterligare ruttförslag i början av listan}}',
+    'itinerary-page.itineraries-loaded':
+      '{count, plural, =0 {Inga ruttförslag från {from} till {to}} one {1 ruttförslag från {from} till {to}} other {{count} ruttförslag från {from} till {to}}}',
     'itinerary-page.loading-itineraries': 'Laddar ruttbeskrivningar',
     'itinerary-page.show-details': 'Visa ruttbeskrivningen',
     'itinerary-page.show-details-label': 'Öppna ruttförslag {number}',
@@ -391,6 +397,7 @@ export default {
     'modes.to-subway': 'metrostation',
     'modes.to-taxi': ' ',
     'modes.to-tram': 'spårvagnshållplats',
+    'modes.to-via-point': 'mellanstoppet',
     'more-departures': 'Fler avgångar',
     'move-on-map': 'Flytta på kartan',
     'navi-change-info': 'Du får information om förändringar',

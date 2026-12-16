@@ -1,16 +1,13 @@
 import PropTypes from 'prop-types';
-import { useState, useEffect, useRef, useMemo } from 'react';
-import { DateTime, Settings } from 'luxon';
+import { useState, useEffect, useRef } from 'react';
+import { DateTime } from 'luxon';
 import uniqueId from 'lodash/uniqueId';
 import { useIntl } from 'react-intl';
-import Icon from '@digitransit-component/digitransit-component-icon';
-import DesktopDatetimepicker from './DesktopDatetimepicker';
+import { ClosedPicker, DesktopPicker } from './PickerViews';
 import styles from './styles.module.scss';
 import { isMobile } from './mobileDetection';
 import dateTimeInputIsSupported from './dateTimeInputIsSupported';
 import MobilePickerModal from './MobilePickerModal';
-
-Settings.defaultLocale = 'en';
 
 /**
  * This component renders combobox style inputs for selecting date and time. This is a controlled component, timestamp is the current value of both inputs.
@@ -19,7 +16,7 @@ Settings.defaultLocale = 'en';
  * @param {Number} props.timestamp      Currently selected time as a unix timestamp in milliseconds. Set to null to signify that "now" is selected. Displayed time is updated in realtime when set to null
  * @param {function} props.onTimeChange       Called with new timestamp when time input changes
  * @param {function} props.onDateChange       Called with new timestamp when date input changes
- * @param {'arrival'|'departure'} props.departureOrArrival   Determine if input is set to choose departure or arrival time
+ * @param {boolean} props.isArriveBy   Whether the picker selects an arrival time
  * @param {function} props.onNowClick         Called when "depart now" button is clicked
  * @param {function} props.onDepartureClick   Called when "departure" button is clicked
  * @param {function} props.onArrivalClick     Called when "arrival" button is clicked
@@ -37,7 +34,7 @@ Settings.defaultLocale = 'en';
  *   timestamp={1590133823000}
  *   onTimeChange={(newTimestamp) => update(newTimestamp)}
  *   onDateChange={(newTimestamp) => update(newTimestamp)}
- *   departureOrArrival={'departure'}
+ *   isArriveBy={false}
  *   onNowClick={() => setTimestampToNull()}
  *   onDepartureClick={() => departureClicked()}
  *   onArrivalClick={() => arrivalClicked()}
@@ -46,58 +43,44 @@ Settings.defaultLocale = 'en';
  * />
  */
 export default function Datetimepicker({
-  timestamp,
+  timestamp = null,
   onTimeChange,
   onDateChange,
-  departureOrArrival,
+  isArriveBy,
   onNowClick,
-  onDepartureClick,
-  onArrivalClick,
+  onModeChange,
   embedWhenClosed,
   embedWhenOpen,
-  color,
-  timeZone,
+  color = '#007ac9',
   onModalSubmit,
   serviceTimeRange,
   onOpen,
   onClose,
   openPicker,
-  showUpdateInstructions,
+  showUpdateInstructions = false,
+  mobilePicker,
 }) {
-  Settings.defaultZone = timeZone;
-  const { formatMessage, locale } = useIntl();
+  const { formatMessage } = useIntl();
   const [isOpen, changeOpen] = useState(openPicker || false);
   const [displayTimestamp, changeDisplayTimestamp] = useState(
     timestamp || DateTime.now().toMillis(),
   );
-  // timer for updating displayTimestamp in real time
-  const [timerId, setTimer] = useState(null);
   // for input labels
   const [htmlId] = useState(uniqueId('datetimepicker-'));
-  const [useMobileInputs] = useState(isMobile() && dateTimeInputIsSupported());
+  const [inputsSupported] = useState(dateTimeInputIsSupported);
+  const requestedMobileLayout = mobilePicker ?? isMobile();
+  const [openMobileLayout, setOpenMobileLayout] = useState(requestedMobileLayout);
+  const mobileLayout = isOpen ? openMobileLayout : requestedMobileLayout;
+  const useMobileInputs = mobileLayout && inputsSupported;
   const openPickerRef = useRef();
   const closePickerRef = useRef();
-  const inputRef = useRef();
   const alertRef = useRef();
   // Control to focus after the next open/close render
   const pendingFocusRef = useRef(null);
 
-  useEffect(() => {
-    Settings.defaultLocale = locale;
-  }, [locale]);
-
   const nowSelected = timestamp === null;
   useEffect(() => {
-    if (nowSelected) {
-      changeDisplayTimestamp(DateTime.now().toMillis());
-    } else {
-      // clear timer
-      if (timerId) {
-        clearInterval(timerId);
-        setTimer(null);
-      }
-      changeDisplayTimestamp(timestamp);
-    }
+    changeDisplayTimestamp(nowSelected ? DateTime.now().toMillis() : timestamp);
   }, [timestamp]);
 
   // set timer to update displayTimestamp when minute changes if nowSelected
@@ -105,96 +88,20 @@ export default function Datetimepicker({
     if (!nowSelected) {
       return undefined;
     }
-    if (timerId) {
-      clearInterval(timerId);
-    }
-    const newId = setInterval(() => {
+    const intervalId = setInterval(() => {
       const now = DateTime.now();
       const sameMinute = DateTime.fromMillis(displayTimestamp).hasSame(now, 'minute');
       if (!sameMinute) {
-        clearInterval(newId);
-        setTimer(null);
+        clearInterval(intervalId);
         changeDisplayTimestamp(now.toMillis());
       }
     }, 5000);
-    setTimer(newId);
-    return () => clearInterval(newId);
-  }, [displayTimestamp]);
+    return () => clearInterval(intervalId);
+  }, [displayTimestamp, nowSelected]);
 
-  /**
-   * @param {number} date Date in milliseconds since unix epoch
-   * @returns {string} formatted date
-   */
-  const getDateDisplay = date => {
-    const time = DateTime.fromMillis(date);
-    const now = DateTime.now();
-    let formatted;
-    if (time.hasSame(now, 'day')) {
-      formatted = formatMessage({ id: 'today' });
-      formatted = `${formatted.charAt(0).toUpperCase()}${formatted.slice(1)}`;
-    } else if (time.hasSame(now.plus({ days: 1 }), 'day')) {
-      formatted = formatMessage({ id: 'tomorrow' });
-      formatted = `${formatted.charAt(0).toUpperCase()}${formatted.slice(1)}`;
-    } else {
-      formatted = time.toFormat('ccc d.L.');
-    }
-    return formatted;
-  };
-
-  // param time is timestamp
-  const getTimeDisplay = time => {
-    return DateTime.fromMillis(time).toFormat('HH:mm');
-  };
-
-  // compute choices only when timestamp changes instead of every render
-  const [timeChoices, dateChoices] = useMemo(() => {
-    const selectedMoment = DateTime.fromMillis(timestamp || DateTime.now().toMillis());
-    const dayStart = selectedMoment.startOf('day').toMillis();
-    const dayEnd = selectedMoment.endOf('day').toMillis();
-    const step = (isMobile() ? 15 : 1) * 60 * 1000;
-    let newTimeChoices = [];
-    for (let time = dayStart; time <= dayEnd; time += step) {
-      newTimeChoices.push(time);
-    }
-    if (timestamp === null) {
-      // if time is set to now
-      // add times in 5 min intervals for next 30 mins
-      const fiveMinutes = 1000 * 60 * 5;
-      const nextFiveMin = Math.ceil(displayTimestamp / fiveMinutes) * fiveMinutes;
-      const timesToAdd = Array(7)
-        .fill()
-        .map((_, i) => nextFiveMin + i * fiveMinutes);
-      const closestIndexAfter = newTimeChoices
-        .map(time => displayTimestamp - time)
-        .findIndex(time => time <= 0);
-      newTimeChoices.splice(closestIndexAfter, 0, ...timesToAdd);
-      newTimeChoices = Array.from(new Set(newTimeChoices)); // remove duplicates
-    }
-    const dateSelectStartTime = DateTime.now()
-      .startOf('day')
-      .set({ hour: selectedMoment.hour, minute: selectedMoment.minute });
-    const newDateChoices = Array(serviceTimeRange)
-      .fill()
-      .map((_, i) => dateSelectStartTime.plus({ days: i }).toMillis());
-    return [newTimeChoices, newDateChoices];
-  }, [timestamp]);
-
-  function showScreenreaderCloseAlert() {
+  function showScreenreaderAlert(messageKey) {
     if (alertRef.current) {
-      alertRef.current.innerHTML = formatMessage({ id: 'accessible-closed' });
-      setTimeout(() => {
-        // The component may have unmounted (clearing the ref) before this
-        // fires - don't crash in that case.
-        if (alertRef.current) {
-          alertRef.current.innerHTML = null;
-        }
-      }, 100);
-    }
-  }
-
-  function showScreenreaderOpenAlert() {
-    if (alertRef.current) {
-      alertRef.current.innerHTML = formatMessage({ id: 'accessible-opened' });
+      alertRef.current.innerHTML = formatMessage({ id: messageKey });
       setTimeout(() => {
         // The component may have unmounted (clearing the ref) before this
         // fires - don't crash in that case.
@@ -219,7 +126,7 @@ export default function Datetimepicker({
   const handleClose = () => {
     pendingFocusRef.current = 'open';
     changeOpen(false);
-    showScreenreaderCloseAlert();
+    showScreenreaderAlert('accessible-closed');
     if (onClose) {
       onClose();
     }
@@ -230,18 +137,28 @@ export default function Datetimepicker({
     onNowClick();
   };
 
+  const handleOpen = () => {
+    pendingFocusRef.current = 'close';
+    setOpenMobileLayout(requestedMobileLayout);
+    changeOpen(true);
+    showScreenreaderAlert('accessible-opened');
+    if (onOpen) {
+      onOpen();
+    }
+  };
+
   function renderOpen() {
     if (useMobileInputs) {
       return (
         isOpen && (
           <MobilePickerModal
-            departureOrArrival={departureOrArrival}
+            isArriveBy={isArriveBy}
             onNowClick={handleNowClick}
             color={color}
-            onSubmit={(newTimestamp, newDepartureOrArrival) => {
-              onModalSubmit(newTimestamp, newDepartureOrArrival);
+            onSubmit={(newTimestamp, newIsArrival) => {
+              onModalSubmit(newTimestamp, newIsArrival);
               changeOpen(false);
-              showScreenreaderCloseAlert();
+              showScreenreaderAlert('accessible-closed');
             }}
             onCancel={handleClose}
             onAfterClose={() =>
@@ -249,176 +166,33 @@ export default function Datetimepicker({
                 openPickerRef.current?.focus();
               })
             }
-            getTimeDisplay={getTimeDisplay}
-            timeZone={timeZone}
             timestamp={displayTimestamp}
-            getDateDisplay={getDateDisplay}
             dateSelectItemCount={serviceTimeRange}
-            getDisplay={getTimeDisplay}
           />
         )
       );
     }
     return (
-      <>
-        <div
-          className={`${styles['datetimepicker-open-container']} ${!isOpen ? styles.hidden : ''}`}
-        >
-          <div
-            className={
-              isOpen
-                ? `${styles['top-row-container']} datetimepicker-top-row`
-                : `${styles.hidden} datetimepicker-top-row`
-            }
-          >
-            {' '}
-            <span role="alert" className={styles['sr-only']} ref={alertRef} />
-            <span />
-            {/* This empty span prevents a weird focus bug on chrome */}
-            {/* First in DOM order so it is the first stop after opening; shown at the right edge via CSS order */}
-            <span className={`${styles['right-edge']} ${styles['close-edge']}`}>
-              <button
-                type="button"
-                className={styles['close-button']}
-                aria-controls={`${htmlId}-root`}
-                aria-expanded="true"
-                onClick={handleClose}
-                ref={closePickerRef}
-              >
-                <span className={styles['close-icon']}>
-                  <Icon img="close" color={color} />
-                </span>
-                <span className={styles['sr-only']}>
-                  {formatMessage({ id: 'accessible-close' })}
-                </span>
-              </button>
-            </span>
-            <span className={styles['departure-or-arrival-container']}>
-              <label
-                htmlFor={`${htmlId}-departure`}
-                className={`${styles['radio-textbutton-label']}
-                ${styles[departureOrArrival === 'departure' ? 'active' : undefined]}`}
-              >
-                {formatMessage({ id: 'departure' })}
-                <input
-                  id={`${htmlId}-departure`}
-                  name={`${htmlId}-departureOrArrival`}
-                  type="radio"
-                  value="departure"
-                  className={styles['radio-textbutton']}
-                  onChange={() => {
-                    onDepartureClick();
-                  }}
-                  checked={departureOrArrival === 'departure'}
-                />
-              </label>
-              <label
-                htmlFor={`${htmlId}-arrival`}
-                className={`${styles['radio-textbutton-label']}
-                ${styles[departureOrArrival === 'arrival' ? 'active' : undefined]}`}
-              >
-                {formatMessage({ id: 'arrival' })}
-                <input
-                  id={`${htmlId}-arrival`}
-                  name={`${htmlId}-departureOrArrival`}
-                  type="radio"
-                  value="arrival"
-                  className={styles['radio-textbutton']}
-                  onChange={() => {
-                    onArrivalClick();
-                  }}
-                  checked={departureOrArrival === 'arrival'}
-                />
-              </label>
-            </span>
-            <button
-              id={`${htmlId}-now`}
-              type="button"
-              className={styles['departure-now-button']}
-              onClick={handleNowClick}
-              ref={inputRef}
-              aria-describedby={`${htmlId}-now-description`}
-            >
-              {formatMessage({ id: 'departure-now' })}
-            </button>
-            <span id={`${htmlId}-now-description`} className={styles['sr-only']}>
-              {formatMessage({ id: 'accessible-departure-now' })}
-            </span>
-          </div>
-          <div
-            className={
-              isOpen ? `${styles['picker-container']}` : `${styles.hidden} datetimepicker-top-row`
-            }
-          >
-            <span className={styles['combobox-left']}>
-              <DesktopDatetimepicker
-                value={displayTimestamp}
-                onChange={newValue => {
-                  onDateChange(newValue);
-                }}
-                getDisplay={getDateDisplay}
-                timeChoices={dateChoices}
-                validate={() => null}
-                icon={
-                  <span className={`${styles['combobox-icon']} ${styles['date-input-icon']}`}>
-                    <Icon img="calendar" color={color} />
-                  </span>
-                }
-                id={`${htmlId}-date`}
-                label={formatMessage({ id: 'date' })}
-                disableTyping
-                timeZone={timeZone}
-                datePicker
-              />
-            </span>
-            <span className={styles['combobox-right']}>
-              <DesktopDatetimepicker
-                value={displayTimestamp}
-                onChange={newValue => {
-                  onTimeChange(newValue);
-                }}
-                getDisplay={getTimeDisplay}
-                timeChoices={timeChoices}
-                icon={
-                  <span className={`${styles['combobox-icon']} ${styles['time-input-icon']}`}>
-                    <Icon img="time" color={color} />
-                  </span>
-                }
-                id={`${htmlId}-time`}
-                label={formatMessage({ id: 'time' })}
-                timeZone={timeZone}
-              />
-            </span>
-          </div>
-        </div>
-        <span className={isOpen ? '' : styles.hidden}>{embedWhenOpen}</span>
-      </>
+      <DesktopPicker
+        isOpen={isOpen}
+        isArriveBy={isArriveBy}
+        onModeChange={onModeChange}
+        onNowClick={handleNowClick}
+        onClose={handleClose}
+        timestamp={timestamp}
+        displayTimestamp={displayTimestamp}
+        serviceTimeRange={serviceTimeRange}
+        onDateChange={onDateChange}
+        onTimeChange={onTimeChange}
+        htmlId={htmlId}
+        color={color}
+        stepMinutes={mobileLayout ? 15 : 1}
+        embedWhenOpen={embedWhenOpen}
+        alertRef={alertRef}
+        closePickerRef={closePickerRef}
+      />
     );
   }
-
-  const getSummaryText = () => {
-    if (nowSelected && departureOrArrival === 'departure') {
-      return formatMessage({ id: 'departure-now' });
-    }
-    const dateDisplay = getDateDisplay(displayTimestamp);
-    const timeDisplay = getTimeDisplay(displayTimestamp);
-    const summary = formatMessage({
-      id: departureOrArrival === 'departure' ? 'departure' : 'arrival',
-    });
-    const isToday = DateTime.now().hasSame(DateTime.fromMillis(displayTimestamp), 'day');
-    const isTomorrow = DateTime.now()
-      .plus({ days: 1 })
-      .hasSame(DateTime.fromMillis(displayTimestamp), 'day');
-    if (isToday) {
-      return `${summary} ${timeDisplay}`;
-    }
-    if (isTomorrow) {
-      return `${summary} ${dateDisplay.toLowerCase()} ${timeDisplay}`;
-    }
-    return `${summary} ${dateDisplay} ${timeDisplay}`;
-  };
-
-  const summaryText = getSummaryText();
 
   return (
     <fieldset
@@ -432,44 +206,18 @@ export default function Datetimepicker({
           {formatMessage({ id: 'accessible-update-instructions' })}
         </span>
       )}
-      <div
-        className={
-          !isOpen
-            ? `${styles['top-row-container']} ${styles.closed} datetimepicker-top-row`
-            : `${styles.hidden} datetimepicker-top-row`
-        }
-      >
-        <label className={styles['label-open']} htmlFor={`${htmlId}-open`}>
-          <span className={styles['time-icon']}>
-            <Icon img="time" color={color} />
-          </span>
-          <span role="alert" className={styles['sr-only']} ref={alertRef} />
-          <button
-            id={`${htmlId}-open`}
-            type="button"
-            className={`${styles.textbutton} ${styles.active} ${styles['open-button']}`}
-            aria-controls={`${htmlId}-root`}
-            aria-expanded="false"
-            // Name starts with the visible text (WCAG 2.5.3) and exposes the selected time
-            aria-label={`${summaryText}. ${formatMessage({ id: 'accessible-open' })}`}
-            onClick={() => {
-              pendingFocusRef.current = 'close';
-              changeOpen(true);
-              showScreenreaderOpenAlert();
-              if (onOpen) {
-                onOpen();
-              }
-            }}
-            ref={openPickerRef}
-          >
-            {summaryText}
-            <span className={styles['dropdown-icon']}>
-              <Icon img="arrow-dropdown" color={color} />
-            </span>
-          </button>
-        </label>
-        <span className={styles['right-edge']}>{embedWhenClosed}</span>
-      </div>
+      <ClosedPicker
+        isOpen={isOpen}
+        nowSelected={nowSelected}
+        isArriveBy={isArriveBy}
+        displayTimestamp={displayTimestamp}
+        htmlId={htmlId}
+        color={color}
+        embedWhenClosed={embedWhenClosed}
+        onOpen={handleOpen}
+        alertRef={alertRef}
+        openPickerRef={openPickerRef}
+      />
       <div />
       {renderOpen()}
     </fieldset>
@@ -478,13 +226,11 @@ export default function Datetimepicker({
 
 Datetimepicker.propTypes = {
   timestamp: PropTypes.number,
-  timeZone: PropTypes.string,
   onTimeChange: PropTypes.func.isRequired,
   onDateChange: PropTypes.func.isRequired,
-  departureOrArrival: PropTypes.oneOf(['departure', 'arrival']).isRequired,
+  isArriveBy: PropTypes.bool.isRequired,
   onNowClick: PropTypes.func.isRequired,
-  onDepartureClick: PropTypes.func.isRequired,
-  onArrivalClick: PropTypes.func.isRequired,
+  onModeChange: PropTypes.func.isRequired,
   embedWhenClosed: PropTypes.node,
   embedWhenOpen: PropTypes.node,
   color: PropTypes.string,
@@ -494,4 +240,5 @@ Datetimepicker.propTypes = {
   onClose: PropTypes.func,
   openPicker: PropTypes.bool,
   showUpdateInstructions: PropTypes.bool,
+  mobilePicker: PropTypes.bool,
 };

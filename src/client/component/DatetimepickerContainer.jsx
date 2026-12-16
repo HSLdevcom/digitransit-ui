@@ -6,6 +6,7 @@ import Datetimepicker from '@digitransit-component/digitransit-component-datetim
 import { replaceQueryParams } from '../utils/queryUtils';
 import { addAnalyticsEvent } from '../../shared/utils/analyticsUtils';
 import { useConfigContext } from '../hooks/ConfigContext';
+import { useBreakpoint } from '../hooks/BreakpointContext';
 
 export default function DatetimepickerContainer({
   realtime,
@@ -14,6 +15,7 @@ export default function DatetimepickerContainer({
   showUpdateInstructions = false,
 }) {
   const config = useConfigContext();
+  const breakpoint = useBreakpoint();
   const intl = useIntl();
   const { locale } = intl;
   const { match, router } = useRouter();
@@ -103,6 +105,7 @@ export default function DatetimepickerContainer({
       onClose={onClose}
       openPicker={openPicker}
       showUpdateInstructions={showUpdateInstructions}
+      mobilePicker={breakpoint !== 'large'}
     />
   );
 }

@@ -4,7 +4,7 @@ import languageMiddleware from '../../../../src/server/middleware/languageMiddle
 
 const DEFAULT_TEST_CONFIG = { defaultLanguage: 'fi', availableLanguages: ['fi', 'sv', 'en'] };
 const { testConfig } = vi.hoisted(() => ({ testConfig: { current: null } }));
-vi.mock('../../../../src/server/configs/config', () => ({
+vi.mock('../../../../src/server/utils/config', () => ({
   getConfiguration: () => testConfig.current,
 }));
 

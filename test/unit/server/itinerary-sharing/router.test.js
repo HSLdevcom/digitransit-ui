@@ -1,6 +1,6 @@
 import express from 'express';
 import request from 'supertest';
-import * as config from '../../../../src/server/configs/config';
+import * as config from '../../../../src/server/utils/config';
 import createSharedItineraryRouter from '../../../../src/server/itinerary-sharing/router';
 import createSharedItineraryStore from '../../../../src/server/itinerary-sharing/store';
 import createSnapshot from '../../helpers/sharedItineraryFixture';

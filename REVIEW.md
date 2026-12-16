@@ -15,8 +15,8 @@ Read the surrounding code, not just the diff.
 
 ## Regional configs
 
-- A change must work for every region, not only the one tested. `config.default.js` is the base, and shared parents
-  such as `config.waltti.js` reach many regions.
+- A change must work for every region, not only the one tested. `default.js` is the base, and shared parents
+  such as `waltti.js` reach many regions.
 - Guard nested access to config keys that only some regions define.
 - Merging replaces arrays, deep-merges objects, and ignores a non-array override of an array, so `false` or `null`
   doesn't clear it.

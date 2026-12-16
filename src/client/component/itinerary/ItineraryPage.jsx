@@ -3,7 +3,7 @@ import isEmpty from 'lodash/isEmpty';
 import isEqual from 'lodash/isEqual';
 import PropTypes from 'prop-types';
 import { cloneElement, useEffect, useContext, useMemo, useRef, useState } from 'react';
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 import { fetchQuery, ReactRelayContext } from 'react-relay';
 import { useRouter } from 'found';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
@@ -142,12 +142,14 @@ function ItineraryPageContent(props) {
   const config = useConfigContext();
   const { mapLayers } = useMapLayers({ notThese: ['stop', 'citybike', 'vehicles', 'scooter'] });
   const favouriteRoutes = getFavouriteRouteGtfsIds(useFavourites());
+  const intl = useIntl();
   const headerRef = useRef(null);
   const mobileRef = useRef();
   const mapFocus = useItineraryMapFocus(mobileRef);
   const { mapState, setMapState, focusToPoint, focusToLeg, navigateMap, setMWTRef, mwtRef } =
     mapFocus;
   const ariaRef = useRef('summary-page.title');
+  const ariaValuesRef = useRef(undefined);
   const mapLayerRef = useRef();
   const { savePersonalizationPreferences } = useFavouriteActions();
   const personalizationPreferences = usePersonalizationPreferences();
@@ -260,6 +262,14 @@ function ItineraryPageContent(props) {
     setFeedback(shiftedFeedback);
     recommendedItinerary.current += shift;
   }
+
+  const focusToHeader = () => {
+    setTimeout(() => {
+      if (headerRef.current) {
+        headerRef.current.focus();
+      }
+    }, 500);
+  };
 
   const selectStreetMode = newStreetMode => {
     addAnalyticsEvent({
@@ -481,6 +491,32 @@ function ItineraryPageContent(props) {
     }
   }
 
+  // After a search the focused search button may vanish and focus falls to the page body.
+  // Move it to the page heading then, but never take it from a control the user is using.
+  function focusHeadingIfLost(label, force = false) {
+    setTimeout(
+      () => {
+        const { activeElement } = document;
+        if (!force && activeElement && activeElement !== document.body) {
+          return;
+        }
+        const heading = headerRef.current || document.querySelector('.back-button h1');
+        if (heading) {
+          // the label makes the focus announcement carry the result summary
+          const attrs = { tabindex: -1, role: 'heading', 'aria-level': 1, 'aria-label': label };
+          Object.entries(attrs).forEach(([k, v]) => v && heading.setAttribute(k, v));
+          heading.addEventListener(
+            'blur',
+            () => ['role', 'aria-level', 'aria-label'].forEach(k => heading.removeAttribute(k)),
+            { once: true },
+          );
+          heading.focus();
+        }
+      },
+      force ? 0 : 500,
+    );
+  }
+
   async function makeMainQuery() {
     recommendedItinerary.current = -1;
     setFeedback({});
@@ -499,6 +535,12 @@ function ItineraryPageContent(props) {
       }
       setMainState({ ...emptyState, plan, loading: LOADSTATE.DONE });
       ariaRef.current = 'itinerary-page.itineraries-loaded';
+      ariaValuesRef.current = {
+        count: plan.edges?.length || 0,
+        from: otpToLocation(match.params.from).address,
+        to: otpToLocation(match.params.to).address,
+      };
+      focusHeadingIfLost(intl.formatMessage({ id: ariaRef.current }, ariaValuesRef.current));
     } catch (error) {
       reportError(error);
       setMainState(emptyPlan);
@@ -736,7 +778,8 @@ function ItineraryPageContent(props) {
       setMainState({ ...mainStateRef.current, ...newState, loadingMore: undefined });
       return;
     }
-    ariaRef.current = 'itinerary-page.itineraries-loaded';
+    ariaRef.current = `itinerary-page.itineraries-added-${arriveBy ? 'top' : 'bottom'}`;
+    ariaValuesRef.current = { count: edges.length };
 
     const newState = {
       ...mainStateRef.current,
@@ -826,7 +869,8 @@ function ItineraryPageContent(props) {
       setMainState({ ...mainStateRef.current, ...newState, loadingMore: undefined });
       return;
     }
-    ariaRef.current = 'itinerary-page.itineraries-loaded';
+    ariaRef.current = `itinerary-page.itineraries-added-${arriveBy ? 'bottom' : 'top'}`;
+    ariaValuesRef.current = { count: edges.length };
     const newState = {
       ...mainStateRef.current,
       loadingMore: undefined,
@@ -1286,13 +1330,41 @@ function ItineraryPageContent(props) {
     }
   }, [location.state?.itinerarySettingsOpen]);
 
-  const focusToHeader = () => {
-    setTimeout(() => {
-      if (headerRef.current) {
-        headerRef.current.focus();
-      }
-    }, 500);
-  };
+  // Return focus to the settings button once the settings panel has closed.
+  const settingsWereOpen = useRef(false);
+  useEffect(() => {
+    if (settingsWereOpen.current && !settingsState.settingsOpen) {
+      document.querySelector('.open-advanced-settings-window-button')?.focus();
+    }
+    settingsWereOpen.current = settingsState.settingsOpen;
+  }, [settingsState.settingsOpen]);
+
+  // Return focus to the start navigation button when the navigator is left.
+  const naviWasOn = useRef(false);
+  useEffect(() => {
+    if (naviWasOn.current && !naviMode) {
+      // Every itinerary tab has its own button, so pick the one in view.
+      const inView = button => {
+        const { left, right } = button.getBoundingClientRect();
+        return right > 0 && left < window.innerWidth;
+      };
+      Array.from(document.querySelectorAll('.navi-start-container button')).find(inView)?.focus();
+    }
+    naviWasOn.current = naviMode;
+  }, [naviMode]);
+
+  // Returning from the detail view re-creates the list header, so focus the list heading
+  // explicitly instead of leaving screen readers to pick a place, e.g. the destination field.
+  const wasDetailView = useRef(detailView);
+  useEffect(() => {
+    if (wasDetailView.current && !detailView) {
+      focusHeadingIfLost(undefined, true);
+    } else if (!wasDetailView.current && detailView) {
+      // the title has switched to the detail view text by now
+      headerRef.current?.focus();
+    }
+    wasDetailView.current = detailView;
+  }, [detailView]);
 
   const giveFeedback = (i, itinerary, liked) => {
     addAnalyticsEvent({
@@ -1548,7 +1620,7 @@ function ItineraryPageContent(props) {
   const header = !detailView && !panelHidden && (
     <>
       <div role="status" className="sr-only" id="status" aria-live="polite">
-        <FormattedMessage id={ariaRef.current} />
+        <FormattedMessage id={ariaRef.current} values={ariaValuesRef.current} />
       </div>
       <ItineraryPageControls params={params} toggleSettings={toggleSettings} />
       {alternativeItineraryBar}

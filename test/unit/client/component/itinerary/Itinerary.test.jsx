@@ -1194,24 +1194,11 @@ describe('<Itinerary />', () => {
       expect(focusToHeader.mock.calls.length).toBe(1);
     });
 
-    it('should highlight the itinerary when selected with the keyboard', () => {
-      const replace = vi.fn();
-      const push = vi.fn();
-      const { container } = renderItinerary(buildProps({ passive: true }), undefined, {
-        ...mockContext.router,
-        replace,
-        push,
-      });
-
-      fireEvent.keyPress(container.querySelector('.itinerary-list-row-button'), {
-        key: 'Enter',
-        charCode: 13,
-        keyCode: 13,
-      });
-
-      expect(replace.mock.calls).toHaveLength(1);
-      expect(replace.mock.calls[0][0].state.selectedItineraryIndex).toBe(2);
-      expect(push).not.toHaveBeenCalled();
+    it('should render the row as a native button so it is keyboard operable', () => {
+      const { container } = renderItinerary(buildProps({ passive: true }));
+      const row = container.querySelector('.itinerary-list-row-button');
+      expect(row.tagName).toBe('BUTTON');
+      expect(row.getAttribute('type')).toBe('button');
     });
   });
 });

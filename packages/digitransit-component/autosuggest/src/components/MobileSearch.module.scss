@@ -52,6 +52,11 @@ input[type='text'] {
   border: 0;
   background: none;
 
+  &:focus-visible {
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: -2px;
+  }
+
   svg {
     width: 14px;
     height: 21px;
@@ -98,6 +103,11 @@ input[type='text'] {
     color: #666;
     appearance: none;
 
+    // room for the clear button
+    &.hasValue {
+      padding-right: 31px;
+    }
+
     &:focus {
       outline: none;
       border: none;
@@ -107,12 +117,17 @@ input[type='text'] {
   }
 }
 
+// Centered against the whole combobox, not against the input row below the label.
+// Positioned against the modal: the combobox must not be a containing block, because
+// the suggestion list is its descendant and is sized against the modal.
 button.clear-input {
   display: flex;
   align-items: center;
-  right: 0;
-  padding: 0 15px 7px 0;
-  height: 26px;
+  position: absolute;
+  top: 16px; // combobox margin-top + border
+  right: 11px; // combobox margin-right + border
+  padding: 0 15px 0 0;
+  height: 58px;
   color: var(--color);
   border: 0;
   margin: 0;
@@ -135,6 +150,11 @@ button.clear-input {
   &:focus {
     background-color: transparent;
     color: inherit;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: -2px;
   }
 
   &:active {
@@ -200,6 +220,7 @@ button.clear-input {
   justify-content: center;
   width: 100%;
   height: 62px;
+  flex-shrink: 0; // stays full size when the list above fills the view
   background: #f2f5f7;
   color: var(--accessible-primary-color);
   font-size: 15px;
@@ -207,6 +228,11 @@ button.clear-input {
   letter-spacing: -0.42px;
   border: none;
   border-top: 1px solid #ddd;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-outline-default, #000);
+    outline-offset: -2px;
+  }
 
   .suggestionHighlighted & {
     background-color: transparent;

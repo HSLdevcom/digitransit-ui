@@ -78,7 +78,6 @@ export default function CanceledTripCard({ mode, routes, cardKey, isMobile = fal
       <div className="badges">
         <RouteBadgeGroup
           mode={mode}
-          stopPropagation
           highlightedGtfsId={highlightedGtfsId}
           routes={sortRoutes(routes, favRoutes, highlightedGtfsId)
             .slice(0, trafficNowMaxRoutesPerCard)
@@ -105,6 +104,7 @@ export default function CanceledTripCard({ mode, routes, cardKey, isMobile = fal
                 className="more-routes"
                 entity={{ name: `+${routes.length - trafficNowMaxRoutesPerCard}` }}
                 mode={mode}
+                disableOnClick
                 ariaLabel={intl.formatMessage(
                   { id: 'traffic-now_more-routes' },
                   { count: routes.length - trafficNowMaxRoutesPerCard },

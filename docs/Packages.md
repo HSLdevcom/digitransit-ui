@@ -32,23 +32,6 @@ The search utility's positional argument order and the nested `context`
 passed to service callbacks are unchanged. The app's React `SearchProvider`
 and `useSearchContext` API remains separate from this service contract.
 
-## How to Contribute
-
-- Most work happens inside a package directory, `packages/digitransit-<family>/<module>`
-  (npm name: `@digitransit-<family>/digitransit-<family>-<module>`).
-- If you'd like to propose a new module or feature, open an issue first.
-- Always include tests, using [Vitest](https://vitest.dev). Component
-  packages use
-  [`@testing-library/react`](https://testing-library.com/docs/react-testing-library/intro/)
-  (`render`, `screen`, `fireEvent`); every other family uses Vitest's
-  built-in `expect` against real input/output pairs — no placeholders, no
-  commented-out tests.
-- Keep modules small and focused (one exported component/function per
-  package) and avoid large dependencies.
-- `README.md` files are generated from source JSDoc — **never edit a
-  package's `README.md` directly**; see [Documentation](#documentation-readme-generation).
-- Before submitting, run `yarn lint` and `yarn test-unit` from the repo root.
-
 ## Code Style
 
 At the repository root:
@@ -300,7 +283,9 @@ Each package's `CHANGELOG.md` is generated from changeset summaries by the
 Version packages PR, so write the summary for the package's users and don't
 edit the file by hand. Packages released only because a dependency was
 bumped get a "No changes in this release." entry. The changelogs live in
-the repository; they aren't part of the published packages.
+the repository, in each package's folder on GitHub; they aren't part of the
+published packages. Every public package's `repository.directory` points to
+that folder, so the Repository link on npm opens it.
 
 Commit messages aren't used: `lerna.json`'s
 `command.publish.conventionalCommits` is `false`, and this project's commit

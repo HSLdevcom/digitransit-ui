@@ -6,7 +6,6 @@ import cx from 'classnames';
 import Icon from './Icon';
 import ScrollableWrapper from './ScrollableWrapper';
 import TabBalls from './TabBalls';
-import { isKeyboardSelectionEvent } from '../../shared/utils/browser';
 
 export function setFocusables() {
   // Set inactive tab focusables to unfocusable and for active tab set previously made unfocusable elements to focusable
@@ -83,7 +82,11 @@ export default function SwipeableTabs({
 
   const disabled = tabs.length < 2;
   const tabsWithId = tabs.map((tab, i) =>
-    cloneElement(tab, { id: `tabpanel-${i}`, role: 'tabpanel', 'aria-labelledby': `tab-${i}` }),
+    cloneElement(tab, {
+      id: `tabpanel-${i}`,
+      role: 'tabpanel',
+      'aria-labelledby': 'aria-labelledby' in tab.props ? tab.props['aria-labelledby'] : `tab-${i}`,
+    }),
   );
   return (
     <div
@@ -124,11 +127,6 @@ export default function SwipeableTabs({
                 type="button"
                 className="swipe-button"
                 onClick={() => handleSwipeButtonNav('prev')}
-                onKeyDown={e => {
-                  if (isKeyboardSelectionEvent(e)) {
-                    handleSwipeButtonNav('prev');
-                  }
-                }}
                 tabIndex="0"
                 aria-disabled={disabled || tabIndex <= 0}
                 aria-label={intl.formatMessage({
@@ -165,11 +163,6 @@ export default function SwipeableTabs({
                 type="button"
                 className="swipe-button"
                 onClick={() => handleSwipeButtonNav('next')}
-                onKeyDown={e => {
-                  if (isKeyboardSelectionEvent(e)) {
-                    handleSwipeButtonNav('next');
-                  }
-                }}
                 tabIndex="0"
                 aria-label={intl.formatMessage({
                   id: 'swipe-result-tab-right',

@@ -51,7 +51,7 @@ set -eo pipefail
 set -m
 
 if [ -z "$CONFIG" ]; then
-    echo "CONFIG is not set, using 'default'. Set CONFIG=<name> to use a regional deployment (see src/server/configs/config.default.js's themeMap)."
+    echo "CONFIG is not set, using 'default'. Set CONFIG=<name> to use a regional deployment (see src/server/configs/default.js's themeMap)."
 fi
 
 export CONFIG="${CONFIG:-default}"
@@ -73,7 +73,7 @@ case "$API_TYPE" in
     echo "Using API_URL=$API_URL"
     ;;
   development)
-    # This is the default in config.default.js
+    # This is the default in default.js
     export API_URL="https://dev-api.digitransit.fi"
     echo "Using API_URL=$API_URL"
     ;;

@@ -75,10 +75,10 @@ if (textLogo === 'true') {
   conf = conf.replace(regexLogo, `false,\n\n  logo: '${theme}/${logo}',`);
 }
 
-fs.writeFileSync('src/server/configs/config.' + theme + '.js', conf);
+fs.writeFileSync('src/server/configs/' + theme + '.js', conf);
 
 // update host name mapping
-const defaultConfName = 'src/server/configs/config.default.js';
+const defaultConfName = 'src/server/configs/default.js';
 const appendAfter = `matka: 'matka',`;
 
 conf = fs.readFileSync(defaultConfName, 'utf-8');
