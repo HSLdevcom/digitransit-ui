@@ -711,6 +711,11 @@ export default {
       'Resan sparades {time}. Realtidsinformation är inte aktuell.',
     'shared-itinerary-creating': 'Skapar delningslänk...',
     'shared-itinerary-error': 'Det gick inte att ladda den delade rutten. Försök igen senare.',
+    'shared-itinerary-fares-checking': 'Kontrollerar aktuell biljettinformation...',
+    'shared-itinerary-fares-partial':
+      'En del biljettuppgifter saknas. Kontrollera aktuell biljettinformation före resan.',
+    'shared-itinerary-fares-unavailable':
+      'Det gick inte att bekräfta aktuella biljettuppgifter. Kontrollera trafikoperatörens biljettinformation före resan.',
     'shared-itinerary-invalid-link': 'Länken till den delade resan är ogiltig.',
     'shared-itinerary-invalid-response':
       'Servern returnerade en ogiltig eller ofullständig delad resa.',

@@ -9,6 +9,8 @@ import { useBreakpoint } from '../../hooks/BreakpointContext';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import ErrorBoundary from '../ErrorBoundary';
 import SharedItineraryPresentation from './SharedItineraryPresentation';
+import SharedItineraryTicketInformation from './SharedItineraryTicketInformation';
+import useSharedItineraryFares from './useSharedItineraryFares';
 import { SharedItineraryProvider, useSharedItineraryState } from './SharedItineraryContext';
 import { isDotPathSegment, SHARED_ITINERARY_PATH } from '../../../shared/utils/path';
 import { hslfiLocale } from '../../utils/hslfiLocale';
@@ -26,7 +28,8 @@ import { ItineraryContextProvider } from './context/ItineraryContext';
 import useNavigatorSession from './navigator/useNavigatorSession';
 import { useRealTimeActions } from '../../hooks/RealTimeInformationContext';
 import { getSettings } from '../../utils/planParamUtil';
-import { compressLegs } from '../../utils/legUtils';
+import { compressLegs, isTaxiLeg } from '../../utils/legUtils';
+import { shouldShowFareInfo } from '../../utils/fareUtils';
 import { getLegGeometryPoints } from '../../utils/itineraryGeometry';
 import { locationToUri } from '../../../shared/utils/otpStrings';
 import { validateSharedItinerarySnapshot } from '../../../shared/utils/sharedItinerary';
@@ -223,6 +226,10 @@ function SharedItineraryJourney() {
   const { mapState, focusToPoint, focusToLeg, setMWTRef } = mapFocus;
   const { snapshot, id } = result;
   const { itinerary } = snapshot;
+  const faresEnabled =
+    itinerary.legs.some(leg => leg.transitLeg && leg.route && !isTaxiLeg(leg)) &&
+    shouldShowFareInfo(config, itinerary.legs);
+  const fareResult = useSharedItineraryFares(snapshot, faresEnabled);
   const navigationEnabled =
     breakpoint !== 'large' &&
     config.navigation &&
@@ -264,6 +271,7 @@ function SharedItineraryJourney() {
         stored.params?.sharedItineraryId === id,
       clearIrrelevant: false,
       returnToItineraryOnEnd: true,
+      sharedFareResult: fareResult,
       relayEnvironment,
       settings: getSettings(config),
       mapLayerRef,
@@ -302,14 +310,21 @@ function SharedItineraryJourney() {
       focusToPoint={focusToPoint}
       focusToLeg={focusToLeg}
       afterSummary={
-        replanningPath && (isItineraryStarted(itinerary, Date.now()) || legacyNavigable) ? (
-          <JourneyTimingNote
-            key={id}
-            desktop={breakpoint === 'large'}
-            legacyNavigable={legacyNavigable}
-            onSearch={() => router.push(replanningPath)}
+        <>
+          <SharedItineraryTicketInformation
+            itinerary={itinerary}
+            isMobile={breakpoint !== 'large'}
+            result={fareResult}
           />
-        ) : null
+          {replanningPath && (isItineraryStarted(itinerary, Date.now()) || legacyNavigable) ? (
+            <JourneyTimingNote
+              key={id}
+              desktop={breakpoint === 'large'}
+              legacyNavigable={legacyNavigable}
+              onSearch={() => router.push(replanningPath)}
+            />
+          ) : null}
+        </>
       }
       header={
         <>

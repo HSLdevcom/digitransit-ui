@@ -714,6 +714,11 @@ export default {
     'shared-itinerary-created-snapshot': 'Snapshot from {time}. Delays and alerts are not current.',
     'shared-itinerary-creating': 'Creating share link...',
     'shared-itinerary-error': 'Could not load the shared itinerary. Please try again later.',
+    'shared-itinerary-fares-checking': 'Checking current ticket information...',
+    'shared-itinerary-fares-partial':
+      'Some ticket details are unavailable. Check current ticket information before travel.',
+    'shared-itinerary-fares-unavailable':
+      'Current ticket details could not be confirmed. Check current ticket information before travel.',
     'shared-itinerary-invalid-link': 'This shared itinerary link is invalid.',
     'shared-itinerary-invalid-response':
       'The server returned an invalid or incomplete shared itinerary.',

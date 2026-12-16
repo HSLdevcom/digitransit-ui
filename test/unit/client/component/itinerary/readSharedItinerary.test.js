@@ -164,6 +164,32 @@ describe('readSharedItinerary', () => {
     expect(result.value.itinerary.legs[0]).not.toHaveProperty('__fragments');
   });
 
+  it('preserves fare products read from the Relay store', async () => {
+    const journey = itinerary('first', 'Agency');
+    journey.legs[0].fareProducts = [
+      {
+        id: 'fare-use',
+        product: {
+          __typename: 'DefaultFareProduct',
+          id: 'HSL:AB',
+          name: 'AB ticket',
+          price: { amount: 3.1 },
+        },
+      },
+    ];
+    const { environment, edges } = await createRelayData([journey]);
+
+    const result = readSharedItinerary(environment, edges[0].node, planningInputs);
+
+    expect(result.ok).toBe(true);
+    expect(result.value.itinerary.legs[0].fareProducts).toEqual([
+      {
+        id: 'fare-use',
+        product: { __typename: 'DefaultFareProduct', id: 'HSL:AB', price: { amount: 3.1 } },
+      },
+    ]);
+  });
+
   it('rejects a missing fragment reference', async () => {
     const { environment } = await createRelayData([itinerary('first', 'Agency')]);
 

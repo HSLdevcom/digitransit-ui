@@ -8,7 +8,7 @@ import { getFaresFromLegs, shouldShowFareInfo } from '../../../utils/fareUtils';
 import localizedUrl from '../../../utils/urlUtils';
 import { useConfigContext } from '../../../hooks/ConfigContext';
 
-export default function NaviBottom({ setNavigation, arrival, time, legs }) {
+export default function NaviBottom({ setNavigation, arrival, time, legs, sharedFareStatus }) {
   const intl = useIntl();
   const config = useConfigContext();
   const { locale } = intl;
@@ -26,10 +26,18 @@ export default function NaviBottom({ setNavigation, arrival, time, legs }) {
     config.navigatorTicketLink &&
     shouldShowFareInfo(config, legs) &&
     getFaresFromLegs(legs, config)?.find(f => !f.isUnknown);
+  const informationLink = localizedUrl(config.ticketLink, locale);
+  const generalTicketLink =
+    sharedFareStatus &&
+    sharedFareStatus !== 'ready' &&
+    shouldShowFareInfo(config, legs) &&
+    legs.some(leg => leg.transitLeg && leg.route) &&
+    (informationLink || localizedUrl(config.navigatorTicketLink, locale));
+  const hasTicketLink = isTicketSaleActive || generalTicketLink;
 
   const remainingDuration = arrival >= time ? durationToString(intl, arrival - time) : null;
 
-  const sheetClasses = cx('navi-bottom-sheet', { 'ticket-link': isTicketSaleActive });
+  const sheetClasses = cx('navi-bottom-sheet', { 'ticket-link': hasTicketLink });
 
   const closeButton = (
     <button type="button" onClick={handleClose} className="navi-close-button">
@@ -56,7 +64,7 @@ export default function NaviBottom({ setNavigation, arrival, time, legs }) {
     </div>
   );
 
-  const [FirstElement, SecondElement] = isTicketSaleActive
+  const [FirstElement, SecondElement] = hasTicketLink
     ? [closeButton, durationDiv]
     : [durationDiv, closeButton];
 
@@ -76,6 +84,17 @@ export default function NaviBottom({ setNavigation, arrival, time, legs }) {
           <FormattedMessage id="navigation-ticket" />
         </a>
       )}
+      {!isTicketSaleActive && generalTicketLink && (
+        <a
+          className="navi-ticket-button"
+          href={generalTicketLink}
+          onClick={handleTicketButtonClick}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <FormattedMessage id={informationLink ? 'ticket-information' : 'navigation-ticket'} />
+        </a>
+      )}
     </div>
   );
 }
@@ -85,4 +104,5 @@ NaviBottom.propTypes = {
   arrival: PropTypes.number.isRequired,
   time: PropTypes.number.isRequired,
   legs: PropTypes.arrayOf(legShape).isRequired,
+  sharedFareStatus: PropTypes.oneOf(['loading', 'ready', 'unavailable']),
 };

@@ -30,6 +30,7 @@ export default function NaviContainer({
   mapRef,
   mapLayerRef,
   settings,
+  sharedFareResult,
 }) {
   const { router } = useRouter();
   const locationState = usePosition();
@@ -138,6 +139,16 @@ export default function NaviContainer({
   }
 
   const isPastStart = params.updatedAt >= legTime(firstLeg.start) || !!firstLeg.forceStart;
+  const withCurrentFares = leg =>
+    sharedFareResult
+      ? {
+          ...leg,
+          fareProducts:
+            sharedFareResult.status === 'ready'
+              ? sharedFareResult.faresByLegId.get(leg.legId) || []
+              : [],
+        }
+      : leg;
 
   const handleNavigatorEndClick = () => {
     addAnalyticsEvent({
@@ -169,7 +180,7 @@ export default function NaviContainer({
           position={position}
           tailLength={tailLength}
           currentLeg={params.updatedAt > arrivalTime ? previousLeg : currentLeg}
-          nextLeg={nextLeg}
+          nextLeg={nextLeg && withCurrentFares(nextLeg)}
           firstLeg={firstLeg}
           lastLeg={lastLeg}
           isJourneyCompleted={isJourneyCompleted}
@@ -187,7 +198,8 @@ export default function NaviContainer({
           setNavigation={setNavigation}
           arrival={arrivalTime}
           time={params.updatedAt}
-          legs={itinerary.legs}
+          legs={itinerary.legs.map(withCurrentFares)}
+          sharedFareStatus={sharedFareResult?.status}
         />
       )}
     </>
@@ -207,4 +219,8 @@ NaviContainer.propTypes = {
   }).isRequired,
   settings: PropTypes.shape({ bikeSpeed: PropTypes.number, minTransferTime: PropTypes.number })
     .isRequired,
+  sharedFareResult: PropTypes.shape({
+    status: PropTypes.oneOf(['loading', 'ready', 'unavailable']).isRequired,
+    faresByLegId: PropTypes.instanceOf(Map),
+  }),
 };

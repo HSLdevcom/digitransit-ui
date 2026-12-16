@@ -53,6 +53,41 @@ describe('<NaviBottom />', () => {
     );
   });
 
+  it('offers general ticket information when shared fares are unconfirmed', () => {
+    const { getByRole, queryByRole } = renderWithProviders(
+      <NaviBottom
+        setNavigation={() => {}}
+        arrival={arrival}
+        time={time}
+        legs={[{ ...ticketLeg(), transitLeg: true, fareProducts: [] }]}
+        sharedFareStatus="unavailable"
+      />,
+      { config: { ...config, ticketLink: { en: 'https://example.com/info' } } },
+    );
+
+    expect(queryByRole('link', { name: 'Ticket' })).toBeNull();
+    expect(getByRole('link', { name: 'Ticket information' }).getAttribute('href')).toBe(
+      'https://example.com/info',
+    );
+  });
+
+  it('uses the generic navigator app link when no ticket information link is configured', () => {
+    const { getByRole } = renderWithProviders(
+      <NaviBottom
+        setNavigation={() => {}}
+        arrival={arrival}
+        time={time}
+        legs={[{ ...ticketLeg(), transitLeg: true, fareProducts: [] }]}
+        sharedFareStatus="unavailable"
+      />,
+      { config: { ...config, ticketLink: undefined } },
+    );
+
+    expect(getByRole('link', { name: 'Ticket' }).getAttribute('href')).toBe(
+      'https://example.com/tickets',
+    );
+  });
+
   it.each([undefined, null])(
     'does not look up partial fare data when a leg has %s fare products',
     fareProducts => {

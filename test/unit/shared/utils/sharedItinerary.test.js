@@ -155,14 +155,19 @@ describe('shared itinerary snapshots', () => {
     leg.alerts = [{ alertDescriptionText: 'x'.repeat(257) }];
     leg.realTime = true;
     leg.start.estimated = { time: 'invalid' };
-    leg.fareProducts = [];
+    leg.fareProducts = [
+      {
+        id: 'fare-use',
+        product: { __typename: 'DefaultFareProduct', id: 'HSL:AB', price: { amount: 3.1 } },
+      },
+    ];
     leg.nextLegs = [];
 
     const result = createSharedItinerarySnapshot({ ...snapshot, timeZone: 'Europe/Helsinki' });
     expect(result.ok).toBe(true);
     expect(result.value.itinerary.legs[0]).not.toHaveProperty('alerts');
     expect(result.value.itinerary.legs[0]).not.toHaveProperty('realTime');
-    expect(result.value.itinerary.legs[0]).not.toHaveProperty('fareProducts');
+    expect(result.value.itinerary.legs[0].fareProducts).toEqual(leg.fareProducts);
     expect(result.value.itinerary.legs[0]).not.toHaveProperty('nextLegs');
     expect(result.value.itinerary.legs[0].start).not.toHaveProperty('estimated');
     expect(leg.alerts).toHaveLength(1);

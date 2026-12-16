@@ -25,6 +25,7 @@ export default function useNavigatorSession({
   isRelevant,
   clearIrrelevant = true,
   returnToItineraryOnEnd = false,
+  sharedFareResult,
   relayEnvironment,
   settings,
   mapLayerRef,
@@ -133,6 +134,7 @@ export default function useNavigatorSession({
           mapLayerRef={mapLayerRef}
           isNavigatorIntroDismissed={introDismissed}
           settings={settings}
+          sharedFareResult={sharedFareResult}
         />
       )}
     </div>

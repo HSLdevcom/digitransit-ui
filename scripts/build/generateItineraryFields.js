@@ -40,7 +40,6 @@ const excludedFields = new Set([
   'availableVehicles',
   'bookingUrl',
   'estimated',
-  'fareProducts',
   'fareUrl',
   'infoUrl',
   'link',

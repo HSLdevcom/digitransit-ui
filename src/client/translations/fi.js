@@ -700,6 +700,11 @@ export default {
       'Reittitiedot tallennettu {time}. Reaaliaikaiset tiedot eivät ole ajantasaisia.',
     'shared-itinerary-creating': 'Luodaan jakolinkkiä...',
     'shared-itinerary-error': 'Jaetun reitin lataaminen epäonnistui. Yritä myöhemmin uudelleen.',
+    'shared-itinerary-fares-checking': 'Tarkistetaan ajantasaisia lipputietoja...',
+    'shared-itinerary-fares-partial':
+      'Osa lipputiedoista puuttuu. Tarkista ajantasaiset lipputiedot ennen matkaa.',
+    'shared-itinerary-fares-unavailable':
+      'Lipun ajantasaisia tietoja ei voitu vahvistaa. Tarkista liikennöitsijän lipputiedot ennen matkaa.',
     'shared-itinerary-invalid-link': 'Jaetun reitin linkki on virheellinen.',
     'shared-itinerary-invalid-response':
       'Palvelin palautti virheelliset tai puutteelliset jaetun reitin tiedot.',
