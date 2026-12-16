@@ -21,7 +21,7 @@ src/
     utils/        client-only helpers
   server/         Express, native ESM, never bundled; renders only the HTML shell
     configs/      one <region>.js per deployment, plus default.js and the shared waltti.js
-    utils/        server-only helpers, mostly for assembling configs; config.js resolves the config by host
+    utils/        server-only helpers, mostly for assembling configs
   shared/utils/   helpers used by both the client and the server
   styles/         main.scss, abstracts/, base/, themes/<theme>/theme.scss
 test/unit/        Vitest tests, mirroring src/; helpers/ and test-data/ are shared
