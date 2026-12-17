@@ -182,6 +182,112 @@ describe('<SharedItineraryPresentation />', () => {
     );
   });
 
+  it('keeps complete neighbors around an incomplete interlined transit leg', () => {
+    const snapshot = createSnapshot();
+    const base = snapshot.itinerary.legs[0];
+    const stop = (id, name) => ({ gtfsId: `HSL:${id}`, name, zoneId: 'A' });
+    const place = (id, name, lat) => ({ name, lat, lon: 24.94, stop: stop(id, name) });
+    const places = [
+      place('1', 'Origin', 60.17),
+      place('2', 'Transfer A', 60.173),
+      place('3', 'Transfer B', 60.176),
+      place('4', 'Destination', 60.18),
+    ];
+    const times = ['10:00', '10:03', '10:06', '10:10'];
+    snapshot.itinerary.legs = [0, 1, 2].map(index => ({
+      ...base,
+      mode: 'BUS',
+      transitLeg: true,
+      interlineWithPreviousLeg: index > 0,
+      from: places[index],
+      to: places[index + 1],
+      start: { scheduledTime: `2026-01-01T${times[index]}:00+02:00` },
+      end: { scheduledTime: `2026-01-01T${times[index + 1]}:00+02:00` },
+      duration: index === 2 ? 240 : 180,
+      route: index === 1 ? null : { gtfsId: `HSL:${index}`, type: 3, shortName: `${index + 10}` },
+      trip: null,
+    }));
+    expect(validateSharedItinerarySnapshot(snapshot, { timeZone: 'Europe/Helsinki' }).ok).toBe(
+      true,
+    );
+    const { container } = renderWithProviders(
+      <ItineraryLocationProvider>
+        <ReactRelayContext.Provider value={null}>
+          <SharedItineraryPresentation
+            snapshot={snapshot}
+            breakpoint="large"
+            focusToPoint={() => {}}
+            focusToLeg={() => {}}
+          />
+        </ReactRelayContext.Provider>
+      </ItineraryLocationProvider>,
+      { breakpoint: 'large' },
+    );
+
+    const details = container.querySelector('.itinerary-list-container');
+    expect(details.textContent).toContain('10');
+    expect(details.textContent).toContain('Transfer A');
+    expect(details.textContent).toContain('Transfer B');
+    expect(details.textContent).toContain('12');
+    expect(details.textContent).toContain('Destination');
+    expect(details.querySelectorAll('.incomplete-transit-leg')).toHaveLength(1);
+  });
+
+  it('does not show a transfer wait when the next boarding stop is missing', () => {
+    const snapshot = createSnapshot();
+    const base = snapshot.itinerary.legs[0];
+    const transfer = {
+      name: 'Transfer',
+      lat: 60.175,
+      lon: 24.94,
+      stop: { gtfsId: 'HSL:2', name: 'Transfer', zoneId: 'A' },
+    };
+    const route = { gtfsId: 'HSL:42', type: 3, shortName: '42' };
+    snapshot.itinerary.legs = [
+      {
+        ...base,
+        mode: 'BUS',
+        transitLeg: true,
+        from: { ...base.from, stop: { gtfsId: 'HSL:1', name: 'Origin' } },
+        to: transfer,
+        end: { scheduledTime: '2026-01-01T10:02:00+02:00' },
+        duration: 120,
+        route,
+        trip: null,
+      },
+      {
+        ...base,
+        mode: 'BUS',
+        transitLeg: true,
+        from: { ...transfer, stop: null },
+        to: { ...base.to, stop: { gtfsId: 'HSL:3', name: 'Destination' } },
+        start: { scheduledTime: '2026-01-01T10:08:00+02:00' },
+        duration: 120,
+        route,
+        trip: null,
+      },
+    ];
+    expect(validateSharedItinerarySnapshot(snapshot, { timeZone: 'Europe/Helsinki' }).ok).toBe(
+      true,
+    );
+    const { container } = renderWithProviders(
+      <ItineraryLocationProvider>
+        <SharedItineraryPresentation
+          snapshot={snapshot}
+          breakpoint="large"
+          focusToPoint={() => {}}
+          focusToLeg={() => {}}
+        />
+      </ItineraryLocationProvider>,
+    );
+
+    expect(container.querySelector('.itinerary-instruction-column.wait')).toBeNull();
+    expect(container.querySelector('.incomplete-transit-leg').textContent).toContain('Transfer');
+    expect(container.querySelector('.itinerary-list-container').textContent).toContain(
+      'Destination',
+    );
+  });
+
   it.each([
     ['Alighting stop', 2, 'HSL:2', '/pysakit/HSL%3A2'],
     ['Alighting stop', 2, '../other?query=1', '/pysakit/..%2Fother%3Fquery%3D1'],

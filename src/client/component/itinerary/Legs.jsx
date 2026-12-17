@@ -2,7 +2,8 @@
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import { useRouter } from 'found';
-import { fareShape, itineraryShape, locationShape } from '../../utils/shapes';
+import { useIntl } from 'react-intl';
+import { fareShape, itineraryShape, legShape, locationShape } from '../../utils/shapes';
 import TransitLeg from './TransitLeg';
 import WalkLeg from './WalkLeg';
 import WaitLeg from './WaitLeg';
@@ -22,23 +23,76 @@ import {
   isTaxiLeg,
   isWalkLeg,
   legTime,
+  legTimeStr,
   markViaPoints,
   getBoardingLeg,
+  getTripOrRouteText,
   isUsingOwnCarWholeTrip,
   LegMode,
 } from '../../utils/legUtils';
-import { getTripOrRouteMode } from '../../utils/modeUtils';
+import { getTripOrRouteMode, modeToTranslationId } from '../../utils/modeUtils';
+import { durationToString } from '../../utils/timeUtils';
 import { addAnalyticsEvent } from '../../../shared/utils/analyticsUtils';
 import ItineraryTotals from './ItineraryTotals';
 import { getIntermediatePlaces } from '../../../shared/utils/otpStrings';
 import { useConfigContext } from '../../hooks/ConfigContext';
+import LegCircleLine from './LegCircleLine';
+import LegTimeColumn from './LegTimeColumn';
+import LegRow from './LegRow';
 
 const stopCode = stop => stop?.code && <StopCode code={stop.code} />;
+const hasCompleteTransitInfo = leg => !!(leg?.route && leg.from.stop && leg.to.stop);
+
+function IncompleteTransitLeg({ leg, index }) {
+  const intl = useIntl();
+  const config = useConfigContext();
+  const mode = getTripOrRouteMode(
+    leg.trip,
+    { mode: leg.mode, type: leg.route?.type, gtfsId: leg.route?.gtfsId },
+    config,
+  );
+  const modeName = intl.formatMessage({
+    id: modeToTranslationId(mode, config),
+    defaultMessage: leg.mode,
+  });
+  const routeName = leg.route
+    ? getTripOrRouteText(leg.trip, leg.route, config)
+    : leg.trip?.tripShortName;
+  const places = [leg.from.name, leg.to.name].filter(Boolean).join(' - ');
+  const start = legTimeStr(leg.start);
+  const end = legTimeStr(leg.end);
+  const duration =
+    typeof leg.duration === 'number' ? durationToString(intl, leg.duration * 1000) : '';
+  const label = [modeName, routeName].filter(Boolean).join(' ');
+  const times = [start, end].filter(Boolean).join(' - ');
+  const text = [label, places, times, duration].filter(Boolean).join(', ');
+
+  return (
+    <LegRow
+      srText={text}
+      timeColumn={<LegTimeColumn time={start} />}
+      circleLine={<LegCircleLine index={index} modeClassName={mode} />}
+      className="incomplete-transit-leg"
+    >
+      <div aria-hidden="true">
+        <div className="itinerary-leg-first-row">{places}</div>
+        <div>{label}</div>
+        <div>{[end, duration].filter(Boolean).join(' ')}</div>
+      </div>
+    </LegRow>
+  );
+}
+
+IncompleteTransitLeg.propTypes = { leg: legShape.isRequired, index: PropTypes.number.isRequired };
 
 // there can be an arbitrary amount of interlining legs following the given leg
 function getInterliningLegs(legs, index) {
   const interliningLegs = [];
-  for (let i = index + 1; legs[i]?.interlineWithPreviousLeg; i++) {
+  for (
+    let i = index + 1;
+    legs[i]?.interlineWithPreviousLeg && hasCompleteTransitInfo(legs[i]);
+    i++
+  ) {
     interliningLegs.push(legs[i]);
   }
   return interliningLegs;
@@ -111,6 +165,7 @@ export default function Legs({
       leg.mode === LegMode.Airplane ||
       nextLeg.intermediatePlace ||
       nextLeg.interlineWithPreviousLeg ||
+      (nextLeg.transitLeg && !nextLeg.from.stop && !isCallAgencyLeg(nextLeg)) ||
       !leg.to.stop
     ) {
       return undefined;
@@ -187,7 +242,12 @@ export default function Legs({
       legs.push(
         <AirportLeg arrival index={j + 0.5} leg={leg} time={leg.end} focusAction={focus(leg.to)} />,
       );
-    } else if (leg.transitLeg && !leg.interlineWithPreviousLeg) {
+    } else if (leg.transitLeg && !hasCompleteTransitInfo(leg)) {
+      legs.push(<IncompleteTransitLeg leg={leg} index={j} />);
+    } else if (
+      leg.transitLeg &&
+      (!leg.interlineWithPreviousLeg || !hasCompleteTransitInfo(previousLeg))
+    ) {
       const mode = getTripOrRouteMode(
         leg.trip,
         { mode: leg.mode, type: leg.route.type, gtfsId: leg.route.gtfsId },

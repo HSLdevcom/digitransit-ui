@@ -315,6 +315,57 @@ describe('<ItineraryPageMap />', () => {
     expect(markers[0].style.transform).toBe(baseOnlyPosition);
   });
 
+  it('keeps interlined geometry when a following route is missing', () => {
+    const snapshot = createSnapshot();
+    const leg = snapshot.itinerary.legs[0];
+    snapshot.itinerary.legs = [
+      transitLeg(leg, '10', '_p~iF~ps|U_ulLnnqC_mqNvxq`@'),
+      { ...transitLeg(leg, '11', '_p~iF~ps|U_ulLnnqC_mqNvxq`@', true), route: null },
+    ];
+
+    const { container } = renderMap(snapshot);
+    expect(container.querySelectorAll('.leaflet-overlay-pane path.map-line')).toHaveLength(4);
+    const marker = container.querySelector('.leaflet-marker-icon.legmarker');
+    expect(marker.textContent).toContain('10');
+    expect(marker.textContent).not.toContain('undefined');
+    expect(container.querySelectorAll('.leaflet-marker-icon.from')).toHaveLength(1);
+    expect(container.querySelectorAll('.leaflet-marker-icon.to')).toHaveLength(1);
+  });
+
+  it('shows a valid interlined route after a route-less first leg', () => {
+    const snapshot = createSnapshot();
+    const leg = snapshot.itinerary.legs[0];
+    snapshot.itinerary.legs = [
+      { ...transitLeg(leg, '10', '_p~iF~ps|U_ulLnnqC_mqNvxq`@'), route: null },
+      transitLeg(leg, '11', '_p~iF~ps|U_ulLnnqC_mqNvxq`@', true),
+    ];
+
+    const { container } = renderMap(snapshot);
+    const markers = container.querySelectorAll('.leaflet-marker-icon.legmarker');
+    expect(markers).toHaveLength(1);
+    expect(markers[0].textContent).toContain('11');
+  });
+
+  it('retains a valid interlined route without a transfer at a missing final stop', () => {
+    const snapshot = createSnapshot();
+    const leg = snapshot.itinerary.legs[0];
+    const incomplete = transitLeg(leg, '11', '_p~iF~ps|U_ulLnnqC_mqNvxq`@', true);
+    snapshot.itinerary.legs = [
+      transitLeg(leg, '10', '_p~iF~ps|U_ulLnnqC_mqNvxq`@'),
+      { ...incomplete, to: { ...incomplete.to, stop: null } },
+      transitLeg(leg, '12', '_p~iF~ps|U_ulLnnqC_mqNvxq`@'),
+    ];
+
+    const { container } = renderMap(snapshot);
+    const markers = container.querySelectorAll('.leaflet-marker-icon.legmarker');
+    expect(markers).toHaveLength(2);
+    expect(markers[0].textContent).toContain('10');
+    expect(markers[1].textContent).toContain('12');
+    expect(
+      container.querySelectorAll('.leaflet-marker-icon[class*="speech-bubble-"]'),
+    ).toHaveLength(0);
+  });
+
   it.each([false, true])(
     'applies realtime transfer styling from the caller, enabled=%s',
     realtimeTransfers => {
@@ -348,6 +399,23 @@ describe('<ItineraryPageMap />', () => {
 
     const { container } = renderMap(snapshot);
 
+    expect(container.querySelectorAll('.leaflet-marker-icon.legmarker')).toHaveLength(2);
+    expect(
+      container.querySelectorAll('.leaflet-marker-icon[class*="speech-bubble-"]'),
+    ).toHaveLength(0);
+  });
+
+  it('does not create a transfer marker across a leg without a route', () => {
+    const snapshot = createSnapshot();
+    const leg = snapshot.itinerary.legs[0];
+    snapshot.itinerary.legs = [
+      transitLeg(leg, '10', '_p~iF~ps|U_ulLnnqC_mqNvxq`@'),
+      { ...transitLeg(leg, '11', '_p~iF~ps|U_ulLnnqC_mqNvxq`@'), route: null },
+      transitLeg(leg, '12', '_p~iF~ps|U_ulLnnqC_mqNvxq`@'),
+    ];
+
+    const { container } = renderMap(snapshot);
+    expect(container.querySelectorAll('.leaflet-overlay-pane path.map-line')).toHaveLength(6);
     expect(container.querySelectorAll('.leaflet-marker-icon.legmarker')).toHaveLength(2);
     expect(
       container.querySelectorAll('.leaflet-marker-icon[class*="speech-bubble-"]'),
@@ -524,6 +592,22 @@ describe('<ItineraryPageMap />', () => {
       expect(container.querySelectorAll('.leaflet-marker-icon.bus')).toHaveLength(0);
     });
   });
+
+  it.each([false, true])(
+    'keeps geometry and stop markers without a route, explicit itinerary=%s',
+    useExplicitItinerary => {
+      const snapshot = createSnapshot();
+      const leg = transitLeg(snapshot.itinerary.legs[0], '10', '_p~iF~ps|U_ulLnnqC_mqNvxq`@');
+      snapshot.itinerary.legs = [{ ...leg, route: null }];
+
+      const { container } = renderMap(snapshot, false, useExplicitItinerary);
+      expect(container.querySelectorAll('.leaflet-overlay-pane path.map-line')).toHaveLength(2);
+      expect(container.querySelectorAll('.leaflet-marker-icon.legmarker')).toHaveLength(0);
+      expect(container.querySelectorAll('.leaflet-marker-icon.bus')).toHaveLength(2);
+      expect(container.querySelectorAll('.leaflet-marker-icon.from')).toHaveLength(1);
+      expect(container.querySelectorAll('.leaflet-marker-icon.to')).toHaveLength(1);
+    },
+  );
 
   it('keeps stop markers at zero coordinates', () => {
     const snapshot = createSnapshot();

@@ -384,14 +384,21 @@ export default function ItineraryLine({
         hasTransitStopMarkerData(leg)
       ) {
         // Call agency legs don't have stops, so they can't be rendered as clickable stop markers
-        const name = getTripOrRouteText(leg.trip, leg.route, config, interliningWithRoute);
-
-        if (!leg.interlineWithPreviousLeg) {
+        const previousMarker = transitLegs[transitLegs.length - 1];
+        const coveredByPreviousMarker =
+          leg.interlineWithPreviousLeg &&
+          previousMarker?.nextLegIndex > i &&
+          previousMarker.geometryPoints.length > 0;
+        if (leg.route && !coveredByPreviousMarker) {
+          const allowTransfer = hasTransitStopMarkerData({ ...leg, to });
+          const name = getTripOrRouteText(leg.trip, leg.route, config, interliningWithRoute);
           transitLegs.push({
             ...leg,
-            to,
+            to: allowTransfer ? to : leg.to,
             end,
             nextLeg,
+            nextLegIndex: i + interliningLegs.length + 1,
+            allowTransfer,
             index: i,
             mode,
             legName: name,

@@ -35,6 +35,7 @@ const markerRouteShape = PropTypes.shape({
   type: PropTypes.number,
 });
 const transitLegMarkerShape = PropTypes.shape({
+  allowTransfer: PropTypes.bool.isRequired,
   end: legTimeShape.isRequired,
   from: markerLocationShape.isRequired,
   geometryPoints: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.number.isRequired).isRequired)
@@ -47,6 +48,7 @@ const transitLegMarkerShape = PropTypes.shape({
     interlineWithPreviousLeg: PropTypes.bool,
     to: markerCoordinatesShape,
   }),
+  nextLegIndex: PropTypes.number.isRequired,
   route: markerRouteShape.isRequired,
   start: legTimeShape.isRequired,
   to: markerLocationShape.isRequired,
@@ -300,7 +302,12 @@ export default function TransitLegMarkers({ transitLegs, realtimeTransfers = fal
   // Finally, draw transfer stop speechbubbles
   transitLegs.slice(0, -1).forEach((leg, index) => {
     const nextLeg = transitLegs[index + 1];
-    if (leg.geometryPoints.length === 0 || nextLeg.geometryPoints.length === 0) {
+    if (
+      !leg.allowTransfer ||
+      leg.nextLegIndex !== nextLeg.index ||
+      leg.geometryPoints.length === 0 ||
+      nextLeg.geometryPoints.length === 0
+    ) {
       return;
     }
 

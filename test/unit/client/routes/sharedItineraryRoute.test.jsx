@@ -163,10 +163,14 @@ describe('shared itinerary route', () => {
       }
     });
 
-    async function renderJourney(breakpoint = 'small', pageConfig = navigationConfig) {
+    async function renderJourney(
+      breakpoint = 'small',
+      pageConfig = navigationConfig,
+      router = mockContext.router,
+    ) {
       const Component = await getRoute('/share').props.getComponent();
       const view = render(
-        withLocation(Component, `?journey=${firstId}`, mockContext.router, breakpoint, pageConfig),
+        withLocation(Component, `?journey=${firstId}`, router, breakpoint, pageConfig),
       );
       await screen.findByText('Shared itinerary loaded');
       return { ...view, Component };
@@ -267,6 +271,68 @@ describe('shared itinerary route', () => {
         ).not.toBeNull();
         expect(screen.getByRole('button', { name: 'Search route suggestions' })).not.toBeNull();
         expect(startLocationWatch).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each(['boarding stop', 'alighting stop', 'both stops', 'route'])(
+      'keeps the saved journey readable and replannable with no %s',
+      async missing => {
+        const [leg] = transitSnapshot.itinerary.legs;
+        if (missing === 'boarding stop' || missing === 'both stops') {
+          leg.from.stop = null;
+        }
+        if (missing === 'alighting stop' || missing === 'both stops') {
+          leg.to.stop = null;
+        }
+        if (missing === 'route') {
+          leg.route = null;
+        }
+        expect(
+          validateSharedItinerarySnapshot(transitSnapshot, { timeZone: config.timeZone }).ok,
+        ).toBe(true);
+        const router = { ...mockContext.router, push: vi.fn() };
+        const { container } = await renderJourney('small', navigationConfig, router);
+
+        const fallback = container.querySelector('.incomplete-transit-leg');
+        expect(fallback.textContent).toContain('Origin');
+        expect(fallback.textContent).toContain('Destination');
+        expect(fallback.textContent).not.toContain('undefined');
+        expect(fallback.querySelector('a')).toBeNull();
+        if (leg.route) {
+          expect(fallback.textContent).toContain('42');
+        }
+        expect(container.querySelector('.itinerary-summary')).not.toBeNull();
+        expect(screen.queryByRole('alert')).toBeNull();
+        expect(screen.queryByRole('button', { name: /Let's get you there/ })).toBeNull();
+        expect(
+          screen.getByText('Navigation is not available for this shared journey'),
+        ).not.toBeNull();
+        expect(startLocationWatch).not.toHaveBeenCalled();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Search route suggestions' }));
+        const location = new URL(router.push.mock.calls[0][0], window.location.origin);
+        expect(decodeURIComponent(location.pathname)).toBe(
+          '/reitti/Origin::60.17,24.94/Destination::60.18,24.95',
+        );
+        expect(location.search).toBe('');
+      },
+    );
+
+    it.each([
+      ['large', true],
+      ['small', false],
+    ])(
+      'shows incomplete transit without a navigation action on %s',
+      async (breakpoint, enabled) => {
+        transitSnapshot.itinerary.legs[0].from.stop = null;
+        const { container } = await renderJourney(breakpoint, {
+          ...navigationConfig,
+          navigation: enabled,
+        });
+        expect(container.querySelector('.incomplete-transit-leg').textContent).toContain('Origin');
+        expect(screen.queryByRole('alert')).toBeNull();
+        expect(screen.queryByRole('button', { name: /Let's get you there/ })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Search route suggestions' })).toBeNull();
       },
     );
 
