@@ -12,6 +12,16 @@ import { ParkTypes, TransportMode } from '../../shared/utils/constants';
 const FULL_CIRCLE = Math.PI * 2;
 
 /**
+ * Builds a canvas font value that uses the config's narrow font stack.
+ *
+ * @param {number} size font size in pixels
+ * @param {object} config
+ */
+export function getCanvasFont(size, config) {
+  return `${size}px ${config.fonts.narrow}`;
+}
+
+/**
  * Return icon style, width and height for stop icons
  *
  * @param {string} type one of 'stop', 'citybike', 'hybrid', 'scooter'
@@ -324,9 +334,7 @@ export function drawStopIcon(
         ctx.fillStyle = color;
         ctx.arc(x, y, radius - 1, 0, FULL_CIRCLE);
         ctx.fill();
-        ctx.font = `${
-          12 * tile.scaleratio
-        }px Gotham XNarrow SSm A, Gotham XNarrow SSm B, Gotham Rounded A, Gotham Rounded B, Arial, sans-serif`;
+        ctx.font = getCanvasFont(12 * tile.scaleratio, config);
         ctx.fillStyle = '#fff';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -515,6 +523,7 @@ export function drawCitybikeIcon(
   showAvailability,
   isHighlighted,
   color,
+  config,
 ) {
   const zoom = tile.coords.z - 1;
   const styles = getStopIconStyles('citybike', zoom, isHighlighted);
@@ -554,9 +563,7 @@ export function drawCitybikeIcon(
           const text = !operative ? 'X' : available;
           x += width;
           y += bw / 2;
-          ctx.font = `${
-            10.8 * tile.scaleratio
-          }px Gotham XNarrow SSm A, Gotham XNarrow SSm B, Gotham Rounded A, Gotham Rounded B, Arial, sans-serif`;
+          ctx.font = getCanvasFont(10.8 * tile.scaleratio, config);
           ctx.fillStyle = bcol === '#FBB800' ? '#000' : '#fff';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
