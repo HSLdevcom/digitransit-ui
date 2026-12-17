@@ -108,11 +108,7 @@ describe('<NaviCardExtension />', () => {
     [{ isReplacement: true }, 3, 'replacement-bus'],
     [null, 702, 'bus-express'],
   ])('preserves transit mode rules without a route mode', (trip, type, mode) => {
-    const leg = {
-      ...transitLeg,
-      trip,
-      route: { gtfsId: 'HSL:55', type, shortName: '55' },
-    };
+    const leg = { ...transitLeg, trip, route: { gtfsId: 'HSL:55', type, shortName: '55' } };
     const { container } = renderWithProviders(
       <NaviCardExtension {...extensionBaseProps} leg={leg} />,
       { config: createTestConfig({ useExtendedRouteTypes: true }) },

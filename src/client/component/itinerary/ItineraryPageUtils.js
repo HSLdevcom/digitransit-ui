@@ -718,6 +718,7 @@ export function quitIteration(plan, newPlan, planParams, startTime) {
 /**
  * Enables Navigator assisted journey on itinerary selection if all of the following resolve as true:
  * - a stored itinerary exists
+ * - the stored itinerary is not a shared journey
  * - the stored itinerary ends in future
  * - the params stored along itinerary are identical to current URL parameters
  *
@@ -726,7 +727,7 @@ export function quitIteration(plan, newPlan, planParams, startTime) {
  * @returns true if Navigator can be initialized with stored itinerary
  */
 export const isStoredItineraryRelevant = ({ itinerary, params }, match) => {
-  if (!itinerary || !params) {
+  if (!itinerary || !params || params.sharedItineraryId) {
     return false;
   }
 

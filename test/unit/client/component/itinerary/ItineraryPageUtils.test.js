@@ -160,6 +160,31 @@ describe('itineraryPageUtils', () => {
       expect(isStoredItineraryRelevant(mockStoredItinerary, mockMatch)).toBe(true);
     });
 
+    it.each([
+      ['without hashes', {}],
+      ['with matching hashes', { hash: 'first', secondHash: 'second' }],
+    ])('does not resume a shared session in the planner %s', (description, hashes) => {
+      const params = {
+        from: 'Origin%3A%3A60.17%2C24.94',
+        to: 'Destination%3A%3A60.18%2C24.95',
+        queryTime: '1767254400',
+        arriveBy: 'true',
+        ...hashes,
+      };
+      const match = {
+        params: { from: params.from, to: params.to, ...hashes },
+        location: { query: { time: params.queryTime, arriveBy: params.arriveBy } },
+      };
+      const ordinary = { itinerary: { end: TEN_MINUTES_FROM_NOW }, params };
+      const shared = {
+        ...ordinary,
+        params: { ...params, sharedItineraryId: '123e4567-e89b-42d3-a456-426614174000' },
+      };
+
+      expect(isStoredItineraryRelevant(ordinary, match)).toBe(true);
+      expect(isStoredItineraryRelevant(shared, match)).toBe(false);
+    });
+
     it('should return true if stored index matches secondHash', () => {
       expect(
         isStoredItineraryRelevant(mockStoredItinerary, {
@@ -180,14 +205,14 @@ describe('itineraryPageUtils', () => {
     });
 
     it('should return false for past itinerary', () => {
-      const TEN_MINUTES_IN_THE_PAST = new Date(Date.now() + 600000).toISOString();
+      const TEN_MINUTES_IN_THE_PAST = new Date(Date.now() - 600000).toISOString();
 
       expect(
         isStoredItineraryRelevant(
           { ...mockStoredItinerary, itinerary: { end: TEN_MINUTES_IN_THE_PAST } },
           mockMatch,
         ),
-      ).toBe(true);
+      ).toBe(false);
     });
 
     it('should return false on index and hash mismatch if secondHash is undefined', () => {
