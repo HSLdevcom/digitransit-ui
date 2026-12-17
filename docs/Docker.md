@@ -46,7 +46,10 @@ Set these with `-e NAME=value` when running the image.
 | `CONFIG` | Config to serve. Empty: chosen by host name. |
 | `BASE_CONFIG` | Config to merge the served config onto, instead of `default`. Also served when `CONFIG` is empty and no host matches. |
 | `RUN_ENV` | `development` makes the server use development backends. Anything else, or empty, means production. |
-| `ITINERARY_SHARING` | `true` enables itinerary sharing controls, the sharing API and its Redis client. Before enabling it in a deployment, configure and verify the Cloudflare rules below. |
+| `ITINERARY_SHARING` | `true` enables itinerary sharing controls, the sharing API and its Redis client. Before enabling it in a deployment, verify Redis isolation and the Cloudflare rules below. |
+| `REDIS_HOST_ITINERARY_SHARE` | Itinerary-sharing Redis host. Defaults to `localhost` when unset or blank; never inherits `REDIS_HOST`. |
+| `REDIS_PORT_ITINERARY_SHARE` | Itinerary-sharing Redis port, default `6379`. |
+| `REDIS_KEY_ITINERARY_SHARE` | Itinerary-sharing Redis password. When set, enables Redis authentication and TLS; when omitted, the connection is unauthenticated and non-TLS. Each deployment owner must decide its credential policy before rollout. |
 | `PORT` | Port the server listens on, default `8080`. |
 | `API_URL` | Base URL of the Digitransit APIs, default `https://dev-api.digitransit.fi`. |
 | `OTP_URL` | OpenTripPlanner URL, default derived from `API_URL` and the config. |
@@ -87,12 +90,19 @@ older snapshots without them, but older readers reject snapshots containing fare
 Avoid mixed-version operation when enabling this change; on rollback, older
 versions cannot read new fare-bearing records.
 
-Sharing and OIDC sessions use separate connections to the same Redis instance, not separate
-memory. The accepted capacity arrangement permits session eviction under memory pressure.
-The share count limit is not a memory reservation: snapshots can be up to 64 KiB each, plus
-envelope, index and Redis overhead. Monitor memory, evictions, session availability and sharing
-capacity. Redis eviction or loss of the non-expiring sharing indexes can also affect the
-capacity accounting; verify the deployed eviction policy and recovery procedures.
+Sharing and OIDC sessions use separate Redis instances. Provision and verify independent
+instances, including their memory and failure domains; separate clients, key prefixes, logical
+databases or endpoint aliases on the same instance are not isolation. The share count limit is
+not a memory reservation: snapshots can be up to 64 KiB each, plus envelope, index and Redis
+overhead. Monitor memory, evictions, sharing capacity, persistence, backups and retention.
+Redis eviction or loss of the non-expiring sharing indexes can also affect capacity accounting;
+verify the deployed eviction policy and recovery procedures.
+
+Before rollout, inventory live shares and approve whether to preserve or invalidate them.
+Coordinate all replicas on a single cutover so old and new binaries do not write to different
+stores. Define a rollback that accounts for links written or renewed after cutover, and retain
+the old store and credentials through the approved rollback and retention windows. Do not copy
+OIDC session data or delete old sharing records during application startup.
 
 When Redis is unavailable, the API returns 503; reaching the share cap returns 429. Clients
 can retry, but a timed-out create may already have succeeded. Sharing API operational logs

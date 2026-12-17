@@ -304,11 +304,19 @@ describe('OIDC routes', () => {
     vi.clearAllMocks();
     vi.stubEnv('OIDC_CLIENT_ID', undefined);
     vi.stubEnv('ITINERARY_SHARING', undefined);
+    vi.stubEnv('REDIS_HOST', undefined);
+    vi.stubEnv('REDIS_HOST_ITINERARY_SHARE', undefined);
+    vi.stubEnv('REDIS_PORT_ITINERARY_SHARE', undefined);
+    vi.stubEnv('REDIS_KEY_ITINERARY_SHARE', undefined);
   });
 
   afterEach(() => {
     vi.stubEnv('OIDC_CLIENT_ID', undefined);
     vi.stubEnv('ITINERARY_SHARING', undefined);
+    vi.stubEnv('REDIS_HOST', undefined);
+    vi.stubEnv('REDIS_HOST_ITINERARY_SHARE', undefined);
+    vi.stubEnv('REDIS_PORT_ITINERARY_SHARE', undefined);
+    vi.stubEnv('REDIS_KEY_ITINERARY_SHARE', undefined);
   });
 
   it('does not initialize Redis or OIDC when both features are disabled', () => {
@@ -323,14 +331,47 @@ describe('OIDC routes', () => {
 
   it('initializes Redis for itinerary sharing without enabling OIDC', () => {
     vi.stubEnv('ITINERARY_SHARING', 'true');
+    vi.stubEnv('REDIS_HOST_ITINERARY_SHARE', 'sharing.redis.example.com');
 
     const { redisClient, sharingRedisClient, redisClients } = createApp(fakeAssetsMiddleware);
 
     expect(createRedisClient).toHaveBeenCalledTimes(1);
-    expect(createRedisClient).toHaveBeenCalledWith({ enable_offline_queue: false });
+    expect(createRedisClient).toHaveBeenCalledWith(
+      { enable_offline_queue: false },
+      { host: 'sharing.redis.example.com', port: 6379, key: undefined },
+    );
     expect(redisClient).toBe(sharingRedisClient);
     expect(redisClients).toEqual([sharingRedisClient]);
     expect(setUpOIDC).not.toHaveBeenCalled();
+  });
+
+  it.each([undefined, '', '   '])(
+    'defaults sharing to localhost instead of the OIDC host when the sharing host is %j',
+    host => {
+      vi.stubEnv('OIDC_CLIENT_ID', 'test-client');
+      vi.stubEnv('ITINERARY_SHARING', 'true');
+      vi.stubEnv('REDIS_HOST', 'oidc.redis.example.com');
+      vi.stubEnv('REDIS_HOST_ITINERARY_SHARE', host);
+
+      createApp(fakeAssetsMiddleware);
+
+      expect(createRedisClient).toHaveBeenNthCalledWith(
+        2,
+        { enable_offline_queue: false },
+        { host: 'localhost', port: 6379, key: undefined },
+      );
+    },
+  );
+
+  it('rejects an invalid sharing port before creating clients', () => {
+    vi.stubEnv('ITINERARY_SHARING', 'true');
+    vi.stubEnv('REDIS_HOST_ITINERARY_SHARE', 'sharing.redis.example.com');
+    vi.stubEnv('REDIS_PORT_ITINERARY_SHARE', '70000');
+
+    expect(() => createApp(fakeAssetsMiddleware)).toThrow(
+      'REDIS_PORT_ITINERARY_SHARE must be an integer from 1 to 65535',
+    );
+    expect(createRedisClient).not.toHaveBeenCalled();
   });
 
   it('passes the app-owned Redis client to OIDC and returns it for shutdown', () => {
@@ -347,13 +388,20 @@ describe('OIDC routes', () => {
   it('uses separate Redis clients for OIDC and itinerary sharing', () => {
     vi.stubEnv('OIDC_CLIENT_ID', 'test-client');
     vi.stubEnv('ITINERARY_SHARING', 'true');
+    vi.stubEnv('REDIS_HOST_ITINERARY_SHARE', 'sharing.redis.example.com');
+    vi.stubEnv('REDIS_PORT_ITINERARY_SHARE', '6381');
+    vi.stubEnv('REDIS_KEY_ITINERARY_SHARE', 'sharing-key');
     const { PORT, indexPath, hostnames } = getConfiguration();
 
     const { app, redisClient, sharingRedisClient, redisClients } = createApp(fakeAssetsMiddleware);
 
     expect(createRedisClient).toHaveBeenCalledTimes(2);
     expect(createRedisClient).toHaveBeenNthCalledWith(1);
-    expect(createRedisClient).toHaveBeenNthCalledWith(2, { enable_offline_queue: false });
+    expect(createRedisClient).toHaveBeenNthCalledWith(
+      2,
+      { enable_offline_queue: false },
+      { host: 'sharing.redis.example.com', port: 6381, key: 'sharing-key' },
+    );
     expect(redisClients).toEqual([redisClient, sharingRedisClient]);
     expect(setUpOIDC).toHaveBeenCalledExactlyOnceWith(app, PORT, indexPath, hostnames, redisClient);
   });
@@ -363,6 +411,7 @@ describe('OIDC routes', () => {
     async oidcClientId => {
       vi.stubEnv('OIDC_CLIENT_ID', oidcClientId);
       vi.stubEnv('ITINERARY_SHARING', 'true');
+      vi.stubEnv('REDIS_HOST_ITINERARY_SHARE', 'sharing.redis.example.com');
       const { app } = createApp(fakeAssetsMiddleware);
 
       const invalid = await request(app)

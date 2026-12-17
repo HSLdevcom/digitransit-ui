@@ -63,6 +63,33 @@ describe('createRedisClient', () => {
     });
   });
 
+  it('uses explicit connection settings without inheriting OIDC credentials', () => {
+    vi.stubEnv('REDIS_HOST', 'oidc.redis.example.com');
+    vi.stubEnv('REDIS_PORT', '6380');
+    vi.stubEnv('REDIS_KEY', 'oidc-key');
+
+    createRedisClient(
+      { enable_offline_queue: false },
+      { host: 'sharing.redis.example.com', port: 6381, key: undefined },
+    );
+
+    expect(redis.createClient).toHaveBeenCalledExactlyOnceWith(6381, 'sharing.redis.example.com', {
+      enable_offline_queue: false,
+    });
+  });
+
+  it('uses explicit credentials and TLS settings independently', () => {
+    vi.stubEnv('REDIS_HOST', 'oidc.redis.example.com');
+    vi.stubEnv('REDIS_KEY', 'oidc-key');
+
+    createRedisClient({}, { host: 'sharing.redis.example.com', port: 6381, key: 'sharing-key' });
+
+    expect(redis.createClient).toHaveBeenCalledExactlyOnceWith(6381, 'sharing.redis.example.com', {
+      auth_pass: 'sharing-key',
+      tls: { servername: 'sharing.redis.example.com' },
+    });
+  });
+
   it('propagates client creation errors', () => {
     const error = new Error('Redis initialization failed');
     redis.createClient.mockImplementationOnce(() => {

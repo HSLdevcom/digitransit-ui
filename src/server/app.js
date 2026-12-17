@@ -104,6 +104,20 @@ function setUpRoutes(app) {
   app.enable('trust proxy');
 }
 
+function getSharingRedisSettings() {
+  const configuredPort = process.env.REDIS_PORT_ITINERARY_SHARE;
+  const port = configuredPort ? Number(configuredPort) : 6379;
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error('REDIS_PORT_ITINERARY_SHARE must be an integer from 1 to 65535');
+  }
+
+  return {
+    host: process.env.REDIS_HOST_ITINERARY_SHARE?.trim() || 'localhost',
+    port,
+    key: process.env.REDIS_KEY_ITINERARY_SHARE,
+  };
+}
+
 export function onError(err, req, res, next) {
   if (res.headersSent) {
     return next(err);
@@ -145,12 +159,13 @@ export default function createApp(assetsMiddleware) {
   const redisClients = [];
   const isOidcEnabled = Boolean(process.env.OIDC_CLIENT_ID);
   const isItinerarySharingEnabled = process.env.ITINERARY_SHARING === 'true';
+  const sharingRedisSettings = isItinerarySharingEnabled ? getSharingRedisSettings() : undefined;
   if (isOidcEnabled) {
     redisClient = createRedisClient();
     redisClients.push(redisClient);
   }
   if (isItinerarySharingEnabled) {
-    sharingRedisClient = createRedisClient({ enable_offline_queue: false });
+    sharingRedisClient = createRedisClient({ enable_offline_queue: false }, sharingRedisSettings);
     redisClients.push(sharingRedisClient);
     redisClient ||= sharingRedisClient;
     app.use(

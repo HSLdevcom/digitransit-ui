@@ -97,12 +97,22 @@ Links:
 
 [app.js](../src/server/app.js) creates Redis clients through
 [services/redisClient.js](../src/server/services/redisClient.js), which owns
-`REDIS_HOST`, `REDIS_PORT` and `REDIS_KEY` configuration. OIDC uses a client
-for sessions. When `ITINERARY_SHARING=true`, sharing uses a separate client
-with its offline queue disabled and can run without OIDC. When both features
-are enabled, their connections share the same Redis capacity.
+`REDIS_HOST`, `REDIS_PORT` and `REDIS_KEY` configuration for OIDC. When
+`ITINERARY_SHARING=true`, sharing uses its own
+`REDIS_HOST_ITINERARY_SHARE` (default `localhost`),
+`REDIS_PORT_ITINERARY_SHARE` (default `6379`) and
+`REDIS_KEY_ITINERARY_SHARE`. Its client has the offline queue disabled and can
+run without OIDC. Both clients default to `localhost:6379`, so deployments
+must configure separate Redis instances to isolate memory and failures.
+A sharing key enables authentication and TLS; without one, the
+connection is unauthenticated and non-TLS, so each deployment must choose its
+credential policy before rollout.
 `createApp()` returns the clients alongside the Express app so
 [server.js](../src/server/server.js) can close them during graceful shutdown.
+Before cutover, deployment owners must inventory live shares, approve migration
+or invalidation, coordinate all replicas, and define rollback while preserving
+the old store and credentials for the approved window. See [Docker deployment
+guidance](Docker.md#itinerary-sharing).
 
 # CSS (or styles in general)
 See [Styles](Styles.md) for the current setup. The direction:
