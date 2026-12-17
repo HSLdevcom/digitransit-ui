@@ -38,7 +38,7 @@
     "@digitransit-ui/vite-config": "workspace:^"
   },
   "peerDependencies": {
-    "@hsl-fi/dialog": "^3.2.0",
+    "@hsl-fi/dialog": "^3.2.2",
     "prop-types": "^15.8.1",
     "react": "^18.3.1"
   }
