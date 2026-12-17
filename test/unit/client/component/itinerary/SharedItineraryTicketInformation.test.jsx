@@ -184,13 +184,37 @@ describe('<SharedItineraryTicketInformation />', () => {
     expect(screen.queryByRole('link', { name: 'Open the app' })).toBeNull();
   });
 
-  it('does not present an incomplete current fare as verified', async () => {
+  it.each([
+    ['no products', []],
+    ['a missing fare-use ID', [{ product: { id: 'HSL:BC', price: { amount: 3.1 } } }]],
+    ['a missing product ID', [{ id: 'current-fare', product: { price: { amount: 3.1 } } }]],
+    ['a negative price', [{ id: 'current-fare', product: { id: 'HSL:BC', price: { amount: -1 } } }]],
+  ])('does not verify a current fare with %s', async (_description, fareProducts) => {
     const snapshot = createTransitSnapshot();
-    const leg = { ...snapshot.itinerary.legs[0], fareProducts: [] };
+    const leg = { ...snapshot.itinerary.legs[0], fareProducts };
     relayMock.fetch('PlanConnectionQuery', planResponse(leg));
     renderJourney(snapshot);
 
     await waitForFares();
+    expect(screen.getByText('AB')).not.toBeNull();
+    expect(
+      document.querySelector('.itinerary-ticket-information-purchase a')?.getAttribute('href'),
+    ).toBe('https://tickets.example/info');
+  });
+
+  it('uses the saved fare when two planner journeys match', async () => {
+    const snapshot = createTransitSnapshot();
+    const leg = {
+      ...snapshot.itinerary.legs[0],
+      fareProducts: [{ id: 'current-fare', product: { id: 'HSL:BC', price: { amount: 3.1 } } }],
+    };
+    relayMock.fetch('PlanConnectionQuery', {
+      plan: { edges: [{ node: { legs: [leg] } }, { node: { legs: [leg] } }] },
+    });
+    renderJourney(snapshot);
+
+    await waitForFares();
+    expect(screen.getByText('AB')).not.toBeNull();
     expect(
       document.querySelector('.itinerary-ticket-information-purchase a')?.getAttribute('href'),
     ).toBe('https://tickets.example/info');

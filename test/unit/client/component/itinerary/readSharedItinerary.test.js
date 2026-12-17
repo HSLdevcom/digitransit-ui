@@ -8,6 +8,7 @@ import {
   Store,
 } from 'relay-runtime';
 import readSharedItinerary from '../../../../../src/client/component/itinerary/readSharedItinerary';
+import { hasUsableFares } from '../../../../../src/client/component/itinerary/useSharedItineraryFares';
 import { planConnection } from '../../../../../src/client/component/itinerary/queries/PlanConnection';
 import { SharedItineraryFragment } from '../../../../../src/client/component/itinerary/queries/SharedItineraryFragment';
 import { projectSharedItinerary } from '../../../../../src/shared/utils/sharedItinerary';
@@ -178,6 +179,12 @@ describe('readSharedItinerary', () => {
       },
     ];
     const { environment, edges } = await createRelayData([journey]);
+
+    const leg = edges[0].node.legs[0];
+    expect(leg.fareProducts).toMatchObject([
+      { id: 'fare-use', product: { id: 'HSL:AB', price: { amount: 3.1 } } },
+    ]);
+    expect(hasUsableFares(leg)).toBe(true);
 
     const result = readSharedItinerary(environment, edges[0].node, planningInputs);
 

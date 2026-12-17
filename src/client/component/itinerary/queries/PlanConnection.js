@@ -286,6 +286,7 @@ export const planConnection = graphql`
               viaLocationType
             }
             fareProducts {
+              id
               product {
                 name
                 id
