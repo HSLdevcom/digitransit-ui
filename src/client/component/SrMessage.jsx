@@ -4,13 +4,14 @@ import { FormattedMessage } from 'react-intl';
 /**
  * Text that only screen readers get. Give either a translation id with optional values,
  * or the text as children. Other props, such as role and aria-live, are passed
- * to the span. Use htmlId for the id attribute of the span, since id is the translation id.
+ * to the element. Use htmlId for the id attribute of the element, since id is the translation id.
+ * The element is a span unless another tag is given with as, for example as="h2".
  */
-export default function SrMessage({ id, htmlId, values, children, ...rest }) {
+export default function SrMessage({ id, htmlId, values, children, as: Tag = 'span', ...rest }) {
   return (
-    <span {...rest} id={htmlId} className="sr-only">
+    <Tag {...rest} id={htmlId} className="sr-only">
       {id ? <FormattedMessage id={id} values={values} /> : children}
-    </span>
+    </Tag>
   );
 }
 
@@ -19,4 +20,5 @@ SrMessage.propTypes = {
   htmlId: PropTypes.string,
   values: PropTypes.objectOf(PropTypes.node),
   children: PropTypes.node,
+  as: PropTypes.elementType,
 };

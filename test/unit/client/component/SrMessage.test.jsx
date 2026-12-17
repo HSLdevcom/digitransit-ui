@@ -24,4 +24,16 @@ describe('<SrMessage />', () => {
     expect(el.id).to.equal('my-id');
     expect(el.getAttribute('aria-hidden')).to.equal('true');
   });
+
+  it('should render a span by default and the given element with as', () => {
+    const { getByText } = renderWithProviders(
+      <>
+        <SrMessage>plain</SrMessage>
+        <SrMessage as="h2">heading</SrMessage>
+      </>,
+    );
+    expect(getByText('plain').tagName).to.equal('SPAN');
+    expect(getByText('heading').tagName).to.equal('H2');
+    expect(getByText('heading').classList.contains('sr-only')).to.equal(true);
+  });
 });
