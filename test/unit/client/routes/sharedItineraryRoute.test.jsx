@@ -15,6 +15,7 @@ import * as analyticsUtils from '../../../../src/shared/utils/analyticsUtils';
 import { validateSharedItinerarySnapshot } from '../../../../src/shared/utils/sharedItinerary';
 import * as IntroModule from '../../../../src/client/component/itinerary/navigator/navigatorintro/NavigatorIntroModal';
 import * as NaviModule from '../../../../src/client/component/itinerary/navigator/NaviContainer';
+import * as TicketInformationModule from '../../../../src/client/component/itinerary/SharedItineraryTicketInformation';
 import * as positionContext from '../../../../src/client/hooks/PositionContext';
 import * as itineraryPageUtils from '../../../../src/client/component/itinerary/ItineraryPageUtils';
 import * as itineraryGeometry from '../../../../src/client/utils/itineraryGeometry';
@@ -170,6 +171,20 @@ describe('shared itinerary route', () => {
       await screen.findByText('Shared itinerary loaded');
       return { ...view, Component };
     }
+
+    it.each([
+      { description: 'before the end', now: '2026-01-01T08:09:59Z', visible: true },
+      { description: 'at the end', now: '2026-01-01T08:10:00Z', visible: false },
+    ])('ticket information $description', async ({ now, visible }) => {
+      vi.spyOn(Date, 'now').mockReturnValue(Date.parse(now));
+      vi.spyOn(TicketInformationModule, 'default', 'get').mockReturnValue(() => (
+        <div>Ticket information section</div>
+      ));
+
+      await renderJourney('large');
+
+      expect(!!screen.queryByText('Ticket information section')).toBe(visible);
+    });
 
     it.each([
       ['small', true],

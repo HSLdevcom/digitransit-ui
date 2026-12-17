@@ -230,6 +230,7 @@ function SharedItineraryJourney() {
     itinerary.legs.some(leg => leg.transitLeg && leg.route && !isTaxiLeg(leg)) &&
     shouldShowFareInfo(config, itinerary.legs);
   const fareResult = useSharedItineraryFares(snapshot, faresEnabled);
+  const ended = Date.parse(itinerary.end) <= Date.now();
   const navigationEnabled =
     breakpoint !== 'large' &&
     config.navigation &&
@@ -311,11 +312,13 @@ function SharedItineraryJourney() {
       focusToLeg={focusToLeg}
       afterSummary={
         <>
-          <SharedItineraryTicketInformation
-            itinerary={itinerary}
-            isMobile={breakpoint !== 'large'}
-            result={fareResult}
-          />
+          {!ended && (
+            <SharedItineraryTicketInformation
+              itinerary={itinerary}
+              isMobile={breakpoint !== 'large'}
+              result={fareResult}
+            />
+          )}
           {replanningPath && (isItineraryStarted(itinerary, Date.now()) || legacyNavigable) ? (
             <JourneyTimingNote
               key={id}

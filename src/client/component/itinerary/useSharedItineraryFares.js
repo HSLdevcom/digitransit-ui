@@ -59,27 +59,31 @@ export default function useSharedItineraryFares(snapshot, enabled) {
   const [result, setResult] = useState({ snapshot, status: 'loading' });
 
   useEffect(() => {
-    const savedLegs = snapshot.itinerary.legs.filter(leg => leg.transitLeg);
-    if (
-      !enabled ||
-      savedLegs.length === 0 ||
-      savedLegs.some(leg => !leg.legId) ||
-      new Set(savedLegs.map(leg => leg.legId)).size !== savedLegs.length ||
-      Date.parse(snapshot.itinerary.end) <= Date.now()
-    ) {
+    const remaining = Date.parse(snapshot.itinerary.end) - Date.now();
+    if (!enabled || remaining <= 0) {
       setResult({ snapshot, status: 'unavailable' });
       return undefined;
     }
 
     let active = true;
-    setResult({ snapshot, status: 'loading' });
     const expiration = setTimeout(
       () => {
         active = false;
         setResult({ snapshot, status: 'unavailable' });
       },
-      Math.min(Date.parse(snapshot.itinerary.end) - Date.now(), 2147483647),
+      Math.min(remaining, 2147483647),
     );
+    const savedLegs = snapshot.itinerary.legs.filter(leg => leg.transitLeg);
+    if (
+      savedLegs.length === 0 ||
+      savedLegs.some(leg => !leg.legId) ||
+      new Set(savedLegs.map(leg => leg.legId)).size !== savedLegs.length
+    ) {
+      setResult({ snapshot, status: 'unavailable' });
+      return () => clearTimeout(expiration);
+    }
+
+    setResult({ snapshot, status: 'loading' });
     const timeout = setTimeout(() => {
       active = false;
       setResult({ snapshot, status: 'unavailable' });

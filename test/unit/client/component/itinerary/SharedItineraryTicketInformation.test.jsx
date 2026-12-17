@@ -35,13 +35,13 @@ function createTransitSnapshot() {
 function renderJourney(snapshot, overrides = {}, isMobile = true) {
   function TicketInformation() {
     const result = useSharedItineraryFares(snapshot, true);
-    return (
+    return Date.parse(snapshot.itinerary.end) > Date.now() ? (
       <SharedItineraryTicketInformation
         itinerary={snapshot.itinerary}
         isMobile={isMobile}
         result={result}
       />
-    );
+    ) : null;
   }
   return renderWithProviders(<TicketInformation />, {
     config: createTestConfig({
@@ -210,14 +210,30 @@ describe('<SharedItineraryTicketInformation />', () => {
     expect(document.querySelector('.itinerary-ticket-information-purchase')).toBeNull();
   });
 
-  it('does not replan or use a fare-specific purchase link after the journey ends', async () => {
-    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-01-01T10:11:00+02:00'));
-    renderJourney(createTransitSnapshot());
+  it.each([true, false])('hides ticket information after the journey ends, mobile=%s', isMobile => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-01-01T10:10:00+02:00'));
+    const { container } = renderJourney(createTransitSnapshot(), {}, isMobile);
 
-    await waitForFares();
+    expect(container.querySelector('.itinerary-ticket-information')).toBeNull();
+    expect(container.querySelector('.itinerary-ticket-information-purchase')).toBeNull();
     expect(relayMock.fetchCalls).toHaveLength(0);
-    expect(
-      document.querySelector('.itinerary-ticket-information-purchase a')?.getAttribute('href'),
-    ).toBe('https://tickets.example/info');
+  });
+
+  it('hides ticket information at the end even without a leg ID', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T08:09:59Z'));
+    vi.spyOn(Date, 'now').mockImplementation(() => new Date().getTime());
+    try {
+      const snapshot = createTransitSnapshot();
+      delete snapshot.itinerary.legs[0].legId;
+      const { container } = renderJourney(snapshot);
+
+      expect(screen.getByText('AB')).not.toBeNull();
+      act(() => vi.advanceTimersByTime(1000));
+      expect(container.querySelector('.itinerary-ticket-information')).toBeNull();
+      expect(container.querySelector('.itinerary-ticket-information-purchase')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
