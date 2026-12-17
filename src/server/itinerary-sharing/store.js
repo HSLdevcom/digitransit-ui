@@ -14,13 +14,14 @@ const MAX_ID_COLLISION_ATTEMPTS = 3;
 const CAPACITY_KEY = `shared-itinerary:v${SHARED_ITINERARY_VERSION}:active`;
 const FINGERPRINT_KEY = `shared-itinerary:v${SHARED_ITINERARY_VERSION}:fingerprints`;
 const CREATE_SCRIPT = `
-for _, key in ipairs(redis.call('SMEMBERS', KEYS[1])) do
-  if redis.call('EXISTS', key) == 0 then
-    redis.call('SREM', KEYS[1], key)
-    local fingerprint = redis.call('HGET', KEYS[3], 'r:' .. key)
-    if fingerprint then
-      redis.call('HDEL', KEYS[3], 'f:' .. fingerprint, 'r:' .. key)
+local function removeStale(key)
+  redis.call('SREM', KEYS[1], key)
+  local fingerprint = redis.call('HGET', KEYS[3], 'r:' .. key)
+  if fingerprint then
+    if redis.call('HGET', KEYS[3], 'f:' .. fingerprint) == key then
+      redis.call('HDEL', KEYS[3], 'f:' .. fingerprint)
     end
+    redis.call('HDEL', KEYS[3], 'r:' .. key)
   end
 end
 local existingKey = redis.call('HGET', KEYS[3], 'f:' .. ARGV[4])
@@ -52,14 +53,22 @@ if existingKey then
     end
     return {2, renewed}
   end
-  redis.call('HDEL', KEYS[3], 'f:' .. ARGV[4], 'r:' .. existingKey)
-  redis.call('SREM', KEYS[1], existingKey)
+  removeStale(existingKey)
+  redis.call('HDEL', KEYS[3], 'f:' .. ARGV[4])
 end
 if redis.call('EXISTS', KEYS[2]) == 1 then
   return {0}
 end
+removeStale(KEYS[2])
 if redis.call('SCARD', KEYS[1]) >= tonumber(ARGV[3]) then
-  return {-1}
+  for _, key in ipairs(redis.call('SMEMBERS', KEYS[1])) do
+    if redis.call('EXISTS', key) == 0 then
+      removeStale(key)
+    end
+  end
+  if redis.call('SCARD', KEYS[1]) >= tonumber(ARGV[3]) then
+    return {-1}
+  end
 end
 redis.call('SADD', KEYS[1], KEYS[2])
 local indexed = redis.pcall('HSET', KEYS[3], 'f:' .. ARGV[4], KEYS[2], 'r:' .. KEYS[2], ARGV[4])
