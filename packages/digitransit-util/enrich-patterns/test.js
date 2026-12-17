@@ -76,4 +76,52 @@ describe('Testing @digitransit-util/digitransit-util-enrich-patterns module', ()
   it("Pattern`s dayString is 'pe-la'", () => {
     expect(retValue[0].dayString).toBe('pe-la');
   });
+
+  it('sorts patterns by trip count', () => {
+    const sparse = {
+      code: 'HSL:3002U:0:01',
+      tripsForDate: [],
+      activeDates: [nextFridaysAndSaturdays[0]],
+    };
+    const frequent = {
+      code: 'HSL:3002U:1:01',
+      tripsForDate: [],
+      activeDates: nextFridaysAndSaturdays,
+    };
+
+    const result = enrichPatterns([sparse, frequent], false, 30);
+
+    expect(result.map(pattern => pattern.code)).toEqual([frequent.code, sparse.code]);
+    expect(result.map(pattern => pattern.countTrips)).toEqual([6, 1]);
+  });
+
+  it('puts the two most frequent future directions before other variants', () => {
+    const makeFuturePattern = (code, directionId, tripCount) =>
+      JSON.parse(
+        JSON.stringify({
+          code,
+          directionId,
+          tripsForDate: [],
+          activeDates: Array.from({ length: tripCount }, (_, index) => ({
+            day: [DateTime.now().plus({ weeks: 1, days: index }).toFormat(DATE_FORMAT)],
+          })),
+        }),
+      );
+
+    const result = enrichPatterns(
+      [
+        makeFuturePattern('HSL:1:0:01', 0, 4),
+        makeFuturePattern('HSL:1:0:02', 0, 3),
+        makeFuturePattern('HSL:1:1:01', 1, 2),
+      ],
+      false,
+      30,
+    );
+
+    expect(result.slice(0, 2).map(pattern => pattern.code)).toEqual(['HSL:1:0:01', 'HSL:1:1:01']);
+  });
+
+  it.each([[], null, undefined])('returns an empty array for missing patterns', value => {
+    expect(enrichPatterns(value, false, 30)).toEqual([]);
+  });
 });

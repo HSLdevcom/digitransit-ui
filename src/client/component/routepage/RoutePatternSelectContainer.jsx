@@ -41,18 +41,6 @@ const similarRoutesQuery = graphql`
   }
 `;
 
-export function getPatternOptions(patterns, serviceTimeRange) {
-  if (patterns.length === 0) {
-    return null;
-  }
-  const enriched = enrichPatterns(patterns, false, serviceTimeRange);
-  if (enriched.length === 0) {
-    return null;
-  }
-  // Sort: active-today patterns first, then by trip count descending
-  return sortBy(sortBy(enriched, 'inFuture').reverse(), 'countTripsForDate').reverse();
-}
-
 export default function RoutePatternSelectContainer({
   route: routeRef,
   onSelectChange,
@@ -106,16 +94,16 @@ export default function RoutePatternSelectContainer({
     };
   }, []);
 
-  const options = getPatternOptions(route.patterns, config.itinerary.serviceTimeRange);
+  const options = enrichPatterns(route.patterns, false, config.itinerary.serviceTimeRange);
 
   // Redirect to first available pattern if the URL pattern is no longer valid
   useEffect(() => {
-    if (options && options.every(o => o.code !== params.patternId)) {
+    if (options.length > 0 && options.every(o => o.code !== params.patternId)) {
       router.replace(routePagePath(gtfsId, PREFIX_STOPS, options[0].code));
     }
   }, [params.patternId, gtfsId, route]);
 
-  if (!options) {
+  if (options.length === 0) {
     return null;
   }
 
@@ -124,19 +112,10 @@ export default function RoutePatternSelectContainer({
   const nonFutureOptions = options.filter(o => !o.inFuture);
   const futureOptions = options.filter(o => o.inFuture);
 
-  // Take up to 2 candidate main routes; collapse to 1 if both go the same direction
-  let mainRoutes = nonFutureOptions.slice(0, 2);
-  if (mainRoutes.length === 2 && mainRoutes[0].directionId === mainRoutes[1].directionId) {
-    mainRoutes = [mainRoutes[0]];
-  }
-  const specialRoutes = nonFutureOptions.slice(mainRoutes.length);
-  let mainFutureRoutes = futureOptions.slice(0, 2);
-  if (
-    mainFutureRoutes.length === 2 &&
-    mainFutureRoutes[0].directionId === mainFutureRoutes[1].directionId
-  ) {
-    mainFutureRoutes = [mainFutureRoutes[0]];
-  }
+  const mainRoutes = nonFutureOptions.slice(0, 2);
+  const mainRouteCodes = new Set(mainRoutes.map(pattern => pattern.code));
+  const specialRoutes = nonFutureOptions.filter(pattern => !mainRouteCodes.has(pattern.code));
+  const mainFutureRoutes = futureOptions.slice(0, 2);
 
   let otherPattern;
   if (currentPattern?.directionId != null && currentPattern.directionId !== -1) {
