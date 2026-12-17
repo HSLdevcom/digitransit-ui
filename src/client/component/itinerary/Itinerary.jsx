@@ -61,6 +61,7 @@ export default function Itinerary({
     containsScooterLeg,
     vehicles,
     stopNames,
+    parking,
     rental,
   } = getLegStripModel({ itinerary, intermediatePlaces, config, breakpoint, duration });
   const vehicleNames = formatVehicleNames(formatMessage, vehicles);
@@ -106,6 +107,7 @@ export default function Itinerary({
     vehicleNames,
     firstDeparture,
     stopNames,
+    parking,
     duration,
   });
 

@@ -307,6 +307,10 @@ export default {
     'itinerary-list-row.hint-select': 'Select to show on map.',
     'itinerary-list-row.hint-selected': 'Selected. Activate again to open itinerary details.',
     'itinerary-list-row.no-transit-legs': 'Leave when it suits you',
+    'itinerary-list-row.park-and-ride-bike': 'Cycle and park your bike at a park and ride site',
+    'itinerary-list-row.park-and-ride-bike-named': 'Cycle to {name} and park your bike there',
+    'itinerary-list-row.park-and-ride-car': 'Drive and park your car at a park and ride site',
+    'itinerary-list-row.park-and-ride-car-named': 'Drive to {name} and park your car there',
     'itinerary-list-row.transfers': 'Transfer to {vehicle} on stop {stopName}',
     'itinerary-list-row.transfers-to-rental': 'Transfer to {vehicle}',
     'itinerary-page.itineraries-added-bottom':
