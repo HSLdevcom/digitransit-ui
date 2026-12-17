@@ -306,6 +306,10 @@ export default {
     'itinerary-list-row.hint-select': 'Välj för att visa på kartan.',
     'itinerary-list-row.hint-selected': 'Vald. Tryck igen för att öppna ruttbeskrivningen.',
     'itinerary-list-row.no-transit-legs': 'Avgå när det passar för dig',
+    'itinerary-list-row.park-and-ride-bike': 'Cykla och parkera cykeln på en infartsparkering',
+    'itinerary-list-row.park-and-ride-bike-named': 'Cykla till {name} och parkera cykeln där',
+    'itinerary-list-row.park-and-ride-car': 'Kör och parkera bilen på en infartsparkering',
+    'itinerary-list-row.park-and-ride-car-named': 'Kör till {name} och parkera bilen där',
     'itinerary-list-row.transfers': 'Byte {vehicle} vid hållplats {stopName}',
     'itinerary-list-row.transfers-to-rental': 'Byte {vehicle}',
     'itinerary-page.itineraries-added-bottom':
@@ -740,7 +744,6 @@ export default {
     'stop-virtual-monitor': 'Stoppdisplay',
     stops: 'Hållplatser',
     'stops-near-you.description': 'Tidtabeller för hållplatser och fordon nära dig',
-    'stops-near-you.title': 'Tidtabeller för hållplatser nära dig',
     'street-mode-bike-aria': 'Visa cykelrutten. Tid {duration}, längd {length}',
     'street-mode-bikeandvehicle-aria':
       'Visa kombinationen av cykling och kollektivtrafik. Tid {duration}, längd {length}',

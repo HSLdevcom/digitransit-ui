@@ -3,6 +3,7 @@ import cx from 'classnames';
 import PropTypes from 'prop-types';
 import { useIntl } from 'react-intl';
 import Icon from '@digitransit-component/digitransit-component-icon';
+import SrMessage from '../../SrMessage';
 
 /**
  * Presents a single departure/arrival row with optional cancel styling.
@@ -11,13 +12,13 @@ export default function ScheduleTripRow({ departureTime, arrivalTime, isCanceled
   const intl = useIntl();
   return (
     <div className="trip-column" role="listitem" tabIndex={0}>
-      <span className="sr-only">
+      <SrMessage>
         {intl.formatMessage(
           { id: 'route-page.trip-sr' },
           { departure: departureTime, arrival: arrivalTime },
         )}
         {isCanceled && `, ${intl.formatMessage({ id: 'canceled' })}`}
-      </span>
+      </SrMessage>
       <div aria-hidden="true" className={cx('trip-from', 'trip-label', { canceled: isCanceled })}>
         {departureTime}
       </div>

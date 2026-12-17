@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import Link from 'found/Link';
 import cx from 'classnames';
@@ -61,6 +62,15 @@ export default function TrafficNowHeader() {
     URL: { ROOTLINK },
   } = useConfigContext();
   const { formatMessage, locale } = useIntl();
+  const headingRef = useRef(null);
+
+  // Focus is lost to the body on navigation, so screen readers would announce only "web content"
+  useEffect(() => {
+    const { activeElement } = document;
+    if (!activeElement || activeElement === document.body) {
+      headingRef.current?.focus();
+    }
+  }, []);
 
   const logo = getAssetUrl(trafficNowHeaderGraphic);
   const desktop = breakpoint === 'large';
@@ -79,7 +89,7 @@ export default function TrafficNowHeader() {
         <Text>{formatMessage({ id: 'traffic-now' })}</Text>
       </span>
       <div className="traffic-now__header-text-area">
-        <Text variant="heading-l" as="h2">
+        <Text variant="heading-l" as="h2" ref={headingRef} tabIndex={-1}>
           {formatMessage({ id: 'traffic-now' })}
         </Text>
 

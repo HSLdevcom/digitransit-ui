@@ -11,6 +11,7 @@ import Loading from '../Loading';
 import Icon from '../Icon';
 import DisruptionBanner from '../DisruptionBanner';
 import { useConfigContext } from '../../hooks/ConfigContext';
+import SrMessage from '../SrMessage';
 
 function NearYouContainer({
   places,
@@ -160,9 +161,7 @@ function NearYouContainer({
           </div>
         </>
       )}
-      <div role="status" className="sr-only" id="status" aria-live="polite">
-        <FormattedMessage id={ariaRef.current} />
-      </div>
+      <SrMessage id={ariaRef.current} role="status" aria-live="polite" />
       {loading === 1 && (
         <div key="loading1" className="near-you-spinner-container">
           <Loading />

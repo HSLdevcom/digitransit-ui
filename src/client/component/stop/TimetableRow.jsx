@@ -2,6 +2,7 @@ import cx from 'classnames';
 import PropTypes from 'prop-types';
 import { useIntl } from 'react-intl';
 import { DateTime } from 'luxon';
+import SrMessage from '../SrMessage';
 
 export default function TimetableRow({ title, stoptimes, showRoutes = [], timerows = [] }) {
   const intl = useIntl();
@@ -30,13 +31,13 @@ export default function TimetableRow({ title, stoptimes, showRoutes = [], timero
               className={cx('timetablerow-linetime', { canceled: time.isCanceled })}
               key={`${time.id}-${time.name}-${time.scheduledDeparture}-${time.gtfsId}`}
             >
-              <div className="sr-only">
+              <SrMessage>
                 {time.isCanceled && `${intl.formatMessage({ id: 'canceled' })} `}
                 {`${DateTime.fromSeconds(time.serviceDay + time.scheduledDeparture).toFormat(
                   'HH:mm',
                 )}, ${intl.formatMessage({ id: time.mode.toLowerCase() })} ${time.name}
               `}
-              </div>
+              </SrMessage>
               <span aria-hidden>
                 {DateTime.fromSeconds(time.serviceDay + time.scheduledDeparture).toFormat('mm')}/
                 {time.name}
