@@ -12,27 +12,27 @@ export const ItineraryAccessibility = Object.freeze({
  */
 export const ACCESSIBILITY_DISPLAY = Object.freeze({
   [ItineraryAccessibility.Accessible]: {
-    messageId: 'itinerary-accessibility.accessible',
+    messageId: 'itinerary-accessibility-description.accessible',
     routeMessageId: 'accessibility-route.accessible',
-    levelMessageId: 'accessibility-levels-modal.accessible.title',
+    levelMessageId: 'accessibility-level.accessible',
     icon: 'Wheelchair',
   },
   [ItineraryAccessibility.Partial]: {
-    messageId: 'itinerary-accessibility.partial',
+    messageId: 'itinerary-accessibility-description.partial',
     routeMessageId: 'accessibility-route.partial',
-    levelMessageId: 'accessibility-levels-modal.partial.title',
+    levelMessageId: 'accessibility-level.partial',
     icon: 'WheelchairEscort',
   },
   [ItineraryAccessibility.Unknown]: {
-    messageId: 'itinerary-accessibility.unknown',
+    messageId: 'itinerary-accessibility-description.unknown',
     routeMessageId: 'accessibility-route.unknown',
-    levelMessageId: 'accessibility-levels-modal.unknown.title',
+    levelMessageId: 'accessibility-level.unknown',
     img: 'icon_accessibility-unknown',
   },
   [ItineraryAccessibility.NotAccessible]: {
-    messageId: 'itinerary-accessibility.not-accessible',
+    messageId: 'itinerary-accessibility-description.not-accessible',
     routeMessageId: 'accessibility-route.not-accessible',
-    levelMessageId: 'accessibility-levels-modal.not-accessible.title',
+    levelMessageId: 'accessibility-level.not-accessible',
     img: 'icon_accessibility-none',
   },
 });

@@ -45,7 +45,7 @@ export default function AccessibilityInfoModal({ open, onOpenChange }) {
               </div>
               <div>
                 <Text as="h2" variant="text-m" className={styles.infoHeading}>
-                  <FormattedMessage id={`accessibility-levels-modal.${item.key}.title`} />
+                  <FormattedMessage id={`accessibility-level.${item.key}`} />
                 </Text>
                 <Text variant="text-s" color="weak" className={styles.infoDescription}>
                   <FormattedMessage id={`accessibility-levels-modal.${item.key}.description`} />
