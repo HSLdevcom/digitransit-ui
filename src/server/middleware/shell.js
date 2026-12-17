@@ -3,7 +3,7 @@ import path from 'path';
 import escapeHtml from 'lodash/escape.js';
 import serialize from 'serialize-javascript';
 import getMetadata from '../../shared/utils/metaUtils.js';
-import { getConfiguration } from '../configs/config.js';
+import { getConfiguration } from '../utils/config.js';
 import { createLanguageHref } from '../../shared/utils/languageUtils.js';
 import { pathSegments } from '../../shared/utils/normalizePath.js';
 import { getAnalyticsInitCode } from '../../shared/utils/analyticsUtils.js';

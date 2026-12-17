@@ -2,7 +2,7 @@ import { expect } from 'chai';
 import { getItineraryAlerts } from '../../../../../../src/client/component/itinerary/navigator/NaviUtils';
 import { legTime, PLATFORM_STATUS } from '../../../../../../src/client/utils/legUtils';
 import { epochToIso } from '../../../../../../src/client/utils/timeUtils';
-import config from '../../../../../../src/server/configs/config.default';
+import config from '../../../../../../src/server/configs/default';
 
 const NOW = Date.parse('2024-05-01T12:00:00Z');
 

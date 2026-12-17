@@ -1,5 +1,5 @@
 import configMerger from '../utils/configMerger.js';
-import walttiConfig from './config.waltti.js';
+import walttiConfig from './waltti.js';
 
 const CONFIG = 'pori';
 const APP_DESCRIPTION = 'Porin joukkoliikenne';

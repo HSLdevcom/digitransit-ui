@@ -1,4 +1,4 @@
-import { getConfiguration } from './configs/config.js';
+import { getConfiguration } from './utils/config.js';
 import createApp from './app.js';
 import { createManifestMiddleware } from './middleware/manifestMiddleware.js';
 import fetchTicketPrices from './services/ticketPrices.js';

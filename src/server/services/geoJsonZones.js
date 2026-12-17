@@ -1,5 +1,5 @@
 import getJson from '@digitransit-search-util/digitransit-search-util-get-json';
-import { loadAllRawConfigurations, setAssembledZones } from '../configs/config.js';
+import { loadAllRawConfigurations, setAssembledZones } from '../utils/config.js';
 
 let allZones;
 

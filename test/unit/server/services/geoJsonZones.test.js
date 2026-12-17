@@ -6,7 +6,7 @@ const { getJson, loadAllRawConfigurations, setAssembledZones } = vi.hoisted(() =
   setAssembledZones: vi.fn(),
 }));
 vi.mock('@digitransit-search-util/digitransit-search-util-get-json', () => ({ default: getJson }));
-vi.mock('../../../../src/server/configs/config', () => ({
+vi.mock('../../../../src/server/utils/config', () => ({
   loadAllRawConfigurations,
   setAssembledZones,
 }));

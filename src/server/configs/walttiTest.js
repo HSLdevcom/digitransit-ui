@@ -1,5 +1,5 @@
 import configMerger from '../utils/configMerger.js';
-import ouluConfig from './config.oulu.js';
+import ouluConfig from './oulu.js';
 
 const CONFIG = 'walttiTest';
 const APP_TITLE = 'Waltin testireittiopas';

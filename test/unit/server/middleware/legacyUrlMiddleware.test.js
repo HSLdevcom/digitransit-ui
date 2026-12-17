@@ -1,6 +1,6 @@
 import { validateParams } from '../../../../src/server/middleware/legacyUrlMiddleware';
 
-import config from '../../../../src/server/configs/config.default';
+import config from '../../../../src/server/configs/default';
 import { PREFIX_ITINERARY_SUMMARY } from '../../../../src/shared/utils/path';
 
 /** A request for a raw URL, with only the fields validateParams reads. */

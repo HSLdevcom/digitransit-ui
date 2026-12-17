@@ -1,7 +1,7 @@
 import configMerger from '../utils/configMerger.js';
 import { isDevRunEnv } from '../utils/envUtils.js';
 import { BIKEAVL_WITHMAX } from '../../shared/utils/vehicleRentalUtils.js';
-import walttiConfig from './config.waltti.js';
+import walttiConfig from './waltti.js';
 import ttConfig from '../utils/timetableConfigUtils.js';
 
 const tampereTimetables = ttConfig.tampere;

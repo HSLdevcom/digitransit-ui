@@ -5,7 +5,7 @@ import {
   getReadMessageIds,
   setReadMessageIds,
 } from '../../../../src/client/utils/localStorage';
-import defaultConfig from '../../../../src/server/configs/config.default';
+import defaultConfig from '../../../../src/server/configs/default';
 
 describe('localStorage', () => {
   describe('getCustomizedSettings', () => {

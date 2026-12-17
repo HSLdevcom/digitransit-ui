@@ -1,6 +1,6 @@
 import configMerger from '../utils/configMerger.js';
 import { isDevRunEnv } from '../utils/envUtils.js';
-import walttiConfig from './config.waltti.js';
+import walttiConfig from './waltti.js';
 
 const CONFIG = 'varely';
 const API_URL = process.env.API_URL || 'https://dev-api.digitransit.fi';

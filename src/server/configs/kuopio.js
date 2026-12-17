@@ -1,6 +1,6 @@
 import configMerger from '../utils/configMerger.js';
 import { BIKEAVL_BIKES } from '../../shared/utils/vehicleRentalUtils.js';
-import walttiConfig from './config.waltti.js';
+import walttiConfig from './waltti.js';
 
 const CONFIG = 'kuopio';
 const APP_TITLE = 'Reittiopas Kuopio';

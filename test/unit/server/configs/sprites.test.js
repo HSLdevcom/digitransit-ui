@@ -1,12 +1,12 @@
 import fs from 'fs';
 import path from 'path';
-import { getNamedConfiguration } from '../../../../src/server/configs/config';
+import { getNamedConfiguration } from '../../../../src/server/utils/config';
 import { buildSprite, iconsDir, listThemes } from '../../../../scripts/build/buildSprites';
 
 const configNames = fs
   .readdirSync(path.join(process.cwd(), 'src', 'server', 'configs'))
-  .filter(file => /^config\.\w+\.js$/.test(file))
-  .map(file => file.replace('config.', '').replace('.js', ''));
+  .filter(file => /^\w+\.js$/.test(file))
+  .map(file => file.replace('.js', ''));
 
 const symbolIds = sprite => [...sprite.matchAll(/<symbol id="([^"]+)"/g)].map(match => match[1]);
 

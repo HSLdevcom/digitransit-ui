@@ -1,6 +1,6 @@
 import configMerger from '../utils/configMerger.js';
 import { isDevRunEnv } from '../utils/envUtils.js';
-import walttiConfig from './config.waltti.js';
+import walttiConfig from './waltti.js';
 
 const CONFIG = 'jyvaskyla';
 const APP_TITLE = 'Reittiopas Jyväskylä';

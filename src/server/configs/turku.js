@@ -1,6 +1,6 @@
 import configMerger from '../utils/configMerger.js';
 import { BIKEAVL_WITHMAX } from '../../shared/utils/vehicleRentalUtils.js';
-import walttiConfig from './config.waltti.js';
+import walttiConfig from './waltti.js';
 
 const CONFIG = 'turku';
 const APP_TITLE = 'Fölin reittiopas';

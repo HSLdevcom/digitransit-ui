@@ -1,4 +1,4 @@
-import config from '../../../../src/server/configs/config.hsl';
+import config from '../../../../src/server/configs/hsl';
 
 describe('HSL Configuration', () => {
   describe('fareMapping', () => {

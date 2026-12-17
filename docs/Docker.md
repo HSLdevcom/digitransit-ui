@@ -15,7 +15,7 @@ docker run -p 8080:8080 hsldevcom/digitransit-ui:v3
 Then open http://localhost:8080.
 
 - Without `CONFIG`, the server picks the config by the request's host name (`themeMap` in
-  `src/server/configs/config.default.js`), so `localhost` gets the white-label `default` config.
+  `src/server/configs/default.js`), so `localhost` gets the white-label `default` config.
 - Add `-e CONFIG=hsl` to serve one region's config regardless of the host.
 
 Tags, pushed by CI:

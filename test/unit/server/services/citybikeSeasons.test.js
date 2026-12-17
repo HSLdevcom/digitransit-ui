@@ -18,7 +18,7 @@ vi.mock('@azure/cosmos', () => ({
     }
   },
 }));
-vi.mock('../../../../src/server/configs/config', () => ({
+vi.mock('../../../../src/server/utils/config', () => ({
   loadAllRawConfigurations,
   setAvailableCitybikeConfigurations,
 }));

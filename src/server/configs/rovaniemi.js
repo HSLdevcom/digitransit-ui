@@ -1,5 +1,5 @@
 import configMerger from '../utils/configMerger.js';
-import walttiConfig from './config.waltti.js';
+import walttiConfig from './waltti.js';
 
 const CONFIG = 'rovaniemi';
 const APP_TITLE = 'Rovaniemen reittiopas';
