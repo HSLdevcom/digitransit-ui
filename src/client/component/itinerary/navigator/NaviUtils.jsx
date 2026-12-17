@@ -39,6 +39,11 @@ export const LEGTYPE = {
   WAIT_IN_VEHICLE: 'WAIT_IN_VEHICLE',
 };
 
+/** Resolves a navigator transit mode when a route omits its mode. */
+export function getNaviTransitMode(leg, config) {
+  return getTripOrRouteMode(leg.trip, { ...leg.route, mode: leg.route.mode || leg.mode }, config);
+}
+
 export function summaryString(legs, time, previousLeg, currentLeg, nextLeg) {
   const parts = epochToIso(time).split('T')[1].split('+');
   let msg = `${parts[0]} `;
@@ -651,10 +656,10 @@ export const getDestinationProperties = (
   vehicleRentalStation,
   stop,
   config,
+  fallbackMode,
 ) => {
   const { routes, vehicleMode, code } = stop;
   let destination = {};
-  const mode = getStopMode(vehicleMode, routes, code, config);
   // todo: scooter and citybike icons etc.
   if (rentalVehicle) {
     destination.name = rentalVehicle.rentalNetwork.networkId;
@@ -663,12 +668,18 @@ export const getDestinationProperties = (
   } else if (vehicleRentalStation) {
     destination.name = vehicleRentalStation.name;
   } else {
-    destination = {
-      className: mode,
-      iconId: transitIconName(mode, mode !== 'ferry'),
-      iconColor: getModeIconColor(config, mode),
-      name: stop.name,
-    };
+    const stopMode = vehicleMode || fallbackMode;
+    if (stopMode) {
+      const mode = getStopMode(stopMode, routes, code, config);
+      destination = {
+        className: mode,
+        iconId: transitIconName(mode, mode !== 'ferry'),
+        iconColor: getModeIconColor(config, mode),
+        name: stop.name,
+      };
+    } else {
+      destination = { className: 'place', iconId: 'icon_mapMarker', name: stop.name };
+    }
   }
 
   return destination;
