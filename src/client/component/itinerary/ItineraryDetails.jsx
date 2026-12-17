@@ -111,9 +111,9 @@ export default function ItineraryDetails({
   });
   return (
     <div className="itinerary-tab">
-      <h2 className="sr-only" id={`itinerary-${tabIndex}-heading`}>
+      <SrMessage as="h2" htmlId={`itinerary-${tabIndex}-heading`}>
         {intl.formatMessage({ id: 'summary-page.row-label' }, { number: tabIndex + 1 })}
-      </h2>
+      </SrMessage>
       <SrMessage aria-hidden="true" htmlId={`tab-${tabIndex}-context`}>
         {`${intl.formatMessage({ id: 'leaves' })} ${legTimeStr(itinerary.legs[0].start)}.`}
       </SrMessage>
