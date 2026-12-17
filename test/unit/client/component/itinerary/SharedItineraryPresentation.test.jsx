@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 import { ReactRelayContext } from 'react-relay';
+import { fireEvent } from '@testing-library/react';
 import Link from 'found/Link';
 import * as MapModule from '../../../../../src/client/component/map/MapWithTracking';
 import SharedItineraryPresentation from '../../../../../src/client/component/itinerary/SharedItineraryPresentation';
@@ -9,7 +10,10 @@ import { ItineraryLocationProvider } from '../../../../../src/client/hooks/Itine
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import { createTestConfig } from '../../../helpers/mock-context';
 import createSnapshot from '../../../helpers/sharedItineraryFixture';
-import { validateSharedItinerarySnapshot } from '../../../../../src/shared/utils/sharedItinerary';
+import {
+  createSharedItinerarySnapshot,
+  validateSharedItinerarySnapshot,
+} from '../../../../../src/shared/utils/sharedItinerary';
 
 const MapStub = ({ mapLayers, locationPopup }) => {
   const liveData = useItineraryLiveData();
@@ -67,6 +71,69 @@ describe('<SharedItineraryPresentation />', () => {
       expect(getByTestId('map').getAttribute('data-live')).toBe('false');
     },
   );
+
+  it.each([
+    ['Test taxi', { gtfsId: 'taxi:operator', name: 'Test taxi' }],
+    ['Taxi', null],
+  ])('renders a saved taxi as %s without booking actions', (label, agency) => {
+    const source = createSnapshot();
+    source.itinerary.legs = [
+      {
+        ...source.itinerary.legs[0],
+        mode: 'TAXI',
+        transitLeg: false,
+        distance: 2000,
+        duration: 600,
+        route: { gtfsId: 'taxi:1', agency },
+        pickupBookingInfo: {
+          contactInfo: { bookingUrl: 'https://example.com/book', infoUrl: 'https://example.com' },
+        },
+      },
+    ];
+    const result = createSharedItinerarySnapshot({ ...source, timeZone: 'Europe/Helsinki' });
+    expect(result.ok).toBe(true);
+    expect(result.value.itinerary.legs[0]).not.toHaveProperty('pickupBookingInfo');
+    const focusToPoint = vi.fn();
+    const focusToLeg = vi.fn();
+    const { container, queryByRole, queryByText } = renderWithProviders(
+      <ItineraryLocationProvider>
+        <ReactRelayContext.Provider value={null}>
+          <SharedItineraryPresentation
+            snapshot={result.value}
+            breakpoint="large"
+            focusToPoint={focusToPoint}
+            focusToLeg={focusToLeg}
+          />
+        </ReactRelayContext.Provider>
+      </ItineraryLocationProvider>,
+      { breakpoint: 'large' },
+    );
+
+    const taxi = container
+      .querySelector('.itinerary-instruction-column.taxi .leg-header')
+      .closest('.itinerary-instruction-column');
+    expect(taxi.querySelector('.leg-header').textContent).toBe(label);
+    expect(taxi.textContent).toContain('Travel');
+    expect(taxi.textContent).toContain('10');
+    expect(taxi.textContent).toContain('2');
+    expect(
+      taxi.closest('.itinerary-row').querySelector('.itinerary-time-column-time').textContent,
+    ).toMatch(/\d/);
+    expect(taxi.querySelector('a')).toBeNull();
+    expect(taxi.querySelector('.link-to-e-scooter-operator')).toBeNull();
+    expect(container.querySelector('.leg-before.taxi-external')).not.toBeNull();
+    expect(container.textContent).toContain('Origin');
+    expect(container.textContent).toContain('Destination');
+    expect(container.textContent).toContain('travel by taxi');
+    expect(queryByText('Use taxis via the app')).toBeNull();
+    expect(queryByRole('alert')).toBeNull();
+    const buttons = taxi.querySelectorAll('button.itinerary-map-action');
+    expect(buttons).toHaveLength(2);
+    fireEvent.click(buttons[0]);
+    fireEvent.click(buttons[1]);
+    expect(focusToPoint).toHaveBeenCalled();
+    expect(focusToLeg).toHaveBeenCalled();
+  });
 
   it.each(['42', null])('renders transit snapshots without a trip (route name: %s)', shortName => {
     const snapshot = createSnapshot();

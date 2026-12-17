@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import Icon from './Icon';
 
-function isSafeExternalUrl(href) {
+export function isSafeExternalUrl(href) {
   if (typeof href !== 'string' || !href.trim()) {
     return false;
   }

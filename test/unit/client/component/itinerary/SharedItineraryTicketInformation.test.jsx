@@ -188,7 +188,10 @@ describe('<SharedItineraryTicketInformation />', () => {
     ['no products', []],
     ['a missing fare-use ID', [{ product: { id: 'HSL:BC', price: { amount: 3.1 } } }]],
     ['a missing product ID', [{ id: 'current-fare', product: { price: { amount: 3.1 } } }]],
-    ['a negative price', [{ id: 'current-fare', product: { id: 'HSL:BC', price: { amount: -1 } } }]],
+    [
+      'a negative price',
+      [{ id: 'current-fare', product: { id: 'HSL:BC', price: { amount: -1 } } }],
+    ],
   ])('does not verify a current fare with %s', async (_description, fareProducts) => {
     const snapshot = createTransitSnapshot();
     const leg = { ...snapshot.itinerary.legs[0], fareProducts };

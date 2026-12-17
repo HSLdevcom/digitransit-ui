@@ -235,6 +235,26 @@ describe('shared itinerary route', () => {
       expect(startLocationWatch).not.toHaveBeenCalled();
     });
 
+    it('loads a saved taxi journey without offering navigation', async () => {
+      const [leg] = transitSnapshot.itinerary.legs;
+      leg.mode = 'TAXI';
+      leg.transitLeg = false;
+      leg.route = { gtfsId: 'taxi:1', agency: { gtfsId: 'taxi:operator', name: 'Test taxi' } };
+      expect(
+        validateSharedItinerarySnapshot(transitSnapshot, { timeZone: config.timeZone }).ok,
+      ).toBe(true);
+
+      const { container } = await renderJourney();
+
+      expect(screen.getByText('Shared itinerary loaded')).not.toBeNull();
+      expect(
+        container.querySelector('.itinerary-instruction-column.taxi .leg-header').textContent,
+      ).toBe('Test taxi');
+      expect(screen.queryByRole('button', { name: /Let's get you there/ })).toBeNull();
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(startLocationWatch).not.toHaveBeenCalled();
+    });
+
     it.each(['legId', 'legGeometry'])(
       'offers a new search rather than starting with missing %s',
       async missing => {

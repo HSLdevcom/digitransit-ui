@@ -1,5 +1,6 @@
 import { ReactRelayContext } from 'react-relay';
-import { fireEvent } from '@testing-library/react';
+import { fireEvent, within } from '@testing-library/react';
+import { allowA11y } from '@digitransit-ui/test-utils';
 import PropTypes from 'prop-types';
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import { createTestConfig, mockContext } from '../../../helpers/mock-context';
@@ -12,6 +13,7 @@ import { mockMatch } from '../../../helpers/mock-router';
 import * as fareUtils from '../../../../../src/client/utils/fareUtils';
 import * as legUtils from '../../../../../src/client/utils/legUtils';
 import * as LegsModule from '../../../../../src/client/component/itinerary/Legs';
+import * as analyticsUtils from '../../../../../src/shared/utils/analyticsUtils';
 
 // Legs needs deep, mode specific leg data; here it only exposes the props
 // ItineraryDetails computes for it.
@@ -278,6 +280,79 @@ describe('<ItineraryDetails />', () => {
       isMobile: false,
       tabIndex: 0,
     };
+
+    it.each([
+      ['https://example.com/book', undefined, 'https://example.com/book'],
+      ['taxiapp://book', 'https://example.com/info', 'https://example.com/info'],
+    ])('keeps the live taxi booking link for %s', (bookingUrl, infoUrl, href) => {
+      allowA11y([
+        {
+          rule: 'link-name',
+          selector: '.link-to-e-scooter-operator a',
+          reason: 'Existing taxi operator icon link has no accessible name.',
+        },
+      ]);
+      const analytics = vi.spyOn(analyticsUtils, 'addAnalyticsEvent').mockImplementation(() => {});
+      const leg = makeLeg({
+        mode: 'TAXI',
+        route: makeRoute({ agency: { gtfsId: 'taxi:operator', name: 'Test taxi' } }),
+        pickupBookingInfo: { contactInfo: { bookingUrl, infoUrl } },
+      });
+      const { container } = renderWithProviders(
+        <ItineraryDetails {...props} itinerary={makeItinerary([leg])} />,
+      );
+
+      const taxi = container
+        .querySelector('.itinerary-instruction-column.taxi .leg-header')
+        .closest('.itinerary-instruction-column');
+      const link = within(taxi).getByRole('link', { name: 'Open the Test taxi app' });
+      expect(link.getAttribute('href')).toBe(href);
+      link.addEventListener('click', event => event.preventDefault(), { once: true });
+      fireEvent.click(link);
+      expect(analytics).toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'ClickTaxiOperatorLink', name: 'Test taxi' }),
+      );
+    });
+
+    it.each([
+      undefined,
+      { bookingUrl: 'taxiapp://book' },
+      { bookingUrl: 'taxiapp://book', infoUrl: 'data:text/html,test' },
+    ])('renders live taxi information without a usable booking target: %o', contactInfo => {
+      const leg = makeLeg({
+        mode: 'TAXI',
+        route: makeRoute({ agency: { gtfsId: 'taxi:operator', name: 'Test taxi' } }),
+        pickupBookingInfo: { contactInfo },
+      });
+      const { container } = renderWithProviders(
+        <ItineraryDetails {...props} itinerary={makeItinerary([leg])} />,
+      );
+      const taxi = container
+        .querySelector('.itinerary-instruction-column.taxi .leg-header')
+        .closest('.itinerary-instruction-column');
+      expect(taxi.querySelector('.leg-header').textContent).toBe('Test taxi');
+      expect(taxi.querySelector('a')).toBeNull();
+      expect(within(taxi).queryByText('Use taxis via the app')).toBeNull();
+    });
+
+    it('hides valid taxi booking contacts when live data is disabled', () => {
+      const leg = makeLeg({
+        mode: 'TAXI',
+        route: makeRoute({ agency: { gtfsId: 'taxi:operator', name: 'Test taxi' } }),
+        pickupBookingInfo: { contactInfo: { bookingUrl: 'https://example.com/book' } },
+      });
+      const { container } = renderWithProviders(
+        <ItineraryLiveDataProvider live={false}>
+          <ItineraryDetails {...props} itinerary={makeItinerary([leg])} />
+        </ItineraryLiveDataProvider>,
+      );
+      const taxi = container
+        .querySelector('.itinerary-instruction-column.taxi .leg-header')
+        .closest('.itinerary-instruction-column');
+      expect(taxi.querySelector('.leg-header').textContent).toBe('Test taxi');
+      expect(taxi.querySelector('a')).toBeNull();
+      expect(within(taxi).queryByText('Use taxis via the app')).toBeNull();
+    });
 
     it.each([
       [false, true, false],
