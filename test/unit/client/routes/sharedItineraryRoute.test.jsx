@@ -12,6 +12,7 @@ import routes from '../../../../src/client/routes/routes';
 import * as sharedItineraryApi from '../../../../src/client/data/sharedItineraryApi';
 import * as positionService from '../../../../src/client/data/PositionService';
 import * as analyticsUtils from '../../../../src/shared/utils/analyticsUtils';
+import * as sharedItinerary from '../../../../src/shared/utils/sharedItinerary';
 import { validateSharedItinerarySnapshot } from '../../../../src/shared/utils/sharedItinerary';
 import * as IntroModule from '../../../../src/client/component/itinerary/navigator/navigatorintro/NavigatorIntroModal';
 import * as NaviModule from '../../../../src/client/component/itinerary/navigator/NaviContainer';
@@ -175,6 +176,70 @@ describe('shared itinerary route', () => {
       await screen.findByText('Shared itinerary loaded');
       return { ...view, Component };
     }
+
+    it('reuses decoded geometry without revalidating and updates for a new journey', async () => {
+      const nextSnapshot = {
+        ...transitSnapshot,
+        itinerary: {
+          ...transitSnapshot.itinerary,
+          legs: [{ ...transitSnapshot.itinerary.legs[0], legGeometry: { points: '??' } }],
+        },
+      };
+      getShare.mockImplementation(async id => ({
+        ...envelope,
+        id,
+        snapshot: id === secondId ? nextSnapshot : transitSnapshot,
+      }));
+      const decode = vi.spyOn(polyline, 'decode');
+      const validate = vi.spyOn(sharedItinerary, 'validateSharedItinerarySnapshot');
+      const { rerender, Component } = await renderJourney();
+
+      expect(screen.getByRole('button', { name: /Let's get you there/ })).not.toBeNull();
+      expect(decode).toHaveBeenCalledTimes(1);
+      expect(validate).not.toHaveBeenCalled();
+
+      rerender(
+        withLocation(
+          Component,
+          `?journey=${firstId}`,
+          mockContext.router,
+          'medium',
+          navigationConfig,
+        ),
+      );
+      expect(screen.getByRole('button', { name: /Let's get you there/ })).not.toBeNull();
+      expect(decode).toHaveBeenCalledTimes(1);
+      expect(validate).not.toHaveBeenCalled();
+
+      rerender(
+        withLocation(
+          Component,
+          `?journey=${secondId}`,
+          mockContext.router,
+          'small',
+          navigationConfig,
+        ),
+      );
+      await screen.findByText('Navigation is not available for this shared journey');
+      expect(screen.queryByRole('button', { name: /Let's get you there/ })).toBeNull();
+      expect(
+        screen.queryByText(
+          'Map route geometry is unavailable for some parts of this saved journey.',
+        ),
+      ).toBeNull();
+      expect(decode).toHaveBeenCalledTimes(2);
+      expect(validate).not.toHaveBeenCalled();
+    });
+
+    it('shows the map notice for missing geometry', async () => {
+      transitSnapshot.itinerary.legs[0].legGeometry = null;
+      await renderJourney();
+
+      expect(
+        screen.getByText('Map route geometry is unavailable for some parts of this saved journey.'),
+      ).not.toBeNull();
+      expect(screen.queryByRole('button', { name: /Let's get you there/ })).toBeNull();
+    });
 
     it.each([
       { description: 'before the end', now: '2026-01-01T08:09:59Z', visible: true },

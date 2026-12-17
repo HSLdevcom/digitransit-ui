@@ -32,7 +32,6 @@ import { compressLegs, isTaxiLeg } from '../../utils/legUtils';
 import { shouldShowFareInfo } from '../../utils/fareUtils';
 import { getLegGeometryPoints } from '../../utils/itineraryGeometry';
 import { locationToUri } from '../../../shared/utils/otpStrings';
-import { validateSharedItinerarySnapshot } from '../../../shared/utils/sharedItinerary';
 import styles from './SharedItineraryPage.module.scss';
 
 function JourneyTimingNote({ onSearch, desktop, legacyNavigable = false }) {
@@ -236,24 +235,29 @@ function SharedItineraryJourney() {
     config.navigation &&
     isItineraryInNavigationWindow(itinerary, Date.now()) &&
     areNavigationModesSupported(compressLegs(itinerary.legs));
-  const hasUnsafeNavigatorIds = itinerary.legs.some(
-    leg =>
-      leg.transitLeg &&
-      [leg.route?.gtfsId, leg.trip?.gtfsId, leg.from.stop?.gtfsId, leg.to.stop?.gtfsId].some(
-        isDotPathSegment,
+  const hasUnsafeNavigatorIds = useMemo(
+    () =>
+      itinerary.legs.some(
+        leg =>
+          leg.transitLeg &&
+          [leg.route?.gtfsId, leg.trip?.gtfsId, leg.from.stop?.gtfsId, leg.to.stop?.gtfsId].some(
+            isDotPathSegment,
+          ),
       ),
+    [itinerary.legs],
   );
-  const hasNavigatorData =
-    itinerary.legs.every(
-      leg =>
-        getLegGeometryPoints(leg).length >= 2 &&
-        [leg.from.lat, leg.from.lon, leg.to.lat, leg.to.lon].every(Number.isFinite) &&
-        (!leg.transitLeg || (leg.legId && leg.route && leg.from.stop && leg.to.stop)),
-    ) && !hasUnsafeNavigatorIds;
+  const hasNavigatorData = useMemo(
+    () =>
+      itinerary.legs.every(
+        leg =>
+          getLegGeometryPoints(leg).length >= 2 &&
+          [leg.from.lat, leg.from.lon, leg.to.lat, leg.to.lon].every(Number.isFinite) &&
+          (!leg.transitLeg || (leg.legId && leg.route && leg.from.stop && leg.to.stop)),
+      ) && !hasUnsafeNavigatorIds,
+    [itinerary.legs, hasUnsafeNavigatorIds],
+  );
   const legacyNavigable = navigationEnabled && !hasNavigatorData;
-  const replanningPath = validateSharedItinerarySnapshot(snapshot, { timeZone }).ok
-    ? getCurrentRoutesPath(snapshot)
-    : null;
+  const replanningPath = useMemo(() => getCurrentRoutesPath(snapshot), [snapshot]);
   const { naviMode, startNavigation, setNavigation, naviContent, explicitItinerary } =
     useNavigatorSession({
       mapFocus,
