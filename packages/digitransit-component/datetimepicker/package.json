@@ -1,6 +1,6 @@
 {
   "name": "@digitransit-component/digitransit-component-datetimepicker",
-  "version": "9.1.17",
+  "version": "10.0.0",
   "description": "digitransit-component datetimepicker module",
   "type": "module",
   "main": "lib/index.js",

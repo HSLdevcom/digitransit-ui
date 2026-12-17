@@ -1,6 +1,6 @@
 {
   "name": "@digitransit-component/digitransit-component-suggestion-item",
-  "version": "6.0.8",
+  "version": "7.0.0",
   "description": "digitransit-component suggestion-item module",
   "type": "module",
   "main": "lib/index.js",
