@@ -72,7 +72,6 @@ export default function StopNearYou({ stop: stopRef, isParentTabActive }) {
           <>
             <StopNearYouDepartureRowContainer
               currentTime={currentTime}
-              mode={vehicleMode}
               stopTimes={stop.stoptimesWithoutPatterns}
               isStation={isStation && vehicleMode !== 'SUBWAY'}
               openCapacityModal={() => setCapacityModalOpen(true)}

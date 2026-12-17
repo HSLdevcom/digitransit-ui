@@ -198,7 +198,6 @@ const DepartureListContainerFragment = graphql`
 export default function DepartureListContainer({
   stoptimes: stoptimesRef,
   currentTime,
-  mode = 'BUS',
   limit,
   className,
   isTerminal = false,
@@ -370,25 +369,6 @@ export default function DepartureListContainer({
       <span className="sr-only" role="alert" ref={pageLoadedAlertRef} />
       <SrMessage id="departure-list-update.sr-instructions" />
       <table className={cx('departure-list', className)} role="presentation">
-        <thead className="sr-only">
-          <tr>
-            <th>
-              <FormattedMessage id="route" defaultMessage="Route" />
-            </th>
-            <th>
-              <FormattedMessage id="destination" defaultMessage="Destination" />
-            </th>
-            <th>
-              <FormattedMessage id="leaving-at" defaultMessage="Leaves" />
-            </th>
-            <th>
-              <FormattedMessage
-                id={mode === 'BUS' ? 'platform' : 'track'}
-                defaultMessage={mode === 'BUS' ? 'Platform' : 'Track'}
-              />
-            </th>
-          </tr>
-        </thead>
         <tbody>{departureObjs}</tbody>
       </table>
     </>
@@ -397,7 +377,6 @@ export default function DepartureListContainer({
 
 DepartureListContainer.propTypes = {
   stoptimes: PropTypes.arrayOf(fragmentRefShape).isRequired,
-  mode: PropTypes.string,
   currentTime: PropTypes.number.isRequired,
   limit: PropTypes.number,
   className: PropTypes.string,
