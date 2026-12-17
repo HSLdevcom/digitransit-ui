@@ -8,7 +8,8 @@ A theme is a set of files named after its `CONFIG` value. The server config is t
 | --- | --- |
 | Features, behavior, URLs, texts | `src/server/configs/<theme>.js` |
 | Colors used by both JS and CSS | `colors` in the config, read in CSS with `config('colors.x')` |
-| Colors, fonts and sizes used only by CSS | `src/styles/themes/<theme>/theme.scss` |
+| Font families | `fonts` in the config (`primary`, `narrow`, `id`), read in CSS with `config('fonts.x')` |
+| Colors and sizes used only by CSS | `src/styles/themes/<theme>/theme.scss` |
 | Logos and illustrations bundled into the client | `src/client/assets/images/<theme>/` |
 | Favicon and app icons | `src/client/assets/images/<theme>/<theme>-favicon.png`, a square PNG of at least 512 px; the default favicon is used if missing |
 | Icons | `src/client/assets/icons/<theme>/<id>.svg` |
@@ -50,6 +51,10 @@ To add a themeable value:
 Colors JS also needs belong in the config, so they exist in one place: the default theme reads them
 with `config('colors.primary')`. The function is in `scripts/build/sassConfigFunctions.js`, and a missing
 key fails the build.
+
+Font families are defined in the config's `fonts` (`primary`, `narrow`, `id`) as CSS `font-family` stacks, so
+the map canvas, which can't use CSS variables, uses the same stacks. The default theme turns them into
+`--font-family`, `--font-family-narrow` and `--id-font-family`. The font files are loaded from `URL.FONT`.
 
 `--color-accent-primary-*` override `@hsl-fi` design system tokens, which color its buttons and links.
 

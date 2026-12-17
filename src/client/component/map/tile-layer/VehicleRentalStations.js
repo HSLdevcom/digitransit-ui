@@ -147,6 +147,7 @@ export default class VehicleRentalStations {
       citybikeCapacity !== BIKEAVL_UNKNOWN,
       isHighlighted,
       color,
+      this.config,
     );
   };
 
@@ -163,6 +164,7 @@ export default class VehicleRentalStations {
           citybikeCapacity !== BIKEAVL_UNKNOWN,
           true,
           color,
+          this.config,
         );
       }
       return this;
