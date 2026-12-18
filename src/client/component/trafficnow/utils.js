@@ -11,7 +11,7 @@ const sortAlphaNumeric = (a, b) => {
   const first = typeof a === 'string' ? a.toLowerCase() : a.toString();
   const second = typeof b === 'string' ? b.toLowerCase() : b.toString();
 
-  return first.localeCompare(second);
+  return first.localeCompare(second, undefined, { numeric: true });
 };
 
 const getMode = (stopOrRoute, config) => {
@@ -150,18 +150,34 @@ const buildDisruptionCards = (disruptions, selectedFilters, config) =>
     return modes.map(mode => ({ key: `${alert.id}-${mode}`, alert, mode }));
   });
 
+const sortEntities = (entities, favouriteGtfsIds, highlightedGtfsId, getRoute = route => route) =>
+  entities.slice().sort((a, b) => {
+    const routeA = getRoute(a);
+    const routeB = getRoute(b);
+    const highlighted =
+      Number(routeB.gtfsId === highlightedGtfsId) - Number(routeA.gtfsId === highlightedGtfsId);
+    if (highlighted !== 0) {
+      return highlighted;
+    }
+
+    const favourite =
+      Number(favouriteGtfsIds.has(routeB.gtfsId)) - Number(favouriteGtfsIds.has(routeA.gtfsId));
+    if (favourite !== 0) {
+      return favourite;
+    }
+
+    return sortAlphaNumeric(routeA.shortName ?? routeA.name, routeB.shortName ?? routeB.name);
+  });
+
 // Sort routes by shortName, favourites, search entity
 const sortRoutes = (routes, favRoutes, highlightedGtfsId) =>
-  routes
-    .slice()
-    .sort((a, b) => `${a.route.shortName}`.localeCompare(b.route.shortName))
-    .sort(
-      (a, b) =>
-        Number(favRoutes.includes(b.route.gtfsId)) - Number(favRoutes.includes(a.route.gtfsId)),
-    )
-    .sort(
-      (a, b) =>
-        Number(b.route.gtfsId === highlightedGtfsId) - Number(a.route.gtfsId === highlightedGtfsId),
-    );
+  sortEntities(routes, new Set(favRoutes), highlightedGtfsId, route => route.route);
 
-export { getAvailableModes, groupEntitiesByMode, getAlertModes, buildDisruptionCards, sortRoutes };
+export {
+  getAvailableModes,
+  groupEntitiesByMode,
+  getAlertModes,
+  buildDisruptionCards,
+  sortEntities,
+  sortRoutes,
+};
