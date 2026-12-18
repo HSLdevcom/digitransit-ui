@@ -8088,7 +8088,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"buffer@npm:5.7.1, buffer@npm:^5.5.0, buffer@npm:^5.7.1":
+"buffer@npm:5.7.1, buffer@npm:^5.5.0":
   version: 5.7.1
   resolution: "buffer@npm:5.7.1"
   dependencies:
@@ -10041,7 +10041,6 @@ __metadata:
     base64-arraybuffer: "npm:1.0.2"
     browserslist: "npm:4.29.6"
     browserslist-to-esbuild: "npm:2.1.1"
-    buffer: "npm:^5.7.1"
     classnames: "npm:2.5.1"
     compression-webpack-plugin: "npm:^12.0.0"
     connect-redis: "npm:5.0.0"
@@ -10096,7 +10095,6 @@ __metadata:
     point-in-polygon: "npm:1.1.0"
     polyline-encoded: "npm:0.0.9"
     prettier: "npm:3.10.2"
-    process: "npm:^0.11.10"
     prop-types: "npm:15.8.1"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
@@ -10122,7 +10120,6 @@ __metadata:
     supertest: "npm:^7.3.2"
     terser-webpack-plugin: "npm:^5.6.1"
     universal-cookie: "npm:7.2.2"
-    url: "npm:^0.11.4"
     uuid: "npm:14.0.3"
     vite: "npm:8.4.2"
     vite-plugin-svgr: "npm:5.2.0"
@@ -17804,7 +17801,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"punycode@npm:^1.3.2, punycode@npm:^1.4.1":
+"punycode@npm:^1.3.2":
   version: 1.4.1
   resolution: "punycode@npm:1.4.1"
   checksum: 10/af2700dde1a116791ff8301348ff344c47d6c224e875057237d1b5112035655fb07a6175cfdb8bf0e3a8cdfd2dc82b3a622e0aefd605566c0e949a6d0d1256a4
@@ -17841,7 +17838,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"qs@npm:^6.12.3, qs@npm:^6.16.0, qs@npm:^6.16.1, qs@npm:^6.17.1, qs@npm:^6.4.0, qs@npm:^6.9.4":
+"qs@npm:^6.16.0, qs@npm:^6.16.1, qs@npm:^6.17.1, qs@npm:^6.4.0, qs@npm:^6.9.4":
   version: 6.17.1
   resolution: "qs@npm:6.17.1"
   dependencies:
@@ -21544,16 +21541,6 @@ __metadata:
   version: 0.1.0
   resolution: "urix@npm:0.1.0"
   checksum: 10/ebf5df5491c1d40ea88f7529ee9d8fd6501f44c47b8017d168fd1558d40f7d613c6f39869643344e58b71ba2da357a7c26f353a2a54d416492fcdca81f05b338
-  languageName: node
-  linkType: hard
-
-"url@npm:^0.11.4":
-  version: 0.11.4
-  resolution: "url@npm:0.11.4"
-  dependencies:
-    punycode: "npm:^1.4.1"
-    qs: "npm:^6.12.3"
-  checksum: 10/e787d070f0756518b982a4653ef6cdf4d9030d8691eee2d483344faf2b530b71d302287fa63b292299455fea5075c502a5ad5f920cb790e95605847f957a65e4
   languageName: node
   linkType: hard
 

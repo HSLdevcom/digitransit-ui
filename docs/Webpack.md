@@ -16,10 +16,7 @@ and `CONFIG` (regional deployment — `hsl`/`tampere`/`matka`/etc., see
 The repo is `"type": "module"`, so this config is native ESM — no
 `@babel/register` bootstrap needed to `import` `./scripts/build/
 contextHelper.js` (and, transitively, `src/server/utils/config.js` and the regional
-configs). `import.meta.dirname` (as `rootDir`) replaces `__dirname`;
-`createRequire(import.meta.url)` is kept only for the two
-`require.resolve(...)` polyfill lookups in `resolve.fallback`/`plugins`
-(see `node`/`resolve`/`cache` below), since ESM has no bare `require`.
+configs). `import.meta.dirname` (as `rootDir`) replaces `__dirname`.
 
 `mode` comes straight from `NODE_ENV`; `isProduction`/`isDevelopment` are
 derived from it and used throughout to pick different loaders, plugins,
@@ -237,29 +234,6 @@ Development and production both get:
   locally-scoped, per-file-hashed class names, so the actual
   concatenation order likely has no visual effect - but the warnings are
   kept visible on purpose as a reminder of this open, unconfirmed item.
-- **`ProvidePlugin({ process: require.resolve('process/browser'), Buffer:
-  ['buffer', 'Buffer'] })`** — webpack4 used to implicitly polyfill the
-  Node `process` and `Buffer` globals in browser bundles by default;
-  webpack5 dropped that entirely. Without this, any bundled code that
-  references the bare `process`/`Buffer` global (not just the specific
-  `process.env.NODE_ENV` expression, which webpack5's `mode`-driven
-  `DefinePlugin` still substitutes automatically) throws a
-  `ReferenceError` at runtime. Both are needed by the `mqtt` package
-  (dynamically imported by `src/client/utils/mqttClient.js` for real-time
-  vehicle-position streaming) and its dependencies, which we don't control
-  the source of:
-  - `process` — mqtt's client and `readable-stream` read
-    `process.nextTick`, `process.browser` and `process.version` at
-    module-init time with no guard.
-  - `Buffer` — `mqtt-packet` calls bare `Buffer.from`/`Buffer.alloc` at
-    module-init time with no guard.
-
-  Both `process`/`buffer` npm packages are declared as direct
-  `dependencies` (not `devDependencies`) since they ship inside the
-  actual client bundle, matching the existing `url` polyfill
-  (`resolve.fallback` below). Note `process/browser`'s `process.env` is
-  always an empty object — this plugin only prevents crashes, it doesn't
-  expose real build-time env var values to the browser.
 
 Production also gets (development gets none of these):
 
@@ -336,11 +310,6 @@ Production also gets (development gets none of these):
   imports from dependencies) to `lodash-es`, since the plain CommonJS
   `lodash` build can't be tree-shaken the same way. `lodash-es` is therefore
   a root `dependency` even though no source file imports it directly.
-- **`resolve.fallback: { url: require.resolve('url/') }`** — webpack5 no
-  longer auto-polyfills Node core modules. `mqtt`'s own `package.json`
-  `browser` field already stubs `net`/`tls` to `false`, but it also calls
-  real, reachable `url.parse()` in browser code, which needs an actual
-  polyfill (the `url` package), not an empty stub.
 
 ## Development server
 
