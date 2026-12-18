@@ -124,23 +124,28 @@ describe('<RoutePatternSelectContainer />', () => {
   });
 
   it('should not swap to a special route', () => {
+    let selectedCode;
     const { container } = renderWithProviders(
       <RoutePatternSelectContainer
         {...baseProps}
+        onSelectChange={code => {
+          selectedCode = code;
+        }}
         route={{
           shortName: '1',
           mode: 'BUS',
           gtfsId: 'ROUTE:1',
           patterns: [
             makePattern('ROUTE:1:0:01', 0, 'Destination', [makeTripForDate()]),
-            makePattern('ROUTE:1:0:02', 0, 'Variant', [makeTripForDate()]),
+            makePattern('ROUTE:1:1:01', 1, 'Origin', [makeTripForDate()]),
             makePattern('ROUTE:1:1:02', 1, 'Special', [makeTripForDate()]),
           ],
         }}
       />,
       { config: baseConfig, match: baseMatch },
     );
-    expect(container.querySelector('.route-pattern-swap-button')).toBeNull();
+    fireEvent.click(container.querySelector('.route-pattern-swap-button'));
+    expect(selectedCode).toBe('ROUTE:1:1:01');
   });
 
   it('should find the opposite future direction after same-direction patterns', () => {

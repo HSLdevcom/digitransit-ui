@@ -78,16 +78,11 @@ describe('Testing @digitransit-util/digitransit-util-enrich-patterns module', ()
   });
 
   it('sorts patterns by trip count', () => {
-    const sparse = {
-      code: 'HSL:3002U:0:01',
-      tripsForDate: [],
-      activeDates: [nextFridaysAndSaturdays[0]],
-    };
-    const frequent = {
-      code: 'HSL:3002U:1:01',
-      tripsForDate: [],
-      activeDates: nextFridaysAndSaturdays,
-    };
+    const futureDates = Array.from({ length: 6 }, (_, index) => ({
+      day: [DateTime.now().plus({ weeks: 1, days: index }).toFormat(DATE_FORMAT)],
+    }));
+    const sparse = { code: 'HSL:3002U:0:01', tripsForDate: [], activeDates: [futureDates[0]] };
+    const frequent = { code: 'HSL:3002U:1:01', tripsForDate: [], activeDates: futureDates };
 
     const result = enrichPatterns([sparse, frequent], false, 30);
 
