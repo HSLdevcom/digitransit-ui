@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import { useEffect, useRef, useState } from 'react';
 import { IntlProvider, useIntl } from 'react-intl';
 import cx from 'classnames';
-import Shimmer from '@hsl-fi/shimmer';
+import { Skeleton } from '@hsl-fi/loading-indicators';
 import SuggestionItem from '@digitransit-component/digitransit-component-suggestion-item';
 import Icon, { defaultColors } from '@digitransit-component/digitransit-component-icon';
 import { formatFavouritePlaceLabel } from '@digitransit-search-util/digitransit-search-util-uniq-by-label';
@@ -46,7 +46,7 @@ const FavouriteLocation = ({ clickItem, iconId, text, label, isLoading = false, 
       onClick={clickItem}
       aria-label={ariaLabel}
     >
-      <Shimmer active={isLoading} className={styles.shimmer}>
+      <div className={styles['skeleton-host']}>
         <span className={cx(styles.icon, styles[iconId])}>
           <Icon img={iconId} color={color} />
         </span>
@@ -54,7 +54,8 @@ const FavouriteLocation = ({ clickItem, iconId, text, label, isLoading = false, 
           <div className={styles.name}>{text}</div>
           <div className={styles.address}>{label}</div>
         </div>
-      </Shimmer>
+        {isLoading && <Skeleton variant="expanding" radius="rounded" className={styles.skeleton} />}
+      </div>
     </button>
   );
 };
@@ -247,9 +248,10 @@ function FavouriteBarContent({
           aria-expanded={listOpen}
           aria-label={formatMessage({ id: 'open-favourites' })}
         >
-          <Shimmer active={isLoading}>
+          <div className={styles['skeleton-host']}>
             <Icon img={expandIcon} color={primary} />
-          </Shimmer>
+            {isLoading && <Skeleton variant="expanding" className={styles.skeleton} />}
+          </div>
         </button>
       </div>
       <div className={styles['favourite-suggestion-container']}>

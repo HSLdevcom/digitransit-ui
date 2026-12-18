@@ -2154,7 +2154,7 @@ __metadata:
     "@hsl-fi/design-tokens": ^1.25.0
     "@hsl-fi/dialog": ^3.2.2
     "@hsl-fi/layout-primitives": ^4.10.1
-    "@hsl-fi/shimmer": ^0.1.2
+    "@hsl-fi/loading-indicators": ^2.0.0
     prop-types: ^15.8.1
     react: ^18.3.1
     react-intl: ^12.2.3
@@ -2202,7 +2202,7 @@ __metadata:
   peerDependencies:
     "@digitransit-component/digitransit-component-icon": "workspace:^"
     "@digitransit-component/digitransit-component-suggestion-item": "workspace:^"
-    "@hsl-fi/shimmer": ^0.1.2
+    "@hsl-fi/loading-indicators": ^2.0.0
     classnames: ^2.5.1
     prop-types: ^15.8.1
     react: ^18.3.1
@@ -3421,15 +3421,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hsl-fi/shimmer@npm:0.1.2":
-  version: 0.1.2
-  resolution: "@hsl-fi/shimmer@npm:0.1.2"
-  dependencies:
-    "@hsl-fi/utilities": "npm:*"
-  checksum: 10/0439442f6a24f2357c87d4768dc271e555f80856e8182685dcc33f70967c3597c99ec803b0297064c02b01cd6c5f9518d87624e08fd5fb6f348d80e57f03cc22
-  languageName: node
-  linkType: hard
-
 "@hsl-fi/site-footer@npm:^6.0.3":
   version: 6.0.3
   resolution: "@hsl-fi/site-footer@npm:6.0.3"
@@ -3472,7 +3463,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hsl-fi/utilities@npm:*, @hsl-fi/utilities@npm:^0.4.0":
+"@hsl-fi/utilities@npm:^0.4.0":
   version: 0.4.0
   resolution: "@hsl-fi/utilities@npm:0.4.0"
   dependencies:
@@ -9973,7 +9964,6 @@ __metadata:
     "@hsl-fi/modal": "npm:^0.3.2"
     "@hsl-fi/navigation": "npm:^3.5.0"
     "@hsl-fi/notifications": "npm:^5.0.0"
-    "@hsl-fi/shimmer": "npm:0.1.2"
     "@hsl-fi/site-footer": "npm:^6.0.3"
     "@hsl-fi/site-header": "npm:6.5.4"
     "@mapbox/sphericalmercator": "npm:1.2.0"

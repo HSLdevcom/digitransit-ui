@@ -21,12 +21,6 @@ const hslFiCjsInteropModules = {
     const raw = require('@hsl-fi/modal');
     export default raw.default;
   `,
-  '@hsl-fi/shimmer': `
-    import { createRequire } from 'module';
-    const require = createRequire(import.meta.url);
-    const raw = require('@hsl-fi/shimmer');
-    export default raw.default;
-  `,
   '@hsl-fi/utilities': `
     import { createRequire } from 'module';
     const require = createRequire(import.meta.url);
@@ -206,7 +200,7 @@ export default {
           // resolver. Forcing these through Vite's own (more lenient)
           // resolver instead avoids that; the hsl-fi-cjs-interop plugin
           // above handles the resulting default-export unwrap for
-          // @hsl-fi/modal, @hsl-fi/shimmer, and @hsl-fi/utilities.
+          // @hsl-fi/modal and @hsl-fi/utilities.
           server: { deps: { inline: [/node_modules\/(@hsl-fi|@radix-ui|@floating-ui)\//] } },
           // Caches transformed modules under node_modules/.vitest-cache to
           // speed up reruns; rides along with CI's whole-node_modules cache.

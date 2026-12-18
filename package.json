@@ -137,7 +137,6 @@
     "@hsl-fi/modal": "^0.3.2",
     "@hsl-fi/navigation": "^3.5.0",
     "@hsl-fi/notifications": "^5.0.0",
-    "@hsl-fi/shimmer": "0.1.2",
     "@hsl-fi/site-footer": "^6.0.3",
     "@hsl-fi/site-header": "6.5.4",
     "@mapbox/sphericalmercator": "1.2.0",
