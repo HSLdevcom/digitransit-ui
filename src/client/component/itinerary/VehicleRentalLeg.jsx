@@ -14,7 +14,7 @@ import {
 import { useBreakpoint } from '../../hooks/BreakpointContext';
 import Icon from '../Icon';
 import LegPlaceHeader from './LegPlaceHeader';
-import { PREFIX_BIKESTATIONS } from '../../../shared/utils/path';
+import { isDotPathSegment, PREFIX_BIKESTATIONS } from '../../../shared/utils/path';
 import {
   getVehicleAvailabilityTextColor,
   getVehicleAvailabilityIndicatorColor,
@@ -23,6 +23,7 @@ import ScooterLinkContainer from './ScooterLinkContainer';
 import IconBadge from '../icon/IconBadge';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { splitGtfsId } from '../../../shared/utils/gtfs';
+import { useItineraryLiveData } from './ItineraryLiveDataContext';
 
 export default function VehicleRentalLeg({
   stationName,
@@ -37,6 +38,7 @@ export default function VehicleRentalLeg({
   const breakpoint = useBreakpoint();
   const intl = useIntl();
   const config = useConfigContext();
+  const liveData = useItineraryLiveData();
   const { locale } = intl;
 
   if (!vehicleRentalStation && !isScooter) {
@@ -53,12 +55,14 @@ export default function VehicleRentalLeg({
   const networkConfig = getRentalNetworkConfig(network, config);
   const vehicleIcon = getRentalNetworkIcon(networkConfig);
 
-  const availabilityIndicatorColor = vehicleRentalStation
-    ? getVehicleAvailabilityIndicatorColor(vehicleRentalStation.availableVehicles.total, config)
+  const availableVehicles = vehicleRentalStation?.availableVehicles?.total;
+  const hasVehicleAvailability = typeof availableVehicles === 'number';
+  const availabilityIndicatorColor = hasVehicleAvailability
+    ? getVehicleAvailabilityIndicatorColor(availableVehicles, config)
     : null;
 
-  const availabilityTextColor = vehicleRentalStation
-    ? getVehicleAvailabilityTextColor(vehicleRentalStation.availableVehicles.total, config)
+  const availabilityTextColor = hasVehicleAvailability
+    ? getVehicleAvailabilityTextColor(availableVehicles, config)
     : null;
 
   const mobileReturn = breakpoint === 'small' && returnBike;
@@ -67,7 +71,10 @@ export default function VehicleRentalLeg({
     ? getVehicleCapacity(config, vehicleRentalStation?.rentalNetwork.networkId)
     : null;
 
-  const rentalStationLink = `/${PREFIX_BIKESTATIONS}/${vehicleRentalStation?.stationId}`;
+  const rentalStationLink = `/${PREFIX_BIKESTATIONS}/${encodeURIComponent(
+    vehicleRentalStation?.stationId,
+  )}`;
+  const canLinkToStation = !isDotPathSegment(vehicleRentalStation?.stationId);
 
   const header = (
     <div
@@ -109,8 +116,8 @@ export default function VehicleRentalLeg({
                 foreground={
                   <IconBadge
                     badgeText={
-                      vehicleCapacity !== BIKEAVL_UNKNOWN && !returnBike
-                        ? vehicleRentalStation.availableVehicles.total
+                      hasVehicleAvailability && vehicleCapacity !== BIKEAVL_UNKNOWN && !returnBike
+                        ? availableVehicles
                         : ''
                     }
                     badgeFill={returnBike ? null : availabilityIndicatorColor}
@@ -122,9 +129,13 @@ export default function VehicleRentalLeg({
 
             <div className="itinerary-with-link-text-container">
               <span className={cx('headsign', isScooter && 'scooter-headsign')}>
-                <Link style={{ textDecoration: 'none', color: 'black' }} to={rentalStationLink}>
-                  {stationName}
-                </Link>
+                {canLinkToStation ? (
+                  <Link style={{ textDecoration: 'none', color: 'black' }} to={rentalStationLink}>
+                    {stationName}
+                  </Link>
+                ) : (
+                  stationName
+                )}
               </span>
 
               <span className="citybike-station-text">
@@ -138,15 +149,17 @@ export default function VehicleRentalLeg({
             </div>
           </div>
 
-          <div className="link-to-stop">
-            <Link to={rentalStationLink}>
-              <Icon img="icon_arrow-collapse--right" height={1.3} width={1.3} />
-            </Link>
-          </div>
+          {canLinkToStation && (
+            <div className="link-to-stop">
+              <Link to={rentalStationLink}>
+                <Icon img="icon_arrow-collapse--right" height={1.3} width={1.3} />
+              </Link>
+            </div>
+          )}
         </div>
       )}
 
-      {rentalVehicle && !returnBike && isScooter && (
+      {rentalVehicle && !returnBike && isScooter && liveData && (
         <ScooterLinkContainer
           rentalVehicle={rentalVehicle}
           language={locale}
@@ -154,7 +167,8 @@ export default function VehicleRentalLeg({
         />
       )}
 
-      {!returnBike &&
+      {liveData &&
+        !returnBike &&
         isScooter &&
         nearestScooters.map(nearestScooter => (
           <ScooterLinkContainer

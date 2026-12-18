@@ -32,6 +32,7 @@ export default function LocationMarker({
   isLarge = false,
   type = 'via',
   disabled = false,
+  showPopup = true,
 }) {
   const {
     className: markerClassName,
@@ -40,7 +41,7 @@ export default function LocationMarker({
   } = getIconMarkerOptions({ className, disabled, isLarge, type });
   return (
     <IconMarker position={position} className={markerClassName} icon={icon} zIndexOffset={12000}>
-      {validType === 'via' && (
+      {validType === 'via' && showPopup && (
         <ViaPointPopup
           lat={position.lat}
           lon={position.lon}
@@ -57,4 +58,5 @@ LocationMarker.propTypes = {
   isLarge: PropTypes.bool,
   type: PropTypes.oneOf(['from', 'via', 'to', 'favourite']),
   disabled: PropTypes.bool,
+  showPopup: PropTypes.bool,
 };

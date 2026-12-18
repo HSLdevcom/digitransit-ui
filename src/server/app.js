@@ -5,23 +5,49 @@ import logger from 'morgan';
 import helmet from 'helmet';
 import { getConfiguration } from './utils/config.js';
 import setUpOIDC from './passport-openid-connect/openidConnect.js';
+import createRedisClient from './services/redisClient.js';
+import createSharedItineraryStore from './itinerary-sharing/store.js';
+import createSharedItineraryRouter from './itinerary-sharing/router.js';
 import slashMiddleware from './middleware/slashMiddleware.js';
 import languageMiddleware from './middleware/languageMiddleware.js';
 import legacyUrlMiddleware from './middleware/legacyUrlMiddleware.js';
 import shell from './middleware/shell.js';
 import { SERVICE_WORKER_REMOVAL_SCRIPT } from './html/serviceWorkerRemoval.js';
+import { isSharedItineraryPath, SHARED_ITINERARY_PATH } from '../shared/utils/path.js';
+import normalizePath from '../shared/utils/normalizePath.js';
 
-function setUpOpenId(app) {
+function isAssetRequest(req) {
+  // Path starts with /js/, /css/ or /assets/
+  return /^\/(js|css|assets)\//.test(req.path);
+}
+
+function isSharedItineraryRequest(req) {
+  if (isAssetRequest(req)) {
+    return false;
+  }
+  const normalized = normalizePath(req.path);
+  return (
+    normalized.endsWith(SHARED_ITINERARY_PATH) &&
+    isSharedItineraryPath(normalized, getConfiguration(req))
+  );
+}
+
+function setUpOpenId(app, redisClient) {
   const config = getConfiguration();
   const { PORT, indexPath, hostnames } = config;
 
   if (process.env.DEBUGLOGGING) {
-    app.use(logger('dev'));
+    app.use(
+      logger('dev', {
+        skip: req =>
+          req.path.startsWith('/api/shared-itineraries') || isSharedItineraryRequest(req),
+      }),
+    );
   }
   app.use(express.json());
   app.use(express.urlencoded({ extended: false }));
   app.use(helmet({ contentSecurityPolicy: false, referrerPolicy: false, expectCt: false }));
-  return setUpOIDC(app, PORT, indexPath, hostnames);
+  setUpOIDC(app, PORT, indexPath, hostnames, redisClient);
 }
 
 // The page's icon links are only added client-side (react-helmet, from
@@ -35,11 +61,6 @@ function redirectFavicon(req, res) {
     return res.status(404).type('text/plain').send('Static asset not found');
   }
   return res.redirect(`/${iconPath}favicon.ico`);
-}
-
-function isAssetRequest(req) {
-  // Path starts with /js/, /css/ or /assets/
-  return /^\/(js|css|assets)\//.test(req.path);
 }
 
 // expressStaticGzip below calls next() when the requested file doesn't
@@ -93,6 +114,20 @@ function setUpRoutes(app) {
   app.enable('trust proxy');
 }
 
+function getSharingRedisSettings() {
+  const configuredPort = process.env.REDIS_PORT_ITINERARY_SHARE;
+  const port = configuredPort ? Number(configuredPort) : 6379;
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error('REDIS_PORT_ITINERARY_SHARE must be an integer from 1 to 65535');
+  }
+
+  return {
+    host: process.env.REDIS_HOST_ITINERARY_SHARE?.trim() || 'localhost',
+    port,
+    key: process.env.REDIS_KEY_ITINERARY_SHARE,
+  };
+}
+
 export function onError(err, req, res, next) {
   if (res.headersSent) {
     return next(err);
@@ -120,14 +155,42 @@ export function onError(err, req, res, next) {
 export default function createApp(assetsMiddleware) {
   const app = express();
 
-  // First, so that every later middleware sees single `/` separators only.
+  app.use((req, res, next) => {
+    if (isSharedItineraryRequest(req)) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Referrer-Policy', 'no-referrer');
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
+    next();
+  });
   app.use(slashMiddleware);
+  let redisClient;
+  let sharingRedisClient;
+  const redisClients = [];
+  const isOidcEnabled = Boolean(process.env.OIDC_CLIENT_ID);
+  const isItinerarySharingEnabled = process.env.ITINERARY_SHARING === 'true';
+  const sharingRedisSettings = isItinerarySharingEnabled ? getSharingRedisSettings() : undefined;
+  if (isOidcEnabled) {
+    redisClient = createRedisClient();
+    redisClients.push(redisClient);
+  }
+  if (isItinerarySharingEnabled) {
+    sharingRedisClient = createRedisClient({ enable_offline_queue: false }, sharingRedisSettings);
+    redisClients.push(sharingRedisClient);
+    redisClient ||= sharingRedisClient;
+    app.use(
+      '/api/shared-itineraries',
+      createSharedItineraryRouter({ store: createSharedItineraryStore(sharingRedisClient) }),
+    );
+  }
   // Before the static folders.
   app.use(assetsMiddleware);
   setUpStaticFolders(app);
-  const redisClient = process.env.OIDC_CLIENT_ID ? setUpOpenId(app) : undefined;
+  if (isOidcEnabled) {
+    setUpOpenId(app, redisClient);
+  }
   setUpRoutes(app);
   app.use(onError);
 
-  return { app, redisClient };
+  return { app, redisClient, sharingRedisClient, redisClients };
 }

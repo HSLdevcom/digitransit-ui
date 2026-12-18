@@ -309,6 +309,8 @@ export default {
     'itinerary-page.show-details': 'Näytä reittiohje',
     'itinerary-page.show-details-label': 'Avaa reittiehdotus {number}',
     'itinerary-page.title': 'Reittiohje',
+    'itinerary-snapshot-map-geometry-unavailable':
+      'Karttareitti ei ole saatavilla kaikille tämän tallennetun matkan osuuksille.',
     'itinerary-summary-page.description': 'Reittiehdotukset',
     'itinerary-summary.bike-boarding-information':
       'Kulkuneuvossa mahdollisuus kuljettaa pyörää. Tarkasta pyörän kuljettamisen mahdollinen maksullisuus operaattorilta.',
@@ -696,6 +698,45 @@ export default {
     'settings-taxi':
       'Voit valita haluamasi taksi- ja kyytipalvelut, jolloin ne ovat osana reititystä',
     'settings-taxi-routes': 'Taksi- ja kyytipalvelut osaksi reittejäsi!',
+    'share-journey': 'Jaa matka',
+    'share-journey-copy-manually': 'Kopioi linkki manuaalisesti.',
+    'share-journey-link-copied': 'Linkki kopioitu',
+    'share-journey-link-ready': 'Linkki valmis. Valitse Jaa matka uudelleen.',
+    'share-journey-shared': 'Matka jaettu',
+    'shared-itinerary-create-failed': 'Linkin luominen epäonnistui. Yritä uudelleen.',
+    'shared-itinerary-created-snapshot':
+      'Reittitiedot tallennettu {time}. Reaaliaikaiset tiedot eivät ole ajantasaisia.',
+    'shared-itinerary-creating': 'Luodaan jakolinkkiä...',
+    'shared-itinerary-error': 'Jaetun reitin lataaminen epäonnistui. Yritä myöhemmin uudelleen.',
+    'shared-itinerary-fares-checking': 'Tarkistetaan ajantasaisia lipputietoja...',
+    'shared-itinerary-fares-partial':
+      'Osa lipputiedoista puuttuu. Tarkista ajantasaiset lipputiedot ennen matkaa.',
+    'shared-itinerary-fares-unavailable':
+      'Lipun ajantasaisia tietoja ei voitu vahvistaa. Tarkista liikennöitsijän lipputiedot ennen matkaa.',
+    'shared-itinerary-invalid-link': 'Jaetun reitin linkki on virheellinen.',
+    'shared-itinerary-invalid-response':
+      'Palvelin palautti virheelliset tai puutteelliset jaetun reitin tiedot.',
+    'shared-itinerary-invalid-snapshot': 'Tätä reittiä ei voi jakaa.',
+    'shared-itinerary-legacy-navigation-description':
+      'Hae ajantasaiset reittiehdotukset käyttääksesi navigaattoria.',
+    'shared-itinerary-legacy-navigation-title':
+      'Navigointi ei ole saatavilla tälle jaetulle reitille',
+    'shared-itinerary-link-label': 'Jaetun reitin linkki',
+    'shared-itinerary-loaded': 'Jaettu reitti ladattu',
+    'shared-itinerary-network-error': 'Verkkovirhe esti reitin lataamisen.',
+    'shared-itinerary-past-description':
+      'Reitin tiedot ovat voineet muuttua jakamisen jälkeen. Saat ajantasaiset tiedot hakemalla reitin uudelleen.',
+    'shared-itinerary-past-title': 'Tarkista reitin ajantasaisuus',
+    'shared-itinerary-payload-too-large': 'Reitti on liian suuri jaettavaksi.',
+    'shared-itinerary-rate-limited': 'Liikaa pyyntöjä. Odota hetki ja yritä uudelleen.',
+    'shared-itinerary-render-error': 'Tallennettua reittiä ei voitu näyttää.',
+    'shared-itinerary-retry': 'Yritä uudelleen',
+    'shared-itinerary-search-current': 'Hae reittiehdotukset',
+    'shared-itinerary-store-unavailable':
+      'Jaettujen reittien palvelu ei ole tilapäisesti käytettävissä.',
+    'shared-itinerary-title': 'Jaettu reitti',
+    'shared-itinerary-unavailable':
+      'Jaettu reitti ei ole saatavilla tai sen voimassaolo on päättynyt.',
     'show-all': 'Näytä kaikki',
     'show-departures': 'Näytä lähdöt',
     'show-more': 'Näytä lisää',

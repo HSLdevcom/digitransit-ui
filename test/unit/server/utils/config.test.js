@@ -3,6 +3,17 @@ import defaultConfig from '../../../../src/server/configs/default';
 
 describe('config', () => {
   describe('getConfiguration', () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it('exposes sharing only when the API is enabled', () => {
+      vi.stubEnv('ITINERARY_SHARING', 'false');
+      expect(getConfiguration({ headers: {} }).itinerarySharingEnabled).toBe(false);
+      vi.stubEnv('ITINERARY_SHARING', 'true');
+      expect(getConfiguration({ headers: {} }).itinerarySharingEnabled).toBe(true);
+    });
+
     it('should return default configuration without searchParams.boundary.polygon when using no headers', () => {
       const request = { headers: {} };
       const config = getConfiguration(request);

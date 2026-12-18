@@ -7,6 +7,7 @@ import { getConfiguration } from '../utils/config.js';
 import { createLanguageHref } from '../../shared/utils/languageUtils.js';
 import { pathSegments } from '../../shared/utils/normalizePath.js';
 import { getAnalyticsInitCode } from '../../shared/utils/analyticsUtils.js';
+import { isSharedItineraryPath } from '../../shared/utils/path.js';
 
 function getThemeAssets(config, manifest) {
   const themeEntry = manifest.entrypoints[`${config.CONFIG}_theme`];
@@ -146,6 +147,7 @@ export default async function shell(req, res, next) {
   try {
     const config = getConfiguration(req);
     const { language, assets } = res.locals;
+    const isSharedItinerary = isSharedItineraryPath(req.path, config);
 
     // Build the full HTML document as a string before writing anything to
     // `res`. If something above (or below) throws, `next(err)` still runs
@@ -160,9 +162,14 @@ export default async function shell(req, res, next) {
       '</html>\n',
     ];
 
+    if (isSharedItinerary) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Referrer-Policy', 'no-referrer');
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
     res.setHeader('content-type', 'text/html; charset=utf-8');
     // Per-user (cookieConsent decides the analytics scripts): never stored by shared caches.
-    res.setHeader('Cache-Control', 'private, no-cache');
+    res.setHeader('Cache-Control', isSharedItinerary ? 'no-store' : 'private, no-cache');
     return res.send(html.join(''));
   } catch (err) {
     return next(err);

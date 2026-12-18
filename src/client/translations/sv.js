@@ -318,6 +318,8 @@ export default {
     'itinerary-page.show-details': 'Visa ruttbeskrivningen',
     'itinerary-page.show-details-label': 'Öppna ruttförslag {number}',
     'itinerary-page.title': 'Ruttinformation',
+    'itinerary-snapshot-map-geometry-unavailable':
+      'Kartans ruttgeometri saknas för delar av den sparade resan.',
     'itinerary-summary-page.description': 'Ruttförslag',
     'itinerary-summary.bike-boarding-information':
       'Du får ta med cykeln ombord på fordonet. Kontrollera med trafikoperatören om det är avgiftsbelagt att transportera cyklar',
@@ -707,6 +709,44 @@ export default {
     'settings-missing-itineraries-header': 'Saknas det några ruttförslag?',
     'settings-taxi': 'Du kan själv välja vilka taxi- och skjutstjänster som ska ingå i din rutt',
     'settings-taxi-routes': 'Använd taxi- och skjutstjänster som en del av din resa!',
+    'share-journey': 'Dela resan',
+    'share-journey-copy-manually': 'Kopiera länken manuellt.',
+    'share-journey-link-copied': 'Länken kopierad',
+    'share-journey-link-ready': 'Länken är klar. Välj Dela resan igen.',
+    'share-journey-shared': 'Resan delad',
+    'shared-itinerary-create-failed': 'Det gick inte att skapa en länk. Försök igen.',
+    'shared-itinerary-created-snapshot':
+      'Resan sparades {time}. Realtidsinformation är inte aktuell.',
+    'shared-itinerary-creating': 'Skapar delningslänk...',
+    'shared-itinerary-error': 'Det gick inte att ladda den delade rutten. Försök igen senare.',
+    'shared-itinerary-fares-checking': 'Kontrollerar aktuell biljettinformation...',
+    'shared-itinerary-fares-partial':
+      'En del biljettuppgifter saknas. Kontrollera aktuell biljettinformation före resan.',
+    'shared-itinerary-fares-unavailable':
+      'Det gick inte att bekräfta aktuella biljettuppgifter. Kontrollera trafikoperatörens biljettinformation före resan.',
+    'shared-itinerary-invalid-link': 'Länken till den delade resan är ogiltig.',
+    'shared-itinerary-invalid-response':
+      'Servern returnerade en ogiltig eller ofullständig delad resa.',
+    'shared-itinerary-invalid-snapshot': 'Den här resan kan inte delas.',
+    'shared-itinerary-legacy-navigation-description':
+      'Sök aktuella rutter för att använda guidningen.',
+    'shared-itinerary-legacy-navigation-title':
+      'Guidning är inte tillgänglig för den här delade resan',
+    'shared-itinerary-link-label': 'Länk till delad resa',
+    'shared-itinerary-loaded': 'Delad rutt laddad',
+    'shared-itinerary-network-error': 'Ett nätverksfel hindrade resan från att laddas.',
+    'shared-itinerary-past-description':
+      'Ruttinformationen kan ha ändrats efter att den delades. Sök rutten på nytt för aktuell information.',
+    'shared-itinerary-past-title': 'Kontrollera att rutten är aktuell',
+    'shared-itinerary-payload-too-large': 'Resan är för stor för att delas.',
+    'shared-itinerary-rate-limited': 'För många förfrågningar. Vänta en stund och försök igen.',
+    'shared-itinerary-render-error': 'Den sparade resan kunde inte visas.',
+    'shared-itinerary-retry': 'Försök igen',
+    'shared-itinerary-search-current': 'Sök ruttförslag',
+    'shared-itinerary-store-unavailable': 'Delningstjänsten är tillfälligt otillgänglig.',
+    'shared-itinerary-title': 'Delad rutt',
+    'shared-itinerary-unavailable':
+      'Den delade rutten är inte tillgänglig eller har upphört att gälla.',
     'show-all': 'Visa alla',
     'show-departures': 'Visa avgångarna',
     'show-more': 'Visa mer',

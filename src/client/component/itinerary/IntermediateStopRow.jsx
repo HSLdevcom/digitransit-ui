@@ -4,7 +4,7 @@ import Link from 'found/Link';
 import { legTimeShape } from '../../utils/shapes';
 import { legTimeStr } from '../../utils/legUtils';
 import ZoneIcon from '../ZoneIcon';
-import { stopPagePath } from '../../../shared/utils/path';
+import { isDotPathSegment, stopPagePath } from '../../../shared/utils/path';
 import Icon from '../Icon';
 import { splitGtfsId } from '../../../shared/utils/gtfs';
 import { useConfigContext } from '../../hooks/ConfigContext';
@@ -72,6 +72,26 @@ export default function IntermediateStopRow({
     return { paddingTop: '0', paddingBottom: '22px' };
   };
 
+  const canLink = !isDotPathSegment(gtfsId);
+  const stopContent = (
+    <div className="itinerary-leg-row-intermediate" style={stationNameStyle()}>
+      <div className="itinerary-intermediate-stop-name">
+        <span className={cx({ realtime: realTime })}>
+          <span className={cx({ canceled: isCanceled })}>{legTimeStr(arrival)}</span>
+        </span>
+        {` ${name}`}
+      </div>
+      {isViaPoint && <Icon img="icon_mapMarker" className="itinerary-mapmarker-icon" />}
+      {canLink && (
+        <Icon
+          img="icon_arrow-collapse--right"
+          className="itinerary-arrow-icon"
+          color={colors.primary}
+        />
+      )}
+    </div>
+  );
+
   return (
     <LegRow
       rowClassName={
@@ -89,6 +109,7 @@ export default function IntermediateStopRow({
           {showZoneLimits &&
             currentZoneId &&
             gtfsId &&
+            !isDotPathSegment(gtfsId) &&
             feedIds.includes(splitGtfsId(gtfsId).feedId) && (
               <div className="time-column-zone-icons-container intermediate-leg">
                 {previousZoneId && <ZoneIcon zoneId={previousZoneId} />}
@@ -139,27 +160,18 @@ export default function IntermediateStopRow({
       style={zoneNamesStyle()}
       className={`intermediate ${modeClassName}`}
     >
-      <Link
-        onClick={e => {
-          e.stopPropagation();
-        }}
-        to={stopPagePath(false, gtfsId)}
-      >
-        <div className="itinerary-leg-row-intermediate" style={stationNameStyle()}>
-          <div className="itinerary-intermediate-stop-name">
-            <span className={cx({ realtime: realTime })}>
-              <span className={cx({ canceled: isCanceled })}>{legTimeStr(arrival)}</span>
-            </span>
-            {` ${name}`}
-          </div>
-          {isViaPoint && <Icon img="icon_mapMarker" className="itinerary-mapmarker-icon" />}
-          <Icon
-            img="icon_arrow-collapse--right"
-            className="itinerary-arrow-icon"
-            color={colors.primary}
-          />
-        </div>
-      </Link>
+      {canLink ? (
+        <Link
+          onClick={e => {
+            e.stopPropagation();
+          }}
+          to={stopPagePath(false, gtfsId)}
+        >
+          {stopContent}
+        </Link>
+      ) : (
+        stopContent
+      )}
     </LegRow>
   );
 }

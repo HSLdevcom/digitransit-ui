@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useIntl } from 'react-intl';
 import LeafletMap from 'react-leaflet/es/Map';
 import TileLayer from 'react-leaflet/es/TileLayer';
@@ -67,6 +67,7 @@ export default function Map({
   breakpoint,
   locationPopup,
   onSelectLocation,
+  showPositionMarker = true,
   ...rest
 }) {
   const config = useConfigContext();
@@ -74,9 +75,26 @@ export default function Map({
   const intl = useIntl();
 
   const [ownZoom, setOwnZoom] = useState(14);
-  const boundsOptions = useRef();
+  const [mapSize, setMapSize] = useState(null);
   const map = useRef();
   const ready = useRef();
+  const hasBottomSheet = bottomPadding !== undefined;
+  // Sheet scrolling moves controls, but only a focus or map-size change should refit the map.
+  const boundsOptions = useMemo(() => {
+    if (breakpoint === 'large') {
+      return undefined;
+    }
+    const height = mapSize?.y ?? window.innerHeight - 64;
+    return {
+      paddingTopLeft: [0, EXTRA_PADDING],
+      paddingBottomRight: [
+        0,
+        hasBottomSheet
+          ? Math.min(bottomPadding + EXTRA_PADDING, Math.max(0, height - EXTRA_PADDING - 60))
+          : height / 2,
+      ],
+    };
+  }, [breakpoint, hasBottomSheet, mapSize, bounds, lat, lon, zoom]);
 
   const updateZoom = () => {
     // eslint-disable-next-line no-underscore-dangle
@@ -87,12 +105,6 @@ export default function Map({
   };
 
   useEffect(() => {
-    if (breakpoint !== 'large') {
-      boundsOptions.current = {
-        paddingTopLeft: [0, EXTRA_PADDING],
-        paddingBottomRight: [0, (window.innerHeight - 64) / 2],
-      };
-    }
     updateZoom();
     // Leaflet's remove() leaves the debounced resize 'moveend' pending, which then
     // crashes in _panInsideMaxBounds on the destroyed map
@@ -109,35 +121,24 @@ export default function Map({
     return undefined;
   }, [mapLayers.vehicles]);
 
-  useEffect(() => {
-    // move leaflet attribution control elements according to given padding
-    // leaflet api doesn't allow controlling element position so have to use this hack
-    if (bottomPadding !== undefined) {
-      const bottomControls = document.getElementsByClassName('leaflet-bottom');
-      Array.prototype.forEach.call(bottomControls, elem => {
-        // eslint-disable-next-line no-param-reassign
-        elem.style.transform = `translate(0, -${bottomPadding}px)`;
-      });
-    }
-  }, [bottomPadding]);
-
   const zoomEnd = () => {
     leafletEvents?.onZoomend?.(); // pass event to parent
     updateZoom();
   };
 
+  const resize = e => {
+    if (hasBottomSheet) {
+      setMapSize(e.newSize);
+    }
+    leafletEvents?.onResize?.(e);
+  };
+
   const naviProps = {}; // these define map center and zoom
-  if (bottomPadding !== undefined && boundsOptions.current) {
-    boundsOptions.current.paddingBottomRight = [
-      0,
-      Math.min(bottomPadding + EXTRA_PADDING, window.innerHeight - 60),
-    ];
-  }
   if (bounds) {
     // bounds overrule center & zoom
     naviProps.bounds = boundWithMinimumArea(bounds); // validate
   } else if (lat && lon) {
-    if (boundsOptions.current?.paddingBottomRight !== undefined) {
+    if (boundsOptions?.paddingBottomRight !== undefined) {
       // bounds fitting can take account the wanted padding, so convert to bounds
       naviProps.bounds = boundWithMinimumArea([[lat, lon]], zoom);
     } else {
@@ -159,6 +160,21 @@ export default function Map({
   if (naviProps.bounds || (naviProps.center && naviProps.zoom)) {
     ready.current = true;
   }
+
+  const mapReady = !!ready.current;
+  useEffect(() => {
+    if (!mapReady || !hasBottomSheet) {
+      return undefined;
+    }
+    const leafletMap = map.current.leafletElement;
+    setMapSize(leafletMap.getSize());
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => leafletMap.invalidateSize({ pan: false }));
+    observer?.observe(leafletMap.getContainer());
+    return () => observer?.disconnect();
+  }, [mapReady, hasBottomSheet]);
 
   if (!ready.current) {
     return null;
@@ -212,9 +228,7 @@ export default function Map({
   return (
     <div ref={mapLayerRef}>
       <span>{topButtons}</span>
-      <span className="overlay-mover" style={{ transform: `translate(0, -${bottomPadding}px)` }}>
-        {bottomButtons}
-      </span>
+      <span className="overlay-mover">{bottomButtons}</span>
       <div aria-hidden="true">
         <LeafletMap
           {...naviProps}
@@ -234,8 +248,9 @@ export default function Map({
           zoomControl={false}
           attributionControl={false}
           animate={animate}
-          boundsOptions={boundsOptions.current}
+          boundsOptions={boundsOptions}
           {...leafletEvents}
+          onResize={resize}
           onZoomend={zoomEnd}
           onPopupopen={onPopupopen}
           closePopupOnClick={false}
@@ -269,7 +284,7 @@ export default function Map({
             />
           )}
           {leafletObjNew}
-          <PositionMarker key="position" />
+          {showPositionMarker && <PositionMarker key="position" />}
         </LeafletMap>
       </div>
     </div>
@@ -296,4 +311,5 @@ Map.propTypes = {
   breakpoint: PropTypes.string,
   locationPopup: PropTypes.string,
   onSelectLocation: PropTypes.func,
+  showPositionMarker: PropTypes.bool,
 };

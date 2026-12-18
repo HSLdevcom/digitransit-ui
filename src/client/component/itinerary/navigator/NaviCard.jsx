@@ -2,12 +2,12 @@ import PropTypes from 'prop-types';
 import { useEffect, useRef, useState } from 'react';
 import cx from 'classnames';
 import { isAnyLegPropertyIdentical, isRental } from '../../../utils/legUtils';
-import { getTripOrRouteMode, transitIconName } from '../../../utils/modeUtils';
+import { transitIconName } from '../../../utils/modeUtils';
 import { legShape } from '../../../utils/shapes';
 import Icon from '../../Icon';
 import NaviCardExtension from './NaviCardExtension';
 import NaviInstructions from './NaviInstructions';
-import { LEGTYPE } from './NaviUtils';
+import { getNaviTransitMode, LEGTYPE } from './NaviUtils';
 import usePrevious from './hooks/usePrevious';
 import { IndoorLegType, NaviCardType } from '../../../../shared/utils/constants';
 import { getIndoorLegType } from '../../../utils/indoorUtils';
@@ -84,7 +84,7 @@ export default function NaviCard({
   let instructions = '';
 
   if (legType === LEGTYPE.TRANSIT) {
-    const m = getTripOrRouteMode(leg.trip, leg.route, config);
+    const m = getNaviTransitMode(leg, config);
     iconColor = config.colors[m] || leg.route.color;
     iconName = transitIconName(m, false);
     instructions = `navileg-in-transit`;

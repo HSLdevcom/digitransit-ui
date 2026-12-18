@@ -25,10 +25,12 @@ export default function NaviContainer({
   focusToPoint,
   relayEnvironment,
   setNavigation,
+  onEnd,
   isNavigatorIntroDismissed = false,
   mapRef,
   mapLayerRef,
   settings,
+  sharedFareResult,
 }) {
   const { router } = useRouter();
   const locationState = usePosition();
@@ -137,6 +139,16 @@ export default function NaviContainer({
   }
 
   const isPastStart = params.updatedAt >= legTime(firstLeg.start) || !!firstLeg.forceStart;
+  const withCurrentFares = leg =>
+    sharedFareResult
+      ? {
+          ...leg,
+          fareProducts:
+            sharedFareResult.status === 'ready'
+              ? sharedFareResult.faresByLegId.get(leg.legId) || []
+              : [],
+        }
+      : leg;
 
   const handleNavigatorEndClick = () => {
     addAnalyticsEvent({
@@ -144,7 +156,11 @@ export default function NaviContainer({
       event: 'navigator',
       action: 'navigation_end_manual',
     });
-    router.push('/');
+    if (onEnd) {
+      onEnd();
+    } else {
+      router.push('/');
+    }
   };
 
   return (
@@ -164,13 +180,14 @@ export default function NaviContainer({
           position={position}
           tailLength={tailLength}
           currentLeg={params.updatedAt > arrivalTime ? previousLeg : currentLeg}
-          nextLeg={nextLeg}
+          nextLeg={nextLeg && withCurrentFares(nextLeg)}
           firstLeg={firstLeg}
           lastLeg={lastLeg}
           isJourneyCompleted={isJourneyCompleted}
           previousLeg={previousLeg}
           containerTopPosition={containerTopPosition}
           settings={settings}
+          destination={params.to}
         />
       )}
       {isJourneyCompleted && isNavigatorIntroDismissed && (
@@ -181,7 +198,8 @@ export default function NaviContainer({
           setNavigation={setNavigation}
           arrival={arrivalTime}
           time={params.updatedAt}
-          legs={itinerary.legs}
+          legs={itinerary.legs.map(withCurrentFares)}
+          sharedFareStatus={sharedFareResult?.status}
         />
       )}
     </>
@@ -193,10 +211,16 @@ NaviContainer.propTypes = {
   focusToPoint: PropTypes.func.isRequired,
   relayEnvironment: relayShape.isRequired,
   setNavigation: PropTypes.func.isRequired,
+  onEnd: PropTypes.func,
   isNavigatorIntroDismissed: PropTypes.bool,
-  // eslint-disable-next-line react/forbid-prop-types
-  mapRef: PropTypes.object,
-  mapLayerRef: PropTypes.oneOfType([PropTypes.func, PropTypes.object]).isRequired,
-  // eslint-disable-next-line react/forbid-prop-types
-  settings: PropTypes.object.isRequired,
+  mapRef: PropTypes.shape({ enableMapTracking: PropTypes.func }),
+  mapLayerRef: PropTypes.shape({
+    current: PropTypes.shape({ getBoundingClientRect: PropTypes.func }),
+  }).isRequired,
+  settings: PropTypes.shape({ bikeSpeed: PropTypes.number, minTransferTime: PropTypes.number })
+    .isRequired,
+  sharedFareResult: PropTypes.shape({
+    status: PropTypes.oneOf(['loading', 'ready', 'unavailable']).isRequired,
+    faresByLegId: PropTypes.instanceOf(Map),
+  }),
 };

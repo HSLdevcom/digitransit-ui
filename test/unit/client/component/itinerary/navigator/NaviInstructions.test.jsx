@@ -195,6 +195,17 @@ describe('<NaviInstructions /> MOVE / WAIT / WAIT_IN_VEHICLE leg types', () => {
     expect(container.textContent).toContain('Downtown');
   });
 
+  it('uses the transit leg mode and route destination for sparse boarding data', () => {
+    const nextLeg = {
+      ...busNextLeg,
+      route: { gtfsId: 'HSL:55', type: 3, shortName: '55', longName: 'Downtown' },
+      trip: null,
+    };
+    const { container } = renderCard({ legType: LEGTYPE.WAIT, nextLeg });
+    expect(container.querySelector('.boarding .headsign').textContent).toBe('Downtown');
+    expect(container.querySelector('.boarding .line.bus').textContent).toContain('55');
+  });
+
   it('falls back to walking instructions instead of a blank card when the next leg is not transit', () => {
     const { container } = renderCard({
       legType: LEGTYPE.WAIT,

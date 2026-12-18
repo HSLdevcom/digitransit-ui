@@ -6,12 +6,59 @@ import {
   AlertSeverityLevelType,
   ExtendedRouteTypes,
 } from '../../../../../src/shared/utils/constants';
+import { validateSharedItinerarySnapshot } from '../../../../../src/shared/utils/sharedItinerary';
+import createSnapshot from '../../../helpers/sharedItineraryFixture';
 
 const renderLink = Link.render;
 
 describe('<WalkLeg />', () => {
   beforeEach(() => {
     vi.spyOn(Link, 'render').mockImplementation(renderLink);
+  });
+
+  it('renders a validated, serialized shared walking leg without Relay references', () => {
+    const snapshot = createSnapshot();
+    const [leg] = snapshot.itinerary.legs;
+    leg.from.name = 'Veturitori';
+    leg.to.name = 'Testipaikka';
+    leg.distance = 285;
+    leg.duration = 289;
+    const stored = JSON.parse(JSON.stringify(snapshot));
+    expect(validateSharedItinerarySnapshot(stored, { timeZone: 'Europe/Helsinki' }).ok).toBe(true);
+
+    const focusAction = vi.fn();
+    const { getByRole } = renderWithProviders(
+      <WalkLeg
+        leg={stored.itinerary.legs[0]}
+        index={0}
+        focusAction={focusAction}
+        focusToLeg={() => {}}
+        focusToPoint={() => {}}
+      />,
+    );
+
+    getByRole('button', { name: /Veturitori/ }).click();
+    expect(focusAction).toHaveBeenCalledOnce();
+  });
+
+  it('encodes stop identifiers in the link path', () => {
+    const snapshot = createSnapshot();
+    const [leg] = snapshot.itinerary.legs;
+    leg.from.stop = { gtfsId: '../other?query=1' };
+    const { getByRole } = renderWithProviders(
+      <WalkLeg
+        leg={leg}
+        index={1}
+        focusAction={() => {}}
+        focusToLeg={() => {}}
+        focusToPoint={() => {}}
+      />,
+      { router: { ...mockRouter, createHref: to => to } },
+    );
+
+    expect(getByRole('link', { name: leg.from.name }).getAttribute('href')).toBe(
+      '/pysakit/..%2Fother%3Fquery%3D1',
+    );
   });
 
   it.each(['WALK', 'BUS'])(

@@ -16,6 +16,18 @@ describe('fareUtils', () => {
       expect(getFaresFromLegs({}, defaultConfig)).toBeNull();
     });
 
+    it.each([undefined, null])(
+      'returns unavailable fares rather than partial tickets when a leg has %s fare products',
+      fareProducts => {
+        const knownFareLeg = {
+          fareProducts: [{ id: 'fare', product: { id: 'HSL:AB', price: { amount: 3.1 } } }],
+          route: { agency: { gtfsId: 'HSL:HSL' } },
+        };
+        expect(getFaresFromLegs([knownFareLeg, { fareProducts }], defaultConfig)).toBeNull();
+        expect(getFaresFromLegs([{ fareProducts }], defaultConfig)).toBeNull();
+      },
+    );
+
     it('should return null if showTicketInformation is falsey', () => {
       expect(getFaresFromLegs([], {})).toBeNull();
     });
@@ -120,6 +132,16 @@ describe('fareUtils', () => {
     });
     expect(unknown.routeGtfsId).toBe('FOO:1234');
     expect(unknown.routeName).toBe('Merisataman lautta');
+  });
+
+  it('should map unknown fares when route agency details are missing', () => {
+    const result = getFaresFromLegs(
+      [{ fareProducts: [], route: { gtfsId: 'HSL:1003', longName: 'Bus route' } }],
+      defaultConfig,
+    );
+
+    expect(result).toHaveLength(1);
+    expect(result[0].agency).toEqual({ fareUrl: undefined, gtfsId: undefined, name: undefined });
   });
 
   it('should map route and agency props for unknown fares, even without known fares', () => {

@@ -1,7 +1,7 @@
 import legacyParamParser from '../utils/legacyParamParser.js';
 import { getConfiguration } from '../utils/config.js';
 import { getLanguagePrefix } from '../../shared/utils/languageUtils.js';
-import { addQueryParams, getSearchParams } from '../../shared/utils/path.js';
+import { addQueryParams, getSearchParams, isSharedItineraryPath } from '../../shared/utils/path.js';
 
 export function validateParams(req, config) {
   // The raw query, so that repeated keys and encoding survive the redirect.
@@ -18,9 +18,22 @@ export function validateParams(req, config) {
 
 export default function legacyUrlMiddleware(req, res, next) {
   const config = getConfiguration(req);
+  const isSharedItinerary = isSharedItineraryPath(req.path, config);
   const newUrl = validateParams(req, config);
   if (newUrl) {
     res.redirect(newUrl);
+  } else if (isSharedItinerary) {
+    const params = getSearchParams(req.originalUrl);
+    const locale = params.get('locale');
+    if (
+      res.locals.language === config.defaultLanguage &&
+      config.availableLanguages.includes(locale)
+    ) {
+      params.delete('locale');
+      res.redirect(addQueryParams(`${getLanguagePrefix(config, locale)}${req.path}`, params));
+    } else {
+      next();
+    }
   } else if (
     config.redirectReittiopasParams &&
     (req.query.from || req.query.to || req.query.from_in || req.query.to_in)

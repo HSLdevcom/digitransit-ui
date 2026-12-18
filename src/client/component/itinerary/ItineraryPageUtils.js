@@ -1,7 +1,6 @@
 import isEmpty from 'lodash/isEmpty';
 import isEqual from 'lodash/isEqual';
 import pick from 'lodash/pick';
-import polyline from 'polyline-encoded';
 import SunCalc from 'suncalc';
 import { PlannerMessageType, ExtendedRouteTypes } from '../../../shared/utils/constants';
 import { addAnalyticsEvent } from '../../../shared/utils/analyticsUtils';
@@ -9,12 +8,57 @@ import { boundWithMinimumArea } from '../../../shared/utils/geo-utils';
 import {
   compressLegs,
   getTotalBikingDistance,
+  getTotalDrivingDistance,
+  hasAirplaneLegs,
+  hasScooterLegs,
+  hasTaxiLegs,
+  isBikeRentalLeg,
+  isCallAgencyLeg,
   isDirectItineraryWithAllowedRouteTypes,
 } from '../../utils/legUtils';
+import { getLegGeometryPoints } from '../../utils/itineraryGeometry';
 import { getMapLayerOptions } from '../../utils/mapLayerUtils';
 import { getDefaultSettings, getSettings } from '../../utils/planParamUtil';
 import { getStartTimeWithColon } from '../../utils/timeUtils';
 import { splitGtfsId } from '../../../shared/utils/gtfs';
+import { getItineraryPagePath } from '../../../shared/utils/path';
+import { locationToUri } from '../../../shared/utils/otpStrings';
+
+export const DEFAULT_ITINERARY_MAP_LAYER_OPTIONS = getMapLayerOptions({
+  lockedMapLayers: ['vehicles', 'citybike', 'stop'],
+  selectedMapLayers: ['vehicles'],
+});
+
+/** Returns whether the itinerary has started at the given time. */
+export function isItineraryStarted(itinerary, now) {
+  return Date.parse(itinerary.start) <= now;
+}
+
+/** Returns whether an itinerary is eligible for navigation by time. */
+export function isItineraryInNavigationWindow(itinerary, now) {
+  return Date.parse(itinerary?.end) > now && Date.parse(itinerary?.start) < now + 24 * 3600 * 1000;
+}
+
+/** Checks navigator mode limits against compressed legs. */
+export function areNavigationModesSupported(legs) {
+  const itinerary = { legs };
+  return (
+    !legs.every(leg => leg.mode === 'WALK') &&
+    !legs.every(leg => leg.mode === 'BICYCLE') &&
+    !hasTaxiLegs(itinerary) &&
+    !hasScooterLegs(itinerary) &&
+    !hasAirplaneLegs(itinerary) &&
+    !legs.some(isBikeRentalLeg) &&
+    getTotalDrivingDistance(itinerary) === 0
+  );
+}
+
+/** Returns a planner path for the snapshot endpoints at the current time. */
+export function getCurrentRoutesPath(snapshot) {
+  const toPlannerLocation = point =>
+    locationToUri({ ...point, lat: point.lat === 0 ? '0' : point.lat });
+  return getItineraryPagePath(toPlannerLocation(snapshot.from), toPlannerLocation(snapshot.to));
+}
 
 /**
  * Returns the index of selected itinerary. Attempts to look for
@@ -78,7 +122,7 @@ export function getTopics(legs, config) {
     const { realTime, feedIds } = config;
 
     legs.forEach(leg => {
-      if (leg.transitLeg && leg.trip) {
+      if (leg.transitLeg && leg.trip?.stoptimesForDate?.[0] && leg.route) {
         const { feedId, entityId: tripId } = splitGtfsId(leg.trip.gtfsId);
         if (realTime && feedIds.includes(feedId)) {
           itineraryTopics.push({
@@ -108,12 +152,8 @@ export function getBounds(edges, from, to, viaPoints) {
   viaPoints.forEach(p => bounds.push([p.lat, p.lon]));
   return boundWithMinimumArea(
     bounds
-      .concat(
-        ...edges.map(e =>
-          [].concat(...e.node.legs.map(leg => polyline.decode(leg.legGeometry.points))),
-        ),
-      )
-      .filter(a => a[0] && a[1]),
+      .concat(...edges.map(e => [].concat(...e.node.legs.map(getLegGeometryPoints))))
+      .filter(([lat, lon]) => Number.isFinite(lat) && Number.isFinite(lon)),
   );
 }
 
@@ -302,6 +342,51 @@ export function getRentalStationsToHideOnMap(hasVehicleRentalStation, selectedIt
       .map(station => station.from?.vehicleRentalStation.stationId);
   }
   return objectsToHide;
+}
+
+/** Assemble map bounds and layers for an itinerary selection. */
+export function getItineraryMapProps({
+  planEdges,
+  activeIndex,
+  from,
+  to,
+  viaPoints,
+  mapState,
+  mapLayers,
+  defaultMapLayerOptions,
+  config,
+}) {
+  const view = {};
+  if (mapState.bounds) {
+    view.bounds = mapState.bounds;
+  } else if (mapState.center) {
+    view.lat = mapState.center.lat;
+    view.lon = mapState.center.lon;
+    view.zoom = mapState.zoom;
+  } else {
+    view.bounds = getBounds(planEdges, from, to, viaPoints);
+  }
+
+  const itinerary = planEdges?.[activeIndex]?.node;
+  const hasRentalStation = itinerary?.legs.some(leg => leg.from.vehicleRentalStation);
+  const flexLeg = itinerary?.legs.find(isCallAgencyLeg);
+  const flexRouteGtfsId = flexLeg?.route?.gtfsId?.split(':')[0];
+  const isFlexBus = config.flex.internal.agencies.find(
+    agency => agency.split(':')[0] === flexRouteGtfsId,
+  );
+  const updatedMapLayers = { ...mapLayers };
+  if (isFlexBus && flexRouteGtfsId) {
+    updatedMapLayers.areaStop = { routeGtfsId: flexRouteGtfsId };
+  }
+
+  return {
+    ...view,
+    mapLayers: updatedMapLayers,
+    mapLayerOptions: hasRentalStation
+      ? addBikeStationMapForRentalVehicleItineraries()
+      : defaultMapLayerOptions,
+    objectsToHide: getRentalStationsToHideOnMap(hasRentalStation, itinerary),
+  };
 }
 
 // These are icons that contains sun
@@ -633,6 +718,7 @@ export function quitIteration(plan, newPlan, planParams, startTime) {
 /**
  * Enables Navigator assisted journey on itinerary selection if all of the following resolve as true:
  * - a stored itinerary exists
+ * - the stored itinerary is not a shared journey
  * - the stored itinerary ends in future
  * - the params stored along itinerary are identical to current URL parameters
  *
@@ -641,7 +727,7 @@ export function quitIteration(plan, newPlan, planParams, startTime) {
  * @returns true if Navigator can be initialized with stored itinerary
  */
 export const isStoredItineraryRelevant = ({ itinerary, params }, match) => {
-  if (!itinerary || !params) {
+  if (!itinerary || !params || params.sharedItineraryId) {
     return false;
   }
 

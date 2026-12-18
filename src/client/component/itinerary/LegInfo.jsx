@@ -7,7 +7,7 @@ import { legShape } from '../../utils/shapes';
 import { legTimeStr, isLocalCallAgency } from '../../utils/legUtils';
 import { getTripOrRouteMode, modeToTranslationId } from '../../utils/modeUtils';
 import RouteNumber from '../RouteNumber';
-import { routePagePath, PREFIX_STOPS } from '../../../shared/utils/path';
+import { isDotPathSegment, routePagePath, PREFIX_STOPS } from '../../../shared/utils/path';
 import { getCapacityForLeg, capacityToTranslationId } from '../../utils/occupancyUtil';
 import Icon from '../Icon';
 import CapacityModal from '../CapacityModal';
@@ -35,6 +35,12 @@ export default function LegInfo({
   const capacityButtonRef = useRef(null);
   const { constantOperationRoutes } = config;
   const shouldLinkToTrip = !constantOperationRoutes || !constantOperationRoutes[leg.route.gtfsId];
+  const hasOnDemandInfo = isCallAgency && !!leg.pickupBookingInfo;
+  const canLinkToRoute = ![
+    leg.route.gtfsId,
+    leg.trip?.pattern?.code,
+    shouldLinkToTrip && leg.trip?.gtfsId,
+  ].some(isDotPathSegment);
   const mode = isCallAgency
     ? 'call'
     : getTripOrRouteMode(
@@ -89,11 +95,23 @@ export default function LegInfo({
         'alternative-leg-suggestion': isAlternativeLeg,
       })}
     >
-      {isCallAgency && leg.pickupBookingInfo ? (
+      {hasOnDemandInfo && (
         <button type="button" onClick={openOnDemandInfo}>
           {routeNumber}
         </button>
-      ) : (
+      )}
+      {!hasOnDemandInfo && !canLinkToRoute && (
+        <>
+          <span className="sr-only">
+            {`${formatMessage({
+              id: modeToTranslationId(mode, config),
+              defaultMessage: 'Vehicle',
+            })} ${leg.route.shortName || leg.trip?.tripShortName || ''}`}
+          </span>
+          {routeNumber}
+        </>
+      )}
+      {!hasOnDemandInfo && canLinkToRoute && (
         <Link
           onClick={e => {
             e.stopPropagation();
@@ -101,20 +119,20 @@ export default function LegInfo({
           to={routePagePath(
             leg.route.gtfsId,
             PREFIX_STOPS,
-            leg.trip.pattern.code,
-            shouldLinkToTrip && leg.trip.gtfsId,
+            leg.trip?.pattern?.code,
+            shouldLinkToTrip && leg.trip?.gtfsId,
           )}
           aria-label={`${formatMessage({
             id: modeToTranslationId(mode, config),
             defaultMessage: 'Vehicle',
-          })} ${(leg.route.shortName || leg.trip.tripShortName)?.toLowerCase()}`}
+          })} ${(leg.route.shortName || leg.trip?.tripShortName || '').toLowerCase()}`}
         >
           <span aria-hidden="true">
             <RouteNumber
               mode={mode}
               alertSeverityLevel={alertSeverityLevel}
               color={leg.route.color ? `#${leg.route.color}` : undefined}
-              text={leg.route.shortName || leg.trip.tripShortName}
+              text={leg.route.shortName || leg.trip?.tripShortName}
               realtime={false}
               withBar
               fadeLong

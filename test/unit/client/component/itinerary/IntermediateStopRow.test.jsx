@@ -1,3 +1,4 @@
+import Link from 'found/Link';
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import IntermediateStopRow from '../../../../../src/client/component/itinerary/IntermediateStopRow';
 
@@ -10,6 +11,17 @@ const emptyProps = {
 };
 
 describe('<IntermediateStopRow />', () => {
+  it.each(['.', '..'])('renders an intermediate stop without a link for id %s', id => {
+    const link = vi.spyOn(Link, 'render');
+    const { getByText } = renderWithProviders(
+      <IntermediateStopRow {...emptyProps} name="Stop" mode="BUS" gtfsId={id} />,
+      { config: { CONFIG: 'default', feedIds: [], colors: { primary: '#007ac9' } } },
+    );
+
+    expect(getByText(/Stop/)).not.toBeNull();
+    expect(link).not.toHaveBeenCalled();
+  });
+
   it('should apply class zone-dual for dual zones', () => {
     const props = {
       ...emptyProps,
