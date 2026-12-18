@@ -44,6 +44,9 @@ yarn test-unit-client
 yarn test-unit-server
 ```
 
+Server-only tests generate the shared-itinerary descriptor first; no prior client
+test or Relay run is needed.
+
 The shared-itinerary Redis integration test is skipped unless
 `SHARED_ITINERARY_REDIS_TEST_PORT` is set. It requires a dedicated, isolated
 Redis database on localhost that is empty before the test starts. Never use a

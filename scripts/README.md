@@ -77,9 +77,10 @@ half-saved file doesn't stop `yarn dev`. See [`docs/Webpack.md`](/docs/Webpack.m
 
 `yarn itinerary-fields` generates `src/shared/utils/__generated__/itineraryFields.json`
 from `SharedItineraryFragment`, its transitive fragment spreads and the checked-in
-OTP schema. It runs before `yarn relay` and at development startup. During
-`yarn dev`, only changes to the schema or files containing reachable fragments
-trigger a rebuild; errors are reported and the last valid descriptor is retained.
+OTP schema. It runs before `yarn relay`, `yarn test-unit-server`, `yarn dev-nowatch`
+and development startup. During `yarn dev`, only changes to the schema or files
+containing reachable fragments trigger a rebuild; errors are reported and the last
+valid descriptor is retained.
 Unknown custom scalars fail generation until their JSON primitive representation
 is mapped in the generator.
 
