@@ -19,8 +19,8 @@ export default function StreetModeSelectorSkeleton() {
           key={key}
           color="white"
           radius="rounded"
-          width="119px"
-          height="50px"
+          width="121px"
+          height="52px"
           className={styles.button}
         />
       ))}
