@@ -34,8 +34,8 @@
           },
           "background": {
             "activeOnStart": true,
-            "beginsPattern": ".",
-            "endsPattern": "Digitransit-ui available on port 8080"
+            "beginsPattern": "Digitransit-ui available on port 8080",
+            "endsPattern": "^webpack.*compiled.*ms$"
           }
         }
       ]
