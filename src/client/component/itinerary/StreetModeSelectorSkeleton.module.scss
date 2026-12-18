@@ -1,0 +1,19 @@
+// Dimensions mirror the real weather column and street mode buttons.
+.weather {
+  flex-shrink: 0;
+  align-self: center;
+  margin: 0 9px 0 7px;
+
+  :global(.mobile) & {
+    margin-right: 10px;
+  }
+}
+
+.button {
+  flex-shrink: 0;
+  margin-right: 8px;
+
+  &:last-child {
+    margin-right: 0;
+  }
+}

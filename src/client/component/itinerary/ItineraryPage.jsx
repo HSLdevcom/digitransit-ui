@@ -1807,7 +1807,7 @@ function ItineraryPageContent(props) {
     !detailView &&
     !panelHidden &&
     !streetHashes.includes(hash) &&
-    (loadingAlt || // show shimmer
+    (loadingAlt || // show skeleton
       walkPlan?.edges?.length ||
       bikePlan?.edges?.length ||
       bikePublicPlan?.edges?.length ||

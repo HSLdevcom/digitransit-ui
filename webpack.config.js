@@ -159,7 +159,7 @@ export default {
         // The workspace packages are `"type": "module"`, so webpack would parse
         // them as strict ESM. Their built `lib/index.js` default-imports CJS
         // packages that mark ESM interop with Babel's `__esModule` flag (e.g.
-        // `@hsl-fi/shimmer`): strict ESM binds the whole `module.exports`, so
+        // `@hsl-fi/modal`): strict ESM binds the whole `module.exports`, so
         // the component is an object and React throws "Element type is
         // invalid". `javascript/auto` unwraps `.default` as in `src/client/`,
         // and `fullySpecified: false` resolves extensionless subpath imports

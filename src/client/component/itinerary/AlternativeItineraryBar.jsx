@@ -3,7 +3,7 @@ import { FormattedMessage } from 'react-intl';
 import { planShape } from '../../utils/shapes';
 import StreetModeSelectorButton from './StreetModeSelectorButton';
 import StreetModeSelectorWeather from './StreetModeSelectorWeather';
-import StreetModeSelectorShimmer from './StreetModeSelectorShimmer';
+import StreetModeSelectorSkeleton from './StreetModeSelectorSkeleton';
 import { streetHash } from '../../../shared/utils/path';
 import { useConfigContext } from '../../hooks/ConfigContext';
 
@@ -21,7 +21,7 @@ export default function AlternativeItineraryBar({
   const config = useConfigContext();
   return (
     <div className="street-mode-selector-container">
-      <StreetModeSelectorShimmer loading={loading} />
+      {loading && <StreetModeSelectorSkeleton />}
       {!loading && (
         <div className="street-mode-button-row">
           {weatherData && <StreetModeSelectorWeather weatherData={weatherData} />}
