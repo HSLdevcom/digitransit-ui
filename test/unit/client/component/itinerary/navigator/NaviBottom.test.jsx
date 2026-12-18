@@ -104,4 +104,100 @@ describe('<NaviBottom />', () => {
       expect(queryByRole('link', { name: 'Ticket' })).toBeNull();
     },
   );
+
+  it.each([
+    ['ordinary known fare', undefined, 'known', {}, 'Ticket', 'https://example.com/tickets'],
+    ['ready shared fare', 'ready', 'known', {}, 'Ticket', 'https://example.com/tickets'],
+    [
+      'loading with saved fare',
+      'loading',
+      'known',
+      { ticketLink: { en: 'https://example.com/info' } },
+      'Ticket information',
+      'https://example.com/info',
+    ],
+    [
+      'unavailable with saved fare',
+      'unavailable',
+      'known',
+      { ticketLink: { en: 'https://example.com/info' } },
+      'Ticket information',
+      'https://example.com/info',
+    ],
+    [
+      'loading without information URL',
+      'loading',
+      'empty',
+      {},
+      'Ticket',
+      'https://example.com/tickets',
+    ],
+    [
+      'ordinary without sale URL',
+      undefined,
+      'known',
+      { navigatorTicketLink: undefined, ticketLink: { en: 'https://example.com/info' } },
+      null,
+      null,
+    ],
+    [
+      'ready without sale URL',
+      'ready',
+      'known',
+      { navigatorTicketLink: undefined, ticketLink: { en: 'https://example.com/info' } },
+      null,
+      null,
+    ],
+    ['unknown fare', 'ready', 'empty', {}, null, null],
+    ['disabled', 'ready', 'known', { showTicketInformation: false }, null, null],
+    ['no usable URLs', 'loading', 'empty', { navigatorTicketLink: {}, ticketLink: {} }, null, null],
+    [
+      'unconfirmed walk',
+      'loading',
+      'walk',
+      { ticketLink: { en: 'https://example.com/info' } },
+      null,
+      null,
+    ],
+  ])('resolves one ticket link for %s', (_description, status, fareCase, overrides, name, href) => {
+    const leg = { ...ticketLeg(), transitLeg: true };
+    if (fareCase === 'empty') {
+      leg.fareProducts = [];
+    } else if (fareCase === 'walk') {
+      leg.mode = 'WALK';
+      leg.transitLeg = false;
+      leg.route = null;
+      leg.fareProducts = [];
+    }
+    const parentClick = vi.fn();
+    const { container, getByRole } = renderWithProviders(
+      <div role="presentation" onClick={parentClick}>
+        <NaviBottom
+          setNavigation={() => {}}
+          arrival={arrival}
+          time={time}
+          legs={[leg]}
+          sharedFareStatus={status}
+        />
+      </div>,
+      { config: { ...config, ticketLink: undefined, ...overrides } },
+    );
+
+    const sheet = container.querySelector('.navi-bottom-sheet');
+    const links = sheet.querySelectorAll('a.navi-ticket-button');
+    expect(links).toHaveLength(href ? 1 : 0);
+    expect(sheet.classList.contains('ticket-link')).toBe(Boolean(href));
+    const [first, second] = sheet.children;
+    expect(first.classList.contains(href ? 'navi-close-button' : 'navi-time')).toBe(true);
+    expect(second.classList.contains(href ? 'navi-time' : 'navi-close-button')).toBe(true);
+    if (href) {
+      const link = getByRole('link', { name });
+      expect(link.getAttribute('href')).toBe(href);
+      expect(link.getAttribute('target')).toBe('_blank');
+      expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+      link.addEventListener('click', event => event.preventDefault());
+      fireEvent.click(link);
+      expect(parentClick).not.toHaveBeenCalled();
+    }
+  });
 });

@@ -23,18 +23,27 @@ export default function NaviBottom({ setNavigation, arrival, time, legs, sharedF
     e.stopPropagation();
   };
 
-  const isTicketSaleActive =
-    config.navigatorTicketLink &&
-    shouldShowFareInfo(config, legs) &&
-    getFaresFromLegs(legs, config)?.find(f => !f.isUnknown);
+  const navigatorLink = localizedUrl(config.navigatorTicketLink, locale);
   const informationLink = localizedUrl(config.ticketLink, locale);
-  const generalTicketLink =
-    sharedFareStatus &&
-    sharedFareStatus !== 'ready' &&
-    shouldShowFareInfo(config, legs) &&
-    legs.some(leg => leg.transitLeg && leg.route) &&
-    (informationLink || localizedUrl(config.navigatorTicketLink, locale));
-  const hasTicketLink = isTicketSaleActive || generalTicketLink;
+  const unconfirmedShare = sharedFareStatus === 'loading' || sharedFareStatus === 'unavailable';
+  let ticketLink = null;
+  if (
+    (navigatorLink || (unconfirmedShare && informationLink)) &&
+    shouldShowFareInfo(config, legs)
+  ) {
+    if (unconfirmedShare && legs.some(leg => leg.transitLeg && leg.route)) {
+      ticketLink = informationLink
+        ? { href: informationLink, messageId: 'ticket-information' }
+        : { href: navigatorLink, messageId: 'navigation-ticket' };
+    } else if (
+      !unconfirmedShare &&
+      navigatorLink &&
+      getFaresFromLegs(legs, config)?.some(fare => !fare.isUnknown)
+    ) {
+      ticketLink = { href: navigatorLink, messageId: 'navigation-ticket' };
+    }
+  }
+  const hasTicketLink = Boolean(ticketLink);
 
   const remainingDuration = arrival >= time ? durationToString(intl, arrival - time) : null;
 
@@ -69,27 +78,15 @@ export default function NaviBottom({ setNavigation, arrival, time, legs, sharedF
     <div className={sheetClasses}>
       {FirstElement}
       {SecondElement}
-      {isTicketSaleActive && (
-        /* TODO HSL hack, make link below configurable */
+      {ticketLink && (
         <a
           className="navi-ticket-button"
-          href={localizedUrl(config.navigatorTicketLink, locale)}
+          href={ticketLink.href}
           onClick={handleTicketButtonClick}
           target="_blank"
           rel="noopener noreferrer"
         >
-          <FormattedMessage id="navigation-ticket" />
-        </a>
-      )}
-      {!isTicketSaleActive && generalTicketLink && (
-        <a
-          className="navi-ticket-button"
-          href={generalTicketLink}
-          onClick={handleTicketButtonClick}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <FormattedMessage id={informationLink ? 'ticket-information' : 'navigation-ticket'} />
+          <FormattedMessage id={ticketLink.messageId} />
         </a>
       )}
     </div>

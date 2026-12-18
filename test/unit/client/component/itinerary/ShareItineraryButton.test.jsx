@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { ReactRelayContext } from 'react-relay';
 import ShareItineraryButton from '../../../../../src/client/component/itinerary/ShareItineraryButton';
+import ItineraryActions from '../../../../../src/client/component/itinerary/ItineraryActions';
 import * as sharedReader from '../../../../../src/client/component/itinerary/readSharedItinerary';
 import * as sharedItineraryApi from '../../../../../src/client/data/sharedItineraryApi';
 import * as sharedItinerary from '../../../../../src/shared/utils/sharedItinerary';
@@ -28,9 +29,14 @@ const match = {
 function renderButton(customMatch = match, breakpoint = 'large') {
   return renderWithProviders(
     <ReactRelayContext.Provider value={{ environment: relayEnvironment, variables: {} }}>
-      <ShareItineraryButton
-        itineraryRef={itineraryRef}
-        plan={{ searchDateTime: '2026-01-01T10:00:00+02:00' }}
+      <ItineraryActions
+        renderShareAction={onManualCopyLinkChange => (
+          <ShareItineraryButton
+            itineraryRef={itineraryRef}
+            plan={{ searchDateTime: '2026-01-01T10:00:00+02:00' }}
+            onManualCopyLinkChange={onManualCopyLinkChange}
+          />
+        )}
       />
     </ReactRelayContext.Provider>,
     { match: customMatch, router: { ...mockRouter, createHref: () => '/en/share' }, breakpoint },
@@ -75,7 +81,14 @@ describe('itinerary sharing controls', () => {
     vi.stubGlobal('navigator', { clipboard: { writeText } });
     renderWithProviders(
       <ReactRelayContext.Provider value={null}>
-        <ShareItineraryButton shareUrl={shareUrl} />
+        <ItineraryActions
+          renderShareAction={onManualCopyLinkChange => (
+            <ShareItineraryButton
+              shareUrl={shareUrl}
+              onManualCopyLinkChange={onManualCopyLinkChange}
+            />
+          )}
+        />
       </ReactRelayContext.Provider>,
     );
 
@@ -93,7 +106,14 @@ describe('itinerary sharing controls', () => {
     const share = stubMobileShare(vi.fn().mockResolvedValue());
     renderWithProviders(
       <ReactRelayContext.Provider value={null}>
-        <ShareItineraryButton shareUrl={shareUrl} />
+        <ItineraryActions
+          renderShareAction={onManualCopyLinkChange => (
+            <ShareItineraryButton
+              shareUrl={shareUrl}
+              onManualCopyLinkChange={onManualCopyLinkChange}
+            />
+          )}
+        />
       </ReactRelayContext.Provider>,
       { breakpoint: 'small' },
     );
@@ -266,9 +286,14 @@ describe('itinerary sharing controls', () => {
       const nextRef = { __id: 'next-itinerary', __fragments: {} };
       const renderSelection = ref => (
         <ReactRelayContext.Provider value={{ environment: relayEnvironment, variables: {} }}>
-          <ShareItineraryButton
-            itineraryRef={ref}
-            plan={{ searchDateTime: '2026-01-01T10:00:00+02:00' }}
+          <ItineraryActions
+            renderShareAction={onManualCopyLinkChange => (
+              <ShareItineraryButton
+                itineraryRef={ref}
+                plan={{ searchDateTime: '2026-01-01T10:00:00+02:00' }}
+                onManualCopyLinkChange={onManualCopyLinkChange}
+              />
+            )}
           />
         </ReactRelayContext.Provider>
       );

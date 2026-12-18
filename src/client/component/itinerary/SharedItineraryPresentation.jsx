@@ -67,10 +67,15 @@ export default function SharedItineraryPresentation({
           <ItineraryDetailsPresentation
             itinerary={snapshot.itinerary}
             afterSummary={afterSummary}
-            shareAction={
-              config.itinerarySharingEnabled && shareUrl ? (
-                <ShareItineraryButton shareUrl={shareUrl} />
-              ) : null
+            renderShareAction={
+              config.itinerarySharingEnabled && shareUrl
+                ? onManualCopyLinkChange => (
+                    <ShareItineraryButton
+                      shareUrl={shareUrl}
+                      onManualCopyLinkChange={onManualCopyLinkChange}
+                    />
+                  )
+                : null
             }
             focusToPoint={focusToPoint}
             focusToLeg={focusToLeg}

@@ -84,7 +84,13 @@ function toBlob(url) {
   return new Blob([url], { type: 'text/plain' });
 }
 
-function ShareItineraryButtonContent({ itineraryRef, plan, relayEnvironment, shareUrl }) {
+function ShareItineraryButtonContent({
+  itineraryRef,
+  plan,
+  relayEnvironment,
+  shareUrl,
+  onManualCopyLinkChange,
+}) {
   const intl = useIntl();
   const { match, router } = useRouter();
   const { timeZone } = useConfigContext();
@@ -95,7 +101,6 @@ function ShareItineraryButtonContent({ itineraryRef, plan, relayEnvironment, sha
   const urlRef = useRef(shareUrl || null);
   const createPromiseRef = useRef(null);
   const actionRef = useRef(false);
-  const linkInputRef = useRef(null);
 
   useEffect(() => {
     const selection = selectionRef.current + 1;
@@ -123,10 +128,9 @@ function ShareItineraryButtonContent({ itineraryRef, plan, relayEnvironment, sha
   ]);
 
   useEffect(() => {
-    if (result.status === 'delivery-error') {
-      linkInputRef.current?.focus();
-    }
-  }, [result]);
+    onManualCopyLinkChange(result.status === 'delivery-error' ? result.url || '' : null);
+    return () => onManualCopyLinkChange(null);
+  }, [result.status, result.url, onManualCopyLinkChange]);
 
   function getShareUrl() {
     if (urlRef.current) {
@@ -369,19 +373,6 @@ function ShareItineraryButtonContent({ itineraryRef, plan, relayEnvironment, sha
           </FlexRow>
         )}
       </Button>
-      {/* TODO the shown link should be moved to parent so that it may occupy available space better and not be constrained by the limits set by ShareItineraryButton */}
-      {isShowingLink && (
-        <label>
-          {intl.formatMessage({ id: 'shared-itinerary-link-label' })}
-          <input
-            ref={linkInputRef}
-            type="url"
-            readOnly
-            value={result.url || ''}
-            onFocus={event => event.currentTarget.select()}
-          />
-        </label>
-      )}
       <div role="status" className={isDelivered ? 'sr-only' : undefined}>
         {statusMessage}
       </div>
@@ -394,9 +385,10 @@ ShareItineraryButtonContent.propTypes = {
   plan: PropTypes.shape({ searchDateTime: PropTypes.string }),
   relayEnvironment: PropTypes.shape({ lookup: PropTypes.func.isRequired }),
   shareUrl: PropTypes.string,
+  onManualCopyLinkChange: PropTypes.func.isRequired,
 };
 
-function PlannerShareItineraryButton({ itineraryRef, plan }) {
+function PlannerShareItineraryButton({ itineraryRef, plan, onManualCopyLinkChange }) {
   const relayEnvironment = useRelayEnvironment();
 
   return (
@@ -404,6 +396,7 @@ function PlannerShareItineraryButton({ itineraryRef, plan }) {
       itineraryRef={itineraryRef}
       plan={plan}
       relayEnvironment={relayEnvironment}
+      onManualCopyLinkChange={onManualCopyLinkChange}
     />
   );
 }
@@ -411,13 +404,26 @@ function PlannerShareItineraryButton({ itineraryRef, plan }) {
 PlannerShareItineraryButton.propTypes = {
   itineraryRef: fragmentRefShape.isRequired,
   plan: PropTypes.shape({ searchDateTime: PropTypes.string }),
+  onManualCopyLinkChange: PropTypes.func.isRequired,
 };
 
-export default function ShareItineraryButton({ itineraryRef, plan, shareUrl }) {
+export default function ShareItineraryButton({
+  itineraryRef,
+  plan,
+  shareUrl,
+  onManualCopyLinkChange,
+}) {
   return shareUrl ? (
-    <ShareItineraryButtonContent shareUrl={shareUrl} />
+    <ShareItineraryButtonContent
+      shareUrl={shareUrl}
+      onManualCopyLinkChange={onManualCopyLinkChange}
+    />
   ) : (
-    <PlannerShareItineraryButton itineraryRef={itineraryRef} plan={plan} />
+    <PlannerShareItineraryButton
+      itineraryRef={itineraryRef}
+      plan={plan}
+      onManualCopyLinkChange={onManualCopyLinkChange}
+    />
   );
 }
 
@@ -425,4 +431,5 @@ ShareItineraryButton.propTypes = {
   itineraryRef: fragmentRefShape,
   plan: PropTypes.shape({ searchDateTime: PropTypes.string }),
   shareUrl: PropTypes.string,
+  onManualCopyLinkChange: PropTypes.func.isRequired,
 };

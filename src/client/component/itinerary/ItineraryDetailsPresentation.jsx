@@ -60,7 +60,7 @@ function getExtraProps(itinerary, compressedLegs, intl, liveData, timeZone) {
 
 export default function ItineraryDetailsPresentation({
   itinerary,
-  shareAction,
+  renderShareAction,
   afterSummary,
   focusToPoint,
   focusToLeg,
@@ -175,7 +175,7 @@ export default function ItineraryDetailsPresentation({
             emissionsInfolink={config.URL.EMISSIONS_INFO?.[locale]}
           />
         )}
-        <ItineraryActions shareAction={shareAction} />
+        <ItineraryActions renderShareAction={renderShareAction} />
         {shouldShowDisclaimer && (
           <div className="itinerary-disclaimer">
             <FormattedMessage id="disclaimer" />
@@ -196,7 +196,7 @@ export default function ItineraryDetailsPresentation({
 
 ItineraryDetailsPresentation.propTypes = {
   itinerary: itineraryShape.isRequired,
-  shareAction: PropTypes.node,
+  renderShareAction: PropTypes.func,
   afterSummary: PropTypes.node,
   focusToPoint: PropTypes.func.isRequired,
   focusToLeg: PropTypes.func.isRequired,

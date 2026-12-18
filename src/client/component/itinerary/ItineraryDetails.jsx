@@ -39,10 +39,16 @@ export default function ItineraryDetails({
         itinerary={itinerary}
         itineraryIndex={presentationProps.tabIndex + 1}
         destinationName={parseLocation(match.params?.to).address}
-        shareAction={
-          config.itinerarySharingEnabled && isSelected ? (
-            <ShareItineraryButton itineraryRef={itineraryRef} plan={plan} />
-          ) : null
+        renderShareAction={
+          config.itinerarySharingEnabled && isSelected
+            ? onManualCopyLinkChange => (
+                <ShareItineraryButton
+                  itineraryRef={itineraryRef}
+                  plan={plan}
+                  onManualCopyLinkChange={onManualCopyLinkChange}
+                />
+              )
+            : null
         }
         shouldShowDisclaimer={!!shouldShowDisclaimer}
         shouldShowFeedback={shouldShowFeedback}

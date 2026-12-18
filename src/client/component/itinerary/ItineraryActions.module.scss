@@ -21,6 +21,23 @@
   min-width: 0;
 }
 
+.manual-copy {
+  display: block;
+
+  input {
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
+:global(.mobile) .manual-copy {
+  padding-inline: var(--space-m);
+}
+
 .print-button {
   display: none;
 
