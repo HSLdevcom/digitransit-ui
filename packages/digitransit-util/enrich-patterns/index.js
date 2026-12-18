@@ -33,7 +33,11 @@ function sortPatterns(patterns) {
   return [false, true].flatMap(inFuture => {
     const sorted = patterns
       .filter(pattern => !!pattern.inFuture === inFuture)
-      .sort((a, b) => (b.countTrips ?? 0) - (a.countTrips ?? 0));
+      .sort(
+        (a, b) =>
+          (inFuture ? 0 : (b.countTripsForDate ?? 0) - (a.countTripsForDate ?? 0)) ||
+          (b.countTrips ?? 0) - (a.countTrips ?? 0),
+      );
     const directions = new Set();
     const main = [];
     const remaining = [];

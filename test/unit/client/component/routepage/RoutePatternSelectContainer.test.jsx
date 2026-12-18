@@ -373,4 +373,29 @@ describe('<RoutePatternSelectContainer />', () => {
     expect(container.innerHTML).not.toBe('');
     expect(container.querySelector('.route-pattern-swap-button')).toBeNull();
   });
+
+  it.each([-1, 0])(
+    'should group patterns with directionId %s into one main and one special route',
+    directionId => {
+      const patterns = [
+        makePattern('ROUTE:1:0:01', directionId, 'Destination', [makeTripForDate()]),
+        makePattern('ROUTE:1:0:02', directionId, 'Variant', [makeTripForDate()]),
+      ];
+      const { container } = renderWithProviders(
+        <RoutePatternSelectContainer
+          {...baseProps}
+          route={{ shortName: '1', mode: 'BUS', gtfsId: 'ROUTE:1', patterns }}
+        />,
+        { config: baseConfig, match: baseMatch },
+      );
+      const sections = Array.from(container.querySelectorAll('.section-container'));
+
+      expect(sections).toHaveLength(2);
+      expect(sections[0].querySelector('.section-title').textContent).toBe('Directions');
+      expect(sections[0].querySelectorAll('.suggestion')).toHaveLength(1);
+      expect(sections[1].querySelector('.section-title').textContent).toBe('Other routes');
+      expect(sections[1].querySelectorAll('.suggestion')).toHaveLength(1);
+      expect(container.querySelector('.route-pattern-swap-button')).toBeNull();
+    },
+  );
 });

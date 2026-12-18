@@ -90,6 +90,23 @@ describe('Testing @digitransit-util/digitransit-util-enrich-patterns module', ()
     expect(result.map(pattern => pattern.countTrips)).toEqual([6, 1]);
   });
 
+  it('sorts current patterns by trips today before total trip count', () => {
+    const today = DateTime.now().toFormat(DATE_FORMAT);
+    const makeCurrentPattern = (code, tripCount, totalCount) => ({
+      code,
+      tripsForDate: Array.from({ length: tripCount }, () => ({ stoptimes: [{}] })),
+      activeDates: Array.from({ length: totalCount }, () => ({ day: [today] })),
+    });
+
+    const result = enrichPatterns(
+      [makeCurrentPattern('HSL:1:0:01', 2, 8), makeCurrentPattern('HSL:1:1:01', 4, 4)],
+      false,
+      30,
+    );
+
+    expect(result.map(pattern => pattern.code)).toEqual(['HSL:1:1:01', 'HSL:1:0:01']);
+  });
+
   it('puts the two most frequent future directions before other variants', () => {
     const makeFuturePattern = (code, directionId, tripCount) =>
       JSON.parse(

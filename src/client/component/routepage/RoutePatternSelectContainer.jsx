@@ -112,7 +112,10 @@ export default function RoutePatternSelectContainer({
   const nonFutureOptions = options.filter(o => !o.inFuture);
   const futureOptions = options.filter(o => o.inFuture);
 
-  const mainRoutes = nonFutureOptions.slice(0, 2);
+  let mainRoutes = nonFutureOptions.slice(0, 2);
+  if (mainRoutes.length === 2 && mainRoutes[0].directionId === mainRoutes[1].directionId) {
+    mainRoutes = [mainRoutes[0]];
+  }
   const mainRouteCodes = new Set(mainRoutes.map(pattern => pattern.code));
   const specialRoutes = nonFutureOptions.filter(pattern => !mainRouteCodes.has(pattern.code));
   const mainFutureRoutes = futureOptions.slice(0, 2);
