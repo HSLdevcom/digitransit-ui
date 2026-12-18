@@ -2,7 +2,7 @@ import fs, { existsSync, readdirSync, readFileSync } from 'fs';
 import path from 'path';
 import request from 'supertest';
 import createApp, { onError } from '../../../src/server/app';
-import { getConfiguration } from '../../../src/server/utils/config';
+import * as config from '../../../src/server/utils/config';
 import setUpOIDC from '../../../src/server/passport-openid-connect/openidConnect';
 import createRedisClient from '../../../src/server/services/redisClient';
 
@@ -58,10 +58,17 @@ describe('server app', () => {
   });
 
   describe('asset requests', () => {
-    it('short-circuits /js/**, /css/** and /assets/** with a 404 instead of serving the shell', async () => {
-      const response = await request(app).get('/js/main.js');
-      expect(response.status).toBe(404);
-    });
+    it.each(['/js/missing.js', '/css/missing.css', '/assets/missing.svg'])(
+      'returns an asset 404 without resolving config for %s',
+      async url => {
+        const getConfig = vi.spyOn(config, 'getConfiguration');
+        const response = await request(app).get(url);
+        expect(response.status).toBe(404);
+        expect(response.headers['content-type']).toContain('text/plain');
+        expect(response.text).toBe('Static asset not found');
+        expect(getConfig).not.toHaveBeenCalled();
+      },
+    );
 
     it('lets the development middleware serve the bundle before the 404', async () => {
       const devMiddleware = (req, res, next) => {
@@ -71,11 +78,13 @@ describe('server app', () => {
         return res.type('js').send('bundle');
       };
       const { app: devApp } = createApp(devMiddleware);
+      const getConfig = vi.spyOn(config, 'getConfiguration');
 
       const response = await request(devApp).get('/js/main.js');
 
       expect(response.status).toBe(200);
       expect(response.text).toBe('bundle');
+      expect(getConfig).not.toHaveBeenCalled();
     });
   });
 
@@ -206,22 +215,25 @@ describe('server app', () => {
       );
     });
 
-    it('sets privacy headers and omits the identifier from share page metadata', async () => {
-      const id = '123e4567-e89b-42d3-a456-426614174000';
-      const response = await request(app).get(`/share?journey=${id}`);
+    it.each(['/share', '/en/share', '/share/'])(
+      'sets privacy headers and omits the identifier from %s metadata',
+      async url => {
+        const id = '123e4567-e89b-42d3-a456-426614174000';
+        const response = await request(app).get(`${url}?journey=${id}`);
 
-      expect(response.status).toBe(200);
-      expect(response.headers['cache-control']).toBe('no-store');
-      expect(response.headers['referrer-policy']).toBe('no-referrer');
-      expect(response.headers['x-robots-tag']).toBe('noindex, nofollow');
-      expect(response.headers['set-cookie']).toBeUndefined();
-      expect(response.text).not.toContain(id);
-      expect(response.text).toContain('name="referrer" content="no-referrer"');
-      expect(response.text).toContain('name="robots" content="noindex,nofollow"');
-    });
+        expect(response.status).toBe(200);
+        expect(response.headers['cache-control']).toBe('no-store');
+        expect(response.headers['referrer-policy']).toBe('no-referrer');
+        expect(response.headers['x-robots-tag']).toBe('noindex, nofollow');
+        expect(response.headers['set-cookie']).toBeUndefined();
+        expect(response.text).not.toContain(id);
+        expect(response.text).toContain('name="referrer" content="no-referrer"');
+        expect(response.text).toContain('name="robots" content="noindex,nofollow"');
+      },
+    );
 
-    it('does not apply share page headers to ordinary pages', async () => {
-      const response = await request(app).get('/');
+    it.each(['/', '/other/share'])('does not apply share page headers to %s', async url => {
+      const response = await request(app).get(url);
 
       expect(response.headers['referrer-policy']).toBeUndefined();
       expect(response.headers['x-robots-tag']).toBeUndefined();
@@ -329,6 +341,30 @@ describe('OIDC routes', () => {
     expect(setUpOIDC).not.toHaveBeenCalled();
   });
 
+  it('does not add config lookups for ordinary requests when debug logging is enabled', async () => {
+    const previousDebug = process.env.DEBUGLOGGING;
+    vi.stubEnv('OIDC_CLIENT_ID', 'test-client');
+    try {
+      vi.stubEnv('DEBUGLOGGING', undefined);
+      const { app: normalApp } = createApp(fakeAssetsMiddleware);
+      vi.stubEnv('DEBUGLOGGING', 'true');
+      const { app: debugApp } = createApp(fakeAssetsMiddleware);
+      const getConfig = vi.spyOn(config, 'getConfiguration');
+
+      const normalResponse = await request(normalApp).get('/fi/ordinary');
+      const normalCalls = getConfig.mock.calls.length;
+      getConfig.mockClear();
+      const debugResponse = await request(debugApp).get('/fi/ordinary');
+
+      expect(normalResponse.status).toBe(301);
+      expect(debugResponse.status).toBe(301);
+      expect(normalCalls).toBeGreaterThan(0);
+      expect(getConfig).toHaveBeenCalledTimes(normalCalls);
+    } finally {
+      vi.stubEnv('DEBUGLOGGING', previousDebug);
+    }
+  });
+
   it('initializes Redis for itinerary sharing without enabling OIDC', () => {
     vi.stubEnv('ITINERARY_SHARING', 'true');
     vi.stubEnv('REDIS_HOST_ITINERARY_SHARE', 'sharing.redis.example.com');
@@ -376,7 +412,7 @@ describe('OIDC routes', () => {
 
   it('passes the app-owned Redis client to OIDC and returns it for shutdown', () => {
     vi.stubEnv('OIDC_CLIENT_ID', 'test-client');
-    const { PORT, indexPath, hostnames } = getConfiguration();
+    const { PORT, indexPath, hostnames } = config.getConfiguration();
 
     const { app, redisClient } = createApp(fakeAssetsMiddleware);
 
@@ -391,7 +427,7 @@ describe('OIDC routes', () => {
     vi.stubEnv('REDIS_HOST_ITINERARY_SHARE', 'sharing.redis.example.com');
     vi.stubEnv('REDIS_PORT_ITINERARY_SHARE', '6381');
     vi.stubEnv('REDIS_KEY_ITINERARY_SHARE', 'sharing-key');
-    const { PORT, indexPath, hostnames } = getConfiguration();
+    const { PORT, indexPath, hostnames } = config.getConfiguration();
 
     const { app, redisClient, sharingRedisClient, redisClients } = createApp(fakeAssetsMiddleware);
 

@@ -13,8 +13,24 @@ import languageMiddleware from './middleware/languageMiddleware.js';
 import legacyUrlMiddleware from './middleware/legacyUrlMiddleware.js';
 import shell from './middleware/shell.js';
 import { SERVICE_WORKER_REMOVAL_SCRIPT } from './html/serviceWorkerRemoval.js';
-import { isSharedItineraryPath } from '../shared/utils/path.js';
+import { isSharedItineraryPath, SHARED_ITINERARY_PATH } from '../shared/utils/path.js';
 import normalizePath from '../shared/utils/normalizePath.js';
+
+function isAssetRequest(req) {
+  // Path starts with /js/, /css/ or /assets/
+  return /^\/(js|css|assets)\//.test(req.path);
+}
+
+function isSharedItineraryRequest(req) {
+  if (isAssetRequest(req)) {
+    return false;
+  }
+  const normalized = normalizePath(req.path);
+  return (
+    normalized.endsWith(SHARED_ITINERARY_PATH) &&
+    isSharedItineraryPath(normalized, getConfiguration(req))
+  );
+}
 
 function setUpOpenId(app, redisClient) {
   const config = getConfiguration();
@@ -24,8 +40,7 @@ function setUpOpenId(app, redisClient) {
     app.use(
       logger('dev', {
         skip: req =>
-          isSharedItineraryPath(normalizePath(req.path), getConfiguration(req)) ||
-          req.path.startsWith('/api/shared-itineraries'),
+          req.path.startsWith('/api/shared-itineraries') || isSharedItineraryRequest(req),
       }),
     );
   }
@@ -46,11 +61,6 @@ function redirectFavicon(req, res) {
     return res.status(404).type('text/plain').send('Static asset not found');
   }
   return res.redirect(`/${iconPath}favicon.ico`);
-}
-
-function isAssetRequest(req) {
-  // Path starts with /js/, /css/ or /assets/
-  return /^\/(js|css|assets)\//.test(req.path);
 }
 
 // expressStaticGzip below calls next() when the requested file doesn't
@@ -146,7 +156,7 @@ export default function createApp(assetsMiddleware) {
   const app = express();
 
   app.use((req, res, next) => {
-    if (isSharedItineraryPath(normalizePath(req.path), getConfiguration(req))) {
+    if (isSharedItineraryRequest(req)) {
       res.setHeader('Cache-Control', 'no-store');
       res.setHeader('Referrer-Policy', 'no-referrer');
       res.setHeader('X-Robots-Tag', 'noindex, nofollow');
