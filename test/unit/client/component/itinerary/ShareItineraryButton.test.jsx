@@ -103,7 +103,15 @@ describe('itinerary sharing controls', () => {
 
   it('opens the mobile share sheet synchronously for an existing shared URL', async () => {
     const shareUrl = new URL(`/en/share?journey=${id}`, window.location.origin).href;
-    const share = stubMobileShare(vi.fn().mockResolvedValue());
+    let resolveShare;
+    const share = stubMobileShare(
+      vi.fn(
+        () =>
+          new Promise(resolve => {
+            resolveShare = resolve;
+          }),
+      ),
+    );
     renderWithProviders(
       <ReactRelayContext.Provider value={null}>
         <ItineraryActions
@@ -118,12 +126,94 @@ describe('itinerary sharing controls', () => {
       { breakpoint: 'small' },
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Share journey' }));
+    const button = screen.getByRole('button', { name: 'Share journey' });
+    const status = screen.getByRole('status');
+    button.focus();
+    fireEvent.click(button);
     expect(share).toHaveBeenCalledExactlyOnceWith({ url: shareUrl });
-    await screen.findByRole('button', { name: 'Link copied' });
+    expect(status.textContent).toBe('');
+    await act(async () => resolveShare());
+    expect(screen.getByRole('button', { name: 'Journey shared' })).toBe(button);
+    expect(screen.getByRole('status')).toBe(status);
+    expect(status.textContent).toBe('Journey shared');
+    expect(status.className).toBe('sr-only');
+    expect(document.activeElement).toBe(button);
 
     expect(reader).not.toHaveBeenCalled();
     expect(createShare).not.toHaveBeenCalled();
+  });
+
+  it('creates a link and announces native sharing on mobile', async () => {
+    reader.mockReturnValue({ ok: true, value: createSnapshot() });
+    createShare.mockResolvedValue({ id });
+    const share = stubMobileShare(vi.fn().mockResolvedValue());
+    renderButton(match, 'small');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Share journey' }));
+    await screen.findByRole('button', { name: 'Journey shared' });
+    expect(screen.getByRole('status').textContent).toBe('Journey shared');
+    expect(share).toHaveBeenCalledExactlyOnceWith({
+      url: new URL(`/en/share?journey=${id}`, window.location.origin).href,
+    });
+    expect(createShare).toHaveBeenCalledOnce();
+  });
+
+  it.each(['unsupported', 'cannot share', 'canShare throws'])(
+    'announces clipboard delivery on mobile when native sharing is %s',
+    async scenario => {
+      reader.mockReturnValue({ ok: true, value: createSnapshot() });
+      createShare.mockResolvedValue({ id });
+      const share = vi.fn();
+      const canShare = vi.fn(() => {
+        if (scenario === 'canShare throws') {
+          throw new Error('unsupported');
+        }
+        return false;
+      });
+      const writeText = vi.fn().mockResolvedValue();
+      vi.stubGlobal('ClipboardItem', undefined);
+      vi.stubGlobal('navigator', {
+        ...(scenario === 'unsupported' ? {} : { share, canShare }),
+        clipboard: { writeText },
+      });
+      renderButton(match, 'small');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Share journey' }));
+      await screen.findByRole('button', { name: 'Link copied' });
+      expect(screen.getByRole('status').textContent).toBe('Link copied');
+      expect(writeText).toHaveBeenCalledOnce();
+      expect(share).not.toHaveBeenCalled();
+      expect(createShare).toHaveBeenCalledOnce();
+    },
+  );
+
+  it('does not announce native sharing after the selected URL changes', async () => {
+    let resolveShare;
+    stubMobileShare(
+      vi.fn(
+        () =>
+          new Promise(resolve => {
+            resolveShare = resolve;
+          }),
+      ),
+    );
+    const renderActions = url => (
+      <ItineraryActions
+        renderShareAction={onManualCopyLinkChange => (
+          <ShareItineraryButton shareUrl={url} onManualCopyLinkChange={onManualCopyLinkChange} />
+        )}
+      />
+    );
+    const { rerender } = renderWithProviders(renderActions('https://example.com/first'), {
+      breakpoint: 'small',
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Share journey' }));
+    rerender(renderActions('https://example.com/second'));
+    await act(async () => resolveShare());
+
+    expect(screen.getByRole('button', { name: 'Share journey' })).not.toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('');
+    expect(screen.queryByRole('button', { name: 'Journey shared' })).toBeNull();
   });
 
   it('creates once, starts clipboard delivery before creation resolves, and reuses the URL', async () => {
@@ -196,6 +286,7 @@ describe('itinerary sharing controls', () => {
     await waitFor(() => expect(button.getAttribute('aria-disabled')).toBe('false'));
     expect(screen.getByRole('status').textContent).toBe('');
     expect(screen.queryByRole('button', { name: 'Link copied' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Journey shared' })).toBeNull();
   });
 
   it('reuses the URL after activation expires and retries the share sheet on the next tap', async () => {
@@ -217,7 +308,9 @@ describe('itinerary sharing controls', () => {
     );
     fireEvent.click(button);
     await waitFor(() => expect(share).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Link copied'));
+    await screen.findByRole('button', { name: 'Journey shared' });
+    expect(screen.getByRole('status').textContent).toBe('Journey shared');
+    expect(share.mock.calls[0][0]).toEqual(share.mock.calls[1][0]);
     expect(createShare).toHaveBeenCalledOnce();
   });
 

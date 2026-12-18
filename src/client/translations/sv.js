@@ -713,6 +713,7 @@ export default {
     'share-journey-copy-manually': 'Kopiera länken manuellt.',
     'share-journey-link-copied': 'Länken kopierad',
     'share-journey-link-ready': 'Länken är klar. Välj Dela resan igen.',
+    'share-journey-shared': 'Resan delad',
     'shared-itinerary-create-failed': 'Det gick inte att skapa en länk. Försök igen.',
     'shared-itinerary-created-snapshot':
       'Resan sparades {time}. Realtidsinformation är inte aktuell.',

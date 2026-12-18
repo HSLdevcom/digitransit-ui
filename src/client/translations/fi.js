@@ -702,6 +702,7 @@ export default {
     'share-journey-copy-manually': 'Kopioi linkki manuaalisesti.',
     'share-journey-link-copied': 'Linkki kopioitu',
     'share-journey-link-ready': 'Linkki valmis. Valitse Jaa matka uudelleen.',
+    'share-journey-shared': 'Matka jaettu',
     'shared-itinerary-create-failed': 'Linkin luominen epäonnistui. Yritä uudelleen.',
     'shared-itinerary-created-snapshot':
       'Reittitiedot tallennettu {time}. Reaaliaikaiset tiedot eivät ole ajantasaisia.',

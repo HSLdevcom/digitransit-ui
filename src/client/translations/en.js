@@ -717,6 +717,7 @@ export default {
     'share-journey-copy-manually': 'Copy the link manually.',
     'share-journey-link-copied': 'Link copied',
     'share-journey-link-ready': 'Link ready. Select Share journey again.',
+    'share-journey-shared': 'Journey shared',
     'shared-itinerary-create-failed': 'Could not create a share link. Please try again.',
     'shared-itinerary-created-snapshot': 'Snapshot from {time}. Delays and alerts are not current.',
     'shared-itinerary-creating': 'Creating share link...',

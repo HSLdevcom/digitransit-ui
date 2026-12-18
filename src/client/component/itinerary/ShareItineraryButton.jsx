@@ -212,7 +212,7 @@ function ShareItineraryButtonContent({
         throw content.reason;
       }
       if (selectionRef.current === selection) {
-        setResult({ status: 'delivered', url: creation.value });
+        setResult({ status: 'delivered', delivery: 'clipboard', url: creation.value });
       }
     } catch (error) {
       if (!(error instanceof ShareCreationError) && selectionRef.current === selection) {
@@ -270,7 +270,7 @@ function ShareItineraryButtonContent({
     try {
       await sharePromise;
       if (selectionRef.current === selection) {
-        setResult({ status: 'delivered', url });
+        setResult({ status: 'delivered', delivery: 'native', url });
       }
     } catch (error) {
       if (selectionRef.current === selection) {
@@ -334,9 +334,12 @@ function ShareItineraryButtonContent({
   const isCreating = result.status === 'creating';
   const isDelivered = result.status === 'delivered';
   const isShowingLink = result.status === 'delivery-error';
-  const buttonLabel = intl.formatMessage({
-    id: isDelivered ? 'share-journey-link-copied' : 'share-journey',
-  });
+  let buttonMessageId = 'share-journey';
+  if (isDelivered) {
+    buttonMessageId =
+      result.delivery === 'native' ? 'share-journey-shared' : 'share-journey-link-copied';
+  }
+  const buttonLabel = intl.formatMessage({ id: buttonMessageId });
   let statusMessage = '';
   if (isDelivered) {
     statusMessage = buttonLabel;
