@@ -1,9 +1,9 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, renderHook, screen, waitFor } from '@testing-library/react';
 import SharedItineraryTicketInformation from '../../../../../src/client/component/itinerary/SharedItineraryTicketInformation';
 import useSharedItineraryFares from '../../../../../src/client/component/itinerary/useSharedItineraryFares';
 import { relayMock } from '../../../helpers/mock-relay';
 import { createTestConfig } from '../../../helpers/mock-context';
-import { renderWithProviders } from '../../../helpers/mock-providers';
+import TestProviders, { renderWithProviders } from '../../../helpers/mock-providers';
 import createSnapshot from '../../../helpers/sharedItineraryFixture';
 
 const FARE_PRODUCTS = [{ id: 'fare-product', product: { id: 'HSL:AB', price: { amount: 3.1 } } }];
@@ -86,16 +86,21 @@ describe('<SharedItineraryTicketInformation />', () => {
     const request = new Promise(resolveRequest => {
       resolve = resolveRequest;
     });
-    relayMock.fetch('PlanConnectionQuery', () => request);
+    relayMock.fetch('SharedItineraryFaresQuery', () => request);
     renderJourney(snapshot);
 
     expect(screen.getByText('Checking current ticket information...')).not.toBeNull();
     expect(screen.queryByRole('link', { name: 'Ticket information' })).toBeNull();
     expect(relayMock.fetchCalls).toHaveLength(1);
     expect(relayMock.fetchCalls[0]).toMatchObject({
-      query: { params: { name: 'PlanConnectionQuery' } },
+      query: { params: { name: 'SharedItineraryFaresQuery' } },
       options: { force: true },
     });
+    const { text } = relayMock.fetchCalls[0].query.params;
+    expect(text).toContain('planConnection');
+    expect(text).not.toMatch(
+      /\b(legGeometry|steps|alerts|stopCalls|emissionsPerPerson|pageInfo)\b/,
+    );
 
     await act(async () => {
       resolve(
@@ -113,7 +118,7 @@ describe('<SharedItineraryTicketInformation />', () => {
   it('uses the saved fare and a general link when the planner returns a different journey', async () => {
     const snapshot = createTransitSnapshot();
     const leg = { ...snapshot.itinerary.legs[0], trip: { gtfsId: 'HSL:other' } };
-    relayMock.fetch('PlanConnectionQuery', planResponse(leg));
+    relayMock.fetch('SharedItineraryFaresQuery', planResponse(leg));
     renderJourney(snapshot);
 
     await waitForFares();
@@ -130,9 +135,18 @@ describe('<SharedItineraryTicketInformation />', () => {
     const snapshot = createTransitSnapshot();
     const walk = createSnapshot().itinerary.legs[0];
     snapshot.itinerary.legs.unshift(walk);
-    relayMock.fetch('PlanConnectionQuery', {
+    relayMock.fetch('SharedItineraryFaresQuery', {
       plan: {
-        edges: [{ node: { legs: [{ ...walk, mode: 'BICYCLE' }, snapshot.itinerary.legs[1]] } }],
+        edges: [
+          {
+            node: {
+              legs: [
+                { ...walk, from: { ...walk.from, lat: walk.from.lat + 0.001 } },
+                snapshot.itinerary.legs[1],
+              ],
+            },
+          },
+        ],
       },
     });
     renderJourney(snapshot);
@@ -144,7 +158,9 @@ describe('<SharedItineraryTicketInformation />', () => {
   });
 
   it('uses the saved fare and a general link when the planner request fails', async () => {
-    relayMock.fetch('PlanConnectionQuery', () => Promise.reject(new Error('OTP unavailable')));
+    relayMock.fetch('SharedItineraryFaresQuery', () =>
+      Promise.reject(new Error('OTP unavailable')),
+    );
     renderJourney(createTransitSnapshot());
 
     await waitForFares();
@@ -154,7 +170,7 @@ describe('<SharedItineraryTicketInformation />', () => {
   });
 
   it('uses the generic navigator app link when no ticket information link is configured', async () => {
-    relayMock.fetch('PlanConnectionQuery', { plan: { edges: [] } });
+    relayMock.fetch('SharedItineraryFaresQuery', { plan: { edges: [] } });
     renderJourney(createTransitSnapshot(), {
       ticketLink: undefined,
       navigatorTicketLink: { en: 'https://tickets.example/app' },
@@ -168,7 +184,7 @@ describe('<SharedItineraryTicketInformation />', () => {
   });
 
   it('does not show a generic navigator app link for desktop fares', async () => {
-    relayMock.fetch('PlanConnectionQuery', { plan: { edges: [] } });
+    relayMock.fetch('SharedItineraryFaresQuery', { plan: { edges: [] } });
     renderJourney(
       createTransitSnapshot(),
       {
@@ -195,7 +211,7 @@ describe('<SharedItineraryTicketInformation />', () => {
   ])('does not verify a current fare with %s', async (_description, fareProducts) => {
     const snapshot = createTransitSnapshot();
     const leg = { ...snapshot.itinerary.legs[0], fareProducts };
-    relayMock.fetch('PlanConnectionQuery', planResponse(leg));
+    relayMock.fetch('SharedItineraryFaresQuery', planResponse(leg));
     renderJourney(snapshot);
 
     await waitForFares();
@@ -211,7 +227,7 @@ describe('<SharedItineraryTicketInformation />', () => {
       ...snapshot.itinerary.legs[0],
       fareProducts: [{ id: 'current-fare', product: { id: 'HSL:BC', price: { amount: 3.1 } } }],
     };
-    relayMock.fetch('PlanConnectionQuery', {
+    relayMock.fetch('SharedItineraryFaresQuery', {
       plan: { edges: [{ node: { legs: [leg] } }, { node: { legs: [leg] } }] },
     });
     renderJourney(snapshot);
@@ -226,7 +242,7 @@ describe('<SharedItineraryTicketInformation />', () => {
   it('falls back to general information for an older snapshot without fares', async () => {
     const snapshot = createTransitSnapshot();
     delete snapshot.itinerary.legs[0].fareProducts;
-    relayMock.fetch('PlanConnectionQuery', { plan: { edges: [] } });
+    relayMock.fetch('SharedItineraryFaresQuery', { plan: { edges: [] } });
     renderJourney(snapshot);
 
     expect(
@@ -259,6 +275,167 @@ describe('<SharedItineraryTicketInformation />', () => {
       act(() => vi.advanceTimersByTime(1000));
       expect(container.querySelector('.itinerary-ticket-information')).toBeNull();
       expect(container.querySelector('.itinerary-ticket-information-purchase')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('cancels the request at ten seconds without scanning a late result', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-01-01T07:55:00Z'));
+      vi.spyOn(Date, 'now').mockImplementation(() => new Date().getTime());
+      const snapshot = createTransitSnapshot();
+      let resolve;
+      relayMock.fetch(
+        null,
+        () =>
+          new Promise(complete => {
+            resolve = complete;
+          }),
+      );
+      const { result } = renderHook(() => useSharedItineraryFares(snapshot, true), {
+        wrapper: TestProviders,
+      });
+      const request = relayMock.fetchCalls[0];
+      act(() => vi.advanceTimersByTime(9999));
+      expect(result.current.status).toBe('loading');
+      expect(request.unsubscribe).not.toHaveBeenCalled();
+      act(() => vi.advanceTimersByTime(1));
+      expect(result.current.status).toBe('unavailable');
+      expect(request.unsubscribe).toHaveBeenCalledOnce();
+
+      const edges = vi.fn(() => [{ node: { legs: [snapshot.itinerary.legs[0]] } }]);
+      vi.useRealTimers();
+      await act(async () =>
+        resolve({
+          plan: {
+            get edges() {
+              return edges();
+            },
+          },
+        }),
+      );
+      expect(edges).not.toHaveBeenCalled();
+      expect(result.current.status).toBe('unavailable');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('cancels replaced and unmounted lookups without accepting late results', async () => {
+    const first = createTransitSnapshot();
+    const second = createTransitSnapshot();
+    let resolveFirst;
+    let resolveSecond;
+    relayMock.fetch(
+      null,
+      () =>
+        new Promise(resolve => {
+          resolveFirst = resolve;
+        }),
+    );
+    const { result, rerender, unmount } = renderHook(
+      ({ snapshot }) => useSharedItineraryFares(snapshot, true),
+      { initialProps: { snapshot: first }, wrapper: TestProviders },
+    );
+    const firstRequest = relayMock.fetchCalls[0];
+    relayMock.fetch(
+      null,
+      () =>
+        new Promise(resolve => {
+          resolveSecond = resolve;
+        }),
+    );
+    rerender({ snapshot: second });
+    expect(firstRequest.unsubscribe).toHaveBeenCalledOnce();
+
+    const refreshedFare = [{ id: 'refreshed', product: { id: 'HSL:BC', price: { amount: 3.1 } } }];
+    await act(async () =>
+      resolveSecond(
+        planResponse({
+          ...second.itinerary.legs[0],
+          legId: 'planner-leg',
+          fareProducts: refreshedFare,
+        }),
+      ),
+    );
+    expect(result.current.status).toBe('ready');
+    expect(result.current.faresByLegId.get('shared-transit-leg')).toEqual(refreshedFare);
+    expect(result.current.faresByLegId.has('planner-leg')).toBe(false);
+    await act(async () => resolveFirst(planResponse(first.itinerary.legs[0])));
+    expect(result.current.snapshot).toBe(second);
+    expect(result.current.status).toBe('ready');
+
+    const third = createTransitSnapshot();
+    relayMock.fetch(null, relayMock.pending);
+    rerender({ snapshot: third });
+    const thirdRequest = relayMock.fetchCalls[2];
+    unmount();
+    expect(thirdRequest.unsubscribe).toHaveBeenCalledOnce();
+  });
+
+  it('keeps synchronous success past the request deadline but expires it at journey end', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-01-01T07:55:00Z'));
+      vi.spyOn(Date, 'now').mockImplementation(() => new Date().getTime());
+      const snapshot = createTransitSnapshot();
+      snapshot.itinerary.end = new Date(Date.now() + 12000).toISOString();
+      relayMock.fetch(null, relayMock.synchronous(planResponse(snapshot.itinerary.legs[0])));
+      const { result } = renderHook(() => useSharedItineraryFares(snapshot, true), {
+        wrapper: TestProviders,
+      });
+      expect(result.current.status).toBe('ready');
+      act(() => vi.advanceTimersByTime(10000));
+      expect(result.current.status).toBe('ready');
+      act(() => vi.advanceTimersByTime(2000));
+      expect(result.current.status).toBe('unavailable');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('falls back when a request completes without a value', async () => {
+    relayMock.fetch(null, relayMock.empty);
+    renderJourney(createTransitSnapshot());
+    await waitForFares();
+    expect(screen.getByText('AB')).not.toBeNull();
+    expect(
+      document.querySelector('.itinerary-ticket-information-purchase a')?.getAttribute('href'),
+    ).toBe('https://tickets.example/info');
+  });
+
+  it.each(['disabled', 'missing ID', 'duplicate IDs'])('does not query for %s', scenario => {
+    const snapshot = createTransitSnapshot();
+    if (scenario === 'missing ID') {
+      delete snapshot.itinerary.legs[0].legId;
+    } else if (scenario === 'duplicate IDs') {
+      snapshot.itinerary.legs.push({ ...snapshot.itinerary.legs[0] });
+    }
+    const { result } = renderHook(
+      () => useSharedItineraryFares(snapshot, scenario !== 'disabled'),
+      { wrapper: TestProviders },
+    );
+    expect(result.current.status).toBe('unavailable');
+    expect(relayMock.fetchCalls).toHaveLength(0);
+  });
+
+  it('cancels a pending request when the journey ends', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-01-01T07:55:00Z'));
+      vi.spyOn(Date, 'now').mockImplementation(() => new Date().getTime());
+      const snapshot = createTransitSnapshot();
+      snapshot.itinerary.end = new Date(Date.now() + 1000).toISOString();
+      relayMock.fetch(null, relayMock.pending);
+      const { result } = renderHook(() => useSharedItineraryFares(snapshot, true), {
+        wrapper: TestProviders,
+      });
+      const request = relayMock.fetchCalls[0];
+      act(() => vi.advanceTimersByTime(1000));
+      expect(request.unsubscribe).toHaveBeenCalledOnce();
+      expect(result.current.status).toBe('unavailable');
     } finally {
       vi.useRealTimers();
     }

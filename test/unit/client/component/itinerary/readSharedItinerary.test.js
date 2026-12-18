@@ -12,6 +12,7 @@ import readSharedItinerary from '../../../../../src/client/component/itinerary/r
 import { createSharedItinerary } from '../../../../../src/client/data/sharedItineraryApi';
 import { hasUsableFares } from '../../../../../src/client/component/itinerary/useSharedItineraryFares';
 import { planConnection } from '../../../../../src/client/component/itinerary/queries/PlanConnection';
+import { sharedItineraryFares } from '../../../../../src/client/component/itinerary/queries/SharedItineraryFares';
 import { SharedItineraryFragment } from '../../../../../src/client/component/itinerary/queries/SharedItineraryFragment';
 import {
   projectSharedItinerary,
@@ -118,7 +119,7 @@ function itinerary(id, agencyName) {
   };
 }
 
-async function createRelayData(itineraries) {
+async function createRelayData(itineraries, query = planConnection) {
   const payload = {
     plan: {
       searchDateTime: dateTime,
@@ -131,7 +132,7 @@ async function createRelayData(itineraries) {
     network: Network.create(() => ({ data: payload })),
     store: new Store(new RecordSource()),
   });
-  const operation = createOperationDescriptor(getRequest(planConnection), {
+  const operation = createOperationDescriptor(getRequest(query), {
     fromPlace: {},
     toPlace: {},
     modes: {},
@@ -239,6 +240,22 @@ describe('readSharedItinerary', () => {
         product: { __typename: 'DefaultFareProduct', id: 'HSL:AB', price: { amount: 3.1 } },
       },
     ]);
+  });
+
+  it('reads both fare IDs and price from the dedicated fare query', async () => {
+    const journey = itinerary('first', 'Agency');
+    journey.legs[0].fareProducts = [
+      {
+        id: 'fare-use',
+        product: { __typename: 'DefaultFareProduct', id: 'HSL:AB', price: { amount: 3.1 } },
+      },
+    ];
+    const { edges } = await createRelayData([journey], sharedItineraryFares);
+    const leg = edges[0].node.legs[0];
+    expect(leg.fareProducts).toMatchObject([
+      { id: 'fare-use', product: { id: 'HSL:AB', price: { amount: 3.1 } } },
+    ]);
+    expect(hasUsableFares(leg)).toBe(true);
   });
 
   it('rejects a missing fragment reference', async () => {

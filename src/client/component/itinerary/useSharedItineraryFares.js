@@ -3,7 +3,7 @@ import { fetchQuery, useRelayEnvironment } from 'react-relay';
 import { locationToOTP } from '../../../shared/utils/otpStrings';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { getPlanParams, PLANTYPE } from '../../utils/planParamUtil';
-import { planConnection } from './queries/PlanConnection';
+import { sharedItineraryFares } from './queries/SharedItineraryFares';
 
 function sameLeg(saved, current) {
   const start = Date.parse(saved.start?.scheduledTime);
@@ -66,9 +66,20 @@ export default function useSharedItineraryFares(snapshot, enabled) {
     }
 
     let active = true;
+    let pending = false;
+    let subscription;
+    let timeout;
+    const stopRequest = cancel => {
+      pending = false;
+      clearTimeout(timeout);
+      if (cancel) {
+        subscription?.unsubscribe();
+      }
+    };
     const expiration = setTimeout(
       () => {
         active = false;
+        stopRequest(true);
         setResult({ snapshot, status: 'unavailable' });
       },
       Math.min(remaining, 2147483647),
@@ -80,12 +91,19 @@ export default function useSharedItineraryFares(snapshot, enabled) {
       new Set(savedLegs.map(leg => leg.legId)).size !== savedLegs.length
     ) {
       setResult({ snapshot, status: 'unavailable' });
-      return () => clearTimeout(expiration);
+      return () => {
+        active = false;
+        clearTimeout(expiration);
+      };
     }
 
     setResult({ snapshot, status: 'loading' });
-    const timeout = setTimeout(() => {
-      active = false;
+    pending = true;
+    timeout = setTimeout(() => {
+      if (!active || !pending) {
+        return;
+      }
+      stopRequest(true);
       setResult({ snapshot, status: 'unavailable' });
     }, 10000);
     const toLocation = location =>
@@ -104,10 +122,19 @@ export default function useSharedItineraryFares(snapshot, enabled) {
       },
       PLANTYPE.TRANSIT,
     );
-    fetchQuery(relayEnvironment, planConnection, params, { force: true })
-      .toPromise()
-      .then(response => {
-        clearTimeout(timeout);
+    fetchQuery(relayEnvironment, sharedItineraryFares, params, { force: true }).subscribe({
+      start: request => {
+        subscription = request;
+      },
+      next: response => {
+        if (!active || !pending) {
+          return;
+        }
+        stopRequest(true);
+        if (Date.parse(snapshot.itinerary.end) <= Date.now()) {
+          setResult({ snapshot, status: 'unavailable' });
+          return;
+        }
         const matches = (response?.plan?.edges || []).flatMap(edge => {
           const legs = edge?.node?.legs;
           return legs?.length === snapshot.itinerary.legs.length &&
@@ -115,33 +142,35 @@ export default function useSharedItineraryFares(snapshot, enabled) {
             ? [legs.filter(leg => leg.transitLeg)]
             : [];
         });
-        if (
-          matches.length !== 1 ||
-          !matches[0].every(hasUsableFares) ||
-          Date.parse(snapshot.itinerary.end) <= Date.now()
-        ) {
-          throw new Error('Current fare data is unavailable.');
+        if (matches.length !== 1 || !matches[0].every(hasUsableFares)) {
+          setResult({ snapshot, status: 'unavailable' });
+          return;
         }
-        if (active) {
-          setResult({
-            snapshot,
-            status: 'ready',
-            faresByLegId: new Map(
-              savedLegs.map((leg, index) => [leg.legId, matches[0][index].fareProducts]),
-            ),
-          });
-        }
-      })
-      .catch(() => {
-        clearTimeout(timeout);
-        if (active) {
+        setResult({
+          snapshot,
+          status: 'ready',
+          faresByLegId: new Map(
+            savedLegs.map((leg, index) => [leg.legId, matches[0][index].fareProducts]),
+          ),
+        });
+      },
+      error: () => {
+        if (active && pending) {
+          stopRequest(false);
           setResult({ snapshot, status: 'unavailable' });
         }
-      });
+      },
+      complete: () => {
+        if (active && pending) {
+          stopRequest(false);
+          setResult({ snapshot, status: 'unavailable' });
+        }
+      },
+    });
 
     return () => {
       active = false;
-      clearTimeout(timeout);
+      stopRequest(true);
       clearTimeout(expiration);
     };
   }, [enabled, snapshot, relayEnvironment]);
