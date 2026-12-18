@@ -140,7 +140,7 @@ function ShareItineraryButtonContent({ itineraryRef, plan, relayEnvironment, sha
     const controller = new AbortController();
     requestRef.current = controller;
     setResult({ status: 'creating' });
-    const createPromise = (async () => {
+    const creation = (async () => {
       try {
         const snapshot = readSharedItinerary(
           relayEnvironment,
@@ -179,26 +179,16 @@ function ShareItineraryButtonContent({ itineraryRef, plan, relayEnvironment, sha
         throw createError;
       }
     })();
-    createPromiseRef.current = createPromise;
-    createPromise.then(
-      () => {
-        if (requestRef.current === controller) {
-          requestRef.current = null;
-        }
-        if (createPromiseRef.current === createPromise) {
-          createPromiseRef.current = null;
-        }
-      },
-      () => {
-        if (requestRef.current === controller) {
-          requestRef.current = null;
-        }
-        if (createPromiseRef.current === createPromise) {
-          createPromiseRef.current = null;
-        }
-      },
-    );
-    return createPromise;
+    const pending = creation.finally(() => {
+      if (requestRef.current === controller) {
+        requestRef.current = null;
+      }
+      if (createPromiseRef.current === pending) {
+        createPromiseRef.current = null;
+      }
+    });
+    createPromiseRef.current = pending;
+    return pending;
   }
 
   async function completeClipboardDelivery(urlPromise, writePromise, contentPromise, selection) {

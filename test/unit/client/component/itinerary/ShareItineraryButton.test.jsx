@@ -219,54 +219,96 @@ describe('itinerary sharing controls', () => {
     await act(async () => resolveShare({ id }));
   });
 
-  it('ignores an old creation response after changing the selected itinerary', async () => {
+  it('blocks another click until clipboard delivery finishes', async () => {
     reader.mockReturnValue({ ok: true, value: createSnapshot() });
-    const resolveShares = [];
-    createShare.mockImplementation(
-      () =>
-        new Promise(resolve => {
-          resolveShares.push(resolve);
-        }),
-    );
-    const writeText = vi.fn().mockResolvedValue();
+    createShare.mockResolvedValue({ id });
+    let finishWrite;
+    const writeText = vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            finishWrite = resolve;
+          }),
+      )
+      .mockResolvedValue();
     vi.stubGlobal('ClipboardItem', undefined);
     vi.stubGlobal('navigator', { clipboard: { writeText } });
-    const nextRef = { __id: 'next-itinerary', __fragments: {} };
-    const renderSelection = ref => (
-      <ReactRelayContext.Provider value={{ environment: relayEnvironment, variables: {} }}>
-        <ShareItineraryButton
-          itineraryRef={ref}
-          plan={{ searchDateTime: '2026-01-01T10:00:00+02:00' }}
-        />
-      </ReactRelayContext.Provider>
-    );
-    const { rerender } = renderWithProviders(renderSelection(itineraryRef), {
-      match,
-      router: { ...mockRouter, createHref: () => '/en/share' },
-      breakpoint: 'large',
-    });
+    renderButton();
+    const button = screen.getByRole('button', { name: 'Share journey' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Share journey' }));
-    const firstSignal = createShare.mock.calls[0][1].signal;
-    rerender(renderSelection(nextRef));
-    expect(firstSignal.aborted).toBe(true);
-
-    const nextButton = screen.getByRole('button', { name: 'Share journey' });
-    fireEvent.click(nextButton);
-    expect(createShare).toHaveBeenCalledTimes(2);
-    expect(reader).toHaveBeenLastCalledWith(relayEnvironment, nextRef, expect.any(Object));
-    await act(async () => resolveShares[0]({ id }));
-    expect(screen.getByRole('status').textContent).toBe('');
-    expect(nextButton.getAttribute('aria-disabled')).toBe('true');
-    expect(writeText).not.toHaveBeenCalled();
-
-    const nextId = '123e4567-e89b-42d3-a456-426614174001';
-    await act(async () => resolveShares[1]({ id: nextId }));
-    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Link copied'));
-    expect(writeText).toHaveBeenCalledExactlyOnceWith(
-      new URL(`/en/share?journey=${nextId}`, window.location.origin).href,
-    );
+    fireEvent.click(button);
+    await waitFor(() => expect(writeText).toHaveBeenCalledOnce());
+    fireEvent.click(button);
+    expect(writeText).toHaveBeenCalledOnce();
+    expect(createShare).toHaveBeenCalledOnce();
+    await act(async () => finishWrite());
+    await screen.findByRole('button', { name: 'Link copied' });
+    fireEvent.click(button);
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(2));
+    expect(createShare).toHaveBeenCalledOnce();
   });
+
+  it.each(['finish', 'unmount'])(
+    'ignores an old response and lets the new request %s',
+    async outcome => {
+      reader.mockReturnValue({ ok: true, value: createSnapshot() });
+      const resolveShares = [];
+      createShare.mockImplementation(
+        () =>
+          new Promise(resolve => {
+            resolveShares.push(resolve);
+          }),
+      );
+      const writeText = vi.fn().mockResolvedValue();
+      vi.stubGlobal('ClipboardItem', undefined);
+      vi.stubGlobal('navigator', { clipboard: { writeText } });
+      const nextRef = { __id: 'next-itinerary', __fragments: {} };
+      const renderSelection = ref => (
+        <ReactRelayContext.Provider value={{ environment: relayEnvironment, variables: {} }}>
+          <ShareItineraryButton
+            itineraryRef={ref}
+            plan={{ searchDateTime: '2026-01-01T10:00:00+02:00' }}
+          />
+        </ReactRelayContext.Provider>
+      );
+      const { rerender, unmount } = renderWithProviders(renderSelection(itineraryRef), {
+        match,
+        router: { ...mockRouter, createHref: () => '/en/share' },
+        breakpoint: 'large',
+      });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Share journey' }));
+      const firstSignal = createShare.mock.calls[0][1].signal;
+      rerender(renderSelection(nextRef));
+      expect(firstSignal.aborted).toBe(true);
+
+      const nextButton = screen.getByRole('button', { name: 'Share journey' });
+      fireEvent.click(nextButton);
+      expect(createShare).toHaveBeenCalledTimes(2);
+      const secondSignal = createShare.mock.calls[1][1].signal;
+      expect(reader).toHaveBeenLastCalledWith(relayEnvironment, nextRef, expect.any(Object));
+      await act(async () => resolveShares[0]({ id }));
+      expect(screen.getByRole('status').textContent).toBe('');
+      expect(nextButton.getAttribute('aria-disabled')).toBe('true');
+      expect(writeText).not.toHaveBeenCalled();
+
+      const nextId = '123e4567-e89b-42d3-a456-426614174001';
+      if (outcome === 'unmount') {
+        expect(secondSignal.aborted).toBe(false);
+        unmount();
+        expect(secondSignal.aborted).toBe(true);
+        await act(async () => resolveShares[1]({ id: nextId }));
+        expect(writeText).not.toHaveBeenCalled();
+        return;
+      }
+      await act(async () => resolveShares[1]({ id: nextId }));
+      await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Link copied'));
+      expect(writeText).toHaveBeenCalledExactlyOnceWith(
+        new URL(`/en/share?journey=${nextId}`, window.location.origin).href,
+      );
+    },
+  );
 
   it('keeps a manually selectable link and moves focus to it when delivery fails', async () => {
     reader.mockReturnValue({ ok: true, value: createSnapshot() });
@@ -377,5 +419,37 @@ describe('itinerary sharing controls', () => {
       ),
     );
     expect(createShare).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['service failure', 'The shared itinerary service is temporarily unavailable.'],
+    ['invalid snapshot', 'This itinerary cannot be shared.'],
+  ])('retries explicitly after %s', async (scenario, message) => {
+    if (scenario === 'invalid snapshot') {
+      reader
+        .mockReturnValueOnce({ ok: false, error: 'invalid_snapshot' })
+        .mockReturnValueOnce({ ok: true, value: createSnapshot() });
+      createShare.mockResolvedValue({ id });
+    } else {
+      reader.mockReturnValue({ ok: true, value: createSnapshot() });
+      createShare.mockRejectedValueOnce({ status: 503 }).mockResolvedValueOnce({ id });
+    }
+    const writeText = vi.fn().mockResolvedValue();
+    vi.stubGlobal('ClipboardItem', undefined);
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    renderButton();
+    const button = screen.getByRole('button', { name: 'Share journey' });
+
+    fireEvent.click(button);
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe(message));
+    expect(createShare).toHaveBeenCalledTimes(scenario === 'invalid snapshot' ? 0 : 1);
+    expect(writeText).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    await screen.findByRole('button', { name: 'Link copied' });
+    expect(reader).toHaveBeenCalledTimes(2);
+    expect(createShare).toHaveBeenCalledTimes(scenario === 'invalid snapshot' ? 1 : 2);
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(
+      new URL(`/en/share?journey=${id}`, window.location.origin).href,
+    );
   });
 });
