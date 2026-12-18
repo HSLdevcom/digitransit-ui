@@ -1,5 +1,5 @@
 import { getSelector } from 'relay-runtime';
-import { createSharedItinerarySnapshot } from '../../../shared/utils/sharedItinerary';
+import { prepareSharedItinerarySnapshot } from '../../../shared/utils/sharedItinerary';
 import { SharedItineraryFragment } from './queries/SharedItineraryFragment';
 
 /**
@@ -16,5 +16,5 @@ export default function readSharedItinerary(environment, itineraryRef, planningI
     return { ok: false, error: 'invalid_snapshot' };
   }
 
-  return createSharedItinerarySnapshot({ ...planningInputs, itinerary: snapshot.data });
+  return prepareSharedItinerarySnapshot({ ...planningInputs, itinerary: snapshot.data });
 }

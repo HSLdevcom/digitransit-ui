@@ -11,7 +11,7 @@ import { renderWithProviders } from '../../../helpers/mock-providers';
 import { createTestConfig } from '../../../helpers/mock-context';
 import createSnapshot from '../../../helpers/sharedItineraryFixture';
 import {
-  createSharedItinerarySnapshot,
+  prepareSharedItinerarySnapshot,
   validateSharedItinerarySnapshot,
 } from '../../../../../src/shared/utils/sharedItinerary';
 
@@ -90,8 +90,11 @@ describe('<SharedItineraryPresentation />', () => {
         },
       },
     ];
-    const result = createSharedItinerarySnapshot({ ...source, timeZone: 'Europe/Helsinki' });
+    const result = prepareSharedItinerarySnapshot(source);
     expect(result.ok).toBe(true);
+    expect(validateSharedItinerarySnapshot(result.value, { timeZone: 'Europe/Helsinki' }).ok).toBe(
+      true,
+    );
     expect(result.value.itinerary.legs[0]).not.toHaveProperty('pickupBookingInfo');
     const focusToPoint = vi.fn();
     const focusToLeg = vi.fn();

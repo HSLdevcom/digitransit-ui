@@ -43,6 +43,9 @@ function getSnapshotInputs(match, plan, timeZone) {
 }
 
 function getCreateErrorCode(error) {
+  if (error?.code === 'invalid_snapshot' || error?.code === 'payload_too_large') {
+    return error.code;
+  }
   if (error?.status === 429) {
     return 'rate_limited';
   }

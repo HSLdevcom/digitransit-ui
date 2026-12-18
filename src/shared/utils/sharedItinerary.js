@@ -492,15 +492,8 @@ export function isValidSharedItineraryEnvelope(value, { id, deployment, timeZone
   );
 }
 
-export function createSharedItinerarySnapshot({
-  from,
-  to,
-  via,
-  dateTime,
-  arriveBy,
-  itinerary,
-  timeZone,
-}) {
+/** Prepare a snapshot for validation without retaining unshared itinerary fields. */
+export function prepareSharedItinerarySnapshot({ from, to, via, dateTime, arriveBy, itinerary }) {
   const projected = projectSharedItinerary(itinerary);
   if (!projected.ok) {
     return projected;
@@ -531,8 +524,5 @@ export function createSharedItinerarySnapshot({
         })),
       }
     : projected.value;
-  return validateSharedItinerarySnapshot(
-    { from, to, via, dateTime, arriveBy, itinerary: normalizedItinerary },
-    { timeZone },
-  );
+  return { ok: true, value: { from, to, via, dateTime, arriveBy, itinerary: normalizedItinerary } };
 }

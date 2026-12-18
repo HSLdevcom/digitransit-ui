@@ -7,11 +7,16 @@ import {
   RecordSource,
   Store,
 } from 'relay-runtime';
+import polyline from 'polyline-encoded';
 import readSharedItinerary from '../../../../../src/client/component/itinerary/readSharedItinerary';
+import { createSharedItinerary } from '../../../../../src/client/data/sharedItineraryApi';
 import { hasUsableFares } from '../../../../../src/client/component/itinerary/useSharedItineraryFares';
 import { planConnection } from '../../../../../src/client/component/itinerary/queries/PlanConnection';
 import { SharedItineraryFragment } from '../../../../../src/client/component/itinerary/queries/SharedItineraryFragment';
-import { projectSharedItinerary } from '../../../../../src/shared/utils/sharedItinerary';
+import {
+  projectSharedItinerary,
+  SHARED_ITINERARY_RETENTION_SECONDS,
+} from '../../../../../src/shared/utils/sharedItinerary';
 // eslint-disable-next-line import/extensions -- JSON import attributes require the extension.
 import itineraryFields from '../../../../../src/shared/utils/__generated__/itineraryFields.json' with { type: 'json' };
 
@@ -138,6 +143,45 @@ async function createRelayData(itineraries) {
 }
 
 describe('readSharedItinerary', () => {
+  it('validates the prepared Relay snapshot once before posting it', async () => {
+    const { environment, edges } = await createRelayData([itinerary('selected', 'Agency')]);
+    const metadata = {
+      version: 1,
+      id: '123e4567-e89b-42d3-a456-426614174000',
+      createdAt: 1000,
+      expiresAt: 1000 + SHARED_ITINERARY_RETENTION_SECONDS * 1000,
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({
+        status: 201,
+        ok: true,
+        headers: { get: () => 'application/json' },
+        json: async () => metadata,
+      });
+    vi.stubGlobal('fetch', fetchMock);
+    const decode = vi.spyOn(polyline, 'decode');
+
+    const prepared = readSharedItinerary(environment, edges[0].node, planningInputs);
+    expect(prepared.ok).toBe(true);
+    await expect(
+      createSharedItinerary(prepared.value, { timeZone: planningInputs.timeZone }),
+    ).resolves.toEqual(metadata);
+
+    expect(decode).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const [url, request] = fetchMock.mock.calls[0];
+    expect(url).toBe('/api/shared-itineraries');
+    expect(request.method).toBe('POST');
+    expect(request.headers).toEqual({ 'Content-Type': 'application/json' });
+    const body = JSON.parse(request.body);
+    expect(body).toEqual({ version: 1, snapshot: prepared.value });
+    expect(body.snapshot).not.toHaveProperty('timeZone');
+    expect(body.snapshot.itinerary.legs[0]).not.toHaveProperty('alerts');
+    expect(body.snapshot.itinerary.legs[0].start).not.toHaveProperty('estimated');
+    expect(body.snapshot.itinerary.legs[0]).not.toHaveProperty('__fragments');
+  });
+
   it('reads the selected itinerary and nested fragment fields from a real Relay store', async () => {
     const { environment, edges } = await createRelayData([
       itinerary('first', 'First agency'),
@@ -201,6 +245,20 @@ describe('readSharedItinerary', () => {
     const { environment } = await createRelayData([itinerary('first', 'Agency')]);
 
     expect(readSharedItinerary(environment, null, planningInputs)).toEqual({
+      ok: false,
+      error: 'invalid_snapshot',
+    });
+  });
+
+  it('rejects Relay data that cannot be projected', async () => {
+    const { environment, edges } = await createRelayData([itinerary('first', 'Agency')]);
+    const selector = getSelector(SharedItineraryFragment, edges[0].node);
+    environment.commitUpdate(store => {
+      const leg = store.get(selector.dataID).getLinkedRecords('legs')[0];
+      leg.setValue('x'.repeat(257), 'mode');
+    });
+
+    expect(readSharedItinerary(environment, edges[0].node, planningInputs)).toEqual({
       ok: false,
       error: 'invalid_snapshot',
     });

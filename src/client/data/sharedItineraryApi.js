@@ -62,15 +62,16 @@ async function request(path, options, expectedStatus) {
 
 /** Create one immutable share without retrying ambiguous failures. */
 export async function createSharedItinerary(snapshot, { timeZone, signal } = {}) {
-  if (!validateSharedItinerarySnapshot(snapshot, { timeZone }).ok) {
-    throw new SharedItineraryApiError('invalid_snapshot');
+  const validation = validateSharedItinerarySnapshot(snapshot, { timeZone });
+  if (!validation.ok) {
+    throw new SharedItineraryApiError(validation.error);
   }
   const body = await request(
     API_PATH,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ version: SHARED_ITINERARY_VERSION, snapshot }),
+      body: JSON.stringify({ version: SHARED_ITINERARY_VERSION, snapshot: validation.value }),
       signal,
     },
     201,

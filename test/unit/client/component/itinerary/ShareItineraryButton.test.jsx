@@ -3,6 +3,7 @@ import { ReactRelayContext } from 'react-relay';
 import ShareItineraryButton from '../../../../../src/client/component/itinerary/ShareItineraryButton';
 import * as sharedReader from '../../../../../src/client/component/itinerary/readSharedItinerary';
 import * as sharedItineraryApi from '../../../../../src/client/data/sharedItineraryApi';
+import * as sharedItinerary from '../../../../../src/shared/utils/sharedItinerary';
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import { mockMatch, mockRouter } from '../../../helpers/mock-router';
 import createSnapshot from '../../../helpers/sharedItineraryFixture';
@@ -67,6 +68,7 @@ describe('itinerary sharing controls', () => {
   });
 
   it('copies an existing shared URL without Relay or creating another record', async () => {
+    const validate = vi.spyOn(sharedItinerary, 'validateSharedItinerarySnapshot');
     const shareUrl = new URL(`/en/share?journey=${id}`, window.location.origin).href;
     const writeText = vi.fn().mockResolvedValue();
     vi.stubGlobal('ClipboardItem', undefined);
@@ -83,6 +85,7 @@ describe('itinerary sharing controls', () => {
     expect(writeText).toHaveBeenCalledExactlyOnceWith(shareUrl);
     expect(reader).not.toHaveBeenCalled();
     expect(createShare).not.toHaveBeenCalled();
+    expect(validate).not.toHaveBeenCalled();
   });
 
   it('opens the mobile share sheet synchronously for an existing shared URL', async () => {
@@ -345,6 +348,21 @@ describe('itinerary sharing controls', () => {
     );
     expect(screen.getByRole('status').textContent).toBe('This itinerary cannot be shared.');
     expect(createShare).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['invalid_snapshot', 'This itinerary cannot be shared.'],
+    ['payload_too_large', 'This itinerary is too large to share.'],
+  ])('reports local %s errors without offering manual copy', async (code, message) => {
+    reader.mockReturnValue({ ok: true, value: createSnapshot() });
+    createShare.mockRejectedValue(new sharedItineraryApi.SharedItineraryApiError(code));
+    stubClipboardWrite(vi.fn(items => items[0].items['text/plain'].then(() => {})));
+    renderButton();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Share journey' }));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe(message));
+    expect(screen.queryByText('Copy the link manually.')).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Shared itinerary link' })).toBeNull();
   });
 
   it('reports service failures without retrying automatically', async () => {

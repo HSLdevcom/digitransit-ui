@@ -2,7 +2,11 @@ import {
   createSharedItinerary,
   getSharedItinerary,
 } from '../../../../src/client/data/sharedItineraryApi';
-import { SHARED_ITINERARY_RETENTION_SECONDS } from '../../../../src/shared/utils/sharedItinerary';
+import {
+  SHARED_ITINERARY_LIMITS,
+  SHARED_ITINERARY_RETENTION_SECONDS,
+  validateSharedItinerarySnapshot,
+} from '../../../../src/shared/utils/sharedItinerary';
 import createSnapshot from '../../helpers/sharedItineraryFixture';
 
 const id = '123e4567-e89b-42d3-a456-426614174000';
@@ -65,6 +69,30 @@ describe('shared itinerary API', () => {
     await expect(
       createSharedItinerary({ ...createSnapshot(), arriveBy: 'true' }, options),
     ).rejects.toMatchObject({ code: 'invalid_snapshot' });
+    await expect(
+      createSharedItinerary(createSnapshot(), { ...options, timeZone: 'America/New_York' }),
+    ).rejects.toMatchObject({ code: 'invalid_snapshot' });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('rejects a structurally valid oversized snapshot without a request', async () => {
+    const snapshot = createSnapshot();
+    const leg = snapshot.itinerary.legs[0];
+    const name = '😀'.repeat(SHARED_ITINERARY_LIMITS.stringCodePoints);
+    snapshot.itinerary.legs = Array.from({ length: SHARED_ITINERARY_LIMITS.legs }, () => ({
+      ...leg,
+      from: { ...leg.from, name },
+      to: { ...leg.to, name },
+      headsign: name,
+    }));
+    expect(validateSharedItinerarySnapshot(snapshot, options)).toEqual({
+      ok: false,
+      error: 'payload_too_large',
+    });
+
+    await expect(createSharedItinerary(snapshot, options)).rejects.toMatchObject({
+      code: 'payload_too_large',
+    });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

@@ -1,7 +1,7 @@
 // eslint-disable-next-line import/extensions -- JSON import attributes require the extension.
 import itineraryFields from '../../../../src/shared/utils/__generated__/itineraryFields.json' with { type: 'json' };
 import {
-  createSharedItinerarySnapshot,
+  prepareSharedItinerarySnapshot,
   projectSharedItinerary,
   SHARED_ITINERARY_LIMITS,
   validateSharedItinerarySnapshot,
@@ -163,8 +163,9 @@ describe('shared itinerary snapshots', () => {
     ];
     leg.nextLegs = [];
 
-    const result = createSharedItinerarySnapshot({ ...snapshot, timeZone: 'Europe/Helsinki' });
+    const result = prepareSharedItinerarySnapshot(snapshot);
     expect(result.ok).toBe(true);
+    expect(validate(result.value).ok).toBe(true);
     expect(result.value.itinerary.legs[0]).not.toHaveProperty('alerts');
     expect(result.value.itinerary.legs[0]).not.toHaveProperty('realTime');
     expect(result.value.itinerary.legs[0].fareProducts).toEqual(leg.fareProducts);
@@ -181,12 +182,20 @@ describe('shared itinerary snapshots', () => {
     leg.from.stop = { gtfsId: 'HSL:1', name: 'Stop name' };
     leg.to.name = null;
 
-    const result = createSharedItinerarySnapshot({ ...snapshot, timeZone: 'Europe/Helsinki' });
+    const result = prepareSharedItinerarySnapshot(snapshot);
     expect(result.ok).toBe(true);
+    expect(validate(result.value).ok).toBe(true);
     expect(result.value.itinerary.legs[0].from.name).toBe('Stop name');
     expect(result.value.itinerary.legs[0].to.name).toBe('Destination');
     expect(leg.from.name).toBeNull();
     expect(validate(snapshot).ok).toBe(false);
+  });
+
+  it('prepares projected data without treating it as fully validated', () => {
+    const result = prepareSharedItinerarySnapshot({ ...createSnapshot(), dateTime: 'invalid' });
+
+    expect(result.ok).toBe(true);
+    expect(validate(result.value)).toEqual({ ok: false, error: 'invalid_snapshot' });
   });
 
   it('accepts nullable leg IDs and rejects invalid leg IDs', () => {
@@ -671,16 +680,16 @@ describe('shared itinerary snapshots', () => {
   });
 
   it('allows the caller to validate and create from Relay fragment data', () => {
-    const result = createSharedItinerarySnapshot({
+    const result = prepareSharedItinerarySnapshot({
       from: { lat: 60.17, lon: 24.94 },
       to: { lat: 60.18, lon: 24.95 },
       via: [],
       dateTime,
       arriveBy: false,
       itinerary: createItinerary(),
-      timeZone: 'Europe/Helsinki',
     });
     expect(result.ok).toBe(true);
+    expect(validate(result.value).ok).toBe(true);
     expect(result.value.itinerary.legs).toHaveLength(1);
   });
 });
