@@ -19,6 +19,9 @@ import {
 
 const root = path.resolve(import.meta.dirname, '../..');
 const output = path.join(root, 'src/shared/utils/__generated__/itineraryFields.json');
+const schemaPath = path.join(root, 'packages/private/schema/schema.graphql');
+const rootFragment = 'SharedItineraryFragment';
+const watchDebounceMs = 100;
 const scalarTypes = {
   Boolean: 'boolean',
   Float: 'number',
@@ -81,8 +84,8 @@ function mergeFields(left, right) {
   return merged;
 }
 
-/** Compile a fragment into a descriptor retaining GraphQL nullability. */
-export function compileSharedItineraryFields(schema, document, fragmentName) {
+/** Collect a fragment and its transitive spreads. */
+export function collectSharedFragments(document, fragmentName) {
   const fragments = new Map(
     document.definitions
       .filter(definition => definition.kind === Kind.FRAGMENT_DEFINITION)
@@ -110,6 +113,10 @@ export function compileSharedItineraryFields(schema, document, fragmentName) {
     visitSelections(fragment.selectionSet);
   }
   collect(fragmentName);
+  return selectedFragments;
+}
+
+function compileFields(schema, fragments, fragmentName) {
   const validationSchema = schema.getDirective('relay')
     ? schema
     : extendSchema(
@@ -120,7 +127,7 @@ export function compileSharedItineraryFields(schema, document, fragmentName) {
       );
   const errors = validate(
     validationSchema,
-    { kind: Kind.DOCUMENT, definitions: [...selectedFragments.values()] },
+    { kind: Kind.DOCUMENT, definitions: [...fragments.values()] },
     specifiedRules.filter(rule => rule !== NoUnusedFragmentsRule),
   );
   if (errors.length) {
@@ -208,9 +215,14 @@ export function compileSharedItineraryFields(schema, document, fragmentName) {
   );
 }
 
+/** Compile a fragment into a descriptor retaining GraphQL nullability. */
+export function compileSharedItineraryFields(schema, document, fragmentName) {
+  return compileFields(schema, collectSharedFragments(document, fragmentName), fragmentName);
+}
+
 function readFragments() {
   const definitions = [];
-  const names = new Set();
+  const sources = new Map();
   const files = [...fs.globSync('src/client/**/*.{js,jsx}', { cwd: root })].sort();
   files.forEach(file => {
     if (file.includes('/__generated__/')) {
@@ -240,30 +252,112 @@ function readFragments() {
             return;
           }
           const name = definition.name.value;
-          if (names.has(name)) {
+          if (sources.has(name)) {
             throw new Error(`Duplicate fragment: ${name}`);
           }
-          names.add(name);
+          sources.set(name, path.join(root, file));
           definitions.push(definition);
         });
       },
     });
   });
-  return { kind: Kind.DOCUMENT, definitions };
+  return { document: { kind: Kind.DOCUMENT, definitions }, sources };
+}
+
+function buildFields() {
+  const schema = buildSchema(fs.readFileSync(schemaPath, 'utf8'));
+  const { document, sources } = readFragments();
+  const fragments = collectSharedFragments(document, rootFragment);
+  return {
+    fields: compileFields(schema, fragments, rootFragment),
+    files: [...fragments.keys()].map(name => sources.get(name)),
+  };
 }
 
 export function getSharedItineraryFields() {
-  const schema = buildSchema(
-    fs.readFileSync(path.join(root, 'packages/private/schema/schema.graphql'), 'utf8'),
-  );
-  return compileSharedItineraryFields(schema, readFragments(), 'SharedItineraryFragment');
+  return buildFields().fields;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const fields = getSharedItineraryFields();
+function writeFields() {
+  const { fields, files } = buildFields();
   const serialized = `${JSON.stringify(fields, null, 2)}\n`;
   fs.mkdirSync(path.dirname(output), { recursive: true });
   if (!fs.existsSync(output) || fs.readFileSync(output, 'utf8') !== serialized) {
     fs.writeFileSync(output, serialized);
+  }
+  return files;
+}
+
+/** Watch only the schema and files containing reachable fragments. */
+export function watchItineraryFields({
+  build = writeFields,
+  watch = fs.watch,
+  schema = schemaPath,
+  onError = error => console.error(`Shared itinerary field build failed: ${error.message}`),
+  onRebuild = () => console.log('Rebuilt shared itinerary fields.'),
+} = {}) {
+  const watchers = new Map();
+  let files = new Set();
+  let timer;
+
+  function updateWatchers(fragmentFiles) {
+    const nextFiles = new Set([schema, ...fragmentFiles].map(file => path.resolve(file)));
+    const directories = new Set([...nextFiles].map(file => path.dirname(file)));
+    const added = new Map();
+    try {
+      directories.forEach(directory => {
+        if (!watchers.has(directory)) {
+          added.set(
+            directory,
+            watch(directory, (_event, filename) => {
+              if (!filename) {
+                onError(new Error(`File watcher did not provide a filename for ${directory}`));
+                return;
+              }
+              if (!files.has(path.resolve(directory, filename.toString()))) {
+                return;
+              }
+              clearTimeout(timer);
+              timer = setTimeout(() => {
+                try {
+                  updateWatchers(build());
+                  onRebuild();
+                } catch (error) {
+                  onError(error);
+                }
+              }, watchDebounceMs);
+            }),
+          );
+        }
+      });
+    } catch (error) {
+      added.forEach(watcher => watcher.close());
+      throw error;
+    }
+    added.forEach((watcher, directory) => watchers.set(directory, watcher));
+    watchers.forEach((watcher, directory) => {
+      if (!directories.has(directory)) {
+        watcher.close();
+        watchers.delete(directory);
+      }
+    });
+    files = nextFiles;
+  }
+
+  updateWatchers(build());
+  return () => {
+    clearTimeout(timer);
+    watchers.forEach(watcher => watcher.close());
+    watchers.clear();
+  };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes('--watch')) {
+    const stop = watchItineraryFields();
+    process.once('SIGINT', stop);
+    process.once('SIGTERM', stop);
+  } else {
+    writeFields();
   }
 }
