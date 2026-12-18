@@ -17,7 +17,7 @@ describe('shared itinerary store', () => {
   it('stores a server-owned envelope atomically with the retention TTL', async () => {
     vi.stubEnv('RUN_ENV', 'production');
     const redisClient = createRedisClient();
-    redisClient.eval.mockImplementation((...args) => args.at(-1)(null, [1, args[5]]));
+    redisClient.eval.mockImplementation((...args) => args.at(-1)(null, [1]));
     const store = createSharedItineraryStore(redisClient);
 
     const envelope = await store.create(createSnapshot(), storeOptions);
@@ -55,7 +55,7 @@ describe('shared itinerary store', () => {
   it('uses the development capacity in a development deployment', async () => {
     vi.stubEnv('RUN_ENV', 'development');
     const redisClient = createRedisClient();
-    redisClient.eval.mockImplementation((...args) => args.at(-1)(null, [1, args[5]]));
+    redisClient.eval.mockImplementation((...args) => args.at(-1)(null, [1]));
     const store = createSharedItineraryStore(redisClient);
 
     await store.create(createSnapshot(), storeOptions);
@@ -77,7 +77,7 @@ describe('shared itinerary store', () => {
     const redisClient = createRedisClient();
     redisClient.eval
       .mockImplementationOnce((...args) => args.at(-1)(null, [0]))
-      .mockImplementationOnce((...args) => args.at(-1)(null, [1, args[5]]));
+      .mockImplementationOnce((...args) => args.at(-1)(null, [1]));
     const store = createSharedItineraryStore(redisClient);
 
     await store.create(createSnapshot(), storeOptions);
@@ -97,20 +97,21 @@ describe('shared itinerary store', () => {
     expect(redisClient.eval).toHaveBeenCalledTimes(3);
   });
 
-  it('reports exhausted aggregate capacity without retrying', async () => {
+  it.each([
+    [-1, 'capacity_exceeded'],
+    [-2, 'store_unavailable'],
+  ])('reports Redis status %i without retrying', async (status, code) => {
     const redisClient = createRedisClient();
-    redisClient.eval.mockImplementation((...args) => args.at(-1)(null, [-1]));
+    redisClient.eval.mockImplementation((...args) => args.at(-1)(null, [status]));
     const store = createSharedItineraryStore(redisClient);
 
-    await expect(store.create(createSnapshot(), storeOptions)).rejects.toMatchObject({
-      code: 'capacity_exceeded',
-    });
+    await expect(store.create(createSnapshot(), storeOptions)).rejects.toMatchObject({ code });
     expect(redisClient.eval).toHaveBeenCalledTimes(1);
   });
 
-  it('accepts a renewed matching record and rejects a mismatched record', async () => {
+  it('accepts a matching renewal and rejects malformed or mismatched records', async () => {
     const redisClient = createRedisClient();
-    redisClient.eval.mockImplementationOnce((...args) => args.at(-1)(null, [1, args[5]]));
+    redisClient.eval.mockImplementationOnce((...args) => args.at(-1)(null, [1]));
     const store = createSharedItineraryStore(redisClient);
     const snapshot = createSnapshot();
     const original = await store.create(snapshot, storeOptions);
@@ -119,13 +120,17 @@ describe('shared itinerary store', () => {
       .mockImplementationOnce((...args) => args.at(-1)(null, [2, JSON.stringify(renewed)]))
       .mockImplementationOnce((...args) =>
         args.at(-1)(null, [2, JSON.stringify({ ...renewed, snapshot: createSnapshot() })]),
-      );
+      )
+      .mockImplementationOnce((...args) => args.at(-1)(null, [2, '{']));
 
     const reordered = Object.fromEntries(Object.entries(snapshot).reverse());
     await expect(store.create(reordered, storeOptions)).resolves.toEqual(renewed);
     await expect(store.create({ ...snapshot, arriveBy: true }, storeOptions)).rejects.toMatchObject(
       { code: 'store_unavailable' },
     );
+    await expect(store.create(snapshot, storeOptions)).rejects.toMatchObject({
+      code: 'store_unavailable',
+    });
   });
 
   it('retrieves and validates a stored envelope without extending its TTL', async () => {
@@ -134,7 +139,7 @@ describe('shared itinerary store', () => {
     redisClient.eval.mockImplementation(
       (script, keyCount, capacityKey, key, indexKey, value, ...args) => {
         records.set(key, value);
-        args.at(-1)(null, [1, value]);
+        args.at(-1)(null, [1]);
       },
     );
     redisClient.get.mockImplementation((key, callback) => callback(null, records.get(key) || null));
@@ -182,7 +187,7 @@ describe('shared itinerary store', () => {
 
   it('rejects a valid JSON envelope with modified server metadata', async () => {
     const redisClient = createRedisClient();
-    redisClient.eval.mockImplementation((...args) => args.at(-1)(null, [1, args[5]]));
+    redisClient.eval.mockImplementation((...args) => args.at(-1)(null, [1]));
     const store = createSharedItineraryStore(redisClient);
     const created = await store.create(createSnapshot(), storeOptions);
     redisClient.get.mockImplementation((key, callback) =>

@@ -22,7 +22,7 @@ describe('shared itinerary router', () => {
       ready: true,
       eval: vi.fn((script, keyCount, capacityKey, key, indexKey, value, ...args) => {
         records.set(key, value);
-        args.at(-1)(null, [1, value]);
+        args.at(-1)(null, [1]);
       }),
       get: vi.fn((key, callback) => callback(null, records.get(key) || null)),
     };

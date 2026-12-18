@@ -85,7 +85,7 @@ if not result or type(result) == 'table' and result.err then
   end
   return {-2}
 end
-return {1, ARGV[1]}
+return {1}
 `;
 
 function canonicalize(value) {

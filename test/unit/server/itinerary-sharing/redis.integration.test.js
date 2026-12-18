@@ -79,6 +79,43 @@ describe.skipIf(!port)('shared itinerary store with isolated Redis', () => {
     }
   });
 
+  it('returns only the insert status and retains the renewed envelope', async () => {
+    const replies = [];
+    const forwardingClient = {
+      get ready() {
+        return client.ready;
+      },
+      get: (...args) => client.get(...args),
+      eval: (...args) => {
+        const callback = args.pop();
+        return client.eval(...args, (error, reply) => {
+          replies.push(reply);
+          callback(error, reply);
+        });
+      },
+    };
+    const store = createSharedItineraryStore(forwardingClient);
+    const snapshot = createSnapshot();
+    const created = await store.create(snapshot, options);
+    ownedKeys.push(`shared-itinerary:v1:hsl:${created.id}`);
+    expect(replies[0]).toEqual([1]);
+    expect(await store.get(created.id, options)).toEqual(created);
+
+    const later = created.createdAt + 60000;
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(later);
+    let renewed;
+    try {
+      renewed = await store.create(snapshot, options);
+    } finally {
+      clock.mockRestore();
+    }
+
+    expect(replies[1][0]).toBe(2);
+    expect(JSON.parse(replies[1][1])).toEqual(renewed);
+    expect(renewed).toEqual({ ...created, expiresAt: later + retentionSeconds * 1000 });
+    expect(await store.get(created.id, options)).toEqual(renewed);
+  });
+
   it('avoids set scans below capacity and cleans an expired matching fingerprint', async () => {
     vi.stubEnv('RUN_ENV', 'development');
     const store = createSharedItineraryStore(client);
