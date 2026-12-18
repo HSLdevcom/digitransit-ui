@@ -20,7 +20,7 @@ const inactiveState = { status: 'idle', snapshot: null, error: null };
 
 const SharedItineraryContext = createContext(inactiveState);
 
-function toItineraryLocation(location) {
+export function toItineraryLocation(location) {
   return {
     lat: location.lat,
     lon: location.lon,

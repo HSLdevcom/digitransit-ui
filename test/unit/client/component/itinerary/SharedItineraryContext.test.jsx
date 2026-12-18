@@ -13,6 +13,7 @@ import {
   SharedItineraryProvider,
   useSharedItineraryState,
 } from '../../../../../src/client/component/itinerary/SharedItineraryContext';
+import { markViaPoints } from '../../../../../src/client/utils/legUtils';
 import createSnapshot from '../../../helpers/sharedItineraryFixture';
 
 const id = '123e4567-e89b-42d3-a456-426614174000';
@@ -86,6 +87,7 @@ describe('shared itinerary location state', () => {
         }),
       );
     const snapshot = createSnapshot();
+    snapshot.via = [{ lat: 60.175, lon: 24.945, name: 'Library', gtfsId: 'HSL:via' }];
     const replacement = { ...snapshot, from: { lat: 61, lon: 25, name: 'New origin' } };
     const { rerender } = render(<Harness active={false} />);
     await waitFor(() => expect(state().origin).toEqual(recipientLocations.origin));
@@ -95,6 +97,15 @@ describe('shared itinerary location state', () => {
     await waitFor(() =>
       expect(state().origin).toEqual({ lat: 60.17, lon: 24.94, address: 'Origin' }),
     );
+    expect(state().viaPoints).toEqual([
+      { lat: 60.175, lon: 24.945, address: 'Library', gtfsId: 'HSL:via' },
+    ]);
+    const stopCall = gtfsId => ({ stopLocation: { gtfsId } });
+    const [leg] = markViaPoints(
+      [{ from: {}, stopCalls: [stopCall('HSL:start'), stopCall('HSL:via'), stopCall('HSL:end')] }],
+      state().viaPoints,
+    );
+    expect(leg.intermediatePlaces[0].isViaPoint).toBe(true);
     rerender(<Harness active shareId={secondId} />);
     await waitFor(() =>
       expect(state()).toMatchObject({ status: 'loading', ...recipientLocations }),

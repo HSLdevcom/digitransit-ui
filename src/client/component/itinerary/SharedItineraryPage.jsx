@@ -316,7 +316,7 @@ function SharedItineraryJourney() {
       focusToLeg={focusToLeg}
       afterSummary={
         <>
-          {!ended && (
+          {faresEnabled && !ended && (
             <SharedItineraryTicketInformation
               itinerary={itinerary}
               isMobile={breakpoint !== 'large'}

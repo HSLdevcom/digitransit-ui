@@ -12,6 +12,7 @@ import { getLegGeometryPoints } from '../../utils/itineraryGeometry';
 import { hasTaxiLegs } from '../../utils/legUtils';
 import { DEFAULT_ITINERARY_MAP_LAYER_OPTIONS, getItineraryMapProps } from './ItineraryPageUtils';
 import { ItineraryLiveDataProvider } from './ItineraryLiveDataContext';
+import { toItineraryLocation } from './SharedItineraryContext';
 import styles from './SharedItineraryPage.module.scss';
 
 const noop = () => {};
@@ -83,7 +84,7 @@ export default function SharedItineraryPresentation({
             openSettings={noop}
             startNavigation={breakpoint !== 'large' ? startNavigation : undefined}
             changeHash={noop}
-            viaPoints={viaPoints}
+            viaPoints={viaPoints.map(toItineraryLocation)}
           />
         </ItineraryLiveDataProvider>
       </div>

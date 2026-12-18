@@ -33,6 +33,7 @@ import { usePosition } from '../../../../src/client/hooks/PositionContext';
 import translations from '../../../../src/client/translations/en';
 import { createTestConfig, mockContext } from '../../helpers/mock-context';
 import TestProviders from '../../helpers/mock-providers';
+import { relayMock } from '../../helpers/mock-relay';
 import createSnapshot from '../../helpers/sharedItineraryFixture';
 
 const firstId = '123e4567-e89b-42d3-a456-426614174000';
@@ -242,17 +243,66 @@ describe('shared itinerary route', () => {
     });
 
     it.each([
-      { description: 'before the end', now: '2026-01-01T08:09:59Z', visible: true },
-      { description: 'at the end', now: '2026-01-01T08:10:00Z', visible: false },
-    ])('ticket information $description', async ({ now, visible }) => {
-      vi.spyOn(Date, 'now').mockReturnValue(Date.parse(now));
-      vi.spyOn(TicketInformationModule, 'default', 'get').mockReturnValue(() => (
-        <div>Ticket information section</div>
+      ['eligible', true, 1],
+      ['at end', false, 0],
+      ['after end', false, 0],
+      ['tickets disabled', false, 0],
+      ['no configured feed', false, 0],
+      ['walk only', false, 0],
+      ['taxi only', false, 0],
+      ['no route', false, 0],
+      ['missing leg ID', true, 0],
+      ['unusable result', true, 1],
+    ])('fare eligibility: %s', async (scenario, mounted, requests) => {
+      const fareConfig = {
+        ...navigationConfig,
+        showTicketInformation: true,
+        showTicketLinkOnlyWhenTesting: false,
+        feedIds: ['HSL'],
+        availableTickets: { HSL: { 'HSL:AB': { zones: ['A', 'B'], price: 3.1 } } },
+        externalFareRouteIds: [],
+      };
+      const [leg] = transitSnapshot.itinerary.legs;
+      if (scenario === 'at end' || scenario === 'after end') {
+        const offset = scenario === 'after end' ? 1000 : 0;
+        vi.spyOn(Date, 'now').mockReturnValue(Date.parse(transitSnapshot.itinerary.end) + offset);
+      } else if (scenario === 'tickets disabled') {
+        fareConfig.showTicketInformation = false;
+        vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-01-01T08:05:00Z'));
+      } else if (scenario === 'no configured feed') {
+        fareConfig.feedIds = ['OTHER'];
+      } else if (scenario === 'walk only') {
+        leg.mode = 'WALK';
+        leg.transitLeg = false;
+      } else if (scenario === 'taxi only') {
+        leg.mode = 'TAXI';
+        leg.transitLeg = true;
+      } else if (scenario === 'no route') {
+        leg.route = null;
+      } else if (scenario === 'missing leg ID') {
+        delete leg.legId;
+      } else if (scenario === 'unusable result') {
+        relayMock.fetch('SharedItineraryFaresQuery', { plan: { edges: [] } });
+      }
+      vi.spyOn(TicketInformationModule, 'default', 'get').mockReturnValue(({ result }) => (
+        <div data-testid="fare-panel" data-status={result.status} />
       ));
 
-      await renderJourney('large');
+      await renderJourney(scenario === 'tickets disabled' ? 'small' : 'large', fareConfig);
 
-      expect(!!screen.queryByText('Ticket information section')).toBe(visible);
+      expect(!!screen.queryByTestId('fare-panel')).toBe(mounted);
+      expect(
+        relayMock.fetchCalls.filter(call => call.query.params.name === 'SharedItineraryFaresQuery'),
+      ).toHaveLength(requests);
+      if (scenario === 'missing leg ID' || scenario === 'unusable result') {
+        await waitFor(() =>
+          expect(screen.getByTestId('fare-panel').getAttribute('data-status')).toBe('unavailable'),
+        );
+      }
+      if (scenario === 'tickets disabled') {
+        expect(screen.getByRole('button', { name: /Let's get you there/ })).not.toBeNull();
+        expect(screen.getByText('Check that the journey is up to date')).not.toBeNull();
+      }
     });
 
     it.each([

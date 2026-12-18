@@ -6,7 +6,7 @@ import {
   shouldShowFareInfo,
   shouldShowMobilePurchaseInfo,
 } from '../../utils/fareUtils';
-import { getZones, isTaxiLeg } from '../../utils/legUtils';
+import { getZones } from '../../utils/legUtils';
 import localizedUrl from '../../utils/urlUtils';
 import { itineraryShape } from '../../utils/shapes';
 import { FareInfo } from './FareInfo';
@@ -28,17 +28,12 @@ TicketStatus.propTypes = { messageId: PropTypes.string.isRequired, role: PropTyp
 export default function SharedItineraryTicketInformation({ itinerary, isMobile, result }) {
   const config = useConfigContext();
   const intl = useIntl();
-  const ticketableLegs = itinerary.legs.some(leg => leg.transitLeg && leg.route && !isTaxiLeg(leg));
-  const enabled = ticketableLegs && shouldShowFareInfo(config, itinerary.legs);
   const informationLink = localizedUrl(config.ticketLink, intl.locale);
   const ticketLink = informationLink || localizedUrl(config.navigatorTicketLink, intl.locale);
   const linkLabel = informationLink
     ? 'ticket-information'
     : config.ticketButtonTextId || 'navigation-ticket';
 
-  if (!enabled) {
-    return null;
-  }
   if (result.snapshot.itinerary !== itinerary || result.status === 'loading') {
     return <TicketStatus messageId="shared-itinerary-fares-checking" />;
   }

@@ -9,20 +9,28 @@ import { useItineraryLiveData } from '../../../../../src/client/component/itiner
 import { ItineraryLocationProvider } from '../../../../../src/client/hooks/ItineraryLocationContext';
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import { createTestConfig } from '../../../helpers/mock-context';
+import { mockMatch } from '../../../helpers/mock-router';
 import createSnapshot from '../../../helpers/sharedItineraryFixture';
 import {
   prepareSharedItinerarySnapshot,
   validateSharedItinerarySnapshot,
 } from '../../../../../src/shared/utils/sharedItinerary';
 
-const MapStub = ({ mapLayers, locationPopup }) => {
+const MapStub = ({ mapLayers, locationPopup, leafletObjs }) => {
   const liveData = useItineraryLiveData();
+  const viaMarkers = leafletObjs.filter(item => item.key?.startsWith('via_'));
   return (
     <div
       data-testid="map"
       data-vehicles={String(mapLayers.vehicles)}
       data-location-popup={locationPopup}
       data-live={String(liveData)}
+      data-via-markers={JSON.stringify(
+        viaMarkers.map(marker => ({
+          position: marker.props.position,
+          showPopup: marker.props.showPopup,
+        })),
+      )}
     />
   );
 };
@@ -71,6 +79,76 @@ describe('<SharedItineraryPresentation />', () => {
       expect(getByTestId('map').getAttribute('data-live')).toBe('false');
     },
   );
+
+  it.each([
+    [
+      'named',
+      [{ lat: 60.175, lon: 24.945, name: 'Library entrance', gtfsId: 'HSL:via' }],
+      'Library entrance',
+    ],
+    ['unnamed', [{ lat: 60.175, lon: 24.945 }], 'Street corner'],
+    ['empty', [], 'Street corner'],
+  ])('uses the %s saved via point for walking instructions', (_case, via, expectedName) => {
+    const snapshot = createSnapshot();
+    const base = snapshot.itinerary.legs[0];
+    const viaPlace = { lat: 60.175, lon: 24.945, name: 'Street corner' };
+    const midpoint = '2026-01-01T10:05:00+02:00';
+    snapshot.via = via;
+    snapshot.itinerary.legs = [
+      { ...base, distance: 500, duration: 300, to: viaPlace, end: { scheduledTime: midpoint } },
+      {
+        ...base,
+        distance: 500,
+        duration: 300,
+        from: { ...viaPlace, viaLocationType: 'VISIT' },
+        start: { scheduledTime: midpoint },
+      },
+    ];
+    const original = JSON.parse(JSON.stringify(snapshot));
+    expect(validateSharedItinerarySnapshot(snapshot, { timeZone: 'Europe/Helsinki' }).ok).toBe(
+      true,
+    );
+    const match = {
+      ...mockMatch,
+      location: {
+        ...mockMatch.location,
+        query: { intermediatePlaces: 'Recipient place::60.175,24.945' },
+      },
+    };
+    const { container, getByTestId } = renderWithProviders(
+      <ItineraryLocationProvider>
+        <SharedItineraryPresentation
+          snapshot={snapshot}
+          breakpoint="large"
+          focusToPoint={() => {}}
+          focusToLeg={() => {}}
+        />
+      </ItineraryLocationProvider>,
+      { match },
+    );
+
+    const walkRows = [...container.querySelectorAll('.itinerary-instruction-column.walk')].map(
+      column => column.closest('.itinerary-row'),
+    );
+    expect(walkRows).toHaveLength(2);
+    expect(
+      walkRows[1].querySelector('.itinerary-leg-first-row span[aria-hidden="true"]').textContent,
+    ).toBe(expectedName);
+    walkRows.forEach(row => {
+      const instruction = row.querySelector(':scope > .sr-only').textContent;
+      expect(instruction).toContain(expectedName);
+      expect(instruction).not.toContain('Recipient place');
+      if (expectedName !== 'Street corner') {
+        expect(instruction).not.toContain('Street corner');
+      }
+    });
+    const markers = JSON.parse(getByTestId('map').getAttribute('data-via-markers'));
+    expect(markers.map(marker => [marker.position.lat, marker.position.lon])).toEqual(
+      via.map(point => [point.lat, point.lon]),
+    );
+    expect(markers.every(marker => marker.showPopup === false)).toBe(true);
+    expect(snapshot).toEqual(original);
+  });
 
   it.each([
     ['Test taxi', { gtfsId: 'taxi:operator', name: 'Test taxi' }],
