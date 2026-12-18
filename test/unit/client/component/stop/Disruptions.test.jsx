@@ -101,7 +101,7 @@ describe('<Disruptions />', () => {
   });
 
   it('should render multiple canceled departure times for the same trip pattern in chronological order', () => {
-    const baseTime = DateTime.now().set({ hour: 12, minute: 0, second: 0, millisecond: 0 });
+    const baseTime = DateTime.fromISO('2026-06-17T22:10:00', { zone: 'Europe/Helsinki' });
     const tripOnServiceDate = {
       serviceDate: baseTime.toISODate(),
       trip: {
@@ -136,7 +136,14 @@ describe('<Disruptions />', () => {
           },
           {
             stopCall: {
-              schedule: { time: { departure: baseTime.minus({ hours: 3 }).toISO() } },
+              schedule: { time: { departure: baseTime.toISO() } },
+              stopLocation: { gtfsId: 'feed:bar' },
+            },
+            tripOnServiceDate,
+          },
+          {
+            stopCall: {
+              schedule: { time: { departure: baseTime.plus({ minutes: 30 }).toISO() } },
               stopLocation: { gtfsId: 'feed:bar' },
             },
             tripOnServiceDate,
@@ -146,9 +153,10 @@ describe('<Disruptions />', () => {
     };
     const container = renderDisruptions(props);
     const badges = container.querySelectorAll('.cancelation-badge .canceled');
-    expect(badges).toHaveLength(2);
-    expect(badges[0].textContent).toBe(baseTime.minus({ hours: 3 }).toFormat('HH:mm'));
-    expect(badges[1].textContent).toBe(baseTime.plus({ hours: 2 }).toFormat('HH:mm'));
+    expect(badges).toHaveLength(3);
+    expect(badges[0].textContent).toBe(baseTime.toFormat('HH:mm'));
+    expect(badges[1].textContent).toBe(baseTime.plus({ minutes: 30 }).toFormat('HH:mm'));
+    expect(badges[2].textContent).toBe(baseTime.plus({ hours: 2 }).toFormat('HH:mm'));
   });
 
   it('should filter out a canceled call if the trip terminates on the stop', () => {
