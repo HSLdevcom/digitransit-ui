@@ -1,5 +1,4 @@
 import 'core-js/stable';
-import { Fragment } from 'react';
 import { createRoot } from 'react-dom/client';
 import BrowserProtocol from 'farce/BrowserProtocol';
 import createFarceRouter from 'found/createFarceRouter';
@@ -13,7 +12,6 @@ import {
   errorMiddleware,
   cacheMiddleware,
 } from 'react-relay-network-modern';
-import { Helmet } from 'react-helmet';
 import { Environment, RecordSource, Store } from 'relay-runtime';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { setRelayEnvironment } from '@digitransit-search-util/digitransit-search-util-query-utils';
@@ -22,7 +20,6 @@ import { IntlProvider } from 'react-intl';
 import routes, { createHistoryMiddlewares, render } from './routes/routes';
 import ErrorBoundary from './component/ErrorBoundary';
 import { BreakpointProvider } from './hooks/BreakpointContext';
-import getMetadata from '../shared/utils/metaUtils';
 import { getLanguagePrefix } from '../shared/utils/languageUtils';
 import {
   initAnalyticsClientSide,
@@ -39,7 +36,6 @@ import initInputModality from './utils/inputModality';
 import { ConfigProvider } from './hooks/ConfigContext';
 import { FavouriteProvider } from './hooks/FavouriteContext';
 import { MapLayerProvider } from './hooks/MapLayerContext';
-import { PositionProvider } from './hooks/PositionContext';
 import { MessageProvider } from './hooks/MessageContext';
 import { TimeProvider } from './hooks/TimeContext';
 import { RealTimeInformationProvider } from './hooks/RealTimeInformationContext';
@@ -62,7 +58,6 @@ const AppProviders = props => {
     [MessageProvider],
     [FavouriteProvider],
     [MapLayerProvider],
-    [PositionProvider],
     [TimeProvider],
     [RealTimeInformationProvider],
     [ItineraryLocationProvider],
@@ -179,19 +174,7 @@ async function init() {
       environment={environment}
     >
       <ErrorBoundary>
-        <Fragment>
-          <Helmet
-            {...getMetadata(
-              language,
-              window.location.host,
-              // Outside the <Router>: the initial og:url.
-              // eslint-disable-next-line no-restricted-syntax
-              window.location.href,
-              config,
-            )}
-          />
-          <Router resolver={resolver} />
-        </Fragment>
+        <Router resolver={resolver} />
       </ErrorBoundary>
     </AppProviders>
   );

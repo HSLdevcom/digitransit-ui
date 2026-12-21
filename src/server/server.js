@@ -11,13 +11,13 @@ const state = {
       ? (await import('./middleware/devMiddleware.js')).default()
       : undefined,
   httpServer: undefined,
-  redisClient: undefined,
+  redisClients: [],
 };
 
 // Stop accepting new connections and let in-flight requests finish (up to a
 // grace period, kept under `docker stop`'s default 10s so our own clean
 // exit(1) below wins the race instead of being cut off by a SIGKILL) before
-// closing the Redis connection (if OIDC/sessions are configured) and
+// closing the Redis connections (if Redis-backed features are configured) and
 // exiting. Running as PID 1 in a container means the kernel skips the
 // default terminate-on-signal action entirely unless a handler is
 // registered (SIGTERM/SIGINT would otherwise just be silently discarded).
@@ -30,8 +30,22 @@ function gracefulShutdown(signal) {
   }, 8_000);
   forceExitTimer.unref();
 
-  const closeRedisAndExit = () =>
-    state.redisClient ? state.redisClient.quit(() => process.exit(0)) : process.exit(0);
+  const closeRedisAndExit = () => {
+    if (!state.redisClients.length) {
+      process.exit(0);
+      return;
+    }
+
+    let remainingClients = state.redisClients.length;
+    state.redisClients.forEach(client => {
+      client.quit(() => {
+        remainingClients -= 1;
+        if (remainingClients === 0) {
+          process.exit(0);
+        }
+      });
+    });
+  };
 
   const closeHttpServer = () => {
     if (state.httpServer) {
@@ -63,12 +77,12 @@ process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
 const config = getConfiguration();
-const { app, redisClient } = createApp(
+const { app, redisClients } = createApp(
   // Puts the client bundle's files on res.locals.assets. From the current build
   // in development, from manifest.json in production.
   state.devMiddleware ?? createManifestMiddleware(),
 );
-state.redisClient = redisClient;
+state.redisClients = redisClients;
 
 await Promise.all([
   fetchTicketPrices(config),

@@ -3,10 +3,24 @@ import {
   getLoginPath,
   getLogoutPath,
   getSearchParams,
+  isSharedItineraryPath,
   pathJoin,
 } from '../../../../src/shared/utils/path';
 
 describe('path', () => {
+  describe('isSharedItineraryPath()', () => {
+    it('recognizes share paths in configured and legacy languages', () => {
+      const config = { availableLanguages: ['fi', 'en', 'de'] };
+      expect(isSharedItineraryPath('/share', config)).toBe(true);
+      expect(isSharedItineraryPath('/en/share/', config)).toBe(true);
+      expect(isSharedItineraryPath('/de/share', config)).toBe(true);
+      expect(isSharedItineraryPath('/slangi/share', config)).toBe(true);
+      expect(isSharedItineraryPath('/other', config)).toBe(false);
+      expect(isSharedItineraryPath('/share/other', config)).toBe(false);
+      expect(isSharedItineraryPath('/other')).toBe(false);
+    });
+  });
+
   describe('pathJoin()', () => {
     it('should join paths with intermediate slashes', () => {
       expect(pathJoin(['my'])).toBe('my');

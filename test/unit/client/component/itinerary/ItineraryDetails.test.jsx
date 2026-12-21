@@ -1,12 +1,19 @@
-import { fireEvent } from '@testing-library/react';
+import { ReactRelayContext } from 'react-relay';
+import { fireEvent, within } from '@testing-library/react';
+import { allowA11y } from '@digitransit-ui/test-utils';
 import PropTypes from 'prop-types';
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import { createTestConfig, mockContext } from '../../../helpers/mock-context';
-import { mockMatch } from '../../../helpers/mock-router';
+import createSnapshot from '../../../helpers/sharedItineraryFixture';
 import ItineraryDetails from '../../../../../src/client/component/itinerary/ItineraryDetails';
+import ItineraryDetailsPresentation from '../../../../../src/client/component/itinerary/ItineraryDetailsPresentation';
+import { ItineraryLiveDataProvider } from '../../../../../src/client/component/itinerary/ItineraryLiveDataContext';
+import dt2831 from '../../../test-data/dt2831';
+import { mockMatch } from '../../../helpers/mock-router';
 import * as fareUtils from '../../../../../src/client/utils/fareUtils';
 import * as legUtils from '../../../../../src/client/utils/legUtils';
 import * as LegsModule from '../../../../../src/client/component/itinerary/Legs';
+import * as analyticsUtils from '../../../../../src/shared/utils/analyticsUtils';
 
 // Legs needs deep, mode specific leg data; here it only exposes the props
 // ItineraryDetails computes for it.
@@ -16,6 +23,7 @@ const LegsStub = props => (
     data-bike-boarding={String(!!props.showBikeBoardingInformation)}
     data-car-boarding={String(!!props.showCarBoardingInformation)}
     data-leg-modes={props.itinerary.legs.map(leg => leg.mode).join(',')}
+    data-destination={props.destinationName}
     data-fares={
       props.fares?.map(fare => (fare.isUnknown ? 'unknown' : fare.ticketName)).join(',') ?? 'null'
     }
@@ -25,13 +33,10 @@ const LegsStub = props => (
 LegsStub.propTypes = {
   showBikeBoardingInformation: PropTypes.bool,
   showCarBoardingInformation: PropTypes.bool,
+  destinationName: PropTypes.string,
   itinerary: PropTypes.shape({ legs: PropTypes.arrayOf(PropTypes.shape({})) }).isRequired,
   fares: PropTypes.arrayOf(PropTypes.shape({})),
 };
-
-beforeEach(() => {
-  vi.spyOn(LegsModule, 'default').mockImplementation(LegsStub);
-});
 
 const time = (hour, minute = 0) =>
   `2026-10-30T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00+02:00`;
@@ -205,6 +210,10 @@ afterEach(() => {
 });
 
 describe('<ItineraryDetails />', () => {
+  beforeEach(() => {
+    vi.spyOn(LegsModule, 'default').mockImplementation(LegsStub);
+  });
+
   describe('guards and shell', () => {
     it('renders the container, summary and legs for a valid itinerary', () => {
       const container = renderDetails();
@@ -223,6 +232,338 @@ describe('<ItineraryDetails />', () => {
       const heading = container.querySelector('h2.sr-only');
       expect(heading.textContent).not.toContain('10:00');
       expect(container.querySelector('#tab-3-context').textContent).toContain('10:00');
+    });
+
+    it('passes the planner destination name to the leg list', () => {
+      const container = renderDetails({ params: { to: 'Alighting%20stop::60.18,24.95' } });
+      expect(container.querySelector('.legs-stub').getAttribute('data-destination')).toBe(
+        'Alighting stop',
+      );
+    });
+  });
+
+  describe('sharing presentation', () => {
+    beforeEach(() => {
+      vi.mocked(LegsModule.default).mockRestore();
+    });
+
+    const itinerary = {
+      ...dt2831,
+      start: new Date(dt2831.startTime).toISOString(),
+      end: new Date(dt2831.endTime).toISOString(),
+      legs: dt2831.legs.map(leg => ({
+        ...leg,
+        start: { scheduledTime: new Date(leg.startTime).toISOString() },
+        end: { scheduledTime: new Date(leg.endTime).toISOString() },
+        route: leg.route && {
+          ...leg.route,
+          agency: leg.route.agency && {
+            ...leg.route.agency,
+            name: 'Helsingin seudun liikenne',
+            url: 'https://www.hsl.fi',
+          },
+        },
+        agency: leg.route?.agency && {
+          ...leg.route.agency,
+          name: 'Helsingin seudun liikenne',
+          url: 'https://www.hsl.fi',
+        },
+      })),
+    };
+
+    const props = {
+      itinerary,
+      focusToPoint: () => {},
+      focusToLeg: () => {},
+      openSettings: () => {},
+      plan: { date: 19700101 },
+      isMobile: false,
+      tabIndex: 0,
+    };
+
+    it.each([
+      ['https://example.com/book', undefined, 'https://example.com/book'],
+      ['taxiapp://book', 'https://example.com/info', 'https://example.com/info'],
+    ])('keeps the live taxi booking link for %s', (bookingUrl, infoUrl, href) => {
+      allowA11y([
+        {
+          rule: 'link-name',
+          selector: '.link-to-e-scooter-operator a',
+          reason: 'Existing taxi operator icon link has no accessible name.',
+        },
+      ]);
+      const analytics = vi.spyOn(analyticsUtils, 'addAnalyticsEvent').mockImplementation(() => {});
+      const leg = makeLeg({
+        mode: 'TAXI',
+        route: makeRoute({ agency: { gtfsId: 'taxi:operator', name: 'Test taxi' } }),
+        pickupBookingInfo: { contactInfo: { bookingUrl, infoUrl } },
+      });
+      const { container } = renderWithProviders(
+        <ItineraryDetails {...props} itinerary={makeItinerary([leg])} />,
+      );
+
+      const taxi = container
+        .querySelector('.itinerary-instruction-column.taxi .leg-header')
+        .closest('.itinerary-instruction-column');
+      const link = within(taxi).getByRole('link', { name: 'Open the Test taxi app' });
+      expect(link.getAttribute('href')).toBe(href);
+      link.addEventListener('click', event => event.preventDefault(), { once: true });
+      fireEvent.click(link);
+      expect(analytics).toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'ClickTaxiOperatorLink', name: 'Test taxi' }),
+      );
+    });
+
+    it.each([
+      undefined,
+      { bookingUrl: 'taxiapp://book' },
+      { bookingUrl: 'taxiapp://book', infoUrl: 'data:text/html,test' },
+    ])('renders live taxi information without a usable booking target: %o', contactInfo => {
+      const leg = makeLeg({
+        mode: 'TAXI',
+        route: makeRoute({ agency: { gtfsId: 'taxi:operator', name: 'Test taxi' } }),
+        pickupBookingInfo: { contactInfo },
+      });
+      const { container } = renderWithProviders(
+        <ItineraryDetails {...props} itinerary={makeItinerary([leg])} />,
+      );
+      const taxi = container
+        .querySelector('.itinerary-instruction-column.taxi .leg-header')
+        .closest('.itinerary-instruction-column');
+      expect(taxi.querySelector('.leg-header').textContent).toBe('Test taxi');
+      expect(taxi.querySelector('a')).toBeNull();
+      expect(within(taxi).queryByText('Use taxis via the app')).toBeNull();
+    });
+
+    it('hides valid taxi booking contacts when live data is disabled', () => {
+      const leg = makeLeg({
+        mode: 'TAXI',
+        route: makeRoute({ agency: { gtfsId: 'taxi:operator', name: 'Test taxi' } }),
+        pickupBookingInfo: { contactInfo: { bookingUrl: 'https://example.com/book' } },
+      });
+      const { container } = renderWithProviders(
+        <ItineraryLiveDataProvider live={false}>
+          <ItineraryDetails {...props} itinerary={makeItinerary([leg])} />
+        </ItineraryLiveDataProvider>,
+      );
+      const taxi = container
+        .querySelector('.itinerary-instruction-column.taxi .leg-header')
+        .closest('.itinerary-instruction-column');
+      expect(taxi.querySelector('.leg-header').textContent).toBe('Test taxi');
+      expect(taxi.querySelector('a')).toBeNull();
+      expect(within(taxi).queryByText('Use taxis via the app')).toBeNull();
+    });
+
+    it.each([
+      [false, true, false],
+      [true, false, false],
+      [true, true, true],
+    ])('shows sharing only for an enabled, selected itinerary', (enabled, selected, visible) => {
+      const config = createTestConfig({ itinerarySharingEnabled: enabled });
+      const { queryByRole } = renderWithProviders(
+        <ItineraryDetails {...props} isSelected={selected} />,
+        { config },
+      );
+      expect(queryByRole('button', { name: 'Share journey' }) !== null).toBe(visible);
+    });
+
+    it('renders sharing and Print immediately below emissions, outside the legs', () => {
+      const config = createTestConfig({
+        itinerarySharingEnabled: true,
+        showCO2InItinerarySummary: true,
+      });
+      const { container, getByRole } = renderWithProviders(
+        <ItineraryDetails
+          {...props}
+          itinerary={{ ...itinerary, emissionsPerPerson: { co2: 100 } }}
+        />,
+        { config },
+      );
+      const actions = container.querySelector('.itinerary-co2-comparison').nextElementSibling;
+
+      expect(actions.contains(getByRole('button', { name: 'Share journey' }))).toBe(true);
+      expect(actions.contains(getByRole('button', { name: 'Print' }))).toBe(true);
+      expect(container.querySelector('.itinerary-list-container').contains(actions)).toBe(false);
+    });
+
+    it('keeps feedback and linked agency information in the ordinary planner', () => {
+      const config = createTestConfig({
+        personalization: true,
+        defaultSettings: { personalization: true },
+        agency: { show: true },
+      });
+      const { container } = renderWithProviders(
+        <ItineraryDetails {...props} feedback giveFeedback={() => {}} />,
+        { config },
+      );
+
+      expect(container.querySelector('.feedback-panel')).not.toBeNull();
+      expect(container.querySelector('.itinerary-leg-agency a')?.getAttribute('href')).toBe(
+        'https://www.hsl.fi',
+      );
+    });
+
+    it('shows feedback and StartNavi only when passed by the caller', () => {
+      const presentationProps = {
+        ...props,
+        itinerary,
+        itineraryIndex: 1,
+        shouldShowDisclaimer: false,
+        recommended: false,
+        feedback: false,
+        giveFeedback: () => {},
+        startNavigation: () => {},
+        shouldShowFeedback: true,
+      };
+      const { container, rerender } = renderWithProviders(
+        <>
+          <h1>Itinerary</h1>
+          <ItineraryDetailsPresentation {...presentationProps} />
+        </>,
+      );
+
+      expect(container.querySelector('.feedback-panel')).not.toBeNull();
+      expect(container.querySelector('.navi-start-container')).not.toBeNull();
+
+      rerender(
+        <>
+          <h1>Itinerary</h1>
+          <ItineraryDetailsPresentation
+            {...presentationProps}
+            shouldShowFeedback={false}
+            startNavigation={undefined}
+          />
+        </>,
+      );
+      expect(container.querySelector('.feedback-panel')).toBeNull();
+      expect(container.querySelector('.navi-start-container')).toBeNull();
+    });
+
+    it('uses the active language for replacement bus notifications', () => {
+      const legs = itinerary.legs.map((leg, index) =>
+        index === 1 ? { ...leg, trip: { ...leg.trip, submode: [714] } } : leg,
+      );
+      const config = createTestConfig({
+        replacementBusNotification: {
+          content: { fi: ['Finnish notification'], en: ['English notification'] },
+        },
+      });
+      const { getByText, queryByText } = renderWithProviders(
+        <>
+          <h1>Itinerary</h1>
+          <h2>Journey details</h2>
+          <ItineraryDetails {...props} itinerary={{ ...itinerary, legs }} hideTitle />
+        </>,
+        { config, locale: 'en' },
+      );
+      expect(getByText('English notification')).not.toBeNull();
+      expect(queryByText('Finnish notification')).toBeNull();
+    });
+
+    it('renders plain itinerary data without a Relay environment', () => {
+      const snapshot = JSON.parse(JSON.stringify(createSnapshot()));
+      const { container, getByRole, queryByRole } = renderWithProviders(
+        <ReactRelayContext.Provider value={null}>
+          <ItineraryLiveDataProvider live={false}>
+            <ItineraryDetailsPresentation
+              itinerary={snapshot.itinerary}
+              focusToPoint={props.focusToPoint}
+              focusToLeg={props.focusToLeg}
+              isMobile={false}
+              tabIndex={0}
+              openSettings={props.openSettings}
+              itineraryIndex={2}
+              shouldShowDisclaimer={false}
+              viaPoints={snapshot.via}
+            />
+          </ItineraryLiveDataProvider>
+        </ReactRelayContext.Provider>,
+      );
+
+      expect(container.textContent).toContain('Origin');
+      expect(container.textContent).toContain('Destination');
+      expect(container.querySelector('[role="status"]')).toBeNull();
+      expect(container.querySelector('.itinerary-profile-container button')).toBeNull();
+      expect(getByRole('button', { name: 'Print' })).not.toBeNull();
+      expect(queryByRole('button', { name: 'Share journey' })).toBeNull();
+    });
+
+    it('hides fares and feedback but keeps stored agency information in a shared itinerary', () => {
+      const snapshot = createSnapshot();
+      const stop = (id, name, lat) => ({ gtfsId: `HSL:${id}`, name, lat, lon: 24.94, zoneId: 'A' });
+      const boardingStop = stop('1', 'Boarding stop', 60.17);
+      const alightingStop = stop('2', 'Alighting stop', 60.18);
+      const place = s => ({ lat: s.lat, lon: s.lon, name: s.name, stop: s });
+      snapshot.itinerary.legs = [
+        {
+          ...snapshot.itinerary.legs[0],
+          mode: 'BUS',
+          transitLeg: true,
+          from: place(boardingStop),
+          to: place(alightingStop),
+          duration: 600,
+          distance: 2000,
+          legGeometry: { points: '??' },
+          serviceDate: '20260101',
+          route: {
+            gtfsId: 'HSL:42',
+            shortName: '42',
+            mode: 'BUS',
+            type: 3,
+            agency: { gtfsId: 'HSL:HSL', name: 'Test agency' },
+          },
+          trip: { gtfsId: 'HSL:trip', tripHeadsign: 'Destination', pattern: { code: 'pattern' } },
+          agency: { name: 'Test agency', url: 'https://example.com' },
+          intermediatePlaces: [],
+          fareProducts: [],
+          fare: { isUnknown: true },
+        },
+      ];
+      const config = createTestConfig({
+        personalization: true,
+        defaultSettings: { personalization: true },
+        showTicketInformation: true,
+        showTicketLinkOnlyWhenTesting: false,
+        availableTickets: { HSL: {} },
+        feedIds: ['HSL'],
+        agency: { show: true },
+      });
+
+      const { container } = renderWithProviders(
+        <ReactRelayContext.Provider value={null}>
+          <ItineraryLiveDataProvider live={false}>
+            <ItineraryDetailsPresentation
+              itinerary={snapshot.itinerary}
+              focusToPoint={props.focusToPoint}
+              focusToLeg={props.focusToLeg}
+              isMobile
+              tabIndex={0}
+              openSettings={props.openSettings}
+              itineraryIndex={2}
+              shouldShowDisclaimer={false}
+              viaPoints={snapshot.via}
+              feedback
+              giveFeedback={() => {}}
+            />
+          </ItineraryLiveDataProvider>
+        </ReactRelayContext.Provider>,
+        { config },
+      );
+
+      expect(container.querySelector('.feedback-panel')).toBeNull();
+      expect(container.querySelector('.itinerary-ticket-information')).toBeNull();
+      expect(container.querySelector('.unknown-fare-disclaimer__leg')).toBeNull();
+      expect(container.querySelector('.itinerary-ticket-information-purchase')).toBeNull();
+      expect(container.querySelector('.divider-bottom')).toBeNull();
+      expect(container.querySelector('.itinerary-leg-agency a')?.getAttribute('href')).toBe(
+        'https://example.com',
+      );
+      expect(container.textContent).toContain('Test agency');
+    });
+
+    it('has no accessibility violations', async () => {
+      renderWithProviders(<ItineraryDetails {...props} />);
+      await expect(document.body).toHaveNoA11yViolations();
     });
   });
 
@@ -471,13 +812,24 @@ describe('<ItineraryDetails />', () => {
       expect(purchaseBlock(container)).toBeNull();
       expect(container.querySelector('.unknown-fare-container')).not.toBeNull();
       expect(disclaimerTexts(container)).toHaveLength(1);
-      expect(container.querySelector('.divider-bottom')).not.toBeNull();
+      expect(container.querySelector('.divider-bottom')).toBeNull();
       expect(container.querySelector('.legs-stub').dataset.fares).toBe('unknown');
     });
 
     it('renders without ticket information when it is disabled', () => {
       const container = renderDetails({ itinerary: knownFareItinerary() });
       expect(container.querySelector('.itinerary-tab')).not.toBeNull();
+      expect(ticketBlock(container)).toBeNull();
+      expect(purchaseBlock(container)).toBeNull();
+      expect(disclaimerTexts(container)).toEqual([]);
+    });
+
+    it('does not render fare information when fare products are unavailable', () => {
+      const container = renderDetails({
+        itinerary: makeItinerary([makeWalkLeg(), makeRailLeg({ fareProducts: undefined })]),
+        config: makeFareConfig(),
+      });
+
       expect(ticketBlock(container)).toBeNull();
       expect(purchaseBlock(container)).toBeNull();
       expect(disclaimerTexts(container)).toEqual([]);
@@ -786,8 +1138,8 @@ describe('<ItineraryDetails />', () => {
   describe('summary and divider', () => {
     const divider = container => container.querySelector('.divider-bottom');
 
-    it('shows the bottom divider by default', () => {
-      expect(divider(renderDetails())).not.toBeNull();
+    it('hides the bottom divider by default on mobile', () => {
+      expect(divider(renderDetails())).toBeNull();
     });
 
     it('hides the bottom divider on mobile when the purchase block is shown', () => {
@@ -810,13 +1162,13 @@ describe('<ItineraryDetails />', () => {
       ).not.toBeNull();
     });
 
-    it('shows the divider on mobile when fare info is hidden despite a purchase config', () => {
+    it('hides the divider on mobile when fare info is hidden', () => {
       const container = renderDetails({
         itinerary: makeItinerary([makeWalkLeg(), makeRailLeg({ fareProducts: knownFareProducts })]),
         config: makePurchaseConfig({ showTicketLinkOnlyWhenTesting: true }),
       });
       expect(container.querySelector('.itinerary-ticket-information-purchase')).toBeNull();
-      expect(divider(container)).not.toBeNull();
+      expect(divider(container)).toBeNull();
     });
 
     it('shows the divider on desktop with a purchase config', () => {

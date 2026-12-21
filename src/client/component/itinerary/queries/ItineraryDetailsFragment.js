@@ -145,7 +145,7 @@ export const ItineraryDetailsFragment = graphql`
         }
         realTime
       }
-      ...LegAgencyInfoFragment
+      ...LegAgencyInfoFragment @relay(mask: false)
       from {
         lat
         lon

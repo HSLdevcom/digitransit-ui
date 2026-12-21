@@ -69,7 +69,23 @@ describe('<WaitLeg />', () => {
         router: { ...mockRouter, createHref: to => to },
       });
       expect(getByRole('link', { name: 'Stop B' }).getAttribute('href')).toBe(
-        `/${PREFIX_STOPS}/HSL:1234`,
+        `/${PREFIX_STOPS}/HSL%3A1234`,
+      );
+    });
+
+    it('encodes stop identifiers in the link path', () => {
+      const { getByRole } = renderWithProviders(
+        <WaitLeg
+          {...defaultProps}
+          leg={{
+            ...defaultProps.leg,
+            to: { name: 'Stop B', stop: { gtfsId: '../other?query=1' } },
+          }}
+        />,
+        { router: { ...mockRouter, createHref: to => to } },
+      );
+      expect(getByRole('link', { name: 'Stop B' }).getAttribute('href')).toBe(
+        `/${PREFIX_STOPS}/..%2Fother%3Fquery%3D1`,
       );
     });
 

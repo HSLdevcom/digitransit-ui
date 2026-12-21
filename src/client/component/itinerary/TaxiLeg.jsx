@@ -13,6 +13,8 @@ import LegRow from './LegRow';
 import LegArrowIcon from './LegArrowIcon';
 import AddressPlace from './AddressPlace';
 import LegDetails from './LegDetails';
+import { useItineraryLiveData } from './ItineraryLiveDataContext';
+import { isSafeExternalUrl } from '../ExternalLink';
 
 // Other taxi operators to offer besides the leg's own. Each needs a `name`.
 // Empty for now; the leg line grows to match the number of operators.
@@ -37,7 +39,7 @@ function getLegLineStyle(operatorCount) {
 export default function TaxiLeg({ leg, index, focusAction, focusToLeg }) {
   const intl = useIntl();
   const config = useConfigContext();
-  const style = getLegLineStyle(ALTERNATIVE_OPERATORS.length);
+  const liveData = useItineraryLiveData();
 
   const values = legSummaryValues(intl, config, leg);
   const { time, distance, duration } = values;
@@ -47,6 +49,17 @@ export default function TaxiLeg({ leg, index, focusAction, focusToLeg }) {
 
   const [address, place] = legPlaceAddress(intl, leg);
   const { bookingUrl, infoUrl } = leg.pickupBookingInfo?.contactInfo ?? {};
+  const operatorName = leg.route?.agency?.name;
+  const bookingTarget =
+    typeof bookingUrl === 'string' && bookingUrl.startsWith('http') ? bookingUrl : infoUrl;
+  const hasBookingLink =
+    liveData &&
+    !!operatorName &&
+    typeof bookingUrl === 'string' &&
+    !!bookingUrl.trim() &&
+    isSafeExternalUrl(bookingTarget);
+  const style = getLegLineStyle(hasBookingLink ? ALTERNATIVE_OPERATORS.length : 0);
+
   return (
     <>
       {index === 0 && (
@@ -89,25 +102,33 @@ export default function TaxiLeg({ leg, index, focusAction, focusToLeg }) {
         <LegPlaceHeader noSeparator={index === 0} target={leg.from.name} focusAction={focusAction}>
           <div className="itinerary-leg-row-with-link">
             <span className="leg-header">
-              <FormattedMessage id="book-a-lift" />
+              {hasBookingLink ? (
+                <FormattedMessage id="book-a-lift" />
+              ) : (
+                operatorName || <FormattedMessage id="taxi" />
+              )}
             </span>
           </div>
         </LegPlaceHeader>
-        <TaxiLinkContainer
-          operatorName={leg.route.agency.name}
-          infoUrl={infoUrl}
-          bookingUrl={bookingUrl}
-          icon={config.flex.taxiExternalIcon}
-        />
-        {ALTERNATIVE_OPERATORS.map(operator => (
-          <TaxiLinkContainer
-            key={operator.name}
-            operatorName={operator.name}
-            infoUrl={infoUrl}
-            bookingUrl={bookingUrl}
-            icon={config.flex.taxiExternalIcon}
-          />
-        ))}
+        {hasBookingLink && (
+          <>
+            <TaxiLinkContainer
+              operatorName={operatorName}
+              infoUrl={infoUrl}
+              bookingUrl={bookingUrl}
+              icon={config.flex.taxiExternalIcon}
+            />
+            {ALTERNATIVE_OPERATORS.map(operator => (
+              <TaxiLinkContainer
+                key={operator.name}
+                operatorName={operator.name}
+                infoUrl={infoUrl}
+                bookingUrl={bookingUrl}
+                icon={config.flex.taxiExternalIcon}
+              />
+            ))}
+          </>
+        )}
         <LegDetails focusAction={focusToLeg} target={leg.from.name}>
           <span aria-hidden="true">
             <FormattedMessage id="taxi-distance-duration" values={{ distance, duration }} />

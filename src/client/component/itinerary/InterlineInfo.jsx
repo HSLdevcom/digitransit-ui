@@ -36,7 +36,7 @@ export default function InterlineInfo({ legs, leg, usingOwnCarWholeTrip }) {
               shortName: <span className="bold">{legs[0]?.route.shortName}</span>,
               destination: (
                 <span className="bold">
-                  {legs[0]?.trip.tripHeadsign || getHeadsignFromRouteLongName(legs[0]?.route)}
+                  {legs[0]?.trip?.tripHeadsign || getHeadsignFromRouteLongName(legs[0]?.route)}
                 </span>
               ),
               stop: leg.to.name,

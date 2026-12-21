@@ -125,6 +125,31 @@ describe('<NaviCard />', () => {
     expect(container.querySelector('.mode')?.style.fill).toBe(config.colors.bus);
   });
 
+  it('shows instructions and expanded route details for a sparse transit leg', () => {
+    const leg = {
+      legId: 'sparse-transit',
+      mode: 'BUS',
+      transitLeg: true,
+      route: { gtfsId: 'HSL:55', type: 3, shortName: '55', longName: 'Downtown' },
+      trip: null,
+      start: at(NOW),
+      end: at(NOW + 8 * 60000),
+      from: { name: 'Boarding stop', stop: { gtfsId: 'HSL:1', name: 'Boarding stop' } },
+      to: { name: 'Center stop', stop: { gtfsId: 'HSL:2', name: 'Center stop' } },
+    };
+    const { container } = renderCard({ legType: LEGTYPE.TRANSIT, leg });
+    const button = container.querySelector('.navi-card-toggle');
+    expect(button.textContent).toContain('Center stop');
+    expect(container.querySelector('.mode').style.fill).toBe(config.colors.bus);
+
+    fireEvent.click(button);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(container.querySelector('.extension-routenumber').textContent).toContain('55');
+    expect(container.querySelector('.extension-routenumber .headsign').textContent).toBe(
+      'Downtown',
+    );
+  });
+
   it('collapses an expanded card back to the default view once the current leg changes', () => {
     const walkLeg = { legId: 'walk-1', mode: 'WALK', transitLeg: false, to: {} };
     // Must differ in both legId and mode: isAnyLegPropertyIdentical treats

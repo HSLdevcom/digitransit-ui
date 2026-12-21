@@ -1,4 +1,5 @@
 import { fireEvent } from '@testing-library/react';
+import Link from 'found/Link';
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import { createTestConfig } from '../../../helpers/mock-context';
 import ParkLeg from '../../../../../src/client/component/itinerary/ParkLeg';
@@ -21,6 +22,33 @@ const baseProps = {
 };
 
 describe('<ParkLeg />', () => {
+  it('encodes parking identifiers in the link path', () => {
+    const link = vi.spyOn(Link, 'render');
+    renderWithProviders(
+      <ParkLeg
+        {...baseProps}
+        park={{ ...baseProps.park, vehicleParkingId: '../other?query=1' }}
+        type="car"
+      />,
+      { config: baseConfig },
+    );
+
+    expect(link.mock.calls.map(([props]) => props.to)).toContain(
+      '/autoparkit/..%2Fother%3Fquery%3D1',
+    );
+  });
+
+  it.each(['.', '..'])('renders a parking label without a link for id %s', id => {
+    const link = vi.spyOn(Link, 'render');
+    const { getByText } = renderWithProviders(
+      <ParkLeg {...baseProps} park={{ ...baseProps.park, vehicleParkingId: id }} type="car" />,
+      { config: baseConfig },
+    );
+
+    expect(getByText('Park & ride')).not.toBeNull();
+    expect(link).not.toHaveBeenCalled();
+  });
+
   it('renders the park & ride instructions and the car park name', () => {
     const { container } = renderWithProviders(<ParkLeg {...baseProps} type="car" />, {
       config: baseConfig,

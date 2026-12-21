@@ -319,6 +319,8 @@ export default {
     'itinerary-page.show-details': 'Show itinerary details',
     'itinerary-page.show-details-label': 'Open itinerary suggestion {number}',
     'itinerary-page.title': 'Itinerary',
+    'itinerary-snapshot-map-geometry-unavailable':
+      'Map route geometry is unavailable for some parts of this saved journey.',
     'itinerary-summary-page.description': 'Route suggestions',
     'itinerary-summary.bike-boarding-information':
       'You are allowed to bring your bicycle on board the vehicle. Check with the transport operator if the transportation of bicycles is subject to a fee',
@@ -711,6 +713,43 @@ export default {
     'settings-taxi':
       'You can choose your preferred taxi and ride‑hailing services to include them in route planning.',
     'settings-taxi-routes': 'Include taxi and ride‑hailing services in your routes!',
+    'share-journey': 'Share journey',
+    'share-journey-copy-manually': 'Copy the link manually.',
+    'share-journey-link-copied': 'Link copied',
+    'share-journey-link-ready': 'Link ready. Select Share journey again.',
+    'share-journey-shared': 'Journey shared',
+    'shared-itinerary-create-failed': 'Could not create a share link. Please try again.',
+    'shared-itinerary-created-snapshot': 'Snapshot from {time}. Delays and alerts are not current.',
+    'shared-itinerary-creating': 'Creating share link...',
+    'shared-itinerary-error': 'Could not load the shared itinerary. Please try again later.',
+    'shared-itinerary-fares-checking': 'Checking current ticket information...',
+    'shared-itinerary-fares-partial':
+      'Some ticket details are unavailable. Check current ticket information before travel.',
+    'shared-itinerary-fares-unavailable':
+      'Current ticket details could not be confirmed. Check current ticket information before travel.',
+    'shared-itinerary-invalid-link': 'This shared itinerary link is invalid.',
+    'shared-itinerary-invalid-response':
+      'The server returned an invalid or incomplete shared itinerary.',
+    'shared-itinerary-invalid-snapshot': 'This itinerary cannot be shared.',
+    'shared-itinerary-legacy-navigation-description':
+      'Search for current routes to use navigation.',
+    'shared-itinerary-legacy-navigation-title':
+      'Navigation is not available for this shared journey',
+    'shared-itinerary-link-label': 'Shared itinerary link',
+    'shared-itinerary-loaded': 'Shared itinerary loaded',
+    'shared-itinerary-network-error': 'A network error prevented loading this itinerary.',
+    'shared-itinerary-past-description':
+      'Journey details may have changed since they were shared. Search again to see up-to-date information.',
+    'shared-itinerary-past-title': 'Check that the journey is up to date',
+    'shared-itinerary-payload-too-large': 'This itinerary is too large to share.',
+    'shared-itinerary-rate-limited': 'Too many requests. Please wait a moment and try again.',
+    'shared-itinerary-render-error': 'This saved itinerary could not be displayed.',
+    'shared-itinerary-retry': 'Try again',
+    'shared-itinerary-search-current': 'Search route suggestions',
+    'shared-itinerary-store-unavailable':
+      'The shared itinerary service is temporarily unavailable.',
+    'shared-itinerary-title': 'Shared itinerary',
+    'shared-itinerary-unavailable': 'This shared itinerary is unavailable or has expired.',
     'show-all': 'Show all',
     'show-departures': 'Show departures',
     'show-more': 'Show more',

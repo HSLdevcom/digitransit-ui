@@ -1,12 +1,11 @@
 import PropTypes from 'prop-types';
 import cx from 'classnames';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { useMatch } from 'found';
 import { stopShape } from '../../utils/shapes';
 import Icon from '../Icon';
 import LegPlaceHeader from './LegPlaceHeader';
 import PlaceWithStopCode from './PlaceWithStopCode';
-import { parseLocation, PREFIX_STOPS } from '../../../shared/utils/path';
+import { stopPagePath } from '../../../shared/utils/path';
 import { timeStr } from '../../utils/timeUtils';
 import { getValidatedLegName } from '../../utils/legUtils';
 import LegTimeColumn from './LegTimeColumn';
@@ -20,14 +19,9 @@ import PlatformNumber from '../PlatformNumber';
  * When no walk precedes it (afterTransit), the pin is drawn below the transit leg's end circle.
  */
 export default function EndLeg(props) {
-  const match = useMatch();
   const intl = useIntl();
-  const parsedAddress = parseLocation(match.params.to).address;
   const [address, place] = getValidatedLegName(props.to.name, intl, false).split(/, (.+)/);
-  // Below check is needed for unit tests
-  const [addressFromUrl, placeFromUrl] = !parsedAddress
-    ? [address, place]
-    : parsedAddress.split(/, (.+)/);
+  const [destinationAddress, destinationPlace] = (props.destinationName || '').split(/, (.+)/);
   const { stop } = props.to;
   const modeClassName = 'end';
   const time = timeStr(props.endTime);
@@ -68,16 +62,16 @@ export default function EndLeg(props) {
                 </>
               }
             >
-              <LegPlaceLink to={`/${PREFIX_STOPS}/${stop.gtfsId}`}>{address}</LegPlaceLink>
+              <LegPlaceLink to={stopPagePath(false, stop.gtfsId)}>{address}</LegPlaceLink>
             </PlaceWithStopCode>
             <div className="place" aria-hidden="true">
-              {place || placeFromUrl}
+              {place || destinationPlace}
             </div>
           </div>
         ) : (
           <AddressPlace
-            address={!stop ? address : addressFromUrl}
-            place={place || placeFromUrl}
+            address={stop ? destinationAddress || address : address}
+            place={place || destinationPlace}
             srHidden
           />
         )}
@@ -89,6 +83,7 @@ export default function EndLeg(props) {
 EndLeg.propTypes = {
   endTime: PropTypes.string.isRequired,
   to: stopShape.isRequired,
+  destinationName: PropTypes.string,
   focusAction: PropTypes.func.isRequired,
   atStop: PropTypes.bool,
   afterTransit: PropTypes.bool,

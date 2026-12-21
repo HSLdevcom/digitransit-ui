@@ -1,10 +1,10 @@
 import { getConfiguration } from '../utils/config.js';
 import { pathSegments } from '../../shared/utils/normalizePath.js';
 import { addQueryParams, EMBEDDED_SEARCH_PATH, getSearchParams } from '../../shared/utils/path.js';
-import { getLanguageFromPath } from '../../shared/utils/languageUtils.js';
-
-/** Reittiopas-era link prefixes, stripped when `config.redirectReittiopasParams` is set. */
-const LEGACY_LANGUAGE_PATH_SEGMENTS = Object.freeze(['fi', 'en', 'sv', 'ru', 'slangi']);
+import {
+  getLanguageFromPath,
+  LEGACY_LANGUAGE_PATH_SEGMENTS,
+} from '../../shared/utils/languageUtils.js';
 
 /**
  * Serves non-default languages under a persistent `/{lang}/` prefix and the

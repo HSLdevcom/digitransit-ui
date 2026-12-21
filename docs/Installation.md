@@ -49,11 +49,13 @@ and `digitransit-search-util/query-utils` package once and then keeps watching/r
 in a single Node process (about 0.6 GB in total), and prints a line when a package is rebuilt.
 
 There's also a lighter-weight `yarn dev-nowatch`, which only runs the Express dev server
-(no `node --watch`, Relay or package watchers). Since it skips `packages-watch`, on a
+(no `node --watch`, Relay or package watchers). It generates the shared-itinerary
+descriptor once before starting the server. Since it skips `packages-watch`, on a
 fresh clone you must run `yarn packages-build` yourself first, or webpack fails with
 `Module not found` errors for `@digitransit-component/*`/`@digitransit-search-util/*`/
-`@digitransit-store/*` packages. It also doesn't populate `_static`, so run `yarn static` and
-`yarn sprites` first too.
+`@digitransit-store/*` packages. Run `yarn relay` to generate the client Relay artifacts,
+and run `yarn static` and `yarn sprites` to populate `_static`. Repeat `yarn relay`
+after changing client GraphQL queries or fragments.
 
 ## Start production version
 - First run: `yarn run setup`, then `yarn run build`, then run: `yarn run start`

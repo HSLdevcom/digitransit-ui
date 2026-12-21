@@ -184,10 +184,14 @@ export function getNamedConfiguration(configName) {
       });
     }
   }
+  const runtimeConfig = {
+    ...conf,
+    itinerarySharingEnabled: process.env.ITINERARY_SHARING === 'true',
+  };
   if (!process.env.OIDC_CLIENT_ID && conf.allowLogin) {
-    return { ...conf, allowLogin: false };
+    return { ...runtimeConfig, allowLogin: false };
   }
-  return conf;
+  return runtimeConfig;
 }
 
 export function getConfiguration(req) {

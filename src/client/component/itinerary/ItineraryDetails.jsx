@@ -1,188 +1,68 @@
-import cx from 'classnames';
 import { useRouter } from 'found';
 import PropTypes from 'prop-types';
-import { FormattedMessage, useIntl } from 'react-intl';
 import { useFragment } from 'react-relay';
-import { Divider, Spacer } from '@hsl-fi/layout-primitives';
-import { getFaresFromLegs, shouldShowMobilePurchaseInfo } from '../../utils/fareUtils';
-import {
-  compressLegs,
-  getTotalBikingDistance,
-  getTotalBikingDuration,
-  getTotalDrivingDistance,
-  getTotalDrivingDuration,
-  getTotalWalkingDistance,
-  getTotalWalkingDuration,
-  hasScooterLegs,
-  legTimeStr,
-} from '../../utils/legUtils';
-import { itineraryShape, relayShape } from '../../utils/shapes';
-import { getFutureText } from '../../utils/timeUtils';
-import { useBreakpoint } from '../../hooks/BreakpointContext';
-import { getItineraryDisplayFlags, getSettings } from '../../utils/planParamUtil';
-import BackButton from '../BackButton';
-import Emissions from './Emissions';
-import EmissionsInfo from './EmissionsInfo';
-import Feedback from './Feedback';
-import ItinerarySummary from './ItinerarySummary';
-import ItineraryDisclaimers from './ItineraryDisclaimers';
-import Legs from './Legs';
-import StartNavi from './StartNavi';
-import VehicleRentalDurationInfo from './VehicleRentalDurationInfo';
-import { ItineraryDetailsFragment } from './queries/ItineraryDetailsFragment';
+import { parseLocation } from '../../../shared/utils/path';
+import { getIntermediatePlaces } from '../../../shared/utils/otpStrings';
+import { itineraryShape, locationShape } from '../../utils/shapes';
 import { useConfigContext } from '../../hooks/ConfigContext';
-import { FareInfo } from './FareInfo';
-import { getBoardingInformationFlags, shouldShowStartNavigation } from './itineraryDetailsUtils';
-
-function getExtraProps(itinerary, intl, compressedLegs) {
-  const compressedItinerary = { ...itinerary, legs: compressedLegs };
-  const walkingDistance = getTotalWalkingDistance(compressedItinerary);
-  const walkingDuration = getTotalWalkingDuration(compressedItinerary);
-  const bikingDistance = getTotalBikingDistance(compressedItinerary);
-  const bikingDuration = getTotalBikingDuration(compressedItinerary);
-  const drivingDuration = getTotalDrivingDuration(compressedItinerary);
-  const drivingDistance = getTotalDrivingDistance(compressedItinerary);
-  const futureText = getFutureText(itinerary.start, intl);
-  const isMultiRow =
-    walkingDistance > 0 && (bikingDistance > 0 || drivingDistance > 0) && futureText !== '';
-  return {
-    walking: { duration: walkingDuration, distance: walkingDistance },
-    biking: { duration: bikingDuration, distance: bikingDistance },
-    driving: { duration: drivingDuration, distance: drivingDistance },
-    futureText,
-    isMultiRow,
-  };
-}
+import { getItineraryDisplayFlags, getSettings } from '../../utils/planParamUtil';
+import ShareItineraryButton from './ShareItineraryButton';
+import ItineraryDetailsPresentation from './ItineraryDetailsPresentation';
+import { ItineraryDetailsFragment } from './queries/ItineraryDetailsFragment';
 
 export default function ItineraryDetails({
   itinerary: itineraryRef,
-  focusToPoint,
-  focusToLeg,
-  isMobile,
-  tabIndex,
-  hideTitle = false,
-  carEmissions,
-  changeHash,
-  openSettings,
-  startNavigation,
-  bikePublicItineraryCount = 0,
-  carPublicItineraryCount = 0,
-  relayEnvironment,
-  recommended = false,
-  feedback,
-  giveFeedback,
+  plan,
+  viaPoints,
+  isSelected = true,
+  ...presentationProps
 }) {
   const itinerary = useFragment(ItineraryDetailsFragment, itineraryRef);
   const { match } = useRouter();
   const config = useConfigContext();
-  const intl = useIntl();
-  const { locale } = intl;
-  const breakpoint = useBreakpoint();
+
   if (!itinerary?.legs[0]) {
     return null;
   }
 
-  const settings = getSettings(config);
   const { shouldShowDisclaimer, shouldShowFeedback } = getItineraryDisplayFlags({
     config,
     legs: itinerary.legs,
     hash: match.params.hash,
-    settings,
+    settings: getSettings(config),
   });
 
-  const fares = getFaresFromLegs(itinerary.legs, config);
-  const compressedLegs = compressLegs(itinerary.legs);
-  const extraProps = getExtraProps(itinerary, intl, compressedLegs);
-  const { biking, walking, driving, futureText, isMultiRow } = extraProps;
-  const hasLegsWithScooter = hasScooterLegs({ legs: compressedLegs });
-  const showEmissions = config.showCO2InItinerarySummary && !hasLegsWithScooter;
-  const showStartNavi = shouldShowStartNavigation({
-    startNavigation,
-    legs: compressedLegs,
-    drivingDistance: driving.distance,
-  });
-  const { showBikeBoardingInformation, showCarBoardingInformation } = getBoardingInformationFlags({
-    legs: compressedLegs,
-    biking,
-    driving,
-    bikePublicItineraryCount,
-    carPublicItineraryCount,
-  });
   return (
     <div className="itinerary-tab">
-      <h2 className="sr-only" id={`itinerary-${tabIndex}-heading`}>
-        {intl.formatMessage({ id: 'summary-page.row-label' }, { number: tabIndex + 1 })}
-      </h2>
-      <span className="sr-only" aria-hidden="true" id={`tab-${tabIndex}-context`}>
-        {`${intl.formatMessage({ id: 'leaves' })} ${legTimeStr(itinerary.legs[0].start)}.`}
-      </span>
-      {breakpoint === 'large' && !hideTitle && (
-        <div className="desktop-title">
-          <BackButton title={<FormattedMessage id="itinerary-page.title" />} fallback="pop" />
-        </div>
-      )}
-      <ItinerarySummary
+      <ItineraryDetailsPresentation
+        {...presentationProps}
         itinerary={itinerary}
-        walking={walking}
-        biking={biking}
-        driving={driving}
-        futureText={futureText}
-        isMultiRow={isMultiRow}
-        isMobile={isMobile}
-        hideBottomDivider={shouldShowMobilePurchaseInfo(config, itinerary.legs, fares, isMobile)}
+        itineraryIndex={presentationProps.tabIndex + 1}
+        destinationName={parseLocation(match.params?.to).address}
+        renderShareAction={
+          config.itinerarySharingEnabled && isSelected
+            ? onManualCopyLinkChange => (
+                <ShareItineraryButton
+                  itineraryRef={itineraryRef}
+                  plan={plan}
+                  onManualCopyLinkChange={onManualCopyLinkChange}
+                />
+              )
+            : null
+        }
+        shouldShowDisclaimer={!!shouldShowDisclaimer}
+        shouldShowFeedback={shouldShowFeedback}
+        viaPoints={viaPoints || getIntermediatePlaces(match.location.query)}
       />
-      <VehicleRentalDurationInfo legs={compressedLegs} config={config} />
-      <FareInfo config={config} legs={itinerary.legs} fares={fares} isMobile={isMobile} />
-      {showStartNavi && <StartNavi startNavigation={startNavigation} />}
-      {showEmissions && <EmissionsInfo itinerary={itinerary} isMobile={isMobile} />}
-      <div className={cx('momentum-scroll itinerary-tabs__scroll', { multirow: isMultiRow })}>
-        <div className={cx('itinerary-main', { 'bp-large': breakpoint === 'large' })}>
-          <ItineraryDisclaimers
-            legs={itinerary.legs}
-            compressedLegs={compressedLegs}
-            fares={fares}
-          />
-          <Legs
-            fares={fares}
-            itinerary={itinerary}
-            focusToPoint={focusToPoint}
-            focusToLeg={focusToLeg}
-            changeHash={changeHash}
-            tabIndex={tabIndex}
-            openSettings={openSettings}
-            showBikeBoardingInformation={showBikeBoardingInformation}
-            showCarBoardingInformation={showCarBoardingInformation}
-            relayEnvironment={relayEnvironment}
-          />
-        </div>
-        {showEmissions && (
-          <Emissions
-            config={config}
-            itinerary={itinerary}
-            carEmissions={carEmissions}
-            emissionsInfolink={config.URL.EMISSIONS_INFO?.[locale]}
-          />
-        )}
-        {shouldShowDisclaimer && (
-          <div className="itinerary-disclaimer">
-            <FormattedMessage id="disclaimer" />
-          </div>
-        )}
-        {shouldShowFeedback && (
-          <div className="itinerary-disclaimer">
-            <Divider />
-            <Spacer size="xs" fixed />
-            <Feedback recommended={recommended} feedback={feedback} giveFeedback={giveFeedback} />
-          </div>
-        )}
-        <Spacer size="xs" fixed />
-      </div>
     </div>
   );
 }
 
 ItineraryDetails.propTypes = {
   itinerary: itineraryShape.isRequired,
+  plan: PropTypes.shape({ searchDateTime: PropTypes.string }),
+  viaPoints: PropTypes.arrayOf(locationShape),
+  isSelected: PropTypes.bool,
   focusToPoint: PropTypes.func.isRequired,
   focusToLeg: PropTypes.func.isRequired,
   isMobile: PropTypes.bool.isRequired,
@@ -194,7 +74,6 @@ ItineraryDetails.propTypes = {
   startNavigation: PropTypes.func,
   bikePublicItineraryCount: PropTypes.number,
   carPublicItineraryCount: PropTypes.number,
-  relayEnvironment: relayShape,
   recommended: PropTypes.bool,
   feedback: PropTypes.bool,
   giveFeedback: PropTypes.func,
