@@ -22,6 +22,7 @@ export const PLANTYPE = {
   FLEXTRANSIT_EXTERNAL: 'EXTERNAL_FLEXTRANSIT',
   FLEXTRANSIT_INTERNAL: 'INTERNAL_FLEXTRANSIT',
   TAXIZONE: 'TAXIZONE',
+  PERSONALIZED: 'PERSONALIZED',
 };
 
 const directModes = [PLANTYPE.WALK, PLANTYPE.BIKE, PLANTYPE.CAR];
@@ -254,10 +255,25 @@ export function planQueryNeeded(
         settings.includeTaxiSuggestions !== relaxSettings
       );
 
+    case PLANTYPE.PERSONALIZED:
+      return transitModes.length > 0;
+
     case PLANTYPE.TRANSIT:
     default:
       return true;
   }
+}
+
+const MIN_RELUCTANCE = 0.1;
+const MAX_RELUCTANCE = 100;
+
+/**
+ * Converts a personalization mode weight (higher is preferred) to an OTP
+ * transit mode reluctance (lower is preferred).
+ */
+function weightToReluctance(weight) {
+  const reluctance = Math.round(100 / weight) / 100;
+  return Math.max(MIN_RELUCTANCE, Math.min(MAX_RELUCTANCE, reluctance));
 }
 
 function getLocation(str) {
@@ -294,6 +310,7 @@ export function getPlanParams(
   },
   planType,
   relaxSettings = false,
+  modeWeights = null, // personalization weights by lowercase transit mode, used with PERSONALIZED
 ) {
   const fromPlace = getLocation(from);
   const toPlace = getLocation(to);
@@ -349,6 +366,17 @@ export function getPlanParams(
       }
     });
   }
+  if (planType === PLANTYPE.PERSONALIZED && modeWeights) {
+    // OTP requires the same reluctance for every entry of a mode
+    otpModes.forEach(m => {
+      const weight = modeWeights[m.mode.toLowerCase()];
+      if (weight && weight !== 1) {
+        const base = m.cost?.reluctance ?? 1;
+        // eslint-disable-next-line no-param-reassign
+        m.cost = { reluctance: Math.round(base * weightToReluctance(weight) * 100) / 100 };
+      }
+    });
+  }
 
   const directOnly = directModes.includes(planType) || otpModes.length === 0;
   let transitOnly = !!relaxSettings;
@@ -398,6 +426,11 @@ export function getPlanParams(
       break;
     case PLANTYPE.TRANSIT:
       direct = access;
+      break;
+    case PLANTYPE.PERSONALIZED:
+      // only transit itineraries are of interest, one query is enough
+      transitOnly = true;
+      maxQueryIterations = 1;
       break;
     case PLANTYPE.SCOOTERTRANSIT:
       access = ['WALK', 'SCOOTER_RENTAL'];
