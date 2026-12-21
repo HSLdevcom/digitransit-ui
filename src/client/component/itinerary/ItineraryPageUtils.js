@@ -660,7 +660,7 @@ const FAVOURITEBONUS = 0.5;
 // Feedback moves a mode weight by a constant factor per click, so that a like
 // and a dislike cancel each other and the range is symmetric (1/MAXWEIGHT ... MAXWEIGHT).
 const MAXWEIGHT = 4;
-const CLICKS_TO_MAX = 3;
+const CLICKS_TO_MAX = 2;
 const WEIGHT_STEP = MAXWEIGHT ** (1 / CLICKS_TO_MAX);
 
 /**

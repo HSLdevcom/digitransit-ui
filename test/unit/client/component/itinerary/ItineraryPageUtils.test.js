@@ -191,14 +191,14 @@ describe('itineraryPageUtils', () => {
       return weights.bus;
     };
 
-    it('reaches the maximum weight with 3 likes', () => {
-      expect(feedback(2, true)).to.be.below(4);
-      expect(feedback(3, true)).to.equal(4);
+    it('reaches the maximum weight with 2 likes', () => {
+      expect(feedback(1, true)).to.be.below(4);
+      expect(feedback(2, true)).to.equal(4);
     });
 
-    it('reaches the minimum weight with 3 dislikes', () => {
-      expect(feedback(2, false)).to.be.above(0.25);
-      expect(feedback(3, false)).to.be.closeTo(0.25, 0.0001);
+    it('reaches the minimum weight with 2 dislikes', () => {
+      expect(feedback(1, false)).to.be.above(0.25);
+      expect(feedback(2, false)).to.be.closeTo(0.25, 0.0001);
     });
 
     it('clamps weights to the allowed range', () => {
@@ -216,9 +216,9 @@ describe('itineraryPageUtils', () => {
     });
 
     it('keeps stored weights from older versions in range', () => {
-      expect(feedback(1, true, { bus: 2 })).to.be.within(3.1, 3.25);
-      expect(feedback(2, true, { bus: 2 })).to.equal(4);
-      expect(feedback(1, false, { bus: 0.5 })).to.be.within(0.28, 0.32);
+      expect(feedback(1, true, { bus: 2 })).to.equal(4);
+      expect(feedback(1, true, { bus: 1.5 })).to.be.within(2.95, 3.05);
+      expect(feedback(1, false, { bus: 0.5 })).to.equal(0.25);
     });
   });
 });
