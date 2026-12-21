@@ -27,14 +27,20 @@ $favourite-highlight-background-color: #f2f5f7;
   }
 }
 
-.shimmer-shared {
+.skeleton-host {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.skeleton {
+  pointer-events: none;
+}
+
+.skeleton-shared {
   display: flex;
   align-items: center;
   overflow: hidden;
-
-  .shimmer {
-    border-radius: 5px;
-  }
 }
 
 .favourite-container {
@@ -62,7 +68,7 @@ $favourite-highlight-background-color: #f2f5f7;
     overflow: hidden;
 
     & > div {
-      @extend .shimmer-shared;
+      @extend .skeleton-shared;
     }
 
     .icon {
@@ -161,7 +167,7 @@ $favourite-highlight-background-color: #f2f5f7;
     padding: 0;
 
     & > div {
-      @extend .shimmer-shared;
+      @extend .skeleton-shared;
 
       justify-content: center;
     }

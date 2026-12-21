@@ -147,6 +147,12 @@ export default {
     'bus-local': '#007ac9',
     speedtram: '#007E79',
   },
+  fonts: {
+    primary: "'Gotham Rounded A', 'Gotham Rounded B', arial, georgia, serif",
+    narrow:
+      "'Gotham XNarrow SSm A', 'Gotham XNarrow SSm B', 'Gotham Rounded A', 'Gotham Rounded B', arial, georgia, serif",
+    id: "'Gotham XNarrow SSm A', 'Gotham XNarrow SSm B', 'Gotham Rounded A', 'Gotham Rounded B', arial, georgia, serif",
+  },
   getAutoSuggestIcons: {
     citybikes: station => {
       if (station.properties.source === 'citybikesvantaa') {

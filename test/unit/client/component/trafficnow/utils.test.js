@@ -6,6 +6,7 @@ import {
   groupEntitiesByMode,
   getAlertModes,
   buildDisruptionCards,
+  sortRoutes,
 } from '../../../../../src/client/component/trafficnow/utils';
 
 describe('TrafficNow utils', () => {
@@ -133,6 +134,46 @@ describe('TrafficNow utils', () => {
       const grouped = groupEntitiesByMode(entities, {});
       const names = grouped.bus_stop.entities.map(e => e.name);
       expect(names).toEqual(['Alpha stop', 'Middle stop', 'Zebra stop']);
+    });
+
+    it('sorts route entities by their numeric short name', () => {
+      const entities = ['10', '109', '8B', '2', '39', '8A', '4'].map((shortName, index) => ({
+        __typename: AlertEntityType.Route,
+        id: `r${index}`,
+        gtfsId: `HSL:route-${20 - index}`,
+        mode: 'BUS',
+        shortName,
+      }));
+
+      const grouped = groupEntitiesByMode(entities, {});
+
+      expect(grouped.bus_route.entities.map(entity => entity.name)).toEqual([
+        '2',
+        '4',
+        '8A',
+        '8B',
+        '10',
+        '39',
+        '109',
+      ]);
+    });
+  });
+
+  describe('sortRoutes', () => {
+    it('sorts by route short name without using the route id', () => {
+      const routes = ['10', '109', '8B', '2', '39', '8A', '4'].map((shortName, index) => ({
+        route: { shortName, gtfsId: `HSL:route-${20 - index}` },
+      }));
+
+      expect(sortRoutes(routes, [], undefined).map(({ route }) => route.shortName)).toEqual([
+        '2',
+        '4',
+        '8A',
+        '8B',
+        '10',
+        '39',
+        '109',
+      ]);
     });
   });
 

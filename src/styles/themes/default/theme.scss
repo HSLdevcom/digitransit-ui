@@ -12,6 +12,9 @@
     --taxi-external-color: #{config('colors.taxi')};
     --banner-disruption-color: #{config('colors.caution')};
     --airplane-color: #{config('colors.airplane')};
+    --font-family: #{config('fonts.primary')};
+    --font-family-narrow: #{config('fonts.narrow')};
+    --id-font-family: #{config('fonts.id')};
     --info-icon-color: #78909c;
     --background-color-lighter: #f2f5f7;
     --selector-background-color: #f4f4f4;
@@ -46,13 +49,10 @@
     --taxi-settings-icon-fill: white;
     --taxi-icon-width: 24px;
     --taxi-icon-summary-width: 24px;
-    --font-family: 'Roboto', arial, georgia, serif;
     --font-weight-book: 400;
     --font-weight-medium: 700;
     --letter-spacing: 0;
-    --font-family-narrow: 'Roboto Condensed', 'Arial Condensed', arial, georgia, serif;
     --font-size-medium-large: 1.15rem;
-    --id-font-family: var(--font-family);
     --id-font-size: 1rem;
     --id-font-weight: 400;
     --border-radius-disclaimer: 3px;
