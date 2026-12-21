@@ -80,6 +80,8 @@ import {
   updateClient,
   rateItineraries,
   applyFeedback,
+  hasModeWeights,
+  getPersonalizedEdges,
 } from './ItineraryPageUtils';
 import ItineraryTabs from './ItineraryTabs';
 import { ItineraryContextProvider, useItineraryContext } from './context/ItineraryContext';
@@ -202,6 +204,7 @@ function ItineraryPageContent(props) {
   const [externalFlexState, setExternalFlexState] = useState(unset);
   const [internalFlexState, setInternalFlexState] = useState(unset);
   const [taxiZoneState, setTaxiZoneState] = useState(unset);
+  const [personalizedState, setPersonalizedState] = useState(unset);
   const [isNavigatorIntroDismissed, setNavigatorIntroDismissed] = useState(
     getDialogState('navi-intro'),
   );
@@ -582,6 +585,37 @@ function ItineraryPageContent(props) {
     } catch (error) {
       reportError(error);
       setScooterState(emptyPlan);
+    }
+  }
+
+  // Searches itineraries with transit mode preferences from personalization weights.
+  async function makePersonalizedQuery() {
+    if (
+      !personalization ||
+      !hasModeWeights(weights.current) ||
+      !planQueryNeeded(config, match, PLANTYPE.PERSONALIZED)
+    ) {
+      setPersonalizedState(emptyPlan);
+      return;
+    }
+    setPersonalizedState({ loading: LOADSTATE.LOADING });
+
+    const planParams = getPlanParams(
+      config,
+      match,
+      PLANTYPE.PERSONALIZED,
+      false, // no relaxed settings
+      weights.current,
+    );
+    try {
+      const plan = await iterateQuery(planParams, planParams.maxQueryIterations);
+      if (plan === null) {
+        return;
+      }
+      setPersonalizedState({ plan, loading: LOADSTATE.DONE });
+    } catch (error) {
+      reportError(error);
+      setPersonalizedState(emptyPlan);
     }
   }
 
@@ -1150,6 +1184,7 @@ function ItineraryPageContent(props) {
     makeExternalFlexQuery();
     makeInternalFlexQuery();
     makeTaxiZoneQuery();
+    setPersonalizedState(personalization ? { loading: LOADSTATE.LOADING } : emptyPlan);
     makeMainQuery();
     Object.keys(altStates).forEach(key => makeAltQuery(key));
 
@@ -1167,6 +1202,23 @@ function ItineraryPageContent(props) {
       cancelPlanRequests();
     };
   }, [
+    settingsState.settingsChanged,
+    params.from,
+    params.to,
+    query.time,
+    query.arriveBy,
+    intermediatePlacesKey,
+  ]);
+
+  // The personalized search needs the personalization weights, which are
+  // available after the favourites have loaded. It is started after the effect
+  // above, which cancels the requests of the previous search.
+  useEffect(() => {
+    if (ratingReady) {
+      makePersonalizedQuery();
+    }
+  }, [
+    ratingReady,
     settingsState.settingsChanged,
     params.from,
     params.to,
@@ -1266,6 +1318,7 @@ function ItineraryPageContent(props) {
       externalFlexState.loading === LOADSTATE.DONE &&
       internalFlexState.loading === LOADSTATE.DONE &&
       taxiZoneState.loading === LOADSTATE.DONE &&
+      personalizedState.loading === LOADSTATE.DONE &&
       ratingReady
     ) {
       let plan = mergeScooterTransitPlan(
@@ -1305,10 +1358,13 @@ function ItineraryPageContent(props) {
       }
 
       if (personalization) {
+        // the rating reorders the edges, so do not touch an array shared with other state
+        plan = { ...plan, edges: [...plan.edges] };
         recommendedItinerary.current = rateItineraries(
           plan.edges,
           weights.current,
           favouriteRoutes,
+          getPersonalizedEdges(personalizedState.plan),
         );
       }
       setCombinedMainState({ plan, loading: LOADSTATE.DONE });
@@ -1320,6 +1376,7 @@ function ItineraryPageContent(props) {
     externalFlexState.plan,
     internalFlexState.plan,
     taxiZoneState.plan,
+    personalizedState.plan,
     ratingReady,
   ]);
 

@@ -1,4 +1,7 @@
 import {
+  applyFeedback,
+  hasModeWeights,
+  rateItineraries,
   isStoredItineraryRelevant,
   removeDuplicateEdges,
 } from '../../../../../src/client/component/itinerary/ItineraryPageUtils';
@@ -140,6 +143,82 @@ describe('itineraryPageUtils', () => {
     it('should keep the same trip on a different day', () => {
       const result = removeDuplicateEdges([edge('t5', 't6', 'trip1')], [edge('t1', 't2', 'trip1')]);
       expect(result).to.have.lengthOf(1);
+    });
+  });
+
+  describe('rateItineraries with extra edges', () => {
+    const edge = (mode, id) => ({
+      node: { legs: [{ transitLeg: true, mode, route: { gtfsId: id } }] },
+    });
+
+    it('should prepend a better extra itinerary', () => {
+      const edges = [edge('BUS', 'a'), edge('RAIL', 'b')];
+      const extra = edge('TRAM', 'c');
+      const idx = rateItineraries(edges, { tram: 1.5 }, [], [extra]);
+      expect(idx).to.equal(0);
+      expect(edges).to.have.length(3);
+      expect(edges[0]).to.equal(extra);
+    });
+
+    it('should not prepend an extra itinerary that is not strictly better', () => {
+      const edges = [edge('BUS', 'a')];
+      rateItineraries(edges, {}, [], [edge('BUS', 'b')]);
+      expect(edges).to.have.length(1);
+    });
+  });
+
+  describe('hasModeWeights', () => {
+    it('should detect non-neutral weights', () => {
+      expect(hasModeWeights(undefined)).to.equal(false);
+      expect(hasModeWeights({ bus: 1 })).to.equal(false);
+      expect(hasModeWeights({ bus: 1, tram: 1.15 })).to.equal(true);
+    });
+  });
+
+  describe('applyFeedback', () => {
+    const busItinerary = {
+      legs: [
+        { transitLeg: true, mode: 'BUS' },
+        { transitLeg: false, mode: 'WALK' },
+      ],
+    };
+
+    const feedback = (count, positive, start = {}) => {
+      let weights = start;
+      for (let i = 0; i < count; i++) {
+        weights = applyFeedback(weights, busItinerary, positive);
+      }
+      return weights.bus;
+    };
+
+    it('reaches the maximum weight with 2 likes', () => {
+      expect(feedback(1, true)).to.be.below(4);
+      expect(feedback(2, true)).to.equal(4);
+    });
+
+    it('reaches the minimum weight with 2 dislikes', () => {
+      expect(feedback(1, false)).to.be.above(0.25);
+      expect(feedback(2, false)).to.be.closeTo(0.25, 0.0001);
+    });
+
+    it('clamps weights to the allowed range', () => {
+      expect(feedback(10, true)).to.equal(4);
+      expect(feedback(10, false)).to.be.closeTo(0.25, 0.0001);
+    });
+
+    it('a dislike cancels a like without drift', () => {
+      let weights = {};
+      for (let i = 0; i < 20; i++) {
+        weights = applyFeedback(weights, busItinerary, i % 2 === 0);
+        weights = applyFeedback(weights, busItinerary, i % 2 !== 0);
+      }
+      expect(weights.bus).to.equal(1);
+    });
+
+    it('keeps stored weights from older versions in range', () => {
+      expect(feedback(1, true, { bus: 2 })).to.equal(4);
+      expect(feedback(1, true, { bus: 1.5 })).to.be.within(2.95, 3.05);
+      expect(feedback(1, false, { bus: 0.5 })).to.equal(0.25);
     });
   });
 });

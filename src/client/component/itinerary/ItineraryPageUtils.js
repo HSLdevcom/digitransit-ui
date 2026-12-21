@@ -657,9 +657,11 @@ export const isStoredItineraryRelevant = ({ itinerary, params }, match) => {
 };
 
 const FAVOURITEBONUS = 0.5;
-const ADJUSTMENT = 0.15;
-const MINWEIGHT = 0.5;
-const MAXWEIGHT = 2;
+// Feedback moves a mode weight by a constant factor per click, so that a like
+// and a dislike cancel each other and the range is symmetric (1/MAXWEIGHT ... MAXWEIGHT).
+const MAXWEIGHT = 4;
+const CLICKS_TO_MAX = 2;
+const WEIGHT_STEP = MAXWEIGHT ** (1 / CLICKS_TO_MAX);
 
 /**
  * Calculate itinerary score based on mode weights and favourite lines
@@ -688,7 +690,31 @@ function calculateScore(itinerary, weights, favourites) {
   return score;
 }
 
-export function rateItineraries(edges, weights, favorites) {
+/**
+ * Whether any personalization weight differs from the neutral weight, i.e.
+ * whether a personalized search can give different results.
+ */
+export function hasModeWeights(weights) {
+  return Object.values(weights || {}).some(weight => weight !== 1);
+}
+
+/**
+ * Edges of a personalized plan with legs compressed like in the merged main plan.
+ */
+export function getPersonalizedEdges(personalizedPlan) {
+  return (personalizedPlan?.edges || []).map(edge => ({
+    ...edge,
+    node: { ...edge.node, legs: compressLegs(edge.node.legs) },
+  }));
+}
+
+/**
+ * Moves the best rated itinerary to the first place of edges. An itinerary of
+ * extraEdges is added to edges only if it rates strictly better than all of edges,
+ * so duplicates of edges are never added.
+ * Returns the index of the recommended itinerary, or -1 if there is none.
+ */
+export function rateItineraries(edges, weights, favorites, extraEdges = []) {
   let topScore = 0;
   let topIndex = -1;
   let top;
@@ -700,7 +726,18 @@ export function rateItineraries(edges, weights, favorites) {
       top = e;
     }
   });
-  if (topIndex > 0) {
+  let topIsExtra = false;
+  extraEdges.forEach(e => {
+    const score = calculateScore(e.node, weights, favorites);
+    if (score > topScore) {
+      topScore = score;
+      top = e;
+      topIsExtra = true;
+    }
+  });
+  if (topIsExtra) {
+    edges.unshift(top);
+  } else if (topIndex > 0) {
     edges.splice(topIndex, 1);
     edges.unshift(top);
   }
@@ -709,11 +746,12 @@ export function rateItineraries(edges, weights, favorites) {
 
 /**
  * Apply feedback to weights
- * Weights are clamped between MINWEIGHT and MAXWEIGHT
+ * Each feedback multiplies (like) or divides (dislike) the weight of every
+ * transit mode of the itinerary by WEIGHT_STEP.
+ * Weights are clamped between 1/MAXWEIGHT and MAXWEIGHT.
  */
 
 export function applyFeedback(weights, itinerary, positive) {
-  const adjustment = positive ? ADJUSTMENT : -ADJUSTMENT;
   const updated = { ...weights };
 
   const modes = new Set(
@@ -722,7 +760,11 @@ export function applyFeedback(weights, itinerary, positive) {
 
   modes.forEach(mode => {
     const base = updated[mode] || 1;
-    updated[mode] = Math.max(MINWEIGHT, Math.min(MAXWEIGHT, base + adjustment));
+    // Count the steps from the neutral weight. Rounding the step count keeps the
+    // result exact although stored weights are rounded.
+    const steps = Math.round((Math.log(base) / Math.log(WEIGHT_STEP)) * 100) / 100;
+    const newSteps = Math.max(-CLICKS_TO_MAX, Math.min(CLICKS_TO_MAX, steps + (positive ? 1 : -1)));
+    updated[mode] = Math.round(WEIGHT_STEP ** newSteps * 10000) / 10000;
   });
 
   return updated;
