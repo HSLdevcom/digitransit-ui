@@ -73,6 +73,7 @@ function FeedbackLayer({ recommended, status, giveFeedback, animationClass }) {
               className={cx('thumb-button', { 'thumb-button-disabled': loginNeeded })}
               onClick={() => giveFeedback(true)}
               aria-label={intl.formatMessage({ id: 'personalization-aria-like' })}
+              aria-disabled={loginNeeded}
             >
               <Icon img="icon_thumb" color={thumbColor} height={1} width={1} />
             </button>
@@ -81,6 +82,7 @@ function FeedbackLayer({ recommended, status, giveFeedback, animationClass }) {
               className={cx('thumb-button', { 'thumb-button-disabled': loginNeeded })}
               onClick={() => giveFeedback(false)}
               aria-label={intl.formatMessage({ id: 'personalization-aria-dislike' })}
+              aria-disabled={loginNeeded}
             >
               <Icon img="icon_thumb-down" color={thumbColor} height={1} width={1} />
             </button>
