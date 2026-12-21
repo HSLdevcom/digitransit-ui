@@ -5,7 +5,8 @@ import { useIntl } from 'react-intl';
 import { entityShape } from '../../utils/shapes';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { AlertEntityType } from '../../../shared/utils/constants';
-import { groupEntitiesByMode } from './utils';
+import { useFavourites } from '../../hooks/FavouriteContext';
+import { groupEntitiesByMode, sortEntities } from './utils';
 import { useFilterContext } from './filters/FiltersContext';
 import RouteBadgeGroup from './components/RouteBadgeGroup';
 import EntityBadge from './components/EntityBadge';
@@ -14,6 +15,7 @@ export default function RouteBadges({ entities: rawEntities, compact = false, mo
   const config = useConfigContext();
   const intl = useIntl();
   const { selectedFilters } = useFilterContext();
+  const favouriteGtfsIds = new Set(useFavourites().map(({ gtfsId }) => gtfsId));
 
   const entitiesByMode = useMemo(
     () => groupEntitiesByMode(rawEntities, config),
@@ -41,9 +43,14 @@ export default function RouteBadges({ entities: rawEntities, compact = false, mo
         if (!groupMode) {
           return null;
         }
+        const orderedEntities = sortEntities(
+          entities,
+          favouriteGtfsIds,
+          selectedFilters.entity?.gtfsId,
+        );
         const visibleEntities = compact
-          ? entities.slice(0, config.trafficNowMaxRoutesPerCard)
-          : entities;
+          ? orderedEntities.slice(0, config.trafficNowMaxRoutesPerCard)
+          : orderedEntities;
         const hiddenCount = entities.length - visibleEntities.length;
         return (
           <RouteBadgeGroup
