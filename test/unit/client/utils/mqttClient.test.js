@@ -22,6 +22,22 @@ describe('mqttClient', () => {
     expect(client.subscribe).toHaveBeenCalledWith(['1/+', '+/trip2']);
   });
 
+  it('escapes slashes in route and trip ids of gtfsrt topics', () => {
+    const client = { subscribe: vi.fn(), unsubscribe: vi.fn() };
+    const onTopicsChanged = vi.fn();
+    changeTopics(
+      {
+        client,
+        gtfsrt: true,
+        options: [{ route: '50/325', tripId: 'a/b' }],
+        mqttTopicResolver: (route, direction, time, headsign, feedId, tripId) =>
+          `${route}/${tripId}`,
+      },
+      onTopicsChanged,
+    );
+    expect(client.subscribe).toHaveBeenCalledWith(['50%2F325/a%2Fb']);
+  });
+
   const testMessage = { VP: { lat: 123.123456, long: 123.123456 } };
   const testTopic =
     '/hfp/v2/journey/ongoing/vp/bus/0018/00296/1064/1/Itä-Pakila/16:12/1250101/5/60;24/29/04/85';

@@ -2,6 +2,7 @@ import ceil from 'lodash/ceil';
 import { DateTime } from 'luxon';
 import { parseFeedMQTT } from './gtfsRtParser';
 import { convertTo24HourFormat } from './timeUtils';
+import { escapeTopicLevel } from './mqttTopic';
 import { DATE_FORMAT_MQTT } from '../../shared/utils/constants';
 
 const standardModes = ['bus', 'tram', 'ferry'];
@@ -24,10 +25,12 @@ const getMode = mode => {
 // Returns a MQTT topic to be subscribed to
 // Input: options - route, direction, tripStartTime are used to generate the topic
 function getTopic(options, settings) {
-  const route = options.route ? options.route : '+';
+  // gtfsrthttp2mqtt escapes '/' in IDs, so subscribe with escaped IDs
+  const escapeId = id => (settings.gtfsrt ? escapeTopicLevel(id) : id);
+  const route = options.route ? escapeId(options.route) : '+';
   const direction = options.direction ? parseInt(options.direction, 10) : '+';
   const geoHash = options.geoHash ? options.geoHash : ['+', '+', '+', '+'];
-  const tripId = options.tripId ? options.tripId : '+';
+  const tripId = options.tripId ? escapeId(options.tripId) : '+';
   // headsigns with / cause problems
   const headsign =
     options.headsign && options.headsign.indexOf('/') === -1 ? options.headsign : '+';

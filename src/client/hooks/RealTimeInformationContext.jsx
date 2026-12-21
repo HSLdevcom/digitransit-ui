@@ -4,6 +4,7 @@ import events from '../utils/events';
 import { unixTime } from '../utils/timeUtils';
 import { splitGtfsId } from '../../shared/utils/gtfs';
 import { startMqttClient, changeTopics } from '../utils/mqttClient';
+import { escapeTopicLevel } from '../utils/mqttTopic';
 
 const RealTimeInformationContext = createContext();
 const RealTimeActionsContext = createContext();
@@ -64,7 +65,7 @@ export function RealTimeInformationProvider({ children }) {
           if (Array.isArray(topics) && topics.length > 0) {
             const { entityId: tripId } = splitGtfsId(vehicle.tripId);
             const id = tripId || routeId;
-            return id && topics.some(topic => topic.includes(id));
+            return id && topics.some(topic => topic.includes(escapeTopicLevel(id)));
           }
           return true;
         }),
