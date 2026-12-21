@@ -1,4 +1,5 @@
 import {
+  applyFeedback,
   isStoredItineraryRelevant,
   removeDuplicateEdges,
 } from '../../../../../src/client/component/itinerary/ItineraryPageUtils';
@@ -140,6 +141,31 @@ describe('itineraryPageUtils', () => {
     it('should keep the same trip on a different day', () => {
       const result = removeDuplicateEdges([edge('t5', 't6', 'trip1')], [edge('t1', 't2', 'trip1')]);
       expect(result).to.have.lengthOf(1);
+    });
+  });
+
+  describe('applyFeedback', () => {
+    const busItinerary = {
+      legs: [
+        { transitLeg: true, mode: 'BUS' },
+        { transitLeg: false, mode: 'WALK' },
+      ],
+    };
+
+    it('does not accumulate floating point drift in weights', () => {
+      let weights = {};
+      for (let i = 0; i < 3; i++) {
+        weights = applyFeedback(weights, busItinerary, true);
+      }
+      expect(weights.bus).to.equal(1.45);
+    });
+
+    it('clamps weights to the allowed range', () => {
+      let weights = { bus: 1.95 };
+      weights = applyFeedback(weights, busItinerary, true);
+      expect(weights.bus).to.equal(2);
+      weights = applyFeedback({ bus: 0.55 }, busItinerary, false);
+      expect(weights.bus).to.equal(0.5);
     });
   });
 });

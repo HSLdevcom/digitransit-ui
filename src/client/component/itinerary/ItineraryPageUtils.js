@@ -722,7 +722,9 @@ export function applyFeedback(weights, itinerary, positive) {
 
   modes.forEach(mode => {
     const base = updated[mode] || 1;
-    updated[mode] = Math.max(MINWEIGHT, Math.min(MAXWEIGHT, base + adjustment));
+    // round to avoid floating point drift in the stored weights, e.g. 1.2999999999999998
+    const adjusted = Math.round((base + adjustment) * 100) / 100;
+    updated[mode] = Math.max(MINWEIGHT, Math.min(MAXWEIGHT, adjusted));
   });
 
   return updated;
