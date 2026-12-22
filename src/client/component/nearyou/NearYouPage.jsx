@@ -242,6 +242,7 @@ export default function NearYouPage() {
       omitNonPickups: config.omitNonPickups,
       prioritizedStopIds: prioritizedStops,
       filterByNetwork: allowedNetworks,
+      feeds: config.feedIds,
     };
   };
 
@@ -355,6 +356,7 @@ export default function NearYouPage() {
                 $maxDistance: Int!
                 $omitNonPickups: Boolean!
                 $filterByNetwork: [String!]
+                $feeds: [String!]
               ) {
                 places: viewer {
                   ...NearYouContainer_places
@@ -368,6 +370,7 @@ export default function NearYouPage() {
                       maxDistance: $maxDistance
                       omitNonPickups: $omitNonPickups
                       filterByNetwork: $filterByNetwork
+                      feeds: $feeds
                     )
                 }
               }

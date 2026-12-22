@@ -11,6 +11,7 @@ const nearestQuery = graphql`
     $maxResults: Int!
     $maxDistance: Int!
     $filterByNetwork: [String!]
+    $feeds: [String!]
   ) {
     viewer {
       nearest(
@@ -23,6 +24,7 @@ const nearestQuery = graphql`
         maxResults: $maxResults
         maxDistance: $maxDistance
         filterByNetwork: $filterByNetwork
+        feeds: $feeds
       ) @connection(key: "StopsNearYouContainer_nearest") {
         edges {
           node {

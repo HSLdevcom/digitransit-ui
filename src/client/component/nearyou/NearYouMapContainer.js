@@ -16,6 +16,7 @@ const containerComponent = createPaginationContainer(
         maxResults: { type: "Int" }
         maxDistance: { type: "Int" }
         filterByNetwork: { type: "[String!]", defaultValue: null }
+        feeds: { type: "[String!]", defaultValue: null }
       ) {
         nearest(
           lat: $lat
@@ -27,6 +28,7 @@ const containerComponent = createPaginationContainer(
           maxResults: $maxResults
           maxDistance: $maxDistance
           filterByNetwork: $filterByNetwork
+          feeds: $feeds
         ) @connection(key: "NearYouMapContainer_nearest") {
           edges {
             node {
@@ -136,6 +138,7 @@ const containerComponent = createPaginationContainer(
         $maxResults: Int!
         $maxDistance: Int!
         $filterByNetwork: [String!]
+        $feeds: [String!]
       ) {
         viewer {
           ...NearYouMapContainer_stops
@@ -149,6 +152,7 @@ const containerComponent = createPaginationContainer(
               maxResults: $maxResults
               maxDistance: $maxDistance
               filterByNetwork: $filterByNetwork
+              feeds: $feeds
             )
         }
       }

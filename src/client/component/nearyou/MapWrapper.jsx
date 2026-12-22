@@ -110,6 +110,7 @@ export default function MapWrapper({
           $maxDistance: Int!
           $prioritizedStopIds: [String!]!
           $filterByNetwork: [String!]
+          $feeds: [String!]
         ) {
           stops: viewer {
             ...NearYouMapContainer_stops
@@ -122,6 +123,7 @@ export default function MapWrapper({
                 maxResults: $maxResults
                 maxDistance: $maxDistance
                 filterByNetwork: $filterByNetwork
+                feeds: $feeds
               )
           }
           prioritizedStops: stops(ids: $prioritizedStopIds) {

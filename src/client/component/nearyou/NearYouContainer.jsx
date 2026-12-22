@@ -224,6 +224,7 @@ const refetchContainer = createPaginationContainer(
         maxResults: { type: "Int" }
         maxDistance: { type: "Int" }
         filterByNetwork: { type: "[String!]", defaultValue: null }
+        feeds: { type: "[String!]", defaultValue: null }
       ) {
         nearest(
           lat: $lat
@@ -235,6 +236,7 @@ const refetchContainer = createPaginationContainer(
           maxResults: $maxResults
           maxDistance: $maxDistance
           filterByNetwork: $filterByNetwork
+          feeds: $feeds
         ) @connection(key: "NearYouContainer_nearest") {
           edges {
             node {
@@ -315,6 +317,7 @@ const refetchContainer = createPaginationContainer(
         $startTime: Long!
         $omitNonPickups: Boolean!
         $filterByNetwork: [String!]
+        $feeds: [String!]
       ) {
         viewer {
           ...NearYouContainer_places
@@ -330,6 +333,7 @@ const refetchContainer = createPaginationContainer(
               maxResults: $maxResults
               maxDistance: $maxDistance
               filterByNetwork: $filterByNetwork
+              feeds: $feeds
             )
         }
       }

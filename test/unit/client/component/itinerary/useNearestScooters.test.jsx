@@ -6,6 +6,7 @@ import { relayMock } from '../../../helpers/mock-relay';
 
 const config = {
   ...mockContext.config,
+  feedIds: ['HSL'],
   vehicleRental: { maxNearbyRentalVehicleAmount: 5, maxDistanceToRentalVehiclesInMeters: 300 },
 };
 const wrapper = ({ children }) => <TestProviders config={config}>{children}</TestProviders>;
@@ -50,6 +51,7 @@ describe('useNearestScooters', () => {
       maxResults: 5,
       maxDistance: 300,
       filterByModes: ['SCOOTER'],
+      feeds: ['HSL'],
     });
   });
 

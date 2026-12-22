@@ -8,7 +8,7 @@ import { useConfigContext } from '../../hooks/ConfigContext';
  * Nothing is fetched unless enabled.
  */
 export default function useNearestScooters(relayEnvironment, place, excludedNetworkId, enabled) {
-  const { vehicleRental } = useConfigContext();
+  const { vehicleRental, feedIds } = useConfigContext();
   const [nearest, setNearest] = useState([]);
   const { lat, lon } = place;
 
@@ -26,6 +26,7 @@ export default function useNearestScooters(relayEnvironment, place, excludedNetw
       maxDistance: vehicleRental.maxDistanceToRentalVehiclesInMeters,
       filterByModes: ['SCOOTER'],
       filterByPlaceTypes: ['VEHICLE_RENT'],
+      feeds: feedIds,
     };
 
     fetchQuery(relayEnvironment, nearestQuery, params, { force: true })
