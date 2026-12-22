@@ -113,7 +113,6 @@ export default {
     'stop-page.title-short': 'Holdeplass',
     stops: 'Holdeplasser',
     'stops-near-you.description': 'Stop timetables and vehicles near your',
-    'stops-near-you.title': 'Near by stops timetables',
     subway: 'T-bane',
     'summary-page.description': '{from} - {to}',
     'summary-page.title': 'Anbefalte ruter',

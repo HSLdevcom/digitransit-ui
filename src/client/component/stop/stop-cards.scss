@@ -26,6 +26,11 @@
     .link-arrow {
       display: none;
     }
+
+    // the back button follows the heading in the DOM, so pin it to the top of the content
+    .back-button {
+      top: 48px;
+    }
   }
 
   .card-sub-header {

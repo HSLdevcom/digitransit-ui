@@ -11,7 +11,7 @@ function RouteName({ leg }) {
   return (
     <>
       <span aria-hidden="true">{shortName}</span>
-      <SrMessage value={shortName?.toLowerCase()} />
+      <SrMessage>{shortName?.toLowerCase()}</SrMessage>
     </>
   );
 }
