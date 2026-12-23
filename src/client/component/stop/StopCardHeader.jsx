@@ -18,6 +18,7 @@ export default function StopCardHeader({
   icons,
   isPopUp = false,
   breakpoint,
+  headingRef,
 }) {
   const stop = useFragment(
     graphql`
@@ -122,6 +123,7 @@ export default function StopCardHeader({
       showBackButton={breakpoint === 'large'}
       stop={stop}
       isTerminal={isTerminal}
+      headingRef={headingRef}
       favouriteContainer={<FavouriteStopContainer stop={stop} isTerminal={isTerminal} />}
     />
   );
@@ -135,4 +137,5 @@ StopCardHeader.propTypes = {
   icons: PropTypes.arrayOf(PropTypes.node),
   isPopUp: PropTypes.bool,
   breakpoint: PropTypes.string,
+  headingRef: PropTypes.shape({ current: PropTypes.any }),
 };

@@ -1,5 +1,11 @@
 # @digitransit-component/digitransit-component-control-panel
 
+## 12.1.0
+
+### Minor Changes
+
+- 81f9e3f: Replace `@hsl-fi/shimmer` with `Skeleton` from `@hsl-fi/loading-indicators` for the loading state. `@hsl-fi/shimmer` is no longer a peer dependency; install `@hsl-fi/loading-indicators` (`^2.0.0`) instead.
+
 ## 12.0.0
 
 ### Major Changes

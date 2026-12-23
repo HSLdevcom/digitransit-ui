@@ -44,6 +44,19 @@ export default function LegInfo({
       );
   const capacity = getCapacityForLeg(config, leg);
   const startTime = legTimeStr(leg.start);
+  const routeLabel = `${formatMessage({
+    id: modeToTranslationId(mode, config),
+    defaultMessage: 'Vehicle',
+  })} ${(leg.route.shortName || leg.trip.tripShortName)?.toLowerCase()}`;
+  // Focusing the link reads only its label. The main leg's time is in the sentence around the link.
+  const linkLabel = [
+    routeLabel,
+    headsign,
+    isAlternativeLeg && leg.realTime && formatMessage({ id: 'realtime' }),
+    isAlternativeLeg && displayTime && startTime,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   const routeNumber = (
     <span aria-hidden="true">
@@ -104,10 +117,7 @@ export default function LegInfo({
             leg.trip.pattern.code,
             shouldLinkToTrip && leg.trip.gtfsId,
           )}
-          aria-label={`${formatMessage({
-            id: modeToTranslationId(mode, config),
-            defaultMessage: 'Vehicle',
-          })} ${(leg.route.shortName || leg.trip.tripShortName)?.toLowerCase()}`}
+          aria-label={linkLabel}
         >
           <span aria-hidden="true">
             <RouteNumber

@@ -624,21 +624,18 @@ export default {
 
   flex: {
     external: {
-      enabled: isDevRunEnv(),
-      transit: isDevRunEnv(),
+      enabled: false,
+      transit: true,
       direct: false,
       agencies: ['Uber:agency-mog2skf5-1'],
     },
-    internal: {
-      enabled: isDevRunEnv(),
-      transit: isDevRunEnv(),
-      direct: isDevRunEnv(),
-      agencies: [
-        'KirkkonummiE:612',
-        'KirkkonummiP:612',
-        'kalasatama_flex:fedaa37f-67c7-4be6-a98c-158b1ecc2e5b',
-      ],
-    },
+    // TODO: flex call agency buses disabled for now, proper configuration coming in the future
+    /* internal: {
+      enabled: true,
+      transit: true,
+      direct: true,
+      agencies: ['KirkkonummiE:612', 'KirkkonummiP:612'],
+    }, */
     infoLanguage: 'fi',
     settingLabelOverride: 'demand-responsive-traffic',
     taxiExternalIcon: 'icon_uber-wide',

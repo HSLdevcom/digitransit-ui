@@ -1,5 +1,11 @@
 # @digitransit-component/digitransit-component-suggestion-item
 
+## 7.0.1
+
+### Patch Changes
+
+- cf8fd37: Fix the bus-express mode check, which compared against a boolean instead of the mode list, so the bus-express icon was never chosen for stops with a `BUS-EXPRESS` mode among several.
+
 ## 7.0.0
 
 ### Major Changes

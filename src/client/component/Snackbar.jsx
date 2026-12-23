@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom';
 import cx from 'classnames';
 import { FormattedMessage, useIntl } from 'react-intl';
 import Icon from './Icon';
+import SrMessage from './SrMessage';
 import { useBreakpoint } from '../hooks/BreakpointContext';
 import { useConfigContext } from '../hooks/ConfigContext';
 
@@ -56,14 +57,14 @@ export default function Snackbar({
           viewport, which creates a spurious scrollbar. Pinning it with an
           inline style (highest CSS priority, so it overrides the shared
           .sr-only rule) keeps it fixed to the viewport instead. */}
-      <div
-        className="sr-only"
+      <SrMessage
+        as="div"
         style={{ position: 'fixed', top: 0, left: 0 }}
         aria-live="polite"
         role="status"
       >
         {liveRegionMessage}
-      </div>
+      </SrMessage>
     </>
   );
 

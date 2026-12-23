@@ -27,6 +27,7 @@ function getTripDescriptionText(
     vehicleNames,
     firstDeparture,
     stopNames,
+    parking = null,
     duration,
   },
 ) {
@@ -36,6 +37,15 @@ function getTripDescriptionText(
 
   const firstDepartureTime = firstDeparture ? legTimeStr(firstDeparture.start) : '';
   const firstDeparturePlatform = getBoardingInformationText(intl, firstDeparture);
+
+  const parkingText = parking
+    ? ensureSentence(
+        intl.formatMessage(
+          { id: `itinerary-list-row.park-and-ride-${parking.type}${parking.name ? '-named' : ''}` },
+          { name: parking.name },
+        ),
+      )
+    : '';
 
   const firstDepartureText = ensureSentence(
     vehicleNames.length && firstDeparture
@@ -79,7 +89,7 @@ function getTripDescriptionText(
         departureTime,
         arrivalDate: dateOrEmpty(endTime, refTime),
         arrivalTime,
-        firstDeparture: firstDepartureText,
+        firstDeparture: `${parkingText} ${firstDepartureText}`,
         transfers,
         totalTime: durationToString(intl, duration),
       },
@@ -112,6 +122,7 @@ const actionHintIds = {
  * @param {string[]} params.vehicleNames - Formatted vehicle name strings for each transit leg
  * @param {Object} params.firstDeparture - First departure leg object
  * @param {string[]} params.stopNames - Stop names for each transit leg
+ * @param {Object|null} [params.parking] - Park and ride stop of the trip as { type: 'car' | 'bike', name }
  * @param {number} params.duration - Total itinerary duration in milliseconds
  * @returns {string}
  */

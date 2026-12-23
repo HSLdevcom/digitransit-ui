@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useIntl, FormattedMessage } from 'react-intl';
+import { useIntl } from 'react-intl';
 import { useRouter } from 'found';
 import isEqual from 'lodash/isEqual';
 import CtrlPanel from '@digitransit-component/digitransit-component-control-panel';
@@ -24,6 +24,7 @@ import { addAnalyticsEvent } from '../../shared/utils/analyticsUtils';
 import { useBreakpoint } from '../hooks/BreakpointContext';
 import useGeomoverSync from '../hooks/useGeomoverSync';
 import scrollTop from '../utils/scroll';
+import SrMessage from './SrMessage';
 import { getRefPoint } from '../utils/apiUtils';
 import { filterObject } from '../utils/filterUtils';
 import { getTransportModes, getNearYouModes, hasCitybikes } from '../utils/modeUtils';
@@ -306,9 +307,7 @@ export default function IndexPage() {
       className={`front-page flex-vertical ${showSpinner && `blurred`} fullscreen bp-${breakpoint}`}
     >
       <div style={{ display: 'block' }} className="scrollable-content-wrapper momentum-scroll">
-        <h1 className="sr-only">
-          <FormattedMessage id="index.title" default="Journey Planner" />
-        </h1>
+        <SrMessage as="h1" id="index.title" />
         <CtrlPanel position="left">
           <LocationSearch {...locationSearchProps} />
           <DatetimepickerContainer realtime />

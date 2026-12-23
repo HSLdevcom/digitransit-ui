@@ -131,7 +131,6 @@ export default function StopPageContent({ stop: stopRef, error }) {
         )}
         <DepartureListContainer
           stoptimes={stoptimes}
-          mode={isTerminal ? vehicleMode : undefined}
           key="departures"
           className={isTerminal ? 'stop-page' : 'stop-page momentum-scroll'}
           currentTime={currentTime}

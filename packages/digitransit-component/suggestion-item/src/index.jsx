@@ -193,7 +193,7 @@ function getIconProperties(item, modeSet, stopCode, modes) {
     let mode; // select dominating mode
     if (modes.includes('SPEEDTRAM')) {
       mode = 'speedtram';
-    } else if (modes.includes('BUS-EXPRESS' && !station)) {
+    } else if (modes.includes('BUS-EXPRESS') && !station) {
       mode = 'bus-express';
     } else {
       mode = modes[0].toLowerCase();

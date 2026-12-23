@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import Link from 'found/Link';
 import { legTimeShape } from '../../utils/shapes';
 import { legTimeStr } from '../../utils/legUtils';
+import SrMessage from '../SrMessage';
 import ZoneIcon from '../ZoneIcon';
 import { stopPagePath } from '../../../shared/utils/path';
 import Icon from '../Icon';
@@ -150,6 +151,7 @@ export default function IntermediateStopRow({
             <span className={cx({ realtime: realTime })}>
               <span className={cx({ canceled: isCanceled })}>{legTimeStr(arrival)}</span>
             </span>
+            {realTime && <SrMessage id="realtime" />}
             {` ${name}`}
           </div>
           {isViaPoint && <Icon img="icon_mapMarker" className="itinerary-mapmarker-icon" />}
