@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import { relayMock } from '../../../helpers/mock-relay';
 import { mockMatch, mockRouter } from '../../../helpers/mock-router';
 import { createTestConfig } from '../../../helpers/mock-context';
-import { renderWithProviders } from '../../../helpers/mock-providers';
+import { idMessages, renderWithProviders } from '../../../helpers/mock-providers';
 import RoutePage from '../../../../../src/client/component/routepage/RoutePage';
 import {
   PREFIX_DISRUPTION,
@@ -82,6 +82,7 @@ describe('<RoutePage />', () => {
       match,
       router: match.router || baseMatch.router,
       breakpoint,
+      messages: idMessages,
     });
 
   describe('Redirect when route is missing', () => {
@@ -381,22 +382,22 @@ describe('<RoutePage />', () => {
 
     it('summarizes the trips of all patterns, not only the selected one', () => {
       renderView(withPatterns([trip('POSSIBLE')], [trip('NOT_POSSIBLE')]));
-      expect(screen.getByText('Partially accessible')).toBeTruthy();
+      expect(screen.getByText('accessibility-level.partial')).toBeTruthy();
     });
 
     it('is accessible only when every trip is', () => {
       renderView(withPatterns([trip('POSSIBLE')], [trip('POSSIBLE')]));
-      expect(screen.getByText('Accessible')).toBeTruthy();
+      expect(screen.getByText('accessibility-level.accessible')).toBeTruthy();
     });
 
     it('counts trips without a value as unknown', () => {
       renderView(withPatterns([trip('POSSIBLE'), trip(null)]));
-      expect(screen.getByText('Partially accessible')).toBeTruthy();
+      expect(screen.getByText('accessibility-level.partial')).toBeTruthy();
     });
 
     it('shows an unknown badge when all trips have no information', () => {
       renderView(withPatterns([trip('NO_INFORMATION'), trip('NO_INFORMATION')]));
-      expect(screen.getByText('Accessibility not confirmed')).toBeTruthy();
+      expect(screen.getByText('accessibility-level.unknown')).toBeTruthy();
     });
 
     it('shows nothing when no trip has accessibility data', () => {
@@ -412,8 +413,8 @@ describe('<RoutePage />', () => {
         ...withPatterns([trip('POSSIBLE'), trip('NOT_POSSIBLE')]),
         match: { ...baseMatch, params: { ...baseMatch.params, tripId: 'HSL:other' } },
       });
-      expect(screen.getByText('Accessible')).toBeTruthy();
-      expect(screen.queryByText('Partially accessible')).toBeNull();
+      expect(screen.getByText('accessibility-level.accessible')).toBeTruthy();
+      expect(screen.queryByText('accessibility-level.partial')).toBeNull();
     });
 
     it('shows nothing when the trip has no accessibility data', () => {
@@ -422,8 +423,8 @@ describe('<RoutePage />', () => {
         ...withPatterns([trip('POSSIBLE'), trip('NOT_POSSIBLE')]),
         match: { ...baseMatch, params: { ...baseMatch.params, tripId: 'HSL:t1' } },
       });
-      expect(screen.queryByText('Accessible')).toBeNull();
-      expect(screen.queryByText('Partially accessible')).toBeNull();
+      expect(screen.queryByText('accessibility-level.accessible')).toBeNull();
+      expect(screen.queryByText('accessibility-level.partial')).toBeNull();
     });
   });
 });

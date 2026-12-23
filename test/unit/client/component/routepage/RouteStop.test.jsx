@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import { renderWithProviders } from '../../../helpers/mock-providers';
+import { idMessages, renderWithProviders } from '../../../helpers/mock-providers';
 import { mockContext } from '../../../helpers/mock-context';
 import RouteStop from '../../../../../src/client/component/routepage/RouteStop';
 import { AlertSeverityLevelType } from '../../../../../src/shared/utils/constants';
@@ -83,12 +83,15 @@ describe('<RouteStop />', () => {
     const props = { currentTime: 1471515614, color: '' };
     const { unmount } = renderWithProviders(
       <RouteStop {...props} stop={{ alerts: [], wheelchairBoarding: 'POSSIBLE' }} />,
-      { config },
+      { config, messages: idMessages },
     );
-    expect(screen.getByText('Accessible')).toBeTruthy();
+    expect(screen.getByText('accessibility-level.accessible')).toBeTruthy();
     unmount();
 
-    renderWithProviders(<RouteStop {...props} stop={{ alerts: [] }} />, { config });
-    expect(screen.queryByText('Accessible')).toBeNull();
+    renderWithProviders(<RouteStop {...props} stop={{ alerts: [] }} />, {
+      config,
+      messages: idMessages,
+    });
+    expect(screen.queryByText('accessibility-level.accessible')).toBeNull();
   });
 });

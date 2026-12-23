@@ -27,6 +27,12 @@ const defaultMessages = translations.en;
 const intlCache = createIntlCache();
 
 /**
+ * Messages that render every id as itself, so tests can find texts by id
+ * without depending on the actual translations.
+ */
+export const idMessages = Object.fromEntries(Object.keys(defaultMessages).map(id => [id, id]));
+
+/**
  * A real react-intl object for testing code that takes intl as a parameter.
  * Uses the same default en messages as renderWithProviders.
  */

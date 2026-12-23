@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import { renderWithProviders } from '../../../helpers/mock-providers';
+import { idMessages, renderWithProviders } from '../../../helpers/mock-providers';
 import { mockContext } from '../../../helpers/mock-context';
 import TripRouteStop from '../../../../../src/client/component/routepage/TripRouteStop';
 import { AlertSeverityLevelType } from '../../../../../src/shared/utils/constants';
@@ -59,6 +59,7 @@ describe('<TripRouteStop />', () => {
     };
     const { container } = renderWithProviders(<TripRouteStop {...statusProps} stop={stop} />, {
       config: statusConfig,
+      messages: idMessages,
     });
     expect(container.querySelector('.caution')).toBeNull();
   });
@@ -67,6 +68,7 @@ describe('<TripRouteStop />', () => {
     const stop = { alerts: [], firstDeparture: [] };
     const { container } = renderWithProviders(<TripRouteStop {...statusProps} stop={stop} />, {
       config: statusConfig,
+      messages: idMessages,
     });
     expect(container.querySelector('.route-stop-status-badge')).not.toBeNull();
     expect(container.querySelector('.route-stop-now_circleline circle')).toBeNull();
@@ -75,14 +77,15 @@ describe('<TripRouteStop />', () => {
   it('should show the stop accessibility only when it is known', () => {
     const { unmount } = renderWithProviders(
       <TripRouteStop {...statusProps} stop={{ alerts: [], wheelchairBoarding: 'POSSIBLE' }} />,
-      { config: statusConfig },
+      { config: statusConfig, messages: idMessages },
     );
-    expect(screen.getByText('Accessible')).toBeTruthy();
+    expect(screen.getByText('accessibility-level.accessible')).toBeTruthy();
     unmount();
 
     renderWithProviders(<TripRouteStop {...statusProps} stop={{ alerts: [] }} />, {
       config: statusConfig,
+      messages: idMessages,
     });
-    expect(screen.queryByText('Accessible')).toBeNull();
+    expect(screen.queryByText('accessibility-level.accessible')).toBeNull();
   });
 });
