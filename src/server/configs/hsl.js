@@ -623,7 +623,12 @@ export default {
   showStopStatusMarkers: true,
 
   flex: {
-    external: { enabled: true, transit: true, direct: false, agencies: ['Uber:agency-mog2skf5-1'] },
+    external: {
+      enabled: false,
+      transit: true,
+      direct: false,
+      agencies: ['Uber:agency-mog2skf5-1'],
+    },
     // TODO: flex call agency buses disabled for now, proper configuration coming in the future
     /* internal: {
       enabled: true,
