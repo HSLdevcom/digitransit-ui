@@ -13,7 +13,7 @@ export default function StopNearYouDepartureRowContainer({
     .sort((a, b) => a.serviceDay + a.realtimeDeparture - (b.serviceDay + b.realtimeDeparture));
   const departures = sortedStopTimes.map(row => {
     const departureTime = row.serviceDay + row.realtimeDeparture;
-    const key = row.trip.gtfsId;
+    const key = `${row.trip.gtfsId}-${row.serviceDay}-${row.stopPositionInPattern}`;
     return (
       <DepartureRow
         key={key}
