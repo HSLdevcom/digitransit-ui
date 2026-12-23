@@ -1,5 +1,11 @@
 # @digitransit-util/digitransit-util-enrich-patterns
 
+## 2.0.13
+
+### Patch Changes
+
+- d98f2c6: Sort enriched patterns by trip count so the most frequently operated patterns appear first.
+
 ## 2.0.12
 
 ### Patch Changes

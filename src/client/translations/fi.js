@@ -297,6 +297,10 @@ export default {
     'itinerary-list-row.hint-select': 'Valitse näyttääksesi kartalla.',
     'itinerary-list-row.hint-selected': 'Valittu. Avaa reittiohje painamalla uudelleen.',
     'itinerary-list-row.no-transit-legs': 'Lähde, kun sinulle sopii',
+    'itinerary-list-row.park-and-ride-bike': 'Pyöräile ja jätä pyörä liityntäpysäköintialueelle',
+    'itinerary-list-row.park-and-ride-bike-named': 'Pyöräile kohteeseen {name} ja jätä pyörä sinne',
+    'itinerary-list-row.park-and-ride-car': 'Aja ja jätä auto liityntäpysäköintialueelle',
+    'itinerary-list-row.park-and-ride-car-named': 'Aja kohteeseen {name} ja jätä auto sinne',
     'itinerary-list-row.transfers': 'Vaihto {vehicle} pysäkillä {stopName}',
     'itinerary-list-row.transfers-to-rental': 'Vaihto {vehicle}',
     'itinerary-page.itineraries-added-bottom':
@@ -728,7 +732,6 @@ export default {
     'stop-virtual-monitor': 'Pysäkkinäyttö',
     stops: 'Pysäkit',
     'stops-near-you.description': 'Lähialueesi pysäkkiaikataulut ja ajoneuvot kartalla.',
-    'stops-near-you.title': 'Lähipysäkkien aikataulut',
     'street-mode-bike-aria': 'Näytä pyöräilyreitti. Kesto {duration}, pituus {length}',
     'street-mode-bikeandvehicle-aria':
       'Näytä pyöräilyn ja julkisen liikenteen yhdistelmä. Kesto {duration}, pyöräilyn pituus {length}',

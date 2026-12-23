@@ -27,6 +27,7 @@ export default function CardHeader({
   showBackButton = false,
   favouriteContainer,
   isTerminal = false,
+  headingRef,
 }) {
   const config = useConfigContext();
   const headerTitle = stop.name ? stop.name : name;
@@ -35,7 +36,6 @@ export default function CardHeader({
   return (
     <Fragment>
       <div className={cx('card-header', className)}>
-        {showBackButton && <BackButton />}
         <div className="card-header-content">
           {icon ? (
             <div className="left" style={{ fontSize: 32, paddingRight: 10, height: 32 }}>
@@ -43,7 +43,7 @@ export default function CardHeader({
             </div>
           ) : null}
           <div className="card-header-wrapper">
-            <h1 className={headingStyle}>
+            <h1 className={headingStyle} ref={headingRef} tabIndex={headingRef ? -1 : undefined}>
               {headerTitle !== description || headingStyle ? headerTitle : ''}
               {externalLink || null}
               {headerIcon}
@@ -65,6 +65,10 @@ export default function CardHeader({
                   <ZoneIcon zoneId={getZoneLabel(zoneId, config)} showUnknown={false} />
                 )}
             </div>
+            {/* After the heading and sub header, so that they are read together and Tab moves
+                from the focused heading to the button. It is positioned absolutely, so its place
+                in the DOM does not show. */}
+            {showBackButton && <BackButton />}
           </div>
           {icons && icons.length ? <SplitBars>{icons}</SplitBars> : null}
           {favouriteContainer}
@@ -91,4 +95,5 @@ CardHeader.propTypes = {
   favouriteContainer: PropTypes.element,
   name: PropTypes.string,
   isTerminal: PropTypes.bool,
+  headingRef: PropTypes.shape({ current: PropTypes.any }),
 };

@@ -8,6 +8,7 @@ import IconWithIcon from './IconWithIcon';
 import Icon from './Icon';
 import { TransportMode } from '../../shared/utils/constants';
 import { useConfigContext } from '../hooks/ConfigContext';
+import SrMessage from './SrMessage';
 
 const LONG_ROUTE_NUMBER_LENGTH = 6;
 
@@ -146,7 +147,7 @@ export default function RouteNumber({
             >
               {filteredText}
             </span>
-            {textFieldIsText && <span className="sr-only">{filteredText?.toLowerCase()}</span>}
+            {textFieldIsText && <SrMessage>{filteredText?.toLowerCase()}</SrMessage>}
           </div>
         )}
         {((!config.hideWalkLegDurationSummary && isTransitLeg === false) || isTaxi) &&

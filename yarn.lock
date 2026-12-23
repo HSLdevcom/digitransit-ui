@@ -6397,13 +6397,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/cookie@npm:^0.6.0":
-  version: 0.6.0
-  resolution: "@types/cookie@npm:0.6.0"
-  checksum: 10/b883348d5bf88695fbc2c2276b1c49859267a55cae3cf11ea1dccc1b3be15b466e637ce3242109ba27d616c77c6aa4efe521e3d557110b4fdd9bc332a12445c2
-  languageName: node
-  linkType: hard
-
 "@types/deep-eql@npm:*":
   version: 4.0.2
   resolution: "@types/deep-eql@npm:4.0.2"
@@ -9234,10 +9227,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cookie@npm:^0.7.1, cookie@npm:^0.7.2, cookie@npm:~0.7.2":
+"cookie@npm:^0.7.1, cookie@npm:~0.7.2":
   version: 0.7.2
   resolution: "cookie@npm:0.7.2"
   checksum: 10/24b286c556420d4ba4e9bc09120c9d3db7d28ace2bd0f8ccee82422ce42322f73c8312441271e5eefafbead725980e5996cc02766dbb89a90ac7f5636ede608f
+  languageName: node
+  linkType: hard
+
+"cookie@npm:^1.1.1":
+  version: 1.1.1
+  resolution: "cookie@npm:1.1.1"
+  checksum: 10/85538153054791155cf4d38d2e807e3b9382d71bf71d92fc46fca348515ea574049d0d9ef8eb84d2d54a681ad1d7a7316b1989b901dace50a6c0f4c3858dbdb2
   languageName: node
   linkType: hard
 
@@ -10109,7 +10109,7 @@ __metadata:
     supercluster: "npm:^7.1.5"
     supertest: "npm:^7.3.2"
     terser-webpack-plugin: "npm:^5.6.1"
-    universal-cookie: "npm:7.2.2"
+    universal-cookie: "npm:8.1.2"
     uuid: "npm:14.0.3"
     vite: "npm:8.4.2"
     vite-plugin-svgr: "npm:5.2.0"
@@ -21440,13 +21440,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"universal-cookie@npm:7.2.2":
-  version: 7.2.2
-  resolution: "universal-cookie@npm:7.2.2"
+"universal-cookie@npm:8.1.2":
+  version: 8.1.2
+  resolution: "universal-cookie@npm:8.1.2"
   dependencies:
-    "@types/cookie": "npm:^0.6.0"
-    cookie: "npm:^0.7.2"
-  checksum: 10/0ff895dc031d925b2bd479010e750822cf2cfc966e704d822022b5075d1a4222ef839d05a3237b568c01c641051da31283dadbc138f712347ffbec002e2bc193
+    cookie: "npm:^1.1.1"
+  checksum: 10/6893ccaef9c022d376daf2dd4f727d97a322691e3421a4d5004fb8765ab0413b1ae9e80511a2e53aa311af0ac52c5282cf6cf2d57eed8108df8412013e98d32f
   languageName: node
   linkType: hard
 

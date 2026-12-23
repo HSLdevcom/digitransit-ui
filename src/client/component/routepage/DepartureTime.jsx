@@ -5,6 +5,7 @@ import cx from 'classnames';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { epochToTime } from '../../utils/timeUtils';
 import Icon from '../Icon';
+import SrMessage from '../SrMessage';
 
 export default function DepartureTime({
   className = '',
@@ -32,28 +33,14 @@ export default function DepartureTime({
     <Fragment>
       {!isNextDeparture && (
         <>
-          <span className="sr-only">
-            {shownTime
-              ? intl.formatMessage(
-                  {
-                    id: 'stop-departure-time-future',
-                    defaultMessage: 'Departure time is in {minutes} minutes',
-                  },
-                  { minutes: timeDiffInMinutes },
-                )
-              : intl.formatMessage({
-                  id: 'stop-departure-time-past',
-                  defaultMessage: 'Departure time was at',
-                })}
-          </span>
+          <SrMessage
+            id={shownTime ? 'stop-departure-time-future' : 'stop-departure-time-past'}
+            values={{ minutes: timeDiffInMinutes }}
+          />
           <span className={cx('time', { realtime, canceled }, className)} aria-hidden>
             {shownTime}
           </span>
-          {realtime && (
-            <span className="sr-only">
-              {intl.formatMessage({ id: 'realtime', defaultMessage: 'Realtime' })}
-            </span>
-          )}
+          {realtime && <SrMessage id="realtime" />}
         </>
       )}
       <span

@@ -22,4 +22,22 @@ describe('getItineraryScreenReaderText', () => {
       new RegExp(`\\[itinerary-list-row.hint-${hint} \\{\\}\\]$`),
     );
   });
+
+  it('announces the park and ride stop before the first departure', () => {
+    const text = getItineraryScreenReaderText(intl, {
+      ...params,
+      hasCallAgencyLeg: false,
+      startTime: 0,
+      endTime: 0,
+      refTime: 0,
+      duration: 60000,
+      parking: { type: 'car', name: 'P Itäkeskus' },
+    });
+    expect(text).toContain(
+      JSON.stringify('[itinerary-list-row.park-and-ride-car-named {"name":"P Itäkeskus"}].').slice(
+        1,
+        -1,
+      ),
+    );
+  });
 });

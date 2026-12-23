@@ -83,6 +83,14 @@ export function hasCustomizedSettings(config) {
     if (key === 'personalization') {
       return false;
     }
+    // the setting has no visible switch if neither flex nor taxi zone is enabled
+    if (
+      key === 'includeTaxiSuggestions' &&
+      !config.flex?.external?.enabled &&
+      !config.taxiZone?.enabled
+    ) {
+      return false;
+    }
     if (key === 'allowedBikeRentalNetworks') {
       return customizedSettings.allowedBikeRentalNetworks.some(network =>
         networkIsActive(config.vehicleRental.networks[network]),

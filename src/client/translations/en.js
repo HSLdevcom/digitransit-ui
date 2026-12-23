@@ -307,6 +307,10 @@ export default {
     'itinerary-list-row.hint-select': 'Select to show on map.',
     'itinerary-list-row.hint-selected': 'Selected. Activate again to open itinerary details.',
     'itinerary-list-row.no-transit-legs': 'Leave when it suits you',
+    'itinerary-list-row.park-and-ride-bike': 'Cycle and park your bike at a park and ride site',
+    'itinerary-list-row.park-and-ride-bike-named': 'Cycle to {name} and park your bike there',
+    'itinerary-list-row.park-and-ride-car': 'Drive and park your car at a park and ride site',
+    'itinerary-list-row.park-and-ride-car-named': 'Drive to {name} and park your car there',
     'itinerary-list-row.transfers': 'Transfer to {vehicle} on stop {stopName}',
     'itinerary-list-row.transfers-to-rental': 'Transfer to {vehicle}',
     'itinerary-page.itineraries-added-bottom':
@@ -743,7 +747,6 @@ export default {
     'stop-virtual-monitor': 'Stop display',
     stops: 'Stops',
     'stops-near-you.description': 'Stop timetables and vehicles near you',
-    'stops-near-you.title': 'Near by stops timetables',
     'street-mode-bike-aria': 'Show cycle route. Duration {duration}, distance {length}',
     'street-mode-bikeandvehicle-aria':
       'Show a combination of cycling and public transport. Duration {duration}, distance {length}',
@@ -757,7 +760,7 @@ export default {
     'subway-entrance.sr-description': 'Metro station entrance {entranceName}',
     'subway-entrance.sr-description.accessible':
       'Metro station entrance {entranceName}, accessible',
-    'subway-exit.sr-description': 'Metro station exit {entranceName}}',
+    'subway-exit.sr-description': 'Metro station exit {entranceName}',
     'subway-exit.sr-description.accessible': 'Metro station exit {entranceName}, accessible',
     'summary-page.description': '{from} - {to}',
     'summary-page.row-label': 'Itinerary suggestion {number}',

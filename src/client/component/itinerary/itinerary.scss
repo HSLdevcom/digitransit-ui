@@ -1934,6 +1934,8 @@
 
     &.intermediate {
       a {
+        // An inline link around a block child gets no focus ring
+        display: block;
         text-decoration: none;
       }
 
@@ -2342,6 +2344,11 @@
       background-color: $background-color-lighter;
       border-radius: 5px;
       margin-bottom: 2px;
+
+      // The row clips overflow, so draw the focus ring of the route link inside it
+      a:focus-visible {
+        outline-offset: -2px;
+      }
 
       &.long-name {
         display: block;

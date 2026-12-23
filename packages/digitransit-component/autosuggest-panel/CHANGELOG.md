@@ -1,5 +1,9 @@
 # @digitransit-component/digitransit-component-autosuggest-panel
 
+## 15.0.1
+
+No changes in this release.
+
 ## 15.0.0
 
 ### Major Changes
