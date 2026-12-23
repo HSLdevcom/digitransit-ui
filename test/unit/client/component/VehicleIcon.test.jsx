@@ -27,5 +27,11 @@ describe('<VehicleIcon />', () => {
         '#icon_all-vehicles-small',
       );
     });
+
+    it('should rotate the small icon around its own center', () => {
+      const props = { rotate: 90, vehicleNumber: 'K' };
+      const { container } = render(<VehicleIcon {...props} />);
+      expect(container.querySelector('g').getAttribute('transform')).toBe('rotate(270 52 52)');
+    });
   });
 });
