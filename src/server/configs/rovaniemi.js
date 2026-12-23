@@ -77,6 +77,15 @@ export default configMerger(walttiConfig, {
     ],
   },
 
+  geoJson: {
+    layers: [
+      {
+        name: { fi: 'Vyöhykkeet', sv: 'Zoner', en: 'Zones' },
+        url: '/assets/rovaniemi/zone_lines_20261203.geojson',
+      },
+    ],
+  },
+
   aboutThisService: {
     fi: [
       {
