@@ -99,6 +99,30 @@ export function boundWithMinimumArea(points, maxZoom = 18) {
   ];
 }
 
+/**
+ * Returns bounds centered on the point that fit into the viewport minus the paddings at the given
+ * zoom level. Fitting them with the same paddings shows the point in the middle of the visible
+ * area at exactly that zoom. The bounds are 10% smaller than the viewport, so that fitting does
+ * not round the zoom down.
+ * @param {number} lat
+ * @param {number} lon
+ * @param {number} zoom
+ * @param {number} width viewport width in pixels
+ * @param {number} height viewport height in pixels
+ * @param {number} paddingTop pixels
+ * @param {number} paddingBottom pixels
+ */
+export function boundsAtZoom(lat, lon, zoom, width, height, paddingTop, paddingBottom) {
+  const degreesPerPixel = 360 / (256 * 2 ** zoom);
+  const halfLon = 0.45 * width * degreesPerPixel;
+  const visibleHeight = Math.max(1, height - paddingTop - paddingBottom);
+  const halfLat = 0.45 * visibleHeight * degreesPerPixel * Math.cos((lat * Math.PI) / 180);
+  return [
+    [lat - halfLat, lon - halfLon],
+    [lat + halfLat, lon + halfLon],
+  ];
+}
+
 function getLengthOf(geometry) {
   let d = 0;
 

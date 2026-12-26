@@ -14,7 +14,7 @@ import VehicleMarkerContainer from './VehicleMarkerContainer';
 import { useRealTimeActions } from '../../hooks/RealTimeInformationContext';
 import PositionMarker from './PositionMarker';
 import VectorTileLayerContainer from './tile-layer/VectorTileLayerContainer';
-import { boundWithMinimumArea } from '../../../shared/utils/geo-utils';
+import { boundWithMinimumArea, boundsAtZoom } from '../../../shared/utils/geo-utils';
 import events from '../../utils/events';
 import { getLayerBaseUrl } from '../../utils/mapLayerUtils';
 import GeoJSON from './GeoJSON';
@@ -139,7 +139,18 @@ export default function Map({
   } else if (lat && lon) {
     if (boundsOptions.current?.paddingBottomRight !== undefined) {
       // bounds fitting can take account the wanted padding, so convert to bounds
-      naviProps.bounds = boundWithMinimumArea([[lat, lon]], zoom);
+      const size = map.current?.leafletElement?.getSize();
+      naviProps.bounds = zoom
+        ? boundsAtZoom(
+            lat,
+            lon,
+            zoom,
+            size?.x ?? window.innerWidth,
+            size?.y ?? window.innerHeight,
+            boundsOptions.current.paddingTopLeft?.[1] ?? 0,
+            boundsOptions.current.paddingBottomRight[1],
+          )
+        : boundWithMinimumArea([[lat, lon]]);
     } else {
       naviProps.center = [lat, lon];
       if (zoom) {
