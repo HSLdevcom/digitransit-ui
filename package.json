@@ -200,7 +200,7 @@
     "@babel/plugin-transform-runtime": "7.29.17",
     "@babel/preset-env": "7.29.17",
     "@babel/preset-react": "7.29.17",
-    "@babel/runtime": "7.29.17",
+    "@babel/runtime": "7.29.20",
     "@changesets/cli": "3.1.0",
     "@graphql-eslint/eslint-plugin": "3.20.1",
     "@prettier/plugin-xml": "3.4.2",
