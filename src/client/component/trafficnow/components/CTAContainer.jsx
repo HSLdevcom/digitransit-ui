@@ -22,7 +22,7 @@ export default function CTAContainer({ isMobile = false }) {
         'detail-view__cta-container--mobile': isMobile,
       })}
     >
-      <Link to="/liikenne" replace onClick={goBack}>
+      <Link to="/liikenne" onClick={goBack}>
         <Icon icon={ArrowLeft} color="accent" size="s" />
         <Text variant="cta-small" color="default">
           {formatMessage({ id: 'traffic-now_go-back' })}
