@@ -5,7 +5,7 @@
   "author": "digitransit@hsl.fi",
   "license": "(AGPL-3.0 OR EUPL-1.2)",
   "private": true,
-  "packageManager": "yarn@4.13.0",
+  "packageManager": "yarn@4.19.0",
   "workspaces": [
     "packages/*/*"
   ],
