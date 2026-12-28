@@ -1,5 +1,5 @@
 ---
-"@digitransit-search-util/digitransit-search-util-query-utils": patch
+"@digitransit-search-util/digitransit-search-util-query-utils": major
 ---
 
-Support Relay 21 and update the matching React Relay peer dependency.
+Require `react-relay` ^21.0.1 as a peer dependency. Host applications must upgrade from Relay 16.
