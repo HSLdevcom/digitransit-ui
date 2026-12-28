@@ -86,7 +86,7 @@ function NearYouContainer({
 
   const createNearYouPlaces = () => {
     if (!places?.nearest) {
-      return [];
+      return { items: [], alerts: [] };
     }
     const walkRoutingThreshold =
       mode === 'RAIL' || mode === 'SUBWAY' || mode === 'FERRY' ? 3000 : 1500;
@@ -100,17 +100,20 @@ function NearYouContainer({
       sorted = edges.slice().sort(sortNearYouStops(favouriteIds, walkRoutingThreshold));
     }
 
+    const alerts = [];
     const stops = sorted.map(({ node }) => {
       const { place } = node;
       /* eslint-disable-next-line no-underscore-dangle */
       switch (place.__typename) {
         case 'Stop':
           if (place.stoptimesWithoutPatterns.length > 0) {
-            if (!prioritizedStops.includes(place.gtfsId)) {
+            if (!prioritizedStops.includes(place.gtfsId) && place.stopFragment) {
+              // routes are selected on the place, not in the masked stop fragment
+              alerts.push(...(place.routes || []).flatMap(route => route?.alerts || []));
               return (
                 <StopNearYou
                   key={`${place.gtfsId}`}
-                  stop={place}
+                  stop={place.stopFragment}
                   isParentTabActive={isParentTabActive}
                 />
               );
@@ -118,35 +121,32 @@ function NearYouContainer({
           }
           break;
         case 'VehicleRentalStation':
-          return (
+          return place.stationFragment ? (
             <VehicleRentalStationNearYou
               key={`${place.stationId}`}
-              station={place}
+              station={place.stationFragment}
               isParentTabActive={isParentTabActive}
             />
-          );
+          ) : null;
         case 'VehicleParking':
-          return (
+          return place.parkFragment ? (
             <ParkNearYou
               key={`${place.vehicleParkingId}`}
-              park={place}
+              park={place.parkFragment}
               isParentTabActive={isParentTabActive}
               mode={mode}
             />
-          );
+          ) : null;
         default:
           return null;
       }
       return null;
     });
-    return stops;
+    return { items: stops, alerts };
   };
 
-  const items = createNearYouPlaces();
-  const alerts = items
-    .flatMap(stop => stop?.props?.stop?.routes || [])
-    .flatMap(route => route?.alerts || [])
-    .filter(alert => alert.alertSeverityLevel === 'SEVERE');
+  const { items, alerts: allAlerts } = createNearYouPlaces();
+  const alerts = allAlerts.filter(alert => alert.alertSeverityLevel === 'SEVERE');
   const noStopsFound = !items.length && refetches.current >= config.maxNearYouRefetches && !loading;
   return (
     <>
@@ -241,18 +241,19 @@ const refetchContainer = createPaginationContainer(
               place {
                 __typename
                 ... on VehicleRentalStation {
-                  ...VehicleRentalStationNearYouFragment_station
+                  ...VehicleRentalStationNearYouFragment_station @alias(as: "stationFragment")
                   stationId
                   rentalNetwork {
                     networkId
                   }
                 }
                 ... on VehicleParking {
-                  ...ParkNearYouFragment_park
+                  ...ParkNearYouFragment_park @alias(as: "parkFragment")
                   vehicleParkingId
                 }
                 ... on Stop {
                   ...StopNearYouFragment_stop
+                    @alias(as: "stopFragment")
                     @arguments(startTime: $startTime, omitNonPickups: $omitNonPickups)
                   id
                   name
