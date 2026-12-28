@@ -139,20 +139,6 @@ $zindex:
   padding-right: 47px;
 }
 
-.via-point-button-container {
-  display: flex;
-
-  & > div:nth-child(1) {
-    order: 1;
-    border-left: none;
-  }
-
-  & > div:nth-child(2) {
-    order: 2;
-    border-left: 1px solid rgba(151, 151, 151, 0.2);
-  }
-}
-
 .input-viapoint-slack-container {
   display: flex;
   flex-direction: column;
@@ -275,8 +261,4 @@ $zindex:
     margin-left: 25px;
     margin-top: -9px;
   }
-}
-
-.search-panel-whitespace {
-  min-width: 40px;
 }
