@@ -13,18 +13,6 @@ input[type='text'] {
   padding: 0;
 }
 
-.fullscreen-root {
-  display: flex;
-  flex-direction: column;
-  position: fixed;
-  width: 100%;
-  height: 100%;
-  top: 0;
-  left: 0;
-  background: #fff;
-  z-index: 1000;
-}
-
 .combobox-container {
   margin: 15px 10px 0;
   border: solid #888 1px;
