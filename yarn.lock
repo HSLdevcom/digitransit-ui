@@ -2108,7 +2108,7 @@ __metadata:
     lodash: ^4.18.1
     prop-types: ^15.8.1
     react: ^18.3.1
-    react-intl: ^12.2.3
+    react-intl: ^13.0.0
   languageName: unknown
   linkType: soft
 
@@ -2132,7 +2132,7 @@ __metadata:
     luxon: ^3.7.2
     prop-types: ^15.8.1
     react: ^18.3.1
-    react-intl: ^12.2.3
+    react-intl: ^13.0.0
     react-modal: ^3.16.3
   languageName: unknown
   linkType: soft
@@ -2150,7 +2150,7 @@ __metadata:
     "@hsl-fi/loading-indicators": ^2.0.0
     prop-types: ^15.8.1
     react: ^18.3.1
-    react-intl: ^12.2.3
+    react-intl: ^13.0.0
   languageName: unknown
   linkType: soft
 
@@ -2168,7 +2168,7 @@ __metadata:
     luxon: ^3.7.2
     prop-types: ^15.8.1
     react: ^18.3.1
-    react-intl: ^12.2.3
+    react-intl: ^13.0.0
     react-modal: ^3.16.3
     react-select: ^5.10.2
   languageName: unknown
@@ -2199,7 +2199,7 @@ __metadata:
     classnames: ^2.5.1
     prop-types: ^15.8.1
     react: ^18.3.1
-    react-intl: ^12.2.3
+    react-intl: ^13.0.0
   languageName: unknown
   linkType: soft
 
@@ -2220,7 +2220,7 @@ __metadata:
     lodash: ^4.18.1
     prop-types: ^15.8.1
     react: ^18.3.1
-    react-intl: ^12.2.3
+    react-intl: ^13.0.0
   languageName: unknown
   linkType: soft
 
@@ -2238,7 +2238,7 @@ __metadata:
     classnames: ^2.5.1
     prop-types: ^15.8.1
     react: ^18.3.1
-    react-intl: ^12.2.3
+    react-intl: ^13.0.0
   languageName: unknown
   linkType: soft
 
@@ -2805,14 +2805,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@formatjs/intl@npm:6.2.1":
-  version: 6.2.1
-  resolution: "@formatjs/intl@npm:6.2.1"
+"@formatjs/intl@npm:6.2.3":
+  version: 6.2.3
+  resolution: "@formatjs/intl@npm:6.2.3"
   dependencies:
     "@formatjs/fast-memoize": "npm:3.1.8"
     "@formatjs/icu-messageformat-parser": "npm:3.5.23"
-    intl-messageformat: "npm:12.2.1"
-  checksum: 10/3f8a63c82fb4ff05fa7f4878cc8a60b55f214acfda8dc90ea0304f9741da336713b5171acf4e0ac6eeb5d5396258785f9c9a591dc22e179255284337756ba401
+    intl-messageformat: "npm:13.0.0"
+  checksum: 10/8b6931573d919f6ef2d44e6ff0ebc7978c3149dc5652b6290c6a5de1690e9bd403f7e75239d111926c05b23cd05e48093c1e91a8dde0b64feb6cd2d25c869c4e
   languageName: node
   linkType: hard
 
@@ -10082,7 +10082,7 @@ __metadata:
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
     react-helmet: "npm:6.1.0"
-    react-intl: "npm:^12.2.3"
+    react-intl: "npm:13.0.0"
     react-leaflet: "npm:2.7.0"
     react-modal: "npm:^3.16.3"
     react-relay: "npm:21.0.1"
@@ -13247,13 +13247,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"intl-messageformat@npm:12.2.1":
-  version: 12.2.1
-  resolution: "intl-messageformat@npm:12.2.1"
+"intl-messageformat@npm:13.0.0":
+  version: 13.0.0
+  resolution: "intl-messageformat@npm:13.0.0"
   dependencies:
     "@formatjs/fast-memoize": "npm:3.1.8"
     "@formatjs/icu-messageformat-parser": "npm:3.5.23"
-  checksum: 10/81fd33f64a8d71075cd6039833318cf2b78ccf8eddb0bd03fafb4a6face98bfb0b3a5faaae9f466511de08582d72ff973490da7ba199dc0c9f638f77b8cfa29b
+  checksum: 10/52d0de7928b2c34244636d5bc2fd14f0237b2da50fc2f7d84e2e7ba917f76152687acc8db270429f1592cdaee181f4ade2f9b3964c52fe5fa6b46eaaf02d6c14
   languageName: node
   linkType: hard
 
@@ -17966,17 +17966,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-intl@npm:^12.2.3":
-  version: 12.2.3
-  resolution: "react-intl@npm:12.2.3"
+"react-intl@npm:13.0.0":
+  version: 13.0.0
+  resolution: "react-intl@npm:13.0.0"
   dependencies:
     "@formatjs/icu-messageformat-parser": "npm:3.5.23"
-    "@formatjs/intl": "npm:6.2.1"
-    intl-messageformat: "npm:12.2.1"
+    "@formatjs/intl": "npm:6.2.3"
+    intl-messageformat: "npm:13.0.0"
   peerDependencies:
     "@types/react": ">=18.0.0"
     react: ">=18.0.0"
-  checksum: 10/8fe4bcc02fa38be5d6d349350a3e786d5537e0437e7bb4595af7cf050f7091cce85bc4a6ee0145777abe874eb1b7824607f415f54e5e1af79706ec44c10bdbde
+  checksum: 10/15b4f8bfa945be96bd1726df023039466fa4942bc1a3667caf34ba6df529164f8250ad7b52a4f81b3a3b056a850642b1867540932509fb61c14c0439425d7942
   languageName: node
   linkType: hard
 
