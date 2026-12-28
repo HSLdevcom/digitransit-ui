@@ -10055,7 +10055,7 @@ __metadata:
     found-relay: "npm:1.0.2"
     git-precommit-checks: "npm:3.1.0"
     graphql: "npm:16.15.0"
-    helmet: "npm:4.6.0"
+    helmet: "npm:9.0.0"
     husky: "npm:4.3.8"
     jsdom: "npm:26.1.0"
     leaflet: "npm:1.6.0"
@@ -12743,10 +12743,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"helmet@npm:4.6.0":
-  version: 4.6.0
-  resolution: "helmet@npm:4.6.0"
-  checksum: 10/47129c540dc815a30274b687699738e7dd9acdeeaa5eb4682cba8d364a381fb502b140c7fef5b8d5f9a01d9d17ed8a17ef62c884816bd9e4535d750ce3a9a6be
+"helmet@npm:9.0.0":
+  version: 9.0.0
+  resolution: "helmet@npm:9.0.0"
+  checksum: 10/2270995f458031bdfee0ed2a4e1b72f831f18fa5cddc7ca897ba7290abe8e48047a61a5610dd970075928a05c96065519eec28c654df0242ed0c35822303908c
   languageName: node
   linkType: hard
 
