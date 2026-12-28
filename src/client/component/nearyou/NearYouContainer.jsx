@@ -86,7 +86,7 @@ function NearYouContainer({
 
   const createNearYouPlaces = () => {
     if (!places?.nearest) {
-      return [];
+      return { items: [], alerts: [] };
     }
     const walkRoutingThreshold =
       mode === 'RAIL' || mode === 'SUBWAY' || mode === 'FERRY' ? 3000 : 1500;
@@ -100,6 +100,7 @@ function NearYouContainer({
       sorted = edges.slice().sort(sortNearYouStops(favouriteIds, walkRoutingThreshold));
     }
 
+    const alerts = [];
     const stops = sorted.map(({ node }) => {
       const { place } = node;
       /* eslint-disable-next-line no-underscore-dangle */
@@ -107,6 +108,8 @@ function NearYouContainer({
         case 'Stop':
           if (place.stoptimesWithoutPatterns.length > 0) {
             if (!prioritizedStops.includes(place.gtfsId) && place.stopFragment) {
+              // routes are selected on the place, not in the masked stop fragment
+              alerts.push(...(place.routes || []).flatMap(route => route?.alerts || []));
               return (
                 <StopNearYou
                   key={`${place.gtfsId}`}
@@ -139,14 +142,11 @@ function NearYouContainer({
       }
       return null;
     });
-    return stops;
+    return { items: stops, alerts };
   };
 
-  const items = createNearYouPlaces();
-  const alerts = items
-    .flatMap(stop => stop?.props?.stop?.routes || [])
-    .flatMap(route => route?.alerts || [])
-    .filter(alert => alert.alertSeverityLevel === 'SEVERE');
+  const { items, alerts: allAlerts } = createNearYouPlaces();
+  const alerts = allAlerts.filter(alert => alert.alertSeverityLevel === 'SEVERE');
   const noStopsFound = !items.length && refetches.current >= config.maxNearYouRefetches && !loading;
   return (
     <>
