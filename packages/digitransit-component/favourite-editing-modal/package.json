@@ -46,7 +46,7 @@
   "peerDependencies": {
     "@digitransit-component/digitransit-component-dialog-modal": "workspace:^",
     "@digitransit-component/digitransit-component-icon": "workspace:^",
-    "@dnd-kit/react": "^0.5.3",
+    "@dnd-kit/react": "^0.5.4",
     "@hsl-fi/design-tokens": "^1.25.0",
     "@hsl-fi/dialog": "^3.2.2",
     "@hsl-fi/layout-primitives": "^4.10.1",
