@@ -137,5 +137,5 @@ StopCardHeader.propTypes = {
   icons: PropTypes.arrayOf(PropTypes.node),
   isPopUp: PropTypes.bool,
   breakpoint: PropTypes.string,
-  headingRef: PropTypes.shape({ current: PropTypes.any }),
+  headingRef: PropTypes.shape({ current: PropTypes.instanceOf(Element) }),
 };
