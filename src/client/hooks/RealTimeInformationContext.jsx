@@ -1,21 +1,42 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import isEqual from 'lodash/isEqual';
 import { unixTime } from '../utils/timeUtils';
 import { splitGtfsId } from '../../shared/utils/gtfs';
 import { startMqttClient, changeTopics } from '../utils/mqttClient';
+import { filterVehicles } from '../utils/vehicleFilter';
+import { useConfigContext } from './ConfigContext';
 
 const RealTimeInformationContext = createContext();
 const RealTimeActionsContext = createContext();
 
+// vehicles without an update for this long are dropped
+const STALE_AFTER_SECONDS = 180;
+const SWEEP_INTERVAL_MS = 30000;
+
 export function RealTimeInformationProvider({ children }) {
-  const [vehicles, setVehicles] = useState({});
+  const config = useConfigContext();
+  const [allVehicles, setAllVehicles] = useState({});
+  const [filter, setFilter] = useState();
   const state = useRef({ vehicles: {}, generation: 0, active: true });
 
   const actions = useMemo(() => {
     const { current } = state;
+    const dropStale = () => {
+      const limit = unixTime() - STALE_AFTER_SECONDS;
+      let dropped = false;
+      Object.entries(current.vehicles).forEach(([key, vehicle]) => {
+        if (vehicle.receivedAt <= limit) {
+          delete current.vehicles[key];
+          dropped = true;
+        }
+      });
+      return dropped;
+    };
     const publish = () => {
+      dropStale();
       if (current.active) {
-        setVehicles({ ...current.vehicles });
+        setAllVehicles({ ...current.vehicles });
       }
     };
     const clear = () => {
@@ -106,13 +127,13 @@ export function RealTimeInformationProvider({ children }) {
         current.topics = data.topics;
       },
       changeTopics: settings => changeTopics(settings, setTopics),
-      setVisibleVehicles: visibleVehicleKeys => {
-        const visibleKeys = new Set(visibleVehicleKeys);
-        Object.entries(current.vehicles).forEach(([key, vehicle]) => {
-          current.vehicles[key] = { ...vehicle, visible: visibleKeys.has(key) };
-        });
+      sweep: () => {
+        if (current.active && dropStale()) {
+          publish();
+        }
       },
-      getVisibleVehicles: () => Object.values(current.vehicles).filter(v => v.visible !== false),
+      // pass undefined to show all vehicles
+      setFilter: newFilter => setFilter(prev => (isEqual(prev, newFilter) ? prev : newFilter)),
     };
   }, []);
 
@@ -124,6 +145,16 @@ export function RealTimeInformationProvider({ children }) {
     };
   }, [actions]);
 
+  useEffect(() => {
+    const timer = setInterval(actions.sweep, SWEEP_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [actions]);
+
+  // vehicles selected by the map's filter, or all of them when no map has set one
+  const vehicles = useMemo(
+    () => filterVehicles(Object.values(allVehicles), filter, config),
+    [allVehicles, filter],
+  );
   const value = useMemo(() => ({ vehicles, actions }), [vehicles, actions]);
   return (
     <RealTimeActionsContext.Provider value={actions}>

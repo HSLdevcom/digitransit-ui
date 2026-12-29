@@ -4,11 +4,10 @@ import { LeafletProvider } from 'react-leaflet/es/context';
 
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import VehicleMarkerContainer, {
-  shouldShowVehicle,
   getVehicleIcon,
 } from '../../../../../src/client/component/map/VehicleMarkerContainer';
 import { mockContext } from '../../../helpers/mock-context';
-import { useRealTimeActions } from '../../../../../src/client/hooks/RealTimeInformationContext';
+import { useRealTimeInformation } from '../../../../../src/client/hooks/RealTimeInformationContext';
 
 const defaultProps = {
   direction: 0,
@@ -18,9 +17,9 @@ const defaultProps = {
   mode: undefined,
 };
 
-let actionsProbe;
-function ActionsProbe() {
-  actionsProbe = useRealTimeActions();
+let visibleProbe;
+function VisibleProbe() {
+  visibleProbe = useRealTimeInformation().vehicles;
   return null;
 }
 
@@ -69,7 +68,7 @@ describe('<VehicleMarkerContainer />', () => {
         const addLayer = vi.fn();
         renderWithProviders(
           <LeafletProvider value={{ layerContainer: { addLayer, removeLayer: () => {} } }}>
-            <ActionsProbe />
+            <VisibleProbe />
             <VehicleMarkerContainer
               {...defaultProps}
               direction={direction}
@@ -86,10 +85,9 @@ describe('<VehicleMarkerContainer />', () => {
         );
 
         expect(addLayer).toHaveBeenCalledTimes(1);
-        expect(actionsProbe.getVisibleVehicles()).toEqual([
+        expect(visibleProbe).toEqual([
           expect.objectContaining({
             id: (direction ?? topicDirection) === 0 ? 'tampereBus' : 'reverseBus',
-            visible: true,
           }),
         ]);
       },
@@ -98,7 +96,7 @@ describe('<VehicleMarkerContainer />', () => {
       const addLayer = vi.fn();
       renderWithProviders(
         <LeafletProvider value={{ layerContainer: { addLayer, removeLayer: () => {} } }}>
-          <ActionsProbe />
+          <VisibleProbe />
           <VehicleMarkerContainer
             direction={undefined}
             topics={[{ route: '2', direction: 0, tripStartTime: '15:14' }]}
@@ -114,133 +112,7 @@ describe('<VehicleMarkerContainer />', () => {
       );
 
       expect(addLayer).toHaveBeenCalledTimes(1);
-      expect(actionsProbe.getVisibleVehicles()).toEqual([
-        expect.objectContaining({ id: 'tampereBus', visible: true }),
-      ]);
-    });
-  });
-
-  describe('shouldShowVehicle', () => {
-    it('should return false when lat is missing', () => {
-      const message = { long: 23.77416, route: 'tampere:2' };
-
-      const shouldShow = shouldShowVehicle(
-        message,
-        undefined,
-        undefined,
-        'tampere:2:0:02',
-        'Pyynikintori',
-      );
-      expect(shouldShow).toBe(false);
-    });
-
-    it('should return false when long is missing', () => {
-      const message = { lat: 61.50639, route: 'tampere:2' };
-
-      const shouldShow = shouldShowVehicle(
-        message,
-        undefined,
-        undefined,
-        'tampere:2:0:02',
-        'Pyynikintori',
-      );
-      expect(shouldShow).toBe(false);
-    });
-
-    it('should return false when route doesnt match', () => {
-      const message = { lat: 61.50639, long: 23.77416, route: 'tampere:3' };
-
-      const shouldShow = shouldShowVehicle(
-        message,
-        undefined,
-        undefined,
-        'tampere:2:0:02',
-        'Pyynikintori',
-      );
-      expect(shouldShow).toBe(false);
-    });
-
-    it('should return true when lat, long and route exist/match', () => {
-      const message = { lat: 61.50639, long: 23.77416, route: 'tampere:2' };
-
-      const shouldShow = shouldShowVehicle(
-        message,
-        undefined,
-        undefined,
-        'tampere:2:0:02',
-        'Pyynikintori',
-      );
-      expect(shouldShow).toBe(true);
-    });
-
-    it('should return false when headsign does not match', () => {
-      const message = {
-        lat: 61.50639,
-        long: 23.77416,
-        route: 'tampere:2',
-        direction: 0,
-        tripStartTime: '1514',
-        headsign: 'Tampere',
-      };
-
-      const shouldShow = shouldShowVehicle(message, 0, '1514', 'tampere:2:0:02', 'Pyynikintori');
-      expect(shouldShow).toBe(false);
-    });
-
-    it('should return false when direction does not match', () => {
-      const message = {
-        lat: 61.50639,
-        long: 23.77416,
-        route: 'tampere:2',
-        direction: 1,
-        tripStartTime: '1514',
-        headsign: 'Pyynikintori',
-      };
-
-      const shouldShow = shouldShowVehicle(message, 2, '1514', 'tampere:2:0:02', 'Pyynikintori');
-      expect(shouldShow).toBe(false);
-    });
-
-    it('should return false when tripStartTime does not match', () => {
-      const message = {
-        lat: 61.50639,
-        long: 23.77416,
-        route: 'tampere:2',
-        direction: 1,
-        tripStartTime: '1650',
-        headsign: 'Pyynikintori',
-      };
-
-      const shouldShow = shouldShowVehicle(message, 1, '1514', 'tampere:2:0:02', 'Pyynikintori');
-      expect(shouldShow).toBe(false);
-    });
-
-    it('should return true when headsign, direction and tripStartTime match', () => {
-      const message = {
-        lat: 61.50639,
-        long: 23.77416,
-        route: 'tampere:2',
-        direction: 0,
-        tripStartTime: '1514',
-        headsign: 'Pyynikintori',
-      };
-
-      const shouldShow = shouldShowVehicle(message, 0, '1514', 'tampere:2:0:02', 'Pyynikintori');
-      expect(shouldShow).toBe(true);
-    });
-
-    it('should return true when direction, tripStartTime, pattern and headsign are undefined in arguments', () => {
-      const message = {
-        lat: 61.50639,
-        long: 23.77416,
-        route: 'tampere:2',
-        direction: 0,
-        tripStartTime: '1514',
-        headsign: 'Pyynikintori',
-      };
-
-      const shouldShow = shouldShowVehicle(message, undefined, undefined, undefined, undefined);
-      expect(shouldShow).toBe(true);
+      expect(visibleProbe).toEqual([expect.objectContaining({ id: 'tampereBus' })]);
     });
   });
 

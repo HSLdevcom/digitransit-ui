@@ -2,7 +2,6 @@ import PropTypes from 'prop-types';
 import { useFragment } from 'react-relay';
 import cx from 'classnames';
 import groupBy from 'lodash/groupBy';
-import values from 'lodash/values';
 import { fragmentRefShape } from '../../utils/shapes';
 import { useRealTimeInformation } from '../../hooks/RealTimeInformationContext';
 import { getTripOrRouteMode } from '../../utils/modeUtils';
@@ -29,12 +28,11 @@ export default function TripStopListContainer({
   const mode = getTripOrRouteMode(trip, trip.route, config);
 
   const vehiclesByStop = groupBy(
-    values(vehicles).filter(vehicle => currentTime - vehicle.timestamp < 5 * 60),
+    vehicles.filter(vehicle => currentTime - vehicle.timestamp < 5 * 60),
     vehicle => vehicle.next_stop,
   );
 
-  const matchingVehicles = Object.keys(vehicles)
-    .map(key => vehicles[key])
+  const matchingVehicles = vehicles
     .filter(
       vehicle =>
         vehicle.direction === undefined ||

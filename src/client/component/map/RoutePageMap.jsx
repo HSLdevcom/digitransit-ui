@@ -225,7 +225,7 @@ export default function RoutePageMapWithVehicles(props) {
 
   if (trip) {
     const tripStart = getStartTime(trip.stoptimesForDate[0].scheduledDeparture);
-    selectedVehicle = Object.values(vehicles).find(
+    selectedVehicle = vehicles.find(
       vehicle =>
         (vehicle.tripStartTime === undefined || vehicle.tripStartTime === tripStart) &&
         (vehicle.tripId === undefined || vehicle.tripId === trip.gtfsId) &&

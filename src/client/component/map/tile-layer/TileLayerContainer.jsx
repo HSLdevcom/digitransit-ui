@@ -176,7 +176,7 @@ function createTile(tileCoords, done, latest, setSelection) {
     props.mergeStops,
     relayEnvironment,
     props.highlightedStops,
-    () => latest.current.actions.getVisibleVehicles(),
+    () => latest.current.vehicles,
     props.stopsToShow,
     props.objectsToHide,
     locale,
@@ -204,7 +204,7 @@ function getLayerOptions(props, leaflet) {
 
 export default function TileLayerContainer(props) {
   const { locationPopup, onSelectLocation, mapLayers, highlightedStops } = props;
-  const { vehicles, actions } = useRealTimeInformation();
+  const { vehicles } = useRealTimeInformation();
   const currentTime = useCurrentTime();
   const config = useConfigContext();
   const { locale } = useIntl();
@@ -221,7 +221,7 @@ export default function TileLayerContainer(props) {
       mergeStops: props.mergeStops ?? true,
       objectsToHide: props.objectsToHide ?? DEFAULT_OBJECTS_TO_HIDE,
     },
-    actions,
+    vehicles,
     config,
     locale,
     router,
@@ -328,7 +328,7 @@ export default function TileLayerContainer(props) {
       contents = <MarkerSelectPopup selectRow={selectRow} options={selectableTargets} />;
     } else if (isVehicle) {
       const { vehicle } = target.feature;
-      const realTimeInfoVehicle = vehicles[vehicle.id];
+      const realTimeInfoVehicle = vehicles.find(v => v.id === vehicle.id);
       if (realTimeInfoVehicle) {
         latlng = { lat: realTimeInfoVehicle.lat, lng: realTimeInfoVehicle.long };
       }
