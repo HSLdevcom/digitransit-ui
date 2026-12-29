@@ -250,6 +250,12 @@ export default function NearYouMap({
     }
   }, [uniqueRealtimeTopics]);
 
+  // the vehicles of the selected mode; the subscription limits them to the nearby routes
+  useEffect(() => {
+    realTime.setFilter(mode === 'FAVORITE' ? undefined : { mode });
+    return () => realTime.setFilter(undefined);
+  }, [mode]);
+
   useEffect(() => {
     if (!stops) {
       return;
@@ -286,12 +292,7 @@ export default function NearYouMap({
   const leafletObjs = isTransitMode ? [...routeLines] : [];
   if (uniqueRealtimeTopics.length > 0) {
     leafletObjs.push(
-      <VehicleMarkerContainer
-        key="vehicles"
-        useLargeIcon
-        mode={mode === 'FAVORITE' ? undefined : mode}
-        topics={uniqueRealtimeTopics}
-      />,
+      <VehicleMarkerContainer key="vehicles" useLargeIcon iconRoutes={uniqueRealtimeTopics} />,
     );
   }
   if (walk.itinerary) {
