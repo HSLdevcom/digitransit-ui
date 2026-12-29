@@ -32,9 +32,10 @@ function getVehicleIcon(mode, heading, vehicleNumber, color, useLargeIcon) {
       />
     ),
     className: `vehicle-icon ${modeOrDefault}`,
-    iconSize: [20, 20],
-    // the icon is 1.5em (18px) wide, the anchor is its visual center
-    iconAnchor: useLargeIcon ? [9, 9] : [8, 8],
+    // sizes match the svg sizes in map.scss; the large icon is drawn centered, so it needs no anchor
+    iconSize: useLargeIcon ? [63, 63] : [18, 18],
+    // the small icon is drawn slightly off center, see VehicleIcon
+    ...(!useLargeIcon && { iconAnchor: [8, 8] }),
   };
 }
 
