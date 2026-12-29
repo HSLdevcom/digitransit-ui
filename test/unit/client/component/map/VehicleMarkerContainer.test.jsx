@@ -8,7 +8,7 @@ import VehicleMarkerContainer, {
   getVehicleIcon,
 } from '../../../../../src/client/component/map/VehicleMarkerContainer';
 import { mockContext } from '../../../helpers/mock-context';
-import events from '../../../../../src/client/utils/events';
+import { useRealTimeActions } from '../../../../../src/client/hooks/RealTimeInformationContext';
 
 const defaultProps = {
   direction: 0,
@@ -17,6 +17,12 @@ const defaultProps = {
   tripStart: undefined,
   mode: undefined,
 };
+
+let actionsProbe;
+function ActionsProbe() {
+  actionsProbe = useRealTimeActions();
+  return null;
+}
 
 const vehicles = {
   tampereBus: {
@@ -61,9 +67,9 @@ describe('<VehicleMarkerContainer />', () => {
       'filters vehicles for direction prop %s and topic direction %i',
       (direction, topicDirection) => {
         const addLayer = vi.fn();
-        const emit = vi.spyOn(events, 'emit');
         renderWithProviders(
           <LeafletProvider value={{ layerContainer: { addLayer, removeLayer: () => {} } }}>
+            <ActionsProbe />
             <VehicleMarkerContainer
               {...defaultProps}
               direction={direction}
@@ -80,7 +86,7 @@ describe('<VehicleMarkerContainer />', () => {
         );
 
         expect(addLayer).toHaveBeenCalledTimes(1);
-        expect(emit).toHaveBeenLastCalledWith('vehiclesChanged', [
+        expect(actionsProbe.getVisibleVehicles()).toEqual([
           expect.objectContaining({
             id: (direction ?? topicDirection) === 0 ? 'tampereBus' : 'reverseBus',
             visible: true,
@@ -90,9 +96,9 @@ describe('<VehicleMarkerContainer />', () => {
     );
     it('shows only the vehicle of the topic trip when the route has several trips', () => {
       const addLayer = vi.fn();
-      const emit = vi.spyOn(events, 'emit');
       renderWithProviders(
         <LeafletProvider value={{ layerContainer: { addLayer, removeLayer: () => {} } }}>
+          <ActionsProbe />
           <VehicleMarkerContainer
             direction={undefined}
             topics={[{ route: '2', direction: 0, tripStartTime: '15:14' }]}
@@ -108,7 +114,7 @@ describe('<VehicleMarkerContainer />', () => {
       );
 
       expect(addLayer).toHaveBeenCalledTimes(1);
-      expect(emit).toHaveBeenLastCalledWith('vehiclesChanged', [
+      expect(actionsProbe.getVisibleVehicles()).toEqual([
         expect.objectContaining({ id: 'tampereBus', visible: true }),
       ]);
     });

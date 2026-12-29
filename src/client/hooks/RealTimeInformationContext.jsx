@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import events from '../utils/events';
 import { unixTime } from '../utils/timeUtils';
 import { splitGtfsId } from '../../shared/utils/gtfs';
 import { startMqttClient, changeTopics } from '../utils/mqttClient';
@@ -109,16 +108,11 @@ export function RealTimeInformationProvider({ children }) {
       changeTopics: settings => changeTopics(settings, setTopics),
       setVisibleVehicles: visibleVehicleKeys => {
         const visibleKeys = new Set(visibleVehicleKeys);
-        const projectedVehicles = [];
         Object.entries(current.vehicles).forEach(([key, vehicle]) => {
-          const visible = visibleKeys.has(key);
-          current.vehicles[key] = { ...vehicle, visible };
-          if (visible) {
-            projectedVehicles.push(current.vehicles[key]);
-          }
+          current.vehicles[key] = { ...vehicle, visible: visibleKeys.has(key) };
         });
-        events.emit('vehiclesChanged', projectedVehicles);
       },
+      getVisibleVehicles: () => Object.values(current.vehicles).filter(v => v.visible !== false),
     };
   }, []);
 

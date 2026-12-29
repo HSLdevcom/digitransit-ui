@@ -176,7 +176,7 @@ function createTile(tileCoords, done, latest, setSelection) {
     props.mergeStops,
     relayEnvironment,
     props.highlightedStops,
-    props.vehicles,
+    () => latest.current.actions.getVisibleVehicles(),
     props.stopsToShow,
     props.objectsToHide,
     locale,
@@ -204,7 +204,7 @@ function getLayerOptions(props, leaflet) {
 
 export default function TileLayerContainer(props) {
   const { locationPopup, onSelectLocation, mapLayers, highlightedStops } = props;
-  const { vehicles } = useRealTimeInformation();
+  const { vehicles, actions } = useRealTimeInformation();
   const currentTime = useCurrentTime();
   const config = useConfigContext();
   const { locale } = useIntl();
@@ -220,8 +220,8 @@ export default function TileLayerContainer(props) {
       ...props,
       mergeStops: props.mergeStops ?? true,
       objectsToHide: props.objectsToHide ?? DEFAULT_OBJECTS_TO_HIDE,
-      vehicles,
     },
+    actions,
     config,
     locale,
     router,

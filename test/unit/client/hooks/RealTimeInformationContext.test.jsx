@@ -4,7 +4,6 @@ import {
   useRealTimeInformation,
 } from '../../../../src/client/hooks/RealTimeInformationContext';
 import * as mqttClient from '../../../../src/client/utils/mqttClient';
-import events from '../../../../src/client/utils/events';
 
 const wrapper = RealTimeInformationProvider;
 
@@ -73,10 +72,9 @@ describe('RealTimeInformationProvider', () => {
     expect(Object.keys(result.current.vehicles)).toEqual(['one']);
   });
 
-  it('filters trip topics and emits only visible vehicles without mutating snapshots', () => {
+  it('filters trip topics and exposes only visible vehicles without mutating snapshots', () => {
     const { result } = renderHook(useRealTimeInformation, { wrapper });
     const { actions } = result.current;
-    const emit = vi.spyOn(events, 'emit');
     act(() =>
       actions.handleMessage([
         { id: 'one', tripId: 'HSL:trip1' },
@@ -86,7 +84,7 @@ describe('RealTimeInformationProvider', () => {
     act(() => actions.setTopics({ topics: ['trip/trip1'] }));
     const snapshot = result.current.vehicles;
     actions.setVisibleVehicles(['one']);
-    expect(emit).toHaveBeenCalledWith('vehiclesChanged', [
+    expect(actions.getVisibleVehicles()).toEqual([
       expect.objectContaining({ id: 'one', visible: true }),
     ]);
     expect(snapshot.one.visible).toBeUndefined();
