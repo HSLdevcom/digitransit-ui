@@ -308,8 +308,17 @@ div.leaflet-marker-icon.via {
 
 div.leaflet-marker-icon.vehicle-icon {
   > span > svg.icon {
-    width: 1.5em;
-    height: 1.5em;
+    display: block;
+  }
+
+  > span > svg.large-vehicle-icon {
+    width: 63px;
+    height: 63px;
+  }
+
+  > span > svg.small-vehicle-icon {
+    width: 18px;
+    height: 18px;
   }
 }
 
