@@ -46,7 +46,7 @@ export default function ItineraryPageMap({
   const leafletObjs = [];
 
   if (showVehicles) {
-    leafletObjs.push(<VehicleMarkerContainer key="vehicles" useLargeIcon topics={topics} />);
+    leafletObjs.push(<VehicleMarkerContainer key="vehicles" useLargeIcon iconRoutes={topics} />);
   }
 
   if (itinerary) {

@@ -226,6 +226,12 @@ function ItineraryPageContent(props) {
   const [settingsState, setSettingsState] = useState({ settingsOpen: false, settingsChanged: 0 });
   const [weatherState, setWeatherState] = useState({ loading: false });
   const [topicsState, setTopicsState] = useState(null);
+
+  // only the vehicles of the itinerary's trips are shown
+  useEffect(() => {
+    realTime.setFilter(topicsState?.length ? { topics: topicsState } : undefined);
+    return () => realTime.setFilter(undefined);
+  }, [topicsState]);
   const [mapState, setMapState] = useState({});
   const [naviMode, setNaviMode] = useState(false);
   const [feedback, setFeedback] = useState({}); // boolean map, key = itinerary index
