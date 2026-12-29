@@ -63,16 +63,23 @@ describe('RealTimeInformationProvider', () => {
     expect(firstSnapshot[0].lat).toBe(1);
   });
 
-  it('prunes vehicles on topic changes and rejects messages from old routes', () => {
+  it('prunes vehicles on selection changes and rejects messages from old routes', async () => {
+    const client = { end: vi.fn() };
+    startMqttClient.mockResolvedValue({ client, topics: ['all'] });
+    changeTopics.mockImplementation((settings, onTopicsChanged) =>
+      onTopicsChanged({ topics: ['route/1'], topicsByRoute: { 1: 'route/1' } }),
+    );
     const { result } = renderHook(useRealTimeInformation, { wrapper });
     const { actions } = result.current;
+    const owner = Symbol('owner');
+    await act(() => actions.select({ mqtt: 'url' }, owner));
     act(() =>
       actions.handleMessage([
         { id: 'one', route: 'HSL:1' },
         { id: 'two', route: 'HSL:2' },
       ]),
     );
-    act(() => actions.setTopics({ topics: ['route/1'], topicsByRoute: { 1: 'route/1' } }));
+    act(() => actions.select({ mqtt: 'url', options: [{ route: '1' }] }, owner));
     expect(result.current.vehicles.map(v => v.id)).toEqual(['one']);
     act(() => actions.handleMessage({ id: 'two', route: 'HSL:2' }));
     act(() => {
@@ -113,24 +120,44 @@ describe('RealTimeInformationProvider', () => {
     expect(result.current.vehicles.map(v => v.id)).toEqual(['fresh']);
   });
 
-  it('owns the client lifecycle and topic changes', async () => {
+  it('ends the client and its timers when the provider unmounts', async () => {
     const client = { end: vi.fn() };
     startMqttClient.mockResolvedValue({ client, topics: ['old'] });
     const { result, unmount } = renderHook(useRealTimeInformation, { wrapper });
     const { actions } = result.current;
-    await act(() => actions.start({ mqtt: 'url' }));
-    expect(actions.client).toBe(client);
-    expect(actions.topics).toEqual(['old']);
-    actions.changeTopics({ client, oldTopics: actions.topics, options: [] });
-    expect(changeTopics).toHaveBeenCalledWith(
-      expect.objectContaining({ client }),
-      actions.setTopics,
-    );
+    await act(() => actions.select({ mqtt: 'url' }, Symbol('owner')));
     act(() => actions.handleMessage({ id: 'one' }));
     act(() => actions.handleMessage({ id: 'two' }));
     unmount();
     expect(client.end).toHaveBeenCalledTimes(1);
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('retargets the subscription on select and ignores a release by a previous owner', async () => {
+    const client = { end: vi.fn() };
+    startMqttClient.mockResolvedValue({ client, topics: ['a'] });
+    const { result } = renderHook(useRealTimeInformation, { wrapper });
+    const { actions } = result.current;
+    const first = Symbol('first');
+    const second = Symbol('second');
+
+    await act(() => actions.select({ mqtt: 'url', options: [{ route: '1' }] }, first));
+    expect(startMqttClient).toHaveBeenCalledTimes(1);
+    act(() => actions.handleMessage({ id: 'other', route: 'HSL:2' }));
+    expect(result.current.vehicles).toEqual([]);
+
+    act(() => actions.select({ mqtt: 'url', options: [{ route: '3' }] }, second));
+    expect(changeTopics).toHaveBeenCalledWith(
+      expect.objectContaining({ client, oldTopics: ['a'] }),
+      expect.any(Function),
+    );
+    expect(actions.isSelected(second)).toBe(true);
+    expect(actions.isSelected(first)).toBe(false);
+
+    act(() => actions.release(first));
+    expect(client.end).not.toHaveBeenCalled();
+    act(() => actions.release(second));
+    expect(client.end).toHaveBeenCalledTimes(1);
   });
 
   it('discards connections and messages that resolve after stopping', async () => {
@@ -143,19 +170,19 @@ describe('RealTimeInformationProvider', () => {
         }),
     );
     const { result } = renderHook(useRealTimeInformation, { wrapper });
+    const owner = Symbol('owner');
     let started;
     act(() => {
-      started = result.current.actions.start({});
+      started = result.current.actions.select({}, owner);
     });
     const onMessage = startMqttClient.mock.calls[0][1];
-    act(() => result.current.actions.stop());
+    act(() => result.current.actions.release(owner));
     await act(async () => {
       resolve({ client, topics: [] });
       await started;
     });
     act(() => onMessage({ id: 'stale' }));
     expect(client.end).toHaveBeenCalledTimes(1);
-    expect(result.current.actions.client).toBeUndefined();
     expect(result.current.vehicles).toEqual([]);
   });
 
@@ -169,13 +196,14 @@ describe('RealTimeInformationProvider', () => {
     );
     const { result } = renderHook(useRealTimeInformation, { wrapper });
     const { actions } = result.current;
+    const owner = Symbol('owner');
     const oldClient = { end: vi.fn() };
     const newClient = { end: vi.fn() };
     let first;
     let second;
     act(() => {
-      first = actions.start({ mqtt: 'old' });
-      second = actions.start({ mqtt: 'new' });
+      first = actions.select({ mqtt: 'old' }, owner);
+      second = actions.select({ mqtt: 'new' }, owner);
     });
     await act(async () => {
       resolvers[1]({ client: newClient, topics: ['new'] });
@@ -183,32 +211,9 @@ describe('RealTimeInformationProvider', () => {
       resolvers[0]({ client: oldClient, topics: ['old'] });
       await first;
     });
-    expect(actions.client).toBe(newClient);
-    expect(actions.topics).toEqual(['new']);
     expect(oldClient.end).toHaveBeenCalledTimes(1);
     expect(newClient.end).not.toHaveBeenCalled();
     act(() => startMqttClient.mock.calls[0][1]({ id: 'old' }));
     expect(result.current.vehicles).toEqual([]);
-  });
-
-  it('closes an established client when replacing it and clears buffered updates', async () => {
-    const firstClient = { end: vi.fn() };
-    const secondClient = { end: vi.fn() };
-    startMqttClient.mockResolvedValueOnce({ client: firstClient, topics: ['first'] });
-    startMqttClient.mockResolvedValueOnce({ client: secondClient, topics: ['second'] });
-    const { result } = renderHook(useRealTimeInformation, { wrapper });
-    const { actions } = result.current;
-    await act(() => actions.start({}));
-    act(() => actions.handleMessage({ id: 'one' }));
-    act(() => actions.handleMessage({ id: 'two' }));
-    await act(() => actions.start({}));
-    expect(firstClient.end).toHaveBeenCalledTimes(1);
-    expect(actions.client).toBe(secondClient);
-    expect(result.current.vehicles).toEqual([]);
-    // only the stale vehicle sweep remains
-    expect(vi.getTimerCount()).toBe(1);
-    act(() => actions.stop());
-    expect(secondClient.end).toHaveBeenCalledTimes(1);
-    expect(actions.topics).toBeUndefined();
   });
 });

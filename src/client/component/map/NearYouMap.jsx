@@ -13,7 +13,7 @@ import VehicleMarkerContainer from './VehicleMarkerContainer';
 import Line from './Line';
 import MapWithTracking from './MapWithTracking';
 import { getSettings } from '../../utils/planParamUtil';
-import { useRealTimeActions } from '../../hooks/RealTimeInformationContext';
+import { useRealTimeActions, useRealTimeSelection } from '../../hooks/RealTimeInformationContext';
 import { sortNearYouRentalStations, sortNearYouStops } from '../../utils/sortUtils';
 import ItineraryLine from './ItineraryLine';
 import Loading from '../Loading';
@@ -55,29 +55,6 @@ const getRealTimeSettings = (routes, config) => {
   return null;
 };
 
-const startClient = (actions, config, routes) => {
-  const rtConfig = getRealTimeSettings(routes, config);
-  if (rtConfig) {
-    actions.start(rtConfig);
-  }
-};
-
-const stopClient = actions => {
-  actions.stop();
-};
-
-const updateClient = (actions, config, topics) => {
-  const { client, topics: oldTopics } = actions;
-  const rtConfig = getRealTimeSettings(topics, config);
-  if (rtConfig) {
-    if (client) {
-      rtConfig.client = client;
-      rtConfig.oldTopics = oldTopics;
-      actions.changeTopics(rtConfig);
-    }
-  }
-};
-
 const handleBounds = (location, edges) => {
   if (edges.length === 0) {
     // No stops anywhere near
@@ -109,12 +86,12 @@ export default function NearYouMap({
   ...rest
 }) {
   const realTime = useRealTimeActions();
+  const selection = useRealTimeSelection();
   const [sortedStopEdges, setSortedStopEdges] = useState([]);
   const [uniqueRealtimeTopics, setUniqueRealtimeTopics] = useState([]);
   const [routeLines, setRouteLines] = useState([]);
   const [bounds, setBounds] = useState([]);
   const [walk, setWalk] = useState({ itinerary: null, stop: null });
-  const clientOn = useRef(false);
   const mwtRef = useRef();
   const match = useMatch();
   const { mode } = match.params;
@@ -190,11 +167,7 @@ export default function NearYouMap({
     mwtRef.current = ref;
   };
 
-  useEffect(() => {
-    return function cleanup() {
-      stopClient(realTime);
-    };
-  }, []);
+  useEffect(() => selection.release, []);
 
   useEffect(() => {
     const newBounds = handleBounds(position, sortedStopEdges);
@@ -241,12 +214,7 @@ export default function NearYouMap({
 
   useEffect(() => {
     if (uniqueRealtimeTopics.length > 0) {
-      if (!clientOn.current) {
-        startClient(realTime, config, uniqueRealtimeTopics);
-        clientOn.current = true;
-      } else {
-        updateClient(realTime, config, uniqueRealtimeTopics);
-      }
+      selection.select(getRealTimeSettings(uniqueRealtimeTopics, config));
     }
   }, [uniqueRealtimeTopics]);
 

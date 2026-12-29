@@ -97,36 +97,57 @@ export function RealTimeInformationProvider({ children }) {
       current.client = undefined;
       clear();
     };
+    const start = async settings => {
+      current.generation += 1;
+      const { generation } = current;
+      clear();
+      // the first messages are limited to the selected routes, as after changeTopics
+      const routes = settings.options?.filter(option => option.route);
+      if (routes?.length) {
+        current.topicsByRoute = Object.fromEntries(routes.map(option => [option.route, true]));
+      }
+      const data = await startMqttClient(settings, message => {
+        if (generation === current.generation) {
+          handleMessage(message);
+        }
+      });
+      if (!current.active || generation !== current.generation) {
+        data.client.end();
+        return;
+      }
+      current.client?.end();
+      current.client = data.client;
+      current.topics = data.topics;
+    };
+    const release = owner => {
+      if (current.owner === owner) {
+        current.owner = undefined;
+        stop();
+      }
+    };
+    // owner identifies the view; a late release by a previous owner does nothing
+    const select = (settings, owner) => {
+      if (!settings) {
+        release(owner);
+        return undefined;
+      }
+      current.owner = owner;
+      if (current.client) {
+        return changeTopics(
+          { ...settings, client: current.client, oldTopics: current.topics },
+          setTopics,
+        );
+      }
+      return start(settings);
+    };
+    current.stop = stop;
     return {
-      get client() {
-        return current.client;
-      },
-      get topics() {
-        return current.topics;
-      },
+      select,
+      release,
+      isSelected: owner => current.owner === owner,
       getVehicle: id => current.vehicles[id],
       handleMessage,
-      setTopics,
       reset: clear,
-      stop,
-      start: async settings => {
-        current.generation += 1;
-        const { generation } = current;
-        clear();
-        const data = await startMqttClient(settings, message => {
-          if (generation === current.generation) {
-            handleMessage(message);
-          }
-        });
-        if (!current.active || generation !== current.generation) {
-          data.client.end();
-          return;
-        }
-        current.client?.end();
-        current.client = data.client;
-        current.topics = data.topics;
-      },
-      changeTopics: settings => changeTopics(settings, setTopics),
       sweep: () => {
         if (current.active && dropStale()) {
           publish();
@@ -141,7 +162,7 @@ export function RealTimeInformationProvider({ children }) {
     state.current.active = true;
     return () => {
       state.current.active = false;
-      actions.stop();
+      state.current.stop();
     };
   }, [actions]);
 
@@ -181,4 +202,22 @@ export function useRealTimeActions() {
     throw new Error('useRealTimeActions must be used within a RealTimeInformationProvider');
   }
   return actions;
+}
+
+/**
+ * Selects the vehicles of a view: `select(settings)` starts or retargets the subscription,
+ * `select(null)` and `release()` end it. Only the latest selecting view can end it.
+ */
+export function useRealTimeSelection() {
+  const actions = useRealTimeActions();
+  const owner = useRef(Symbol('realTimeOwner'));
+  return useMemo(
+    () => ({
+      select: settings => actions.select(settings, owner.current),
+      release: () => actions.release(owner.current),
+      // whether this view's selection is the live one
+      isSelected: () => actions.isSelected(owner.current),
+    }),
+    [actions],
+  );
 }

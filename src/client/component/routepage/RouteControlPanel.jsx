@@ -9,7 +9,7 @@ import { useRouter } from 'found';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import RoutePatternSelectContainer from './RoutePatternSelectContainer';
 import { ExtendedRouteTypes } from '../../../shared/utils/constants';
-import { useRealTimeActions } from '../../hooks/RealTimeInformationContext';
+import { useRealTimeActions, useRealTimeSelection } from '../../hooks/RealTimeInformationContext';
 import {
   getCancelationsForRoute,
   getAlertsForObject,
@@ -61,6 +61,7 @@ const TAB_ANALYTICS_ACTIONS = {
 export default function RouteControlPanel({ route, breakpoint, tripStartTime = undefined }) {
   const config = useConfigContext();
   const realTimeClient = useRealTimeActions();
+  const selection = useRealTimeSelection();
   const intl = useIntl();
   const { router, match } = useRouter();
   const { location, params } = match;
@@ -134,7 +135,7 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
             const id = source.routeSelector({ route, match, tripStartTime });
             const patternIdSplit = patternId.split(':');
             const direction = patternIdSplit[patternIdSplit.length - 2];
-            realTimeClient.start({
+            selection.select({
               ...source,
               feedId,
               options: [
@@ -154,9 +155,7 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
       }
     }
 
-    return () => {
-      realTimeClient.stop();
-    };
+    return selection.release;
   }, [params.type]);
 
   // the vehicles of the selected pattern, for the map, the stop lists and the navigator alike
@@ -180,7 +179,6 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
 
   const onPatternChange = newPattern => {
     addAnalyticsEvent({ category: 'Route', action: 'ToggleDirection', name: null });
-    const { client, topics } = realTimeClient;
     const { type } = params;
 
     const pattern =
@@ -194,60 +192,26 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
     const isActivePattern = isActiveDate(pattern[0]);
 
     const { feedId, entityId: routeId } = splitGtfsId(route.gtfsId);
-    // if config contains mqtt feed and old client has not been removed
-    if (client) {
-      const { realTime } = config;
-      const source = realTime[feedId];
-
-      if (isActivePattern) {
-        const id = source.routeSelector({ route, match, tripStartTime });
-        realTimeClient.changeTopics({
-          ...source,
-          feedId,
-          options: [
-            {
-              route: id,
-              feedId,
-              mode: route.mode.toLowerCase(),
-              gtfsId: routeId,
-              headsign: pattern[0].headsign,
-            },
-          ],
-          oldTopics: topics,
-          client,
-        });
-      } else {
-        // Close MQTT — we don't want to show vehicles when pattern is in future / past
-        realTimeClient.stop();
-      }
-    } else if (isActivePattern) {
-      const { realTime } = config;
-      if (realTime) {
-        const source = realTime[feedId];
-        if (source?.active) {
-          const id =
-            pattern[0].code !== patternId
-              ? routeId
-              : source.routeSelector({ route, match, tripStartTime });
-          const patternIdSplit = patternId.split(':');
-          const direction = patternIdSplit[patternIdSplit.length - 2];
-          realTimeClient.start({
-            ...source,
+    const source = config.realTime?.[feedId];
+    if (source?.active && isActivePattern) {
+      selection.select({
+        ...source,
+        feedId,
+        options: [
+          {
+            route: source.routeSelector({ route, match, tripStartTime }),
             feedId,
-            options: [
-              {
-                route: id,
-                feedId,
-                mode: route.mode.toLowerCase(),
-                gtfsId: routeId,
-                headsign: pattern[0].headsign,
-                direction,
-                tripStartTime,
-              },
-            ],
-          });
-        }
-      }
+            mode: route.mode.toLowerCase(),
+            gtfsId: routeId,
+            headsign: pattern[0].headsign,
+            direction: newPattern.split(':').slice(-2)[0],
+            tripStartTime,
+          },
+        ],
+      });
+    } else {
+      // no vehicles for a pattern in the future or past
+      selection.release();
     }
 
     let newPath = routePagePath(route.gtfsId, type || PREFIX_STOPS, newPattern);

@@ -11,7 +11,7 @@ import get from 'lodash/get';
 import isString from 'lodash/isString';
 import isEmpty from 'lodash/isEmpty';
 import VehicleMarkerContainer from './VehicleMarkerContainer';
-import { useRealTimeActions } from '../../hooks/RealTimeInformationContext';
+import { useRealTimeSelection } from '../../hooks/RealTimeInformationContext';
 import PositionMarker from './PositionMarker';
 import VectorTileLayerContainer from './tile-layer/VectorTileLayerContainer';
 import { boundWithMinimumArea, boundsAtZoom } from '../../../shared/utils/geo-utils';
@@ -25,7 +25,7 @@ const zoomOutText = `<svg class="icon"><use xmlns:xlink="http://www.w3.org/1999/
 const zoomInText = `<svg class="icon"><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#icon_plus"/></svg>`;
 const EXTRA_PADDING = 100;
 
-const startClient = (actions, config) => {
+const getRealTimeSettings = config => {
   const { realTime } = config;
   let feedId;
   /* handle multiple feedid case */
@@ -36,13 +36,13 @@ const startClient = (actions, config) => {
   });
   const source = feedId && realTime[feedId];
   if (source && source.active) {
-    const rtConfig = {
+    return {
       ...source,
       feedId,
       options: config.feedIds.filter(f => realTime[f]?.active).map(f => ({ feedId: f })),
     };
-    actions.start(rtConfig);
   }
+  return null;
 };
 
 const onPopupopen = () => events.emit('popupOpened');
@@ -70,7 +70,7 @@ export default function Map({
   ...rest
 }) {
   const config = useConfigContext();
-  const realTime = useRealTimeActions();
+  const selection = useRealTimeSelection();
   const intl = useIntl();
 
   const [ownZoom, setOwnZoom] = useState(14);
@@ -103,8 +103,8 @@ export default function Map({
   useEffect(() => {
     updateZoom();
     if (mapLayers.vehicles) {
-      startClient(realTime, config);
-      return () => realTime.stop();
+      selection.select(getRealTimeSettings(config));
+      return selection.release;
     }
     return undefined;
   }, [mapLayers.vehicles]);

@@ -249,35 +249,14 @@ function configClient(itineraryTopics, config) {
   return null;
 }
 
-export function stopClient(actions) {
-  actions.stop();
-}
-
-export function startClient(itineraryTopics, actions, config) {
-  if (!isEmpty(itineraryTopics)) {
-    const clientConfig = configClient(itineraryTopics, config);
-    if (clientConfig) {
-      actions.start(clientConfig);
-    }
-  }
-}
-
-export function updateClient(itineraryTopics, actions, config) {
-  const { client, topics } = actions;
-
-  if (isEmpty(itineraryTopics)) {
-    stopClient(actions);
-    return;
-  }
-  if (client) {
-    const clientConfig = configClient(itineraryTopics, config);
-    if (clientConfig) {
-      actions.changeTopics({ ...clientConfig, client, oldTopics: topics });
-      return;
-    }
-    stopClient(actions);
-  }
-  startClient(itineraryTopics, actions, config);
+/**
+ * Selects the vehicles of the itinerary's trips, or ends the selection when there are none.
+ * @param {object[]} itineraryTopics from getTopics
+ * @param {{select: Function}} selection from useRealTimeSelection
+ * @param {object} config app config
+ */
+export function selectVehicles(itineraryTopics, selection, config) {
+  selection.select(isEmpty(itineraryTopics) ? null : configClient(itineraryTopics, config));
 }
 
 export function addBikeStationMapForRentalVehicleItineraries() {

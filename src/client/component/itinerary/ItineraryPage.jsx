@@ -8,7 +8,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { fetchQuery, ReactRelayContext } from 'react-relay';
 import { useRouter } from 'found';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
-import { useRealTimeActions } from '../../hooks/RealTimeInformationContext';
+import { useRealTimeActions, useRealTimeSelection } from '../../hooks/RealTimeInformationContext';
 import { saveFutureRoute } from '../../utils/storeUtils';
 import { saveSearch } from '../../data/SearchHistory';
 import { TransportMode } from '../../../shared/utils/constants';
@@ -76,8 +76,7 @@ import {
   setCurrentTimeToURL,
   settingsLimitRouting,
   sortAndMergeExternalPlans,
-  stopClient,
-  updateClient,
+  selectVehicles,
   rateItineraries,
   applyFeedback,
 } from './ItineraryPageUtils';
@@ -143,6 +142,7 @@ const DEFAULT_LAYER_OPTIONS = getMapLayerOptions({
 
 function ItineraryPageContent(props) {
   const realTime = useRealTimeActions();
+  const selection = useRealTimeSelection();
   const { match: routerMatch, router } = useRouter();
   const { environment: relayEnvironment } = useContext(ReactRelayContext);
   const breakpoint = useBreakpoint();
@@ -268,7 +268,7 @@ function ItineraryPageContent(props) {
   }
 
   function stopClientAndUpdateTopics() {
-    stopClient(realTime);
+    selection.release();
     setTopicsState(null);
   }
 
@@ -1135,7 +1135,7 @@ function ItineraryPageContent(props) {
     }
 
     return () => {
-      stopClient(realTime);
+      selection.release();
     };
   }, []);
 
@@ -1210,10 +1210,9 @@ function ItineraryPageContent(props) {
       const selected = combinedEdges.length ? combinedEdges[selectedIndex] : null;
 
       const itineraryTopics = getTopics(selected?.node.legs, config);
-      const { client } = realTime;
-      // Client may not be initialized yet if there was an client before ComponentDidMount
-      if (!naviMode && (!isEqual(itineraryTopics, topicsState) || !client)) {
-        updateClient(itineraryTopics, realTime, config);
+      // the selection is gone e.g. after the navigator released it
+      if (!naviMode && (!isEqual(itineraryTopics, topicsState) || !selection.isSelected())) {
+        selectVehicles(itineraryTopics, selection, config);
       }
       if (!isEqual(itineraryTopics, topicsState) && !naviMode) {
         setTopicsState(itineraryTopics);

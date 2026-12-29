@@ -8,7 +8,7 @@ import { fragmentRefShape } from '../utils/shapes';
 import { useConfigContext } from '../hooks/ConfigContext';
 import Icon from './Icon';
 import DepartureRow from './DepartureRow';
-import { useRealTimeActions } from '../hooks/RealTimeInformationContext';
+import { useRealTimeSelection } from '../hooks/RealTimeInformationContext';
 import { getHeadsignFromRouteLongName, isPlatformChanged } from '../utils/legUtils';
 import { splitGtfsId } from '../../shared/utils/gtfs';
 import SrMessage from './SrMessage';
@@ -205,9 +205,8 @@ export default function DepartureListContainer({
 }) {
   const intl = useIntl();
   const config = useConfigContext();
-  const realTime = useRealTimeActions();
+  const selection = useRealTimeSelection();
   const pageLoadedAlertRef = useRef(null);
-  const isMounted = useRef(false);
   const stoptimes = useFragment(DepartureListContainerFragment, stoptimesRef);
   const vehiclesEnabled = config.showVehiclesOnStopPage && showVehicles;
 
@@ -224,41 +223,19 @@ export default function DepartureListContainer({
         }
       }, 100);
     }
-    if (vehiclesEnabled) {
-      const clientConfig = getRealtimeClientConfig(
-        getUpcomingDepartures(stoptimes, isTerminal, currentTime),
-        config,
-      );
-      if (clientConfig) {
-        realTime.start(clientConfig);
-      }
-    }
     return () => {
       clearTimeout(alertTimeout);
-      if (vehiclesEnabled) {
-        realTime.stop();
-      }
+      selection.release();
     };
   }, []);
 
   useEffect(() => {
-    // the mount effect above already started the client
-    if (!isMounted.current) {
-      isMounted.current = true;
-      return;
-    }
-    if (!vehiclesEnabled) {
-      return;
-    }
-    const { client, topics } = realTime;
-    if (client) {
-      const clientConfig = getRealtimeClientConfig(
-        getUpcomingDepartures(stoptimes, isTerminal, currentTime),
-        config,
+    if (vehiclesEnabled) {
+      selection.select(
+        getRealtimeClientConfig(getUpcomingDepartures(stoptimes, isTerminal, currentTime), config),
       );
-      if (clientConfig) {
-        realTime.changeTopics({ ...clientConfig, client, oldTopics: topics });
-      }
+    } else {
+      selection.release();
     }
   }, [stoptimes, currentTime, isTerminal, vehiclesEnabled]);
 
