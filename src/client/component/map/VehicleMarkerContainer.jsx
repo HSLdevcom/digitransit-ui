@@ -1,5 +1,4 @@
 import PropTypes from 'prop-types';
-import { useLayoutEffect } from 'react';
 import { useRealTimeInformation } from '../../hooks/RealTimeInformationContext';
 import { ExtendedRouteTypes } from '../../../shared/utils/constants';
 import VehicleIcon from '../VehicleIcon';
@@ -39,38 +38,13 @@ function getVehicleIcon(mode, heading, vehicleNumber, color, useLargeIcon) {
   };
 }
 
-export default function VehicleMarkerContainer({
-  direction,
-  headsign,
-  pattern,
-  topics,
-  iconRoutes,
-  useLargeIcon = true,
-  mode,
-}) {
+export default function VehicleMarkerContainer({ iconRoutes, useLargeIcon = true }) {
   const config = useConfigContext();
-  const { vehicles, actions } = useRealTimeInformation();
-
-  // the provider selects the vehicles so that map clicks see the same ones
-  // a view that sets the filter itself passes none of these
-  const hasFilter = [direction, headsign, pattern, topics, mode].some(v => v !== undefined);
-  useLayoutEffect(() => {
-    if (hasFilter) {
-      actions.setFilter({ direction, headsign, pattern, topics, mode });
-    }
-  }, [hasFilter, direction, headsign, pattern, topics, mode, actions]);
-  useLayoutEffect(
-    () => () => {
-      if (hasFilter) {
-        actions.setFilter(undefined);
-      }
-    },
-    [hasFilter, actions],
-  );
+  const { vehicles } = useRealTimeInformation();
 
   return vehicles.map(message => {
     const { entityId: routeId } = splitGtfsId(message.route);
-    const type = (iconRoutes ?? topics)?.find(
+    const type = iconRoutes?.find(
       t => t.shortName === message.shortName || t.route === routeId,
     )?.type;
     let vehicleMode;
@@ -111,11 +85,9 @@ export default function VehicleMarkerContainer({
 }
 
 VehicleMarkerContainer.propTypes = {
-  headsign: PropTypes.string,
-  direction: PropTypes.number,
-  useLargeIcon: PropTypes.bool,
-  mode: PropTypes.string,
+  // routes whose type selects the vehicle icon
   iconRoutes: PropTypes.arrayOf(PropTypes.shape({})),
+  useLargeIcon: PropTypes.bool,
 };
 
 export { getVehicleIcon };

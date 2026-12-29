@@ -10,20 +10,6 @@ import VehicleMarkerContainer, {
 import { mockContext } from '../../../helpers/mock-context';
 import { useRealTimeInformation } from '../../../../../src/client/hooks/RealTimeInformationContext';
 
-const defaultProps = {
-  direction: 0,
-  pattern: 'tampere:2:0:02',
-  headsign: 'Pyynikintori',
-  tripStart: undefined,
-  mode: undefined,
-};
-
-let visibleProbe;
-function VisibleProbe() {
-  visibleProbe = useRealTimeInformation().vehicles;
-  return null;
-}
-
 const vehicles = {
   tampereBus: {
     direction: 0,
@@ -51,72 +37,14 @@ describe('<VehicleMarkerContainer />', () => {
       const addLayer = vi.fn();
       renderWithProviders(
         <LeafletProvider value={{ layerContainer: { addLayer, removeLayer: () => {} } }}>
-          <VehicleMarkerContainer {...defaultProps} />
+          <VehicleMarkerContainer />
         </LeafletProvider>,
         { config: { ...mockContext.config, realTime: { tampere: {} } }, vehicles },
       );
       expect(addLayer.mock.calls.length).toBe(1);
     });
 
-    it.each([
-      [0, 1],
-      [1, 0],
-      [undefined, 0],
-      [undefined, 1],
-    ])(
-      'filters vehicles for direction prop %s and topic direction %i',
-      (direction, topicDirection) => {
-        const addLayer = vi.fn();
-        renderWithProviders(
-          <LeafletProvider value={{ layerContainer: { addLayer, removeLayer: () => {} } }}>
-            <VisibleProbe />
-            <VehicleMarkerContainer
-              {...defaultProps}
-              direction={direction}
-              topics={[{ route: '2', direction: topicDirection }]}
-            />
-          </LeafletProvider>,
-          {
-            config: { ...mockContext.config, realTime: { tampere: {} } },
-            vehicles: {
-              ...vehicles,
-              reverseBus: { ...vehicles.tampereBus, id: 'reverseBus', direction: 1 },
-            },
-          },
-        );
-
-        expect(addLayer).toHaveBeenCalledTimes(1);
-        expect(visibleProbe).toEqual([
-          expect.objectContaining({
-            id: (direction ?? topicDirection) === 0 ? 'tampereBus' : 'reverseBus',
-          }),
-        ]);
-      },
-    );
-    it('shows only the vehicle of the topic trip when the route has several trips', () => {
-      const addLayer = vi.fn();
-      renderWithProviders(
-        <LeafletProvider value={{ layerContainer: { addLayer, removeLayer: () => {} } }}>
-          <VisibleProbe />
-          <VehicleMarkerContainer
-            direction={undefined}
-            topics={[{ route: '2', direction: 0, tripStartTime: '15:14' }]}
-          />
-        </LeafletProvider>,
-        {
-          config: { ...mockContext.config, realTime: { tampere: {} } },
-          vehicles: {
-            ...vehicles,
-            otherTrip: { ...vehicles.tampereBus, id: 'otherTrip', tripStartTime: '1544' },
-          },
-        },
-      );
-
-      expect(addLayer).toHaveBeenCalledTimes(1);
-      expect(visibleProbe).toEqual([expect.objectContaining({ id: 'tampereBus' })]);
-    });
-
-    it('keeps the filter set by the view when it has no filter props', () => {
+    it('draws only the vehicles the store provides', () => {
       function ViewFilter() {
         const { actions } = useRealTimeInformation();
         useLayoutEffect(() => {
@@ -124,10 +52,10 @@ describe('<VehicleMarkerContainer />', () => {
         }, []);
         return null;
       }
+      const addLayer = vi.fn();
       renderWithProviders(
-        <LeafletProvider value={{ layerContainer: { addLayer: vi.fn(), removeLayer: () => {} } }}>
+        <LeafletProvider value={{ layerContainer: { addLayer, removeLayer: () => {} } }}>
           <ViewFilter />
-          <VisibleProbe />
           <VehicleMarkerContainer />
         </LeafletProvider>,
         {
@@ -139,7 +67,7 @@ describe('<VehicleMarkerContainer />', () => {
         },
       );
 
-      expect(visibleProbe).toEqual([expect.objectContaining({ id: 'reverseBus' })]);
+      expect(addLayer).toHaveBeenCalledTimes(1);
     });
   });
 
