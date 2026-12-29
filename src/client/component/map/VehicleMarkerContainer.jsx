@@ -32,8 +32,10 @@ function getVehicleIcon(mode, heading, vehicleNumber, color, useLargeIcon) {
       />
     ),
     className: `vehicle-icon ${modeOrDefault}`,
-    iconSize: [20, 20],
-    iconAnchor: useLargeIcon ? [15, 15] : [10, 10],
+    // sizes match the svg sizes in map.scss; the large icon is drawn centered, so it needs no anchor
+    iconSize: useLargeIcon ? [63, 63] : [18, 18],
+    // the small icon is drawn slightly off center, see VehicleIcon
+    ...(!useLargeIcon && { iconAnchor: [8, 8] }),
   };
 }
 
@@ -123,7 +125,8 @@ export default function VehicleMarkerContainer({
     vehicleNumber = vehicleNumber.length > 5 ? '?' : vehicleNumber;
     return (
       <IconMarker
-        key={id}
+        // anchor and size are applied only when the Leaflet icon is created
+        key={`${id}-${useLargeIcon}`}
         position={{ lat: message.lat, lon: message.long }}
         zIndexOffset={10000}
         icon={getVehicleIcon(

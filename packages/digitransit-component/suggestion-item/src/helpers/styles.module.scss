@@ -175,16 +175,13 @@ li:last-child > div.suggestion-item-container.mobile {
     height: 22px;
   }
 
-  .place,
-  .busstop,
-  .select-from-map {
+  .place {
     svg:not(.suggestion-status-badge) {
       width: 24px;
       height: 24px;
     }
   }
 
-  .locate,
   .edit {
     svg:not(.suggestion-status-badge) {
       width: 22px;

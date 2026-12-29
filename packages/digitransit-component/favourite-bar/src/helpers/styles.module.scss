@@ -229,12 +229,6 @@ $favourite-highlight-background-color: #f2f5f7;
     width: 100%;
     text-align: left;
     font-family: inherit;
-
-    &.custom {
-      font-size: 15px;
-      font-weight: var(--font-weight-medium, 500);
-      letter-spacing: -0.5;
-    }
   }
 
   // Drawn inside the item, the list's overflow would clip an outer outline

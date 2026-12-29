@@ -18,14 +18,6 @@
       font-size: rem(20);
       letter-spacing: rem(-0.5);
     }
-
-    &.fixed-to-mobile-size {
-      font-size: rem(18);
-    }
-
-    &.fixed-to-desktop-size {
-      font-size: rem(20);
-    }
   }
 
   .input {
@@ -62,14 +54,6 @@
     letter-spacing: rem(-0.3);
 
     @media (min-width: bp.$tablet-min) {
-      font-size: rem(15);
-    }
-
-    &.fixed-to-mobile-size {
-      font-size: rem(15);
-    }
-
-    &.fixed-to-desktop-size {
       font-size: rem(15);
     }
   }
