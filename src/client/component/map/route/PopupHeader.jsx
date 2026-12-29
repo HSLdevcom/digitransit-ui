@@ -13,7 +13,7 @@ export default function PopupHeader({ route, pattern, card = false, startTime, c
   if (startTime?.length > 3) {
     // change to 24h format
     const time = convertTo24HourFormat(startTime);
-    startTimeEl = <span className="route-header-trip">{time} →</span>;
+    startTimeEl = <span className="route-header-trip">{time}</span>;
   } else {
     startTimeEl = '';
   }

@@ -450,10 +450,30 @@ div.leaflet-marker-icon.vehicle-icon {
 
     h1 {
       display: flex;
-      padding: 0.5em;
+      min-width: 0; // .route-header is a flex row, so h1 must be able to shrink
+      padding: 0.5em 3rem 0.5em 0.5em; // room for the close button
       margin: 0;
       font-family: $font-family-narrow;
       font-size: $font-size-xlarge;
+
+      // A long route name is cut with an ellipsis so the time and close button keep their room.
+      .route-number,
+      .vcenter-children,
+      .vehicle-number-container-v-map {
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      div.icon {
+        flex-shrink: 0;
+      }
+
+      .vehicle-number-map {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
     }
   }
 
@@ -843,15 +863,13 @@ div.origin-popup {
 
 .route-header {
   .route-header-trip {
-    position: relative;
-    height: 1.5em;
-    margin-top: 0.2em;
-    margin-left: 1.5em;
+    align-self: center;
+    margin-left: 0.5em;
+    padding-top: 0.4em; // digits sit above the line box centre
     font-size: 70%;
-    padding: 0.1em 0.4em;
-    border: solid 1px $light-gray;
-    border-radius: $border-radius;
-    color: $gray;
+    font-weight: $font-weight-medium;
+    white-space: nowrap;
+    color: $dark-gray;
   }
 }
 
