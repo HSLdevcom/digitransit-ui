@@ -834,6 +834,13 @@ div.origin-popup {
   }
 }
 
+// RouteNumber builds this name from `card`, so it doesn't appear as a literal in the code
+.vehicle-number-container-v-map .vehicle-number-map {
+  margin-left: 0.3em;
+  mask-image: none;
+  max-width: none;
+}
+
 .route-header {
   .route-header-trip {
     position: relative;
