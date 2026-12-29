@@ -4,6 +4,7 @@ import cx from 'classnames';
 import groupBy from 'lodash/groupBy';
 import { fragmentRefShape } from '../../utils/shapes';
 import { useRealTimeInformation } from '../../hooks/RealTimeInformationContext';
+import { matchesTrip } from '../../utils/vehicleFilter';
 import { getTripOrRouteMode } from '../../utils/modeUtils';
 import { getModeIconColor } from '../../../shared/utils/colorUtils';
 import TripRouteStop from './TripRouteStop';
@@ -32,16 +33,13 @@ export default function TripStopListContainer({
     vehicle => vehicle.next_stop,
   );
 
-  const matchingVehicles = vehicles
-    .filter(
-      vehicle =>
-        vehicle.direction === undefined ||
-        trip.pattern.directionId === undefined ||
-        trip.pattern.directionId === -1 ||
-        vehicle.direction === trip.pattern.directionId,
-    )
-    .filter(vehicle => vehicle.tripStartTime === undefined || vehicle.tripStartTime === tripStart)
-    .filter(vehicle => vehicle.tripId === undefined || vehicle.tripId === trip.gtfsId);
+  const matchingVehicles = vehicles.filter(v =>
+    matchesTrip(v, {
+      gtfsId: trip.gtfsId,
+      directionId: trip.pattern.directionId,
+      startTime: tripStart,
+    }),
+  );
 
   // selected vehicle
   const vehicle = matchingVehicles.length > 0 ? matchingVehicles[0] : undefined;

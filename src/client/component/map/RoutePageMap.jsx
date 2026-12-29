@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { useRealTimeInformation } from '../../hooks/RealTimeInformationContext';
+import { matchesTrip } from '../../utils/vehicleFilter';
 import { patternShape, errorShape, fragmentRefShape } from '../../utils/shapes';
 import MapWithTracking from './MapWithTracking';
 import RouteLine from './route/RouteLine';
@@ -225,11 +226,12 @@ export default function RoutePageMapWithVehicles(props) {
 
   if (trip) {
     const tripStart = getStartTime(trip.stoptimesForDate[0].scheduledDeparture);
-    selectedVehicle = vehicles.find(
-      vehicle =>
-        (vehicle.tripStartTime === undefined || vehicle.tripStartTime === tripStart) &&
-        (vehicle.tripId === undefined || vehicle.tripId === trip.gtfsId) &&
-        (vehicle.direction === undefined || vehicle.direction === Number(trip.directionId)),
+    selectedVehicle = vehicles.find(vehicle =>
+      matchesTrip(vehicle, {
+        gtfsId: trip.gtfsId,
+        directionId: trip.directionId,
+        startTime: tripStart,
+      }),
     );
   }
 
