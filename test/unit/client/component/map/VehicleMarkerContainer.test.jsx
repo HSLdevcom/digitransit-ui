@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import { render } from '@testing-library/react';
 
 import { LeafletProvider } from 'react-leaflet/es/context';
@@ -113,6 +114,32 @@ describe('<VehicleMarkerContainer />', () => {
 
       expect(addLayer).toHaveBeenCalledTimes(1);
       expect(visibleProbe).toEqual([expect.objectContaining({ id: 'tampereBus' })]);
+    });
+
+    it('keeps the filter set by the view when it has no filter props', () => {
+      function ViewFilter() {
+        const { actions } = useRealTimeInformation();
+        useLayoutEffect(() => {
+          actions.setFilter({ direction: 1 });
+        }, []);
+        return null;
+      }
+      renderWithProviders(
+        <LeafletProvider value={{ layerContainer: { addLayer: vi.fn(), removeLayer: () => {} } }}>
+          <ViewFilter />
+          <VisibleProbe />
+          <VehicleMarkerContainer />
+        </LeafletProvider>,
+        {
+          config: { ...mockContext.config, realTime: { tampere: {} } },
+          vehicles: {
+            ...vehicles,
+            reverseBus: { ...vehicles.tampereBus, id: 'reverseBus', direction: 1 },
+          },
+        },
+      );
+
+      expect(visibleProbe).toEqual([expect.objectContaining({ id: 'reverseBus' })]);
     });
   });
 

@@ -179,15 +179,7 @@ function RoutePageMap({ pattern, lat, lon, trip, error, ...rest }) {
     <RouteLine key="line" pattern={pattern} vehiclePosition={tripSelected ? { lat, lon } : null} />,
   ];
   if (isActiveDate(pattern)) {
-    leafletObjs.push(
-      <VehicleMarkerContainer
-        key="vehicles"
-        direction={pattern.directionId}
-        pattern={pattern.code}
-        headsign={pattern.headsign}
-        topics={[pattern.route]}
-      />,
-    );
+    leafletObjs.push(<VehicleMarkerContainer key="vehicles" iconRoutes={[pattern.route]} />);
   }
   return (
     <MapWithTracking

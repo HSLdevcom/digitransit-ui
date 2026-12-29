@@ -159,6 +159,25 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
     };
   }, [params.type]);
 
+  // the vehicles of the selected pattern, for the map, the stop lists and the navigator alike
+  useEffect(() => {
+    const selected = route.patterns?.find(({ code }) => code === patternId);
+    if (!selected || !isActiveDate(selected)) {
+      return undefined;
+    }
+    const direction = Number(patternId.split(':').slice(-2)[0]);
+    realTimeClient.setFilter({
+      direction: Number.isInteger(direction) ? direction : undefined,
+      pattern: patternId,
+      headsign: selected.headsign,
+      // trip mode shows only the vehicle of the trip
+      topics: tripStartTime
+        ? [{ route: splitGtfsId(route.gtfsId).entityId, tripStartTime }]
+        : undefined,
+    });
+    return () => realTimeClient.setFilter(undefined);
+  }, [patternId, route, tripStartTime]);
+
   const onPatternChange = newPattern => {
     addAnalyticsEvent({ category: 'Route', action: 'ToggleDirection', name: null });
     const { client, topics } = realTimeClient;

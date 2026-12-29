@@ -44,6 +44,7 @@ export default function VehicleMarkerContainer({
   headsign,
   pattern,
   topics,
+  iconRoutes,
   useLargeIcon = true,
   mode,
 }) {
@@ -51,14 +52,27 @@ export default function VehicleMarkerContainer({
   const { vehicles, actions } = useRealTimeInformation();
 
   // the provider selects the vehicles so that map clicks see the same ones
+  // a view that sets the filter itself passes none of these
+  const hasFilter = [direction, headsign, pattern, topics, mode].some(v => v !== undefined);
   useLayoutEffect(() => {
-    actions.setFilter({ direction, headsign, pattern, topics, mode });
-  }, [direction, headsign, pattern, topics, mode, actions]);
-  useLayoutEffect(() => () => actions.setFilter(undefined), [actions]);
+    if (hasFilter) {
+      actions.setFilter({ direction, headsign, pattern, topics, mode });
+    }
+  }, [hasFilter, direction, headsign, pattern, topics, mode, actions]);
+  useLayoutEffect(
+    () => () => {
+      if (hasFilter) {
+        actions.setFilter(undefined);
+      }
+    },
+    [hasFilter, actions],
+  );
 
   return vehicles.map(message => {
     const { entityId: routeId } = splitGtfsId(message.route);
-    const type = topics?.find(t => t.shortName === message.shortName || t.route === routeId)?.type;
+    const type = (iconRoutes ?? topics)?.find(
+      t => t.shortName === message.shortName || t.route === routeId,
+    )?.type;
     let vehicleMode;
     if (type === ExtendedRouteTypes.BusExpress) {
       vehicleMode = 'bus-express';
@@ -101,6 +115,7 @@ VehicleMarkerContainer.propTypes = {
   direction: PropTypes.number,
   useLargeIcon: PropTypes.bool,
   mode: PropTypes.string,
+  iconRoutes: PropTypes.arrayOf(PropTypes.shape({})),
 };
 
 export { getVehicleIcon };
