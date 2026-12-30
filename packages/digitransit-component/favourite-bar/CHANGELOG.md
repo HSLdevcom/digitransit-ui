@@ -1,5 +1,16 @@
 # @digitransit-component/digitransit-component-favourite-bar
 
+## 11.0.0
+
+### Major Changes
+
+- fcce237: Require `react-intl` ^13.0.0 as a peer dependency. Host applications must upgrade from react-intl 12.
+
+### Patch Changes
+
+- 967ed3d: Control panel: fill in the missing Polish translations and remove the unused `sulje` message. Favourite bar: remove the unused `add-favourite` message.
+- 6736750: Remove unused CSS classes from the component stylesheets.
+
 ## 10.1.0
 
 ### Minor Changes

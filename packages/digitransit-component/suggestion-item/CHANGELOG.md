@@ -1,5 +1,11 @@
 # @digitransit-component/digitransit-component-suggestion-item
 
+## 7.0.2
+
+### Patch Changes
+
+- 6736750: Remove unused CSS classes from the component stylesheets.
+
 ## 7.0.1
 
 ### Patch Changes

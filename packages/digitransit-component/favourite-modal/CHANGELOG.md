@@ -1,5 +1,11 @@
 # @digitransit-component/digitransit-component-favourite-modal
 
+## 10.0.0
+
+### Major Changes
+
+- fcce237: Require `react-intl` ^13.0.0 as a peer dependency. Host applications must upgrade from react-intl 12.
+
 ## 9.0.0
 
 ### Major Changes

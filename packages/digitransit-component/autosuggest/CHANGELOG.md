@@ -1,5 +1,17 @@
 # @digitransit-component/digitransit-component-autosuggest
 
+## 13.0.0
+
+### Major Changes
+
+- fcce237: Require `react-intl` ^13.0.0 as a peer dependency. Host applications must upgrade from react-intl 12.
+
+### Patch Changes
+
+- 7fad55a: Add the missing `funicular` translation, which caused a missing message error when a funicular stop was suggested. Add Italian translations. Remove unused messages (`loading`, `search`, `search-button-label`, `search-destination`, `search-destination-results-but-no-search`, `search-no-results`, `search-origin`, `search-position`, `where`, `minute-short`, `add-via-button-label`, `add-via-duration-button-label`, `add-via-duration-button-label-open`, `add-via-duration-button-label-close`).
+- a519fe0: Update the `downshift` peer dependency to ^9.6.0 and `@dnd-kit/react` to ^0.5.4.
+- 6736750: Remove unused CSS classes from the component stylesheets.
+
 ## 12.0.1
 
 No changes in this release.

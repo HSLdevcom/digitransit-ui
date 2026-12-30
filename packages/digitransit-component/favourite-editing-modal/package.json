@@ -1,6 +1,6 @@
 {
   "name": "@digitransit-component/digitransit-component-favourite-editing-modal",
-  "version": "11.0.0",
+  "version": "12.0.0",
   "description": "digitransit-component favourite-editing-modal module",
   "type": "module",
   "main": "lib/index.js",
