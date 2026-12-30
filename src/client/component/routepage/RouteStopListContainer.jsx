@@ -45,10 +45,7 @@ export default function RouteStopListContainer({
 
   const { stops } = pattern;
   const mode = getRouteMode(pattern.route, config);
-  const vehiclesByStop = groupBy(
-    vehicles.filter(vehicle => currentTime - vehicle.timestamp < 5 * 60),
-    vehicle => vehicle.next_stop,
-  );
+  const vehiclesByStop = groupBy(vehicles, vehicle => vehicle.next_stop);
   const rowClassName = `bp-${breakpoint}`;
   const loop = stops.length && stops[0].gtfsId === stops[stops.length - 1].gtfsId;
   let singleLoop; // runs only once through the stop chain
