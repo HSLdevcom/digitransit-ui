@@ -95,5 +95,5 @@ CardHeader.propTypes = {
   favouriteContainer: PropTypes.element,
   name: PropTypes.string,
   isTerminal: PropTypes.bool,
-  headingRef: PropTypes.shape({ current: PropTypes.any }),
+  headingRef: PropTypes.shape({ current: PropTypes.instanceOf(Element) }),
 };
