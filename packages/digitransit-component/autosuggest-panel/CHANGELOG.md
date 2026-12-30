@@ -1,5 +1,21 @@
 # @digitransit-component/digitransit-component-autosuggest-panel
 
+## 16.0.0
+
+### Major Changes
+
+- fcce237: Require `react-intl` ^13.0.0 as a peer dependency. Host applications must upgrade from react-intl 12.
+
+### Patch Changes
+
+- a519fe0: Update the `downshift` peer dependency to ^9.6.0 and `@dnd-kit/react` to ^0.5.4.
+- 6736750: Remove unused CSS classes from the component stylesheets.
+- Updated dependencies [7fad55a]
+- Updated dependencies [a519fe0]
+- Updated dependencies [fcce237]
+- Updated dependencies [6736750]
+  - @digitransit-component/digitransit-component-autosuggest@13.0.0
+
 ## 15.0.1
 
 No changes in this release.

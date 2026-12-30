@@ -1,5 +1,16 @@
 # @digitransit-component/digitransit-component-datetimepicker
 
+## 11.0.0
+
+### Major Changes
+
+- fcce237: Require `react-intl` ^13.0.0 as a peer dependency. Host applications must upgrade from react-intl 12.
+
+### Patch Changes
+
+- a519fe0: Update the `downshift` peer dependency to ^9.6.0 and `@dnd-kit/react` to ^0.5.4.
+- 6736750: Remove unused CSS classes from the component stylesheets.
+
 ## 10.0.0
 
 ### Major Changes
