@@ -629,13 +629,12 @@ export default {
       direct: false,
       agencies: ['Uber:agency-mog2skf5-1'],
     },
-    // TODO: flex call agency buses disabled for now, proper configuration coming in the future
-    /* internal: {
+    internal: {
       enabled: true,
       transit: true,
       direct: true,
       agencies: ['KirkkonummiE:612', 'KirkkonummiP:612'],
-    }, */
+    },
     infoLanguage: 'fi',
     settingLabelOverride: 'demand-responsive-traffic',
     taxiExternalIcon: 'icon_uber-wide',
