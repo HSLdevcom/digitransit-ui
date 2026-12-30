@@ -22,7 +22,7 @@ import {
 } from './NaviUtils';
 import usePrevious from './hooks/usePrevious';
 import { useConfigContext } from '../../../hooks/ConfigContext';
-import { useRealTimeSelection } from '../../../hooks/RealTimeInformationContext';
+import { useVehiclePositionSelection } from '../../../hooks/VehiclePositionsContext';
 
 const HIDE_TOPCARD_DURATION = 2000; // milliseconds
 
@@ -58,7 +58,7 @@ export default function NaviCardContainer({
   containerTopPosition,
   settings,
 }) {
-  const selection = useRealTimeSelection();
+  const selection = useVehiclePositionSelection();
   // All notifications including those user has dismissed.
   const [messages, setMessages] = useState(new Map());
   // notifications that are shown to the user.

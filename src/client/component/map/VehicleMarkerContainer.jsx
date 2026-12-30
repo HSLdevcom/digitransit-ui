@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { useRealTimeInformation } from '../../hooks/RealTimeInformationContext';
+import { useVehiclePositions } from '../../hooks/VehiclePositionsContext';
 import { ExtendedRouteTypes } from '../../../shared/utils/constants';
 import VehicleIcon from '../VehicleIcon';
 import IconMarker from './IconMarker';
@@ -40,7 +40,7 @@ function getVehicleIcon(mode, heading, vehicleNumber, color, useLargeIcon) {
 
 export default function VehicleMarkerContainer({ vehicleRoutes, useLargeIcon = true }) {
   const config = useConfigContext();
-  const { vehicles } = useRealTimeInformation();
+  const { vehicles } = useVehiclePositions();
 
   return vehicles.map(message => {
     const { entityId: routeId } = splitGtfsId(message.route);

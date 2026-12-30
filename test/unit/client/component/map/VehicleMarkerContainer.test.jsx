@@ -8,7 +8,7 @@ import VehicleMarkerContainer, {
   getVehicleIcon,
 } from '../../../../../src/client/component/map/VehicleMarkerContainer';
 import { mockContext } from '../../../helpers/mock-context';
-import { useRealTimeInformation } from '../../../../../src/client/hooks/RealTimeInformationContext';
+import { useVehiclePositions } from '../../../../../src/client/hooks/VehiclePositionsContext';
 
 const vehicles = {
   tampereBus: {
@@ -46,7 +46,7 @@ describe('<VehicleMarkerContainer />', () => {
 
     it('draws only the vehicles the store provides', () => {
       function ViewFilter() {
-        const { actions } = useRealTimeInformation();
+        const { actions } = useVehiclePositions();
         useLayoutEffect(() => {
           actions.setFilter({ direction: 1 });
         }, []);

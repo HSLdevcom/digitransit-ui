@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
-import { useRealTimeInformation } from '../../hooks/RealTimeInformationContext';
+import { useVehiclePositions } from '../../hooks/VehiclePositionsContext';
 import { matchesTrip } from '../../utils/vehicleFilter';
 import { patternShape, errorShape, fragmentRefShape } from '../../utils/shapes';
 import MapWithTracking from './MapWithTracking';
@@ -210,7 +210,7 @@ RoutePageMap.propTypes = {
 };
 
 export default function RoutePageMapWithVehicles(props) {
-  const { vehicles } = useRealTimeInformation();
+  const { vehicles } = useVehiclePositions();
   const { trip: tripRef, pattern: patternRef } = props;
   const trip = useFragment(RoutePageMapFragment.trip, tripRef);
   const pattern = useFragment(RoutePageMapFragment.pattern, patternRef);

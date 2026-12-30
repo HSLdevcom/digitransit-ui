@@ -9,7 +9,10 @@ import { useRouter } from 'found';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import RoutePatternSelectContainer from './RoutePatternSelectContainer';
 import { ExtendedRouteTypes } from '../../../shared/utils/constants';
-import { useRealTimeActions, useRealTimeSelection } from '../../hooks/RealTimeInformationContext';
+import {
+  useVehiclePositionActions,
+  useVehiclePositionSelection,
+} from '../../hooks/VehiclePositionsContext';
 import {
   getCancelationsForRoute,
   getAlertsForObject,
@@ -60,8 +63,8 @@ const TAB_ANALYTICS_ACTIONS = {
 
 export default function RouteControlPanel({ route, breakpoint, tripStartTime = undefined }) {
   const config = useConfigContext();
-  const realTimeClient = useRealTimeActions();
-  const selection = useRealTimeSelection();
+  const vehicleActions = useVehiclePositionActions();
+  const selection = useVehiclePositionSelection();
   const intl = useIntl();
   const { router, match } = useRouter();
   const { location, params } = match;
@@ -165,7 +168,7 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
       return undefined;
     }
     const direction = Number(patternId.split(':').slice(-2)[0]);
-    realTimeClient.setFilter({
+    vehicleActions.setFilter({
       direction: Number.isInteger(direction) ? direction : undefined,
       pattern: patternId,
       headsign: selected.headsign,
@@ -174,7 +177,7 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
         ? [{ route: splitGtfsId(route.gtfsId).entityId, tripStartTime }]
         : undefined,
     });
-    return () => realTimeClient.setFilter(undefined);
+    return () => vehicleActions.setFilter(undefined);
   }, [patternId, route, tripStartTime]);
 
   const onPatternChange = newPattern => {

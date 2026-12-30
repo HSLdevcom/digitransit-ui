@@ -1,8 +1,8 @@
 import { act, render } from '@testing-library/react';
 import {
-  RealTimeInformationProvider,
-  useRealTimeInformation,
-} from '../../../../src/client/hooks/RealTimeInformationContext';
+  VehiclePositionsProvider,
+  useVehiclePositions,
+} from '../../../../src/client/hooks/VehiclePositionsContext';
 import { ConfigProvider } from '../../../../src/client/hooks/ConfigContext';
 import { mockContext } from '../../helpers/mock-context';
 import * as mqttClient from '../../../../src/client/utils/mqttClient';
@@ -11,7 +11,7 @@ const config = { ...mockContext.config, realTime: { HSL: {} } };
 function wrapper({ children }) {
   return (
     <ConfigProvider value={config}>
-      <RealTimeInformationProvider>{children}</RealTimeInformationProvider>
+      <VehiclePositionsProvider>{children}</VehiclePositionsProvider>
     </ConfigProvider>
   );
 }
@@ -32,7 +32,7 @@ function renderHook(hook, { wrapper: Wrapper }) {
   };
 }
 
-describe('RealTimeInformationProvider', () => {
+describe('VehiclePositionsProvider', () => {
   let startMqttClient;
   let changeTopics;
 
@@ -47,7 +47,7 @@ describe('RealTimeInformationProvider', () => {
   });
 
   it('publishes the first message immediately and buffers subsequent messages', () => {
-    const { result } = renderHook(useRealTimeInformation, { wrapper });
+    const { result } = renderHook(useVehiclePositions, { wrapper });
     const { actions } = result.current;
     act(() => actions.handleMessage({ id: 'one', lat: 1 }));
     const firstSnapshot = result.current.vehicles;
@@ -69,7 +69,7 @@ describe('RealTimeInformationProvider', () => {
     changeTopics.mockImplementation((settings, onTopicsChanged) =>
       onTopicsChanged({ topics: ['route/1'], topicsByRoute: { 1: 'route/1' } }),
     );
-    const { result } = renderHook(useRealTimeInformation, { wrapper });
+    const { result } = renderHook(useVehiclePositions, { wrapper });
     const { actions } = result.current;
     const owner = Symbol('owner');
     await act(() => actions.select({ mqtt: 'url' }, owner));
@@ -89,7 +89,7 @@ describe('RealTimeInformationProvider', () => {
   });
 
   it('exposes the vehicles selected by the filter', () => {
-    const { result } = renderHook(useRealTimeInformation, { wrapper });
+    const { result } = renderHook(useVehiclePositions, { wrapper });
     const { actions } = result.current;
     act(() =>
       actions.handleMessage([
@@ -107,7 +107,7 @@ describe('RealTimeInformationProvider', () => {
   });
 
   it('drops vehicles that have not been updated for 3 minutes', () => {
-    const { result } = renderHook(useRealTimeInformation, { wrapper });
+    const { result } = renderHook(useVehiclePositions, { wrapper });
     const { actions } = result.current;
     act(() => actions.handleMessage({ id: 'old', route: 'HSL:1', lat: 60, long: 24 }));
     act(() => {
@@ -123,7 +123,7 @@ describe('RealTimeInformationProvider', () => {
   it('ends the client and its timers when the provider unmounts', async () => {
     const client = { end: vi.fn() };
     startMqttClient.mockResolvedValue({ client, topics: ['old'] });
-    const { result, unmount } = renderHook(useRealTimeInformation, { wrapper });
+    const { result, unmount } = renderHook(useVehiclePositions, { wrapper });
     const { actions } = result.current;
     await act(() => actions.select({ mqtt: 'url' }, Symbol('owner')));
     act(() => actions.handleMessage({ id: 'one' }));
@@ -136,7 +136,7 @@ describe('RealTimeInformationProvider', () => {
   it('retargets the subscription on select and ignores a release by a previous owner', async () => {
     const client = { end: vi.fn() };
     startMqttClient.mockResolvedValue({ client, topics: ['a'] });
-    const { result } = renderHook(useRealTimeInformation, { wrapper });
+    const { result } = renderHook(useVehiclePositions, { wrapper });
     const { actions } = result.current;
     const first = Symbol('first');
     const second = Symbol('second');
@@ -169,7 +169,7 @@ describe('RealTimeInformationProvider', () => {
           resolve = done;
         }),
     );
-    const { result } = renderHook(useRealTimeInformation, { wrapper });
+    const { result } = renderHook(useVehiclePositions, { wrapper });
     const owner = Symbol('owner');
     let started;
     act(() => {
@@ -194,7 +194,7 @@ describe('RealTimeInformationProvider', () => {
           resolvers.push(resolve);
         }),
     );
-    const { result } = renderHook(useRealTimeInformation, { wrapper });
+    const { result } = renderHook(useVehiclePositions, { wrapper });
     const { actions } = result.current;
     const owner = Symbol('owner');
     const oldClient = { end: vi.fn() };

@@ -8,7 +8,10 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { fetchQuery, ReactRelayContext } from 'react-relay';
 import { useRouter } from 'found';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
-import { useRealTimeActions, useRealTimeSelection } from '../../hooks/RealTimeInformationContext';
+import {
+  useVehiclePositionActions,
+  useVehiclePositionSelection,
+} from '../../hooks/VehiclePositionsContext';
 import { saveFutureRoute } from '../../utils/storeUtils';
 import { saveSearch } from '../../data/SearchHistory';
 import { TransportMode } from '../../../shared/utils/constants';
@@ -141,8 +144,8 @@ const DEFAULT_LAYER_OPTIONS = getMapLayerOptions({
 });
 
 function ItineraryPageContent(props) {
-  const realTime = useRealTimeActions();
-  const selection = useRealTimeSelection();
+  const vehicleActions = useVehiclePositionActions();
+  const selection = useVehiclePositionSelection();
   const { match: routerMatch, router } = useRouter();
   const { environment: relayEnvironment } = useContext(ReactRelayContext);
   const breakpoint = useBreakpoint();
@@ -229,8 +232,8 @@ function ItineraryPageContent(props) {
 
   // only the vehicles of the itinerary's trips are shown
   useEffect(() => {
-    realTime.setFilter(topicsState?.length ? { topics: topicsState } : undefined);
-    return () => realTime.setFilter(undefined);
+    vehicleActions.setFilter(topicsState?.length ? { topics: topicsState } : undefined);
+    return () => vehicleActions.setFilter(undefined);
   }, [topicsState]);
   const [mapState, setMapState] = useState({});
   const [naviMode, setNaviMode] = useState(false);

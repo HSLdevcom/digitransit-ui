@@ -3,7 +3,7 @@ import { useFragment } from 'react-relay';
 import cx from 'classnames';
 import groupBy from 'lodash/groupBy';
 import { fragmentRefShape } from '../../utils/shapes';
-import { useRealTimeInformation } from '../../hooks/RealTimeInformationContext';
+import { useVehiclePositions } from '../../hooks/VehiclePositionsContext';
 import { matchesTrip } from '../../utils/vehicleFilter';
 import { getTripOrRouteMode } from '../../utils/modeUtils';
 import { getModeIconColor } from '../../../shared/utils/colorUtils';
@@ -23,7 +23,7 @@ export default function TripStopListContainer({
   const config = useConfigContext();
   const currentTime = useCurrentTime();
   const breakpoint = useBreakpoint();
-  const { vehicles } = useRealTimeInformation();
+  const { vehicles } = useVehiclePositions();
   const trip = useFragment(TripStopListContainerFragment, tripRef);
 
   const mode = getTripOrRouteMode(trip, trip.route, config);

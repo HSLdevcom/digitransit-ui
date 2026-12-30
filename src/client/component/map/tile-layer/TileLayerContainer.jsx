@@ -14,7 +14,7 @@ import MarkerSelectPopup from './MarkerSelectPopup';
 import LocationPopup from '../popups/LocationPopup';
 import TileContainer from './TileContainer';
 import { isFeatureLayerEnabled } from '../../../utils/mapLayerUtils';
-import { useRealTimeInformation } from '../../../hooks/RealTimeInformationContext';
+import { useVehiclePositions } from '../../../hooks/VehiclePositionsContext';
 import { addAnalyticsEvent } from '../../../../shared/utils/analyticsUtils';
 import { getClientBreakpoint } from '../../../hooks/BreakpointContext';
 import {
@@ -204,7 +204,7 @@ function getLayerOptions(props, leaflet) {
 
 export default function TileLayerContainer(props) {
   const { locationPopup, onSelectLocation, mapLayers, highlightedStops } = props;
-  const { vehicles } = useRealTimeInformation();
+  const { vehicles } = useVehiclePositions();
   const currentTime = useCurrentTime();
   const config = useConfigContext();
   const { locale } = useIntl();

@@ -11,7 +11,7 @@ import get from 'lodash/get';
 import isString from 'lodash/isString';
 import isEmpty from 'lodash/isEmpty';
 import VehicleMarkerContainer from './VehicleMarkerContainer';
-import { useRealTimeSelection } from '../../hooks/RealTimeInformationContext';
+import { useVehiclePositionSelection } from '../../hooks/VehiclePositionsContext';
 import PositionMarker from './PositionMarker';
 import VectorTileLayerContainer from './tile-layer/VectorTileLayerContainer';
 import { boundWithMinimumArea, boundsAtZoom } from '../../../shared/utils/geo-utils';
@@ -70,7 +70,7 @@ export default function Map({
   ...rest
 }) {
   const config = useConfigContext();
-  const selection = useRealTimeSelection();
+  const selection = useVehiclePositionSelection();
   const intl = useIntl();
 
   const [ownZoom, setOwnZoom] = useState(14);

@@ -252,7 +252,7 @@ function configClient(itineraryTopics, config) {
 /**
  * Selects the vehicles of the itinerary's trips, or ends the selection when there are none.
  * @param {object[]} itineraryTopics from getTopics
- * @param {{select: Function}} selection from useRealTimeSelection
+ * @param {{select: Function}} selection from useVehiclePositionSelection
  * @param {object} config app config
  */
 export function selectVehicles(itineraryTopics, selection, config) {

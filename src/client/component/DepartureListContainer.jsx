@@ -8,7 +8,7 @@ import { fragmentRefShape } from '../utils/shapes';
 import { useConfigContext } from '../hooks/ConfigContext';
 import Icon from './Icon';
 import DepartureRow from './DepartureRow';
-import { useRealTimeSelection } from '../hooks/RealTimeInformationContext';
+import { useVehiclePositionSelection } from '../hooks/VehiclePositionsContext';
 import { getHeadsignFromRouteLongName, isPlatformChanged } from '../utils/legUtils';
 import { splitGtfsId } from '../../shared/utils/gtfs';
 import SrMessage from './SrMessage';
@@ -205,7 +205,7 @@ export default function DepartureListContainer({
 }) {
   const intl = useIntl();
   const config = useConfigContext();
-  const selection = useRealTimeSelection();
+  const selection = useVehiclePositionSelection();
   const pageLoadedAlertRef = useRef(null);
   const stoptimes = useFragment(DepartureListContainerFragment, stoptimesRef);
   const vehiclesEnabled = config.showVehiclesOnStopPage && showVehicles;

@@ -6,7 +6,7 @@ import TestProviders from '../../../helpers/mock-providers';
 import { createTestConfig } from '../../../helpers/mock-context';
 import { mockMatch, mockRouter } from '../../../helpers/mock-router';
 import * as planParamUtil from '../../../../../src/client/utils/planParamUtil';
-import * as RealTimeModule from '../../../../../src/client/hooks/RealTimeInformationContext';
+import * as VehiclePositionsModule from '../../../../../src/client/hooks/VehiclePositionsContext';
 import * as ItineraryPageUtils from '../../../../../src/client/component/itinerary/ItineraryPageUtils';
 import * as DesktopViewModule from '../../../../../src/client/component/DesktopView';
 import * as ItineraryPageMapModule from '../../../../../src/client/component/map/ItineraryPageMap';
@@ -98,7 +98,10 @@ describe('ItineraryPage lifecycle', () => {
     }));
     quitIteration = vi.spyOn(ItineraryPageUtils, 'quitIteration').mockReturnValue(true);
     release = vi.fn();
-    vi.spyOn(RealTimeModule, 'useRealTimeSelection').mockReturnValue({ select: vi.fn(), release });
+    vi.spyOn(VehiclePositionsModule, 'useVehiclePositionSelection').mockReturnValue({
+      select: vi.fn(),
+      release,
+    });
     vi.spyOn(ItineraryPageUtils, 'settingsLimitRouting').mockReturnValue(false);
     vi.spyOn(DesktopViewModule, 'default', 'get').mockReturnValue(DesktopViewStub);
     vi.spyOn(ItineraryPageMapModule, 'default', 'get').mockReturnValue(EmptyStub);

@@ -13,7 +13,10 @@ import VehicleMarkerContainer from './VehicleMarkerContainer';
 import Line from './Line';
 import MapWithTracking from './MapWithTracking';
 import { getSettings } from '../../utils/planParamUtil';
-import { useRealTimeActions, useRealTimeSelection } from '../../hooks/RealTimeInformationContext';
+import {
+  useVehiclePositionActions,
+  useVehiclePositionSelection,
+} from '../../hooks/VehiclePositionsContext';
 import { sortNearYouRentalStations, sortNearYouStops } from '../../utils/sortUtils';
 import ItineraryLine from './ItineraryLine';
 import Loading from '../Loading';
@@ -85,8 +88,8 @@ export default function NearYouMap({
   prioritizedStops = EMPTY_ARRAY,
   ...rest
 }) {
-  const realTime = useRealTimeActions();
-  const selection = useRealTimeSelection();
+  const vehicleActions = useVehiclePositionActions();
+  const selection = useVehiclePositionSelection();
   const [sortedStopEdges, setSortedStopEdges] = useState([]);
   const [uniqueRealtimeTopics, setUniqueRealtimeTopics] = useState([]);
   const [routeLines, setRouteLines] = useState([]);
@@ -220,8 +223,8 @@ export default function NearYouMap({
 
   // the vehicles of the selected mode; the subscription limits them to the nearby routes
   useEffect(() => {
-    realTime.setFilter(mode === 'FAVORITE' ? undefined : { mode });
-    return () => realTime.setFilter(undefined);
+    vehicleActions.setFilter(mode === 'FAVORITE' ? undefined : { mode });
+    return () => vehicleActions.setFilter(undefined);
   }, [mode]);
 
   useEffect(() => {

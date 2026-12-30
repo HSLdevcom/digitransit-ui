@@ -6,7 +6,7 @@ import { useRouter } from 'found';
 import groupBy from 'lodash/groupBy';
 import cx from 'classnames';
 import { fragmentRefShape } from '../../utils/shapes';
-import { useRealTimeInformation } from '../../hooks/RealTimeInformationContext';
+import { useVehiclePositions } from '../../hooks/VehiclePositionsContext';
 import RouteStop from './RouteStop';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
 import { useCurrentTime } from '../../hooks/TimeContext';
@@ -26,7 +26,7 @@ export default function RouteStopListContainer({
   const { match } = useRouter();
   const isMountRef = useRef(true);
   const breakpoint = useBreakpoint();
-  const { vehicles } = useRealTimeInformation();
+  const { vehicles } = useVehiclePositions();
   const [pattern, refetch] = useRefetchableFragment(RouteStopListContainerFragment, patternRef);
 
   useEffect(() => {

@@ -7,14 +7,14 @@ import { startMqttClient, changeTopics } from '../utils/mqttClient';
 import { filterVehicles } from '../utils/vehicleFilter';
 import { useConfigContext } from './ConfigContext';
 
-const RealTimeInformationContext = createContext();
-const RealTimeActionsContext = createContext();
+const VehiclePositionsContext = createContext();
+const VehiclePositionActionsContext = createContext();
 
 // vehicles without an update for this long are dropped
 const STALE_AFTER_SECONDS = 180;
 const SWEEP_INTERVAL_MS = 30000;
 
-export function RealTimeInformationProvider({ children }) {
+export function VehiclePositionsProvider({ children }) {
   const config = useConfigContext();
   const [allVehicles, setAllVehicles] = useState({});
   const [filter, setFilter] = useState();
@@ -178,28 +178,26 @@ export function RealTimeInformationProvider({ children }) {
   );
   const value = useMemo(() => ({ vehicles, actions }), [vehicles, actions]);
   return (
-    <RealTimeActionsContext.Provider value={actions}>
-      <RealTimeInformationContext.Provider value={value}>
-        {children}
-      </RealTimeInformationContext.Provider>
-    </RealTimeActionsContext.Provider>
+    <VehiclePositionActionsContext.Provider value={actions}>
+      <VehiclePositionsContext.Provider value={value}>{children}</VehiclePositionsContext.Provider>
+    </VehiclePositionActionsContext.Provider>
   );
 }
 
-RealTimeInformationProvider.propTypes = { children: PropTypes.node.isRequired };
+VehiclePositionsProvider.propTypes = { children: PropTypes.node.isRequired };
 
-export function useRealTimeInformation() {
-  const value = useContext(RealTimeInformationContext);
+export function useVehiclePositions() {
+  const value = useContext(VehiclePositionsContext);
   if (value === undefined) {
-    throw new Error('useRealTimeInformation must be used within a RealTimeInformationProvider');
+    throw new Error('useVehiclePositions must be used within a VehiclePositionsProvider');
   }
   return value;
 }
 
-export function useRealTimeActions() {
-  const actions = useContext(RealTimeActionsContext);
+export function useVehiclePositionActions() {
+  const actions = useContext(VehiclePositionActionsContext);
   if (actions === undefined) {
-    throw new Error('useRealTimeActions must be used within a RealTimeInformationProvider');
+    throw new Error('useVehiclePositionActions must be used within a VehiclePositionsProvider');
   }
   return actions;
 }
@@ -208,9 +206,9 @@ export function useRealTimeActions() {
  * Selects the vehicles of a view: `select(settings)` starts or retargets the subscription,
  * `select(null)` and `release()` end it. Only the latest selecting view can end it.
  */
-export function useRealTimeSelection() {
-  const actions = useRealTimeActions();
-  const owner = useRef(Symbol('realTimeOwner'));
+export function useVehiclePositionSelection() {
+  const actions = useVehiclePositionActions();
+  const owner = useRef(Symbol('vehiclePositionOwner'));
   return useMemo(
     () => ({
       select: settings => actions.select(settings, owner.current),
