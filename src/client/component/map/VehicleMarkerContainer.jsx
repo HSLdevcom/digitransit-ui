@@ -38,13 +38,13 @@ function getVehicleIcon(mode, heading, vehicleNumber, color, useLargeIcon) {
   };
 }
 
-export default function VehicleMarkerContainer({ iconRoutes, useLargeIcon = true }) {
+export default function VehicleMarkerContainer({ vehicleRoutes, useLargeIcon = true }) {
   const config = useConfigContext();
   const { vehicles } = useRealTimeInformation();
 
   return vehicles.map(message => {
     const { entityId: routeId } = splitGtfsId(message.route);
-    const type = iconRoutes?.find(
+    const type = vehicleRoutes?.find(
       t => t.shortName === message.shortName || t.route === routeId,
     )?.type;
     let vehicleMode;
@@ -86,7 +86,7 @@ export default function VehicleMarkerContainer({ iconRoutes, useLargeIcon = true
 
 VehicleMarkerContainer.propTypes = {
   // routes whose type selects the vehicle icon
-  iconRoutes: PropTypes.arrayOf(PropTypes.shape({})),
+  vehicleRoutes: PropTypes.arrayOf(PropTypes.shape({})),
   useLargeIcon: PropTypes.bool,
 };
 

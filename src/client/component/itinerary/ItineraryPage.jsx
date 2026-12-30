@@ -1579,7 +1579,7 @@ function ItineraryPageContent(props) {
         mapLayerRef={mapLayerRef}
         breakpoint={breakpoint}
         planEdges={planEdges}
-        topics={topicsState}
+        vehicleRoutes={topicsState}
         active={activeIndex}
         showActiveOnly={!!detailView}
         showVehicles={showVehicles()}

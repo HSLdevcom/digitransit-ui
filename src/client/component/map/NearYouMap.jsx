@@ -260,7 +260,7 @@ export default function NearYouMap({
   const leafletObjs = isTransitMode ? [...routeLines] : [];
   if (uniqueRealtimeTopics.length > 0) {
     leafletObjs.push(
-      <VehicleMarkerContainer key="vehicles" useLargeIcon iconRoutes={uniqueRealtimeTopics} />,
+      <VehicleMarkerContainer key="vehicles" useLargeIcon vehicleRoutes={uniqueRealtimeTopics} />,
     );
   }
   if (walk.itinerary) {
