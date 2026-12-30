@@ -71,8 +71,8 @@ export function reportError(error) {
   });
 }
 
-export function getTopics(legs, config) {
-  const itineraryTopics = [];
+export function getItineraryTrips(legs, config) {
+  const itineraryTrips = [];
 
   if (legs) {
     const { realTime, feedIds } = config;
@@ -81,7 +81,7 @@ export function getTopics(legs, config) {
       if (leg.transitLeg && leg.trip) {
         const { feedId, entityId: tripId } = splitGtfsId(leg.trip.gtfsId);
         if (realTime && feedIds.includes(feedId)) {
-          itineraryTopics.push({
+          itineraryTrips.push({
             route: splitGtfsId(leg.route.gtfsId).entityId,
             shortName: leg.route.shortName,
             type: leg.route.type,
@@ -95,7 +95,7 @@ export function getTopics(legs, config) {
       }
     });
   }
-  return itineraryTopics;
+  return itineraryTrips;
 }
 
 export function getBounds(edges, from, to, viaPoints) {
@@ -232,9 +232,9 @@ export function setCurrentTimeToURL(config, match) {
   }
 }
 
-function configClient(itineraryTopics, config) {
+function configClient(itineraryTrips, config) {
   const { realTime } = config;
-  const feedIds = Array.from(new Set(itineraryTopics.map(topic => topic.feedId)));
+  const feedIds = Array.from(new Set(itineraryTrips.map(topic => topic.feedId)));
   let feedId;
   /* handle multiple feedid case */
   feedIds.forEach(fId => {
@@ -244,19 +244,19 @@ function configClient(itineraryTopics, config) {
   });
   const source = feedId && realTime[feedId];
   if (source && source.active) {
-    return { ...source, feedId, options: itineraryTopics.length ? itineraryTopics : null };
+    return { ...source, feedId, options: itineraryTrips.length ? itineraryTrips : null };
   }
   return null;
 }
 
 /**
  * Selects the vehicles of the itinerary's trips, or ends the selection when there are none.
- * @param {object[]} itineraryTopics from getTopics
+ * @param {object[]} itineraryTrips from getItineraryTrips
  * @param {{select: Function}} selection from useVehiclePositionSelection
  * @param {object} config app config
  */
-export function selectVehicles(itineraryTopics, selection, config) {
-  selection.select(isEmpty(itineraryTopics) ? null : configClient(itineraryTopics, config));
+export function selectVehicles(itineraryTrips, selection, config) {
+  selection.select(isEmpty(itineraryTrips) ? null : configClient(itineraryTrips, config));
 }
 
 export function addBikeStationMapForRentalVehicleItineraries() {

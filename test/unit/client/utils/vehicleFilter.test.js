@@ -145,8 +145,8 @@ describe('filterVehicles', () => {
   });
 
   it('takes the direction of the matching route topic when the filter has none', () => {
-    const topics = [{ route: '2', direction: 1 }];
-    expect(filterVehicles([bus, reverse], { topics }, config).map(v => v.id)).toEqual(['b']);
+    const trips = [{ route: '2', direction: 1 }];
+    expect(filterVehicles([bus, reverse], { trips }, config).map(v => v.id)).toEqual(['b']);
   });
 
   it('ignores the headsign for feeds that ask for it', () => {

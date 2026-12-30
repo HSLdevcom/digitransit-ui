@@ -173,7 +173,7 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
       pattern: patternId,
       headsign: selected.headsign,
       // trip mode shows only the vehicle of the trip
-      topics: tripStartTime
+      trips: tripStartTime
         ? [{ route: splitGtfsId(route.gtfsId).entityId, tripStartTime }]
         : undefined,
     });

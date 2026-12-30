@@ -63,7 +63,7 @@ import {
   getRentalStationsToHideOnMap,
   getSelectedItineraryIndex,
   getSortedEdges,
-  getTopics,
+  getItineraryTrips,
   isEqualItineraries,
   isStoredItineraryRelevant,
   mergeBikeTransitPlans,
@@ -228,13 +228,13 @@ function ItineraryPageContent(props) {
 
   const [settingsState, setSettingsState] = useState({ settingsOpen: false, settingsChanged: 0 });
   const [weatherState, setWeatherState] = useState({ loading: false });
-  const [topicsState, setTopicsState] = useState(null);
+  const [itineraryTrips, setItineraryTrips] = useState(null);
 
   // only the vehicles of the itinerary's trips are shown
   useEffect(() => {
-    vehicleActions.setFilter(topicsState?.length ? { topics: topicsState } : undefined);
+    vehicleActions.setFilter(itineraryTrips?.length ? { trips: itineraryTrips } : undefined);
     return () => vehicleActions.setFilter(undefined);
-  }, [topicsState]);
+  }, [itineraryTrips]);
   const [mapState, setMapState] = useState({});
   const [naviMode, setNaviMode] = useState(false);
   const [feedback, setFeedback] = useState({}); // boolean map, key = itinerary index
@@ -272,7 +272,7 @@ function ItineraryPageContent(props) {
 
   function stopClientAndUpdateTopics() {
     selection.release();
-    setTopicsState(null);
+    setItineraryTrips(null);
   }
 
   function shiftFeedback(shift) {
@@ -1212,15 +1212,15 @@ function ItineraryPageContent(props) {
       const { combinedEdges, selectedIndex } = getItinerarySelection();
       const selected = combinedEdges.length ? combinedEdges[selectedIndex] : null;
 
-      const itineraryTopics = getTopics(selected?.node.legs, config);
+      const nextTrips = getItineraryTrips(selected?.node.legs, config);
       // the selection is gone e.g. after the navigator released it
-      if (!naviMode && (!isEqual(itineraryTopics, topicsState) || !selection.isSelected())) {
-        selectVehicles(itineraryTopics, selection, config);
+      if (!naviMode && (!isEqual(nextTrips, itineraryTrips) || !selection.isSelected())) {
+        selectVehicles(nextTrips, selection, config);
       }
-      if (!isEqual(itineraryTopics, topicsState) && !naviMode) {
-        setTopicsState(itineraryTopics);
+      if (!isEqual(nextTrips, itineraryTrips) && !naviMode) {
+        setItineraryTrips(nextTrips);
       }
-    } else if (!isEmpty(topicsState)) {
+    } else if (!isEmpty(itineraryTrips)) {
       stopClientAndUpdateTopics();
     }
   }, [
@@ -1582,7 +1582,7 @@ function ItineraryPageContent(props) {
         mapLayerRef={mapLayerRef}
         breakpoint={breakpoint}
         planEdges={planEdges}
-        vehicleRoutes={topicsState}
+        vehicleRoutes={itineraryTrips}
         active={activeIndex}
         showActiveOnly={!!detailView}
         showVehicles={showVehicles()}

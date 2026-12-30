@@ -10,7 +10,7 @@ import {
   PLATFORM_STATUS,
 } from '../../../utils/legUtils';
 import { legShape } from '../../../utils/shapes';
-import { getTopics, selectVehicles } from '../ItineraryPageUtils';
+import { getItineraryTrips, selectVehicles } from '../ItineraryPageUtils';
 import NaviCard from './NaviCard';
 import NaviStack from './NaviStack';
 import {
@@ -107,8 +107,8 @@ export default function NaviCardContainer({
   // track only relevant vehicles for the journey.
   // add 20 s buffer so that vehicle location is available
   // for leg validation long enough
-  const getNaviTopics = () =>
-    getTopics(
+  const getNaviTrips = () =>
+    getItineraryTrips(
       legs.filter(leg => legTime(leg.end) >= time - 20000),
       config,
     );
@@ -120,7 +120,7 @@ export default function NaviCardContainer({
 
   useEffect(() => {
     addAnalyticsEvent({ category: 'Itinerary', event: 'navigator', action: 'start_navigation' });
-    selectVehicles(getNaviTopics(), selection, config);
+    selectVehicles(getNaviTrips(), selection, config);
     return selection.release;
   }, []);
 
@@ -153,7 +153,7 @@ export default function NaviCardContainer({
       ]);
     }
     if (legChanged) {
-      selectVehicles(getNaviTopics(), selection, config);
+      selectVehicles(getNaviTrips(), selection, config);
       setLegChanging(true);
       clearTimeout(legChangeTimeoutRef.current);
       legChangeTimeoutRef.current = setTimeout(() => {

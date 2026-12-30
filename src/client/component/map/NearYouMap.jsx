@@ -91,7 +91,7 @@ export default function NearYouMap({
   const vehicleActions = useVehiclePositionActions();
   const selection = useVehiclePositionSelection();
   const [sortedStopEdges, setSortedStopEdges] = useState([]);
-  const [uniqueRealtimeTopics, setUniqueRealtimeTopics] = useState([]);
+  const [nearbyRoutes, setNearbyRoutes] = useState([]);
   const [routeLines, setRouteLines] = useState([]);
   const [bounds, setBounds] = useState([]);
   const [walk, setWalk] = useState({ itinerary: null, stop: null });
@@ -182,14 +182,14 @@ export default function NearYouMap({
 
   const updateRoutes = edges => {
     let patterns = [];
-    const realtimeTopics = [];
+    const allRoutes = [];
     edges.forEach(item => {
       const { place } = item.node;
       const stopArray = place.stops || [place]; // station stops, single stop or other place
       stopArray.forEach(stop => {
         stop.patterns?.forEach(pattern => {
           const { feedId, entityId: route } = splitGtfsId(pattern.route.gtfsId);
-          realtimeTopics.push({
+          allRoutes.push({
             feedId,
             route,
             shortName: pattern.route.shortName,
@@ -212,14 +212,14 @@ export default function NearYouMap({
         />
       ));
     setRouteLines(lines);
-    setUniqueRealtimeTopics(uniqBy(realtimeTopics, topic => topic.route));
+    setNearbyRoutes(uniqBy(allRoutes, r => r.route));
   };
 
   useEffect(() => {
-    if (uniqueRealtimeTopics.length > 0) {
-      selection.select(getRealTimeSettings(uniqueRealtimeTopics, config));
+    if (nearbyRoutes.length > 0) {
+      selection.select(getRealTimeSettings(nearbyRoutes, config));
     }
-  }, [uniqueRealtimeTopics]);
+  }, [nearbyRoutes]);
 
   // the vehicles of the selected mode; the subscription limits them to the nearby routes
   useEffect(() => {
@@ -261,9 +261,9 @@ export default function NearYouMap({
   }
 
   const leafletObjs = isTransitMode ? [...routeLines] : [];
-  if (uniqueRealtimeTopics.length > 0) {
+  if (nearbyRoutes.length > 0) {
     leafletObjs.push(
-      <VehicleMarkerContainer key="vehicles" useLargeIcon vehicleRoutes={uniqueRealtimeTopics} />,
+      <VehicleMarkerContainer key="vehicles" useLargeIcon vehicleRoutes={nearbyRoutes} />,
     );
   }
   if (walk.itinerary) {

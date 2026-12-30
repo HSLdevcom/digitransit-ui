@@ -25,33 +25,33 @@ export function shouldShowVehicle(message, direction, tripStart, pattern, headsi
 /**
  * Selects the vehicles to show.
  * @param {object[]} vehicles real-time messages
- * @param {{direction?: number, headsign?: string, pattern?: string, mode?: string, topics?: object[]}} [filter]
- * all vehicles are returned without a filter; topics are the selected routes and trips
+ * @param {{direction?: number, headsign?: string, pattern?: string, mode?: string, trips?: object[]}} [filter]
+ * all vehicles are returned without a filter; trips are the selected trips, each with a route and optional direction, start time and id
  * @param {object} config app config, for the per-feed `ignoreHeadsign` setting
  */
 export function filterVehicles(vehicles, filter, config) {
   if (!filter) {
     return vehicles;
   }
-  const { direction, headsign, pattern, mode, topics } = filter;
+  const { direction, headsign, pattern, mode, trips } = filter;
   return vehicles.filter(message => {
     if (mode && message.mode.toLowerCase() !== mode.toLowerCase()) {
       return false;
     }
     const { feedId, entityId: routeId } = splitGtfsId(message.route);
     const ignoreHeadsign = config.realTime?.[feedId]?.ignoreHeadsign;
-    const routeTopics = topics?.filter(t => t.route === routeId) ?? [];
-    // without a matching topic, decide by the message alone
-    const candidates = routeTopics.length ? routeTopics : [undefined];
+    const routeTrips = trips?.filter(t => t.route === routeId) ?? [];
+    // without a matching trip, decide by the message alone
+    const candidates = routeTrips.length ? routeTrips : [undefined];
     // the vehicle must belong to one of the selected trips of its route
-    return candidates.some(desc =>
+    return candidates.some(trip =>
       shouldShowVehicle(
         message,
-        direction ?? desc?.direction,
-        desc?.tripStartTime?.replace(/:/g, ''),
+        direction ?? trip?.direction,
+        trip?.tripStartTime?.replace(/:/g, ''),
         pattern,
         ignoreHeadsign ? undefined : headsign,
-        desc?.tripId,
+        trip?.tripId,
       ),
     );
   });
