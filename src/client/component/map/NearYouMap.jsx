@@ -21,6 +21,7 @@ import { sortNearYouRentalStations, sortNearYouStops } from '../../utils/sortUti
 import ItineraryLine from './ItineraryLine';
 import Loading from '../Loading';
 import { getRouteMode } from '../../utils/modeUtils';
+import { getVehicleSubscription } from '../../utils/vehicleSubscription';
 import CookieSettingsButton from '../CookieSettingsButton';
 import { streetQuery } from './StreetQuery';
 import LocationMarker from './LocationMarker';
@@ -30,33 +31,6 @@ function getId(edge) {
   const { place } = edge.node;
   return place.gtfsId || place.stationId || place.id;
 }
-
-const getRealTimeSettings = (routes, config) => {
-  const { realTime } = config;
-
-  /* handle multiple feedid case by taking most popular feedid */
-  const feeds = {};
-  routes.forEach(r => {
-    if (realTime[r.feedId]) {
-      feeds[r.feedId] = feeds[r.feedId] ? feeds[r.feedId] + 1 : 1;
-    }
-  });
-  let best = 0;
-  let feedId;
-  Object.keys(feeds).forEach(key => {
-    const value = feeds[key];
-    if (value > best) {
-      best = value;
-      feedId = key;
-    }
-  });
-
-  const source = feedId && realTime[feedId];
-  if (source?.active) {
-    return { ...source, feedId, options: routes };
-  }
-  return null;
-};
 
 const handleBounds = (location, edges) => {
   if (edges.length === 0) {
@@ -217,7 +191,7 @@ export default function NearYouMap({
 
   useEffect(() => {
     if (nearbyRoutes.length > 0) {
-      selection.select(getRealTimeSettings(nearbyRoutes, config));
+      selection.select(getVehicleSubscription(config, nearbyRoutes));
     }
   }, [nearbyRoutes]);
 

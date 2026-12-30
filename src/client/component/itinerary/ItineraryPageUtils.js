@@ -14,6 +14,7 @@ import {
 import { getMapLayerOptions } from '../../utils/mapLayerUtils';
 import { getDefaultSettings, getSettings } from '../../utils/planParamUtil';
 import { getStartTimeWithColon } from '../../utils/timeUtils';
+import { getVehicleSubscription } from '../../utils/vehicleSubscription';
 import { splitGtfsId } from '../../../shared/utils/gtfs';
 
 /**
@@ -232,23 +233,6 @@ export function setCurrentTimeToURL(config, match) {
   }
 }
 
-function configClient(itineraryTrips, config) {
-  const { realTime } = config;
-  const feedIds = Array.from(new Set(itineraryTrips.map(topic => topic.feedId)));
-  let feedId;
-  /* handle multiple feedid case */
-  feedIds.forEach(fId => {
-    if (!feedId && realTime[fId]) {
-      feedId = fId;
-    }
-  });
-  const source = feedId && realTime[feedId];
-  if (source && source.active) {
-    return { ...source, feedId, options: itineraryTrips.length ? itineraryTrips : null };
-  }
-  return null;
-}
-
 /**
  * Selects the vehicles of the itinerary's trips, or ends the selection when there are none.
  * @param {object[]} itineraryTrips from getItineraryTrips
@@ -256,7 +240,7 @@ function configClient(itineraryTrips, config) {
  * @param {object} config app config
  */
 export function selectVehicles(itineraryTrips, selection, config) {
-  selection.select(isEmpty(itineraryTrips) ? null : configClient(itineraryTrips, config));
+  selection.select(isEmpty(itineraryTrips) ? null : getVehicleSubscription(config, itineraryTrips));
 }
 
 export function addBikeStationMapForRentalVehicleItineraries() {

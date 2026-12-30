@@ -10,6 +10,7 @@ import Icon from './Icon';
 import DepartureRow from './DepartureRow';
 import { useVehiclePositionSelection } from '../hooks/VehiclePositionsContext';
 import { getHeadsignFromRouteLongName, isPlatformChanged } from '../utils/legUtils';
+import { getVehicleSubscription } from '../utils/vehicleSubscription';
 import { splitGtfsId } from '../../shared/utils/gtfs';
 import SrMessage from './SrMessage';
 
@@ -103,28 +104,17 @@ const getHeadsign = (departure, intl) => {
   return headsign;
 };
 
-const getRealtimeClientConfig = (departures, config) => {
+const getVehicleSubscriptionForDepartures = (departures, config) => {
   const trips = departures
     .filter(departure => departure.realtime)
     .filter(
       departure => departure.pattern.stops.map(stop => stop.code).indexOf(departure.stop.code) >= 0,
     )
-    .map(departure => ({ tripId: splitGtfsId(departure.trip.gtfsId).entityId }));
-
-  const { realTime } = config;
-  let feedId;
-
-  /* handle multiple feedid case */
-  config.feedIds.forEach(f => {
-    if (!feedId && realTime[f]) {
-      feedId = f;
-    }
-  });
-  const source = feedId && realTime[feedId];
-  if (source && source.active) {
-    return { ...source, feedId, options: trips };
-  }
-  return null;
+    .map(departure => {
+      const { feedId, entityId } = splitGtfsId(departure.trip.gtfsId);
+      return { feedId, tripId: entityId };
+    });
+  return getVehicleSubscription(config, trips);
 };
 
 const DepartureListContainerFragment = graphql`
@@ -232,7 +222,10 @@ export default function DepartureListContainer({
   useEffect(() => {
     if (vehiclesEnabled) {
       selection.select(
-        getRealtimeClientConfig(getUpcomingDepartures(stoptimes, isTerminal, currentTime), config),
+        getVehicleSubscriptionForDepartures(
+          getUpcomingDepartures(stoptimes, isTerminal, currentTime),
+          config,
+        ),
       );
     } else {
       selection.release();

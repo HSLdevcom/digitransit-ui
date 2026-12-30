@@ -29,6 +29,7 @@ import {
 import { addAnalyticsEvent } from '../../../shared/utils/analyticsUtils';
 import { isIOS } from '../../../shared/utils/browser';
 import { unixTime, unixToYYYYMMDD } from '../../utils/timeUtils';
+import { getVehicleSubscription } from '../../utils/vehicleSubscription';
 import { saveSearch } from '../../data/SearchHistory';
 import { splitGtfsId } from '../../../shared/utils/gtfs';
 
@@ -130,30 +131,24 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
         route.patterns.find(({ code }) => code === patternId);
 
       if (selectedPattern) {
-        const { realTime } = config;
-        if (realTime) {
-          const { feedId, entityId } = splitGtfsId(route.gtfsId);
-          const source = realTime[feedId];
-          if (source?.active && isActiveDate(selectedPattern)) {
-            const id = source.routeSelector({ route, match, tripStartTime });
-            const patternIdSplit = patternId.split(':');
-            const direction = patternIdSplit[patternIdSplit.length - 2];
-            selection.select({
-              ...source,
-              feedId,
-              options: [
-                {
-                  route: id,
-                  feedId,
-                  mode: route.mode.toLowerCase(),
-                  gtfsId: entityId,
-                  headsign: selectedPattern?.headsign,
-                  direction,
-                  tripStartTime,
-                },
-              ],
-            });
-          }
+        const { feedId, entityId } = splitGtfsId(route.gtfsId);
+        const source = config.realTime?.[feedId];
+        if (source?.active && isActiveDate(selectedPattern)) {
+          const patternIdSplit = patternId.split(':');
+          const direction = patternIdSplit[patternIdSplit.length - 2];
+          selection.select(
+            getVehicleSubscription(config, [
+              {
+                route: source.routeSelector({ route, match, tripStartTime }),
+                feedId,
+                mode: route.mode.toLowerCase(),
+                gtfsId: entityId,
+                headsign: selectedPattern?.headsign,
+                direction,
+                tripStartTime,
+              },
+            ]),
+          );
         }
       }
     }
@@ -197,10 +192,8 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
     const { feedId, entityId: routeId } = splitGtfsId(route.gtfsId);
     const source = config.realTime?.[feedId];
     if (source?.active && isActivePattern) {
-      selection.select({
-        ...source,
-        feedId,
-        options: [
+      selection.select(
+        getVehicleSubscription(config, [
           {
             route: source.routeSelector({ route, match, tripStartTime }),
             feedId,
@@ -210,8 +203,8 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
             direction: newPattern.split(':').slice(-2)[0],
             tripStartTime,
           },
-        ],
-      });
+        ]),
+      );
     } else {
       // no vehicles for a pattern in the future or past
       selection.release();

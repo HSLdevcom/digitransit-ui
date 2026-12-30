@@ -32,8 +32,8 @@ function getTopic(options, settings) {
   const headsign =
     options.headsign && options.headsign.indexOf('/') === -1 ? options.headsign : '+';
   const tripStartTime = options.tripStartTime ? convertTo24HourFormat(options.tripStartTime) : '+';
-  const feedId = options.feedId || settings.feedId || '+';
-  const topic = settings.mqttTopicResolver(
+  const feedId = options.feedId || settings.feedId;
+  const topic = settings.resolvers[feedId](
     route,
     direction,
     tripStartTime,

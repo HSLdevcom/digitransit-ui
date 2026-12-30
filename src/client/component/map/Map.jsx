@@ -16,6 +16,7 @@ import PositionMarker from './PositionMarker';
 import VectorTileLayerContainer from './tile-layer/VectorTileLayerContainer';
 import { boundWithMinimumArea, boundsAtZoom } from '../../../shared/utils/geo-utils';
 import events from '../../utils/events';
+import { getVehicleSubscription } from '../../utils/vehicleSubscription';
 import { getLayerBaseUrl } from '../../utils/mapLayerUtils';
 import GeoJSON from './GeoJSON';
 import { useConfigContext } from '../../hooks/ConfigContext';
@@ -24,26 +25,6 @@ import { mapLayerShape } from '../../utils/shapes';
 const zoomOutText = `<svg class="icon"><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#icon_minus"/></svg>`;
 const zoomInText = `<svg class="icon"><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#icon_plus"/></svg>`;
 const EXTRA_PADDING = 100;
-
-const getRealTimeSettings = config => {
-  const { realTime } = config;
-  let feedId;
-  /* handle multiple feedid case */
-  config.feedIds.forEach(f => {
-    if (!feedId && realTime[f]) {
-      feedId = f;
-    }
-  });
-  const source = feedId && realTime[feedId];
-  if (source && source.active) {
-    return {
-      ...source,
-      feedId,
-      options: config.feedIds.filter(f => realTime[f]?.active).map(f => ({ feedId: f })),
-    };
-  }
-  return null;
-};
 
 const onPopupopen = () => events.emit('popupOpened');
 
@@ -103,7 +84,7 @@ export default function Map({
   useEffect(() => {
     updateZoom();
     if (mapLayers.vehicles) {
-      selection.select(getRealTimeSettings(config));
+      selection.select(getVehicleSubscription(config));
       return selection.release;
     }
     return undefined;
