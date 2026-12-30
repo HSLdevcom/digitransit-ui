@@ -2,12 +2,10 @@ import PropTypes from 'prop-types';
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 import { useVehiclePositions } from '../../hooks/VehiclePositionsContext';
-import { matchesTrip } from '../../utils/vehicleFilter';
 import { patternShape, errorShape, fragmentRefShape } from '../../utils/shapes';
 import MapWithTracking from './MapWithTracking';
 import RouteLine from './route/RouteLine';
 import VehicleMarkerContainer from './VehicleMarkerContainer';
-import { getStartTime } from '../../utils/timeUtils';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
 import BackButton from '../BackButton';
 import { isActiveDate } from '../../utils/patternUtils';
@@ -60,12 +58,8 @@ const RoutePageMapFragment = {
   `,
   trip: graphql`
     fragment RoutePageMap_trip on Trip {
-      stoptimesForDate {
-        scheduledDeparture
-      }
       isReplacement
       gtfsId
-      directionId
     }
   `,
 };
@@ -214,18 +208,8 @@ export default function RoutePageMapWithVehicles(props) {
   const { trip: tripRef, pattern: patternRef } = props;
   const trip = useFragment(RoutePageMapFragment.trip, tripRef);
   const pattern = useFragment(RoutePageMapFragment.pattern, patternRef);
-  let selectedVehicle;
-
-  if (trip) {
-    const tripStart = getStartTime(trip.stoptimesForDate[0].scheduledDeparture);
-    selectedVehicle = vehicles.find(vehicle =>
-      matchesTrip(vehicle, {
-        gtfsId: trip.gtfsId,
-        directionId: trip.directionId,
-        startTime: tripStart,
-      }),
-    );
-  }
+  // The vehicle filter leaves only the selected trip's vehicle
+  const selectedVehicle = trip ? vehicles[0] : undefined;
 
   return (
     <RoutePageMap
