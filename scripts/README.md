@@ -1,5 +1,21 @@
 # Scripts
 
+## Formatting changed files
+
+`yarn format` runs the full formatting chain as before. To format only files with
+uncommitted changes, use:
+
+```sh
+yarn format --changed
+```
+
+This includes staged changes, unstaged changes, and untracked files that Git does not
+ignore. It formats whole files, not just changed lines, and does not stage the results.
+Deleted files are skipped. Each formatter keeps its existing file scope: ESLint for
+JavaScript, Prettier and Stylelint for app and component SCSS, and Prettier for app icons.
+Only changed translation catalogs are sorted. When no applicable files have changed,
+no formatters run. Git or formatter failures stop the chain with a nonzero exit status.
+
 ## Using `sort-translations.js`
 
 This script sorts all React Intl catalogs in place: the translation files in the
@@ -7,6 +23,8 @@ This script sorts all React Intl catalogs in place: the translation files in the
 `digitransit-component` packages' own bundles (`src/{helpers,utils}/translations.js`, all locales in one
 file). Each file is regenerated as `export default { <locale>: { <key>: <message> } }` with sorted
 locales and keys. See the `sort-translations` and `format` scripts in [`package.json`](/package.json).
+Optional file arguments restrict sorting to those catalogs, for example
+`yarn sort-translations src/client/translations/fi.js`.
 
 ## `dev.sh` API options
 
