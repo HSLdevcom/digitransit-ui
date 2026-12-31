@@ -153,4 +153,20 @@ describe('filterVehicles', () => {
       filterVehicles(withHeadsign, filter, { realTime: { tampere: { ignoreHeadsign: true } } }),
     ).toHaveLength(1);
   });
+
+  it('keeps only the vehicles that start at the times of the pattern', () => {
+    const today = '2026-12-31';
+    const vehicles = [
+      { ...bus, id: 'own', tripStartTime: '0915', operatingDay: today },
+      { ...bus, id: 'other', tripStartTime: '0930', operatingDay: today },
+      { ...bus, id: 'yesterday', tripStartTime: '2530', operatingDay: '2026-12-30' },
+      { ...bus, id: 'unknown', tripStartTime: undefined, operatingDay: today },
+    ];
+    const startTimes = { day: '20261231', times: ['0915'] };
+    expect(filterVehicles(vehicles, { startTimes }, config).map(v => v.id)).toEqual([
+      'own',
+      'yesterday',
+      'unknown',
+    ]);
+  });
 });

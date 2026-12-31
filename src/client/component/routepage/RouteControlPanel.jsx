@@ -27,7 +27,7 @@ import {
 } from '../../../shared/utils/path';
 import { addAnalyticsEvent } from '../../../shared/utils/analyticsUtils';
 import { isIOS } from '../../../shared/utils/browser';
-import { unixTime, unixToYYYYMMDD } from '../../utils/timeUtils';
+import { getStartTime, unixTime, unixToYYYYMMDD } from '../../utils/timeUtils';
 import { getVehicleSubscription } from '../../utils/vehicleSubscription';
 import { saveSearch } from '../../data/SearchHistory';
 import { splitGtfsId } from '../../../shared/utils/gtfs';
@@ -135,7 +135,11 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
       selection.release();
       return undefined;
     }
-    const direction = patternId.split(':').slice(-2)[0];
+    const directionOf = code => code.split(':').slice(-2)[0];
+    const direction = directionOf(patternId);
+    const hasSiblings = route.patterns.some(
+      p => p.code !== patternId && directionOf(p.code) === direction && p.trips?.length,
+    );
     if (source?.active) {
       selection.select(
         getVehicleSubscription(config, [
@@ -158,6 +162,16 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
       headsign: selected.headsign,
       // trip mode shows only the vehicle of the trip
       trips: tripStartTime ? [{ route: entityId, tripStartTime }] : undefined,
+      // tells apart patterns of the same direction, e.g. a special variant that runs early
+      startTimes:
+        tripStartTime || !hasSiblings
+          ? undefined
+          : {
+              day: unixToYYYYMMDD(unixTime(), config),
+              times: (selected.trips || [])
+                .filter(t => t.stoptimes?.length)
+                .map(t => getStartTime(t.stoptimes[0].scheduledDeparture)),
+            },
     });
     return () => vehicleActions.setFilter(undefined);
   }, [patternId, route.patterns, tripStartTime, params.type, serviceDay]);

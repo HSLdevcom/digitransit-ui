@@ -25,17 +25,27 @@ export function shouldShowVehicle(message, direction, tripStart, pattern, headsi
 /**
  * Selects the vehicles to show.
  * @param {object[]} vehicles real-time messages
- * @param {{direction?: number, headsign?: string, pattern?: string, mode?: string, trips?: object[]}} [filter]
- * all vehicles are returned without a filter; trips are the selected trips, each with a route and optional direction, start time and id
+ * @param {{direction?: number, headsign?: string, pattern?: string, mode?: string, trips?: object[], startTimes?: {day: string, times: string[]}}} [filter]
+ * all vehicles are returned without a filter; trips are the selected trips, each with a route and optional direction, start time and id;
+ * startTimes are the HHmm start times of the pattern's trips on a day (yyyyLLdd), which tell the pattern apart from
+ * others of the same direction. Vehicles of other operating days are not filtered by them.
  * @param {object} config app config, for the per-feed `ignoreHeadsign` setting
  */
 export function filterVehicles(vehicles, filter, config) {
   if (!filter) {
     return vehicles;
   }
-  const { direction, headsign, pattern, mode, trips } = filter;
+  const { direction, headsign, pattern, mode, trips, startTimes } = filter;
   return vehicles.filter(message => {
     if (mode && message.mode.toLowerCase() !== mode.toLowerCase()) {
+      return false;
+    }
+    if (
+      startTimes &&
+      message.tripStartTime &&
+      message.operatingDay?.replace(/-/g, '') === startTimes.day &&
+      !startTimes.times.includes(message.tripStartTime.slice(0, 4))
+    ) {
       return false;
     }
     const { feedId, entityId: routeId } = splitGtfsId(message.route);
