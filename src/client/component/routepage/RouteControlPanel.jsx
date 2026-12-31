@@ -69,6 +69,7 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
   const { router, match } = useRouter();
   const { location, params } = match;
   const { patternId } = params;
+  const { serviceDay } = location.query ?? {};
 
   const [focusedTab, setFocusedTab] = useState(getActiveTab(location.pathname));
 
@@ -125,13 +126,17 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
     const selected = route.patterns?.find(({ code }) => code === patternId);
     const { feedId, entityId } = splitGtfsId(route.gtfsId);
     const source = config.realTime?.[feedId];
-    if (!selected || !isActiveDate(selected)) {
-      // no vehicles for a pattern in the future or past
+    const timetableOfOtherDay =
+      params.type === PREFIX_TIMETABLE &&
+      serviceDay &&
+      serviceDay !== unixToYYYYMMDD(unixTime(), config);
+    if (!selected || !isActiveDate(selected) || timetableOfOtherDay) {
+      // no vehicles for a pattern in the future or past, or for a timetable of another day
       selection.release();
       return undefined;
     }
     const direction = patternId.split(':').slice(-2)[0];
-    if (source?.active && params.type !== PREFIX_TIMETABLE) {
+    if (source?.active) {
       selection.select(
         getVehicleSubscription(config, [
           {
@@ -155,7 +160,7 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
       trips: tripStartTime ? [{ route: entityId, tripStartTime }] : undefined,
     });
     return () => vehicleActions.setFilter(undefined);
-  }, [patternId, route.patterns, tripStartTime, params.type]);
+  }, [patternId, route.patterns, tripStartTime, params.type, serviceDay]);
 
   useEffect(() => selection.release, []);
 
