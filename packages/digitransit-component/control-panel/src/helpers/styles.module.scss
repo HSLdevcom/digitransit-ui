@@ -1,9 +1,5 @@
 @use '@hsl-fi/design-tokens/css/breakpoints' as bp;
 
-.input {
-  width: 200px;
-}
-
 .main-left {
   display: flex;
   order: 1;
@@ -90,6 +86,16 @@
     // mirrors the gap below the description, plus the description's line-height whitespace
     margin-bottom: calc(var(--space-s) + var(--space-fixed-xxs) - var(--space-fixed-m));
   }
+}
+
+.skeleton-host {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.skeleton {
+  pointer-events: none;
 }
 
 // Keyboard focus lands on the link wrapper around a mode button

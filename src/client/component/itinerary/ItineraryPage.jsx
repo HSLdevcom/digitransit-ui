@@ -78,6 +78,7 @@ import { hasTaxiLegs } from '../../utils/legUtils';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { useMapLayers } from '../../hooks/MapLayerContext';
 import useItineraryMapFocus from './useItineraryMapFocus';
+import SrMessage from '../SrMessage';
 
 const MAX_QUERY_COUNT = 4; // number of attempts to collect enough itineraries
 
@@ -1595,7 +1596,7 @@ function ItineraryPageContent(props) {
     !detailView &&
     !panelHidden &&
     !streetHashes.includes(hash) &&
-    (loadingAlt || // show shimmer
+    (loadingAlt || // show skeleton
       walkPlan?.edges?.length ||
       bikePlan?.edges?.length ||
       bikePublicPlan?.edges?.length ||
@@ -1619,9 +1620,12 @@ function ItineraryPageContent(props) {
 
   const header = !detailView && !panelHidden && (
     <>
-      <div role="status" className="sr-only" id="status" aria-live="polite">
-        <FormattedMessage id={ariaRef.current} values={ariaValuesRef.current} />
-      </div>
+      <SrMessage
+        id={ariaRef.current}
+        values={ariaValuesRef.current}
+        role="status"
+        aria-live="polite"
+      />
       <ItineraryPageControls params={params} toggleSettings={toggleSettings} />
       {alternativeItineraryBar}
     </>

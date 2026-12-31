@@ -3,6 +3,7 @@ import { createTestConfig } from '../../../helpers/mock-context';
 import RouteBadges from '../../../../../src/client/component/trafficnow/RouteBadges';
 import * as FiltersContext from '../../../../../src/client/component/trafficnow/filters/FiltersContext';
 import * as trafficNowUtils from '../../../../../src/client/component/trafficnow/utils';
+import * as FavouriteContext from '../../../../../src/client/hooks/FavouriteContext';
 import { AlertEntityType } from '../../../../../src/shared/utils/constants';
 
 const baseConfig = createTestConfig({
@@ -35,6 +36,7 @@ describe('<RouteBadges />', () => {
     // selectedFilters.entity directly without needing to drive real
     // provider state.
     vi.spyOn(FiltersContext, 'useFilterContext').mockReturnValue({ selectedFilters: {} });
+    vi.spyOn(FavouriteContext, 'useFavourites').mockReturnValue([]);
   });
 
   const renderRouteBadges = (props, config = baseConfig) =>
@@ -212,6 +214,28 @@ describe('<RouteBadges />', () => {
       // 2 visible route badges + 1 "+3" suffix badge.
       expect(badgeContainers).toHaveLength(3);
       expect(badgeContainers[badgeContainers.length - 1].textContent).toBe('+3');
+    });
+
+    it('shows favourite routes before natural short-name order', () => {
+      vi.spyOn(trafficNowUtils, 'groupEntitiesByMode').mockReturnValue({
+        bus_route: {
+          mode: 'bus',
+          isRoute: true,
+          entities: [
+            { id: '2', name: '2', url: '/route/HSL:2', gtfsId: 'HSL:2' },
+            { id: '10', name: '10', url: '/route/HSL:10', gtfsId: 'HSL:10' },
+            { id: '109', name: '109', url: '/route/HSL:109', gtfsId: 'HSL:109' },
+          ],
+        },
+      });
+      FavouriteContext.useFavourites.mockReturnValue([{ gtfsId: 'HSL:109' }]);
+
+      const { container } = renderRouteBadges(
+        { compact: true, entities: [makeEntity(AlertEntityType.Route, 'HSL:2')] },
+        { ...baseConfig, trafficNowMaxRoutesPerCard: 1 },
+      );
+
+      expect(container.querySelector('.badges__group a').textContent).toBe('109');
     });
 
     it('hides stop groups when a route group exists', () => {

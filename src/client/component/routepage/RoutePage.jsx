@@ -23,6 +23,7 @@ import RouteNotificationButton from './RouteNotificationButton';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { isLocalCallAgency } from '../../utils/legUtils';
 import RoutePageFragment from './queries/RoutePageFragment';
+import SrMessage from '../SrMessage';
 
 function resolveHeadsign(pattern) {
   if (!pattern) {
@@ -82,7 +83,6 @@ export default function RoutePage({ route: routeRef = null, error = undefined })
       </div>
       <div className={cx('route-container', { 'bp-large': breakpoint === 'large' })}>
         <div className="route-header">
-          {breakpoint === 'large' && <BackButton />}
           <div aria-hidden="true">
             <RouteNumber
               color={route.color ? `#${route.color}` : null}
@@ -99,14 +99,14 @@ export default function RoutePage({ route: routeRef = null, error = undefined })
               tabIndex={-1}
               style={{ color: shortNameColor }}
             >
-              <span className="sr-only">
+              <SrMessage>
                 {[
                   intl.formatMessage({ id: modeToTranslationId(mode, config) }),
                   label?.toLowerCase(),
                 ]
                   .filter(Boolean)
                   .join(', ')}
-              </span>
+              </SrMessage>
               <span aria-hidden="true">{label}</span>
             </h1>
             {tripId && headsign && (
@@ -116,6 +116,9 @@ export default function RoutePage({ route: routeRef = null, error = undefined })
               </div>
             )}
           </div>
+          {/* After the heading in the DOM, so that Tab moves from the focused heading to the
+              button. CSS keeps it first visually. */}
+          {breakpoint === 'large' && <BackButton />}
           {!tripId && (
             <div className="route-header-actions">
               {matchingNotification?.closeButtonLabel?.[intl.locale] && (

@@ -7,7 +7,7 @@ You need [Node](https://nodejs.org/), [Yarn](https://yarnpkg.com) (or npm) and w
 
 - `node -v` should be >= 24.14.1
   - We recommend that you use [`nvm`](https://github.com/nvm-sh/nvm) to install a specific Node.js version. Optionally, you can also set up [its automatic version switching shell integration](https://github.com/nvm-sh/nvm/tree/e6fa80cb6178ff4e9735265281b5eae811f05f11#deeper-shell-integration).
-- `yarn --version` should be the in-tree `4.13.0` version. See instructions on how to use it on your OS. For example, you might need to run: `corepack enable`.
+- `yarn --version` should be the in-tree `4.19.0` version. See instructions on how to use it on your OS. For example, you might need to run: `corepack enable`.
 
 You also need a C compiler:
 - Linux: GCC 4.6 or later

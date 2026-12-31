@@ -52,6 +52,11 @@ export default {
   secondaryLogo: 'matka/matka-logo-secondary.svg',
 
   colors: { primary: '#000', tram: '#5E7921', rail: '#000', ferry: '#247C7B' },
+  fonts: {
+    primary: "'Public Sans', 'Roboto Mono', arial, georgia, sans-serif",
+    narrow: "'Public Sans', 'Roboto Mono', arial, georgia, sans-serif",
+    id: "'Roboto Mono', arial, georgia, sans-serif",
+  },
   feedIds: isDevRunEnv()
     ? ['MATKA', 'flixbus', 'CAR_FERRIES']
     : [

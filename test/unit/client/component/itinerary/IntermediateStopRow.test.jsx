@@ -22,6 +22,19 @@ describe('<IntermediateStopRow />', () => {
     expect(link).not.toHaveBeenCalled();
   });
 
+  it('should tell screen readers when the arrival time is real-time', () => {
+    const config = { CONFIG: 'default', feedIds: ['foo'], colors: { primary: '#007ac9' } };
+    const render = realTime =>
+      renderWithProviders(<IntermediateStopRow {...emptyProps} realTime={realTime} />, { config })
+        .container;
+    expect(
+      render(true).querySelectorAll('.itinerary-intermediate-stop-name .sr-only'),
+    ).toHaveLength(1);
+    expect(
+      render(false).querySelectorAll('.itinerary-intermediate-stop-name .sr-only'),
+    ).toHaveLength(0);
+  });
+
   it('should apply class zone-dual for dual zones', () => {
     const props = {
       ...emptyProps,

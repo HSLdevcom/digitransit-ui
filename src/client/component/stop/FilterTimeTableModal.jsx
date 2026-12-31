@@ -10,6 +10,7 @@ import { stopShape } from '../../utils/shapes';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { getDepartureHeadsigns, getDepartureStoptimes } from '../../utils/patternUtils';
 import { hslfiLocale } from '../../utils/hslfiLocale';
+import SrMessage from '../SrMessage';
 
 export default function FilterTimeTableModal({
   stop,
@@ -120,10 +121,7 @@ export default function FilterTimeTableModal({
         onCloseAutoFocus={onCloseAutoFocus}
       >
         <div className="routes-container">
-          <CheckboxGroup
-            label={<span className="sr-only">{intl.formatMessage({ id: 'show-routes' })}</span>}
-            items={checkboxItems}
-          />
+          <CheckboxGroup label={<SrMessage id="show-routes" />} items={checkboxItems} />
         </div>
       </ModalContent>
     </Modal>

@@ -1,11 +1,10 @@
 import cx from 'classnames';
 import PropTypes from 'prop-types';
-import { useIntl } from 'react-intl';
 import { useConfigContext } from '../hooks/ConfigContext';
+import SrMessage from './SrMessage';
 
 export default function ZoneIcon({ className, zoneId, showUnknown = true }) {
   const config = useConfigContext();
-  const intl = useIntl();
   if (!zoneId) {
     return null;
   }
@@ -27,7 +26,7 @@ export default function ZoneIcon({ className, zoneId, showUnknown = true }) {
     >
       {zoneUnknown && (
         <>
-          <p className="sr-only">{intl.formatMessage({ id: 'zone-unknown' })}</p>
+          <SrMessage id="zone-unknown" />
           <div aria-hidden className="unknown">
             ?
           </div>
@@ -35,7 +34,7 @@ export default function ZoneIcon({ className, zoneId, showUnknown = true }) {
       )}
       {!zoneUnknown && (
         <>
-          <p className="sr-only">{intl.formatMessage({ id: 'zone-info' }, { zone: zoneId })}</p>
+          <SrMessage id="zone-info" values={{ zone: zoneId }} />
           <div aria-hidden className={cx('circle', { 'multi-letter': zoneId.length > 1 }, zoneId)}>
             {zoneId}
           </div>

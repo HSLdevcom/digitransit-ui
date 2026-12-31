@@ -7,6 +7,7 @@ import { getCustomizedSettings } from '../../../utils/localStorage';
 import Icon from '../../Icon';
 import Snackbar from '../../Snackbar';
 import { useConfigContext } from '../../../hooks/ConfigContext';
+import SrMessage from '../../SrMessage';
 
 export default function RestoreDefaultSettings({ updateSettings }) {
   const config = useConfigContext();
@@ -73,12 +74,7 @@ export default function RestoreDefaultSettings({ updateSettings }) {
   };
 
   const noChangesSRContainer = (
-    <span className="sr-only" aria-live="polite" role="status">
-      <FormattedMessage
-        id="restore-default-settings-aria-label-done"
-        defaultMessage="Default settings are in use."
-      />
-    </span>
+    <SrMessage id="restore-default-settings-aria-label-done" aria-live="polite" role="status" />
   );
 
   return (
@@ -99,9 +95,9 @@ export default function RestoreDefaultSettings({ updateSettings }) {
         defaultMessage="Settings restored to default."
         onClose={handleSnackbarClose}
       />
-      <div className="sr-only" aria-live="polite" role="status">
+      <SrMessage aria-live="polite" role="status">
         {restoreButtonLiveRegionMessage}
-      </div>
+      </SrMessage>
       {userHasCustomizedSettings || slideOutRestoreSettingsButton ? (
         <div
           className={cx('restore-settings', {

@@ -4,6 +4,7 @@ import { useRouter } from 'found';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { planEdgeShape } from '../../utils/shapes';
 import Icon from '../Icon';
+import SrMessage from '../SrMessage';
 import ItineraryList from './ItineraryList';
 import { isIOS, isSafari } from '../../../shared/utils/browser';
 import ItineraryNotification from './ItineraryNotification';
@@ -81,12 +82,7 @@ export default function ItineraryListContainer({
   const showEarlierLaterButtons = transitEdges(planEdges).length > 0 && !match.params.hash;
   return (
     <div className="summary">
-      <h2 className="sr-only">
-        <FormattedMessage
-          id="itinerary-summary-page.description"
-          defaultMessage="Route suggestions"
-        />
-      </h2>
+      <SrMessage as="h2" id="itinerary-summary-page.description" />
       {showEarlierLaterButtons && renderMoreButton(arriveBy, true)}
       {topNote && <ItineraryNotification bodyId={topNote} />}
       <ItineraryList

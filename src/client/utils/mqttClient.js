@@ -131,12 +131,12 @@ export function startMqttClient(settings, onMessage) {
   const options = settings.options || [{}];
   const topics = options.map(option => getTopic(option, settings));
 
-  return import(/* webpackChunkName: "mqtt" */ 'mqtt').then(mqtt => {
+  return import(/* webpackChunkName: "mqtt" */ 'mqtt').then(({ connect }) => {
     if (settings.gtfsrt) {
       return import(/* webpackChunkName: "gtfsrt" */ './gtfsrt').then(bindings => {
         const feedReader = bindings.FeedMessage.read;
         const credentials = settings.credentials !== undefined ? settings.credentials : {};
-        const client = mqtt.default.connect(settings.mqtt, credentials);
+        const client = connect(settings.mqtt, credentials);
         client.on('connect', () => client.subscribe(topics));
         client.on('message', (topic, messages) => {
           const parsedMessages = parseFeedMQTT(feedReader, messages, topic);
@@ -148,7 +148,7 @@ export function startMqttClient(settings, onMessage) {
         return { client, topics };
       });
     }
-    const client = mqtt.default.connect(settings.mqtt);
+    const client = connect(settings.mqtt);
     client.on('connect', () => client.subscribe(topics));
     client.on('message', (topic, message) =>
       onMessage(parseMessage(topic, message, settings.feedId)),

@@ -323,6 +323,13 @@ export default {
     bikepark: '#f2b62d',
     carpark: '#007ac9',
   },
+  // CSS font-family stacks, used by the theme CSS and by map canvas drawing. The font files
+  // are loaded from URL.FONT.
+  fonts: {
+    primary: "'Roboto', arial, georgia, serif",
+    narrow: "'Roboto Condensed', 'Arial Condensed', arial, georgia, serif",
+    id: "'Roboto', arial, georgia, serif",
+  },
   iconModeSet: 'digitransit',
 
   sprites: 'assets/svg-sprite.default.svg',

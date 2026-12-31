@@ -15,6 +15,7 @@ import { useConfigContext } from '../../hooks/ConfigContext';
 import { useCurrentTime } from '../../hooks/TimeContext';
 import useRefetchOnTick from '../../hooks/useRefetchOnTick';
 import StopNearYouFragment from './queries/StopNearYouFragment';
+import SrMessage from '../SrMessage';
 
 export default function StopNearYou({ stop: stopRef, isParentTabActive }) {
   const config = useConfigContext();
@@ -48,12 +49,7 @@ export default function StopNearYou({ stop: stopRef, isParentTabActive }) {
           linkAddress={linkAddress}
           mode={vehicleMode}
         />
-        <span className="sr-only">
-          <FormattedMessage
-            id="departure-list-update.sr-instructions"
-            default="The departure list and estimated departure times will update in real time."
-          />
-        </span>
+        <SrMessage id="departure-list-update.sr-instructions" />
         {filteredAlerts.length > 0 && (
           <AlertBanner alerts={filteredAlerts} linkAddress={linkAddress} />
         )}
@@ -76,7 +72,6 @@ export default function StopNearYou({ stop: stopRef, isParentTabActive }) {
           <>
             <StopNearYouDepartureRowContainer
               currentTime={currentTime}
-              mode={vehicleMode}
               stopTimes={stop.stoptimesWithoutPatterns}
               isStation={isStation && vehicleMode !== 'SUBWAY'}
               openCapacityModal={() => setCapacityModalOpen(true)}

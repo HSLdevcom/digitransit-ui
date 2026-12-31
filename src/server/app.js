@@ -46,7 +46,17 @@ function setUpOpenId(app, redisClient) {
   }
   app.use(express.json());
   app.use(express.urlencoded({ extended: false }));
-  app.use(helmet({ contentSecurityPolicy: false, referrerPolicy: false, expectCt: false }));
+  // Keep the headers of helmet 4: opt out of the headers added since then
+  app.use(
+    helmet({
+      contentSecurityPolicy: false,
+      referrerPolicy: false,
+      crossOriginOpenerPolicy: false,
+      crossOriginResourcePolicy: false,
+      originAgentCluster: false,
+      strictTransportSecurity: { maxAge: 15552000 },
+    }),
+  );
   setUpOIDC(app, PORT, indexPath, hostnames, redisClient);
 }
 

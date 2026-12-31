@@ -66,15 +66,19 @@ const getCancelations = (stop, intl, config) => {
     const canceledDepartures = canceledCalls
       .map(
         ({
+          tripOnServiceDate: { serviceDate },
           stopCall: {
             schedule: {
               time: { departure },
             },
           },
         }) => {
-          // wall-clock seconds since midnight, correct also on DST change days
-          const dt = DateTime.fromISO(departure);
-          return { scheduledDeparture: dt.hour * 3600 + dt.minute * 60 + dt.second };
+          const dt = DateTime.fromISO(departure, { zone: config.timeZone });
+          const departureDate = DateTime.fromISO(dt.toISODate(), { zone: 'UTC' });
+          const serviceDateStart = DateTime.fromISO(serviceDate, { zone: 'UTC' });
+          const serviceDayOffset =
+            (departureDate.diff(serviceDateStart, 'days').days * 24 + dt.hour) * 3600;
+          return { scheduledDeparture: serviceDayOffset + dt.minute * 60 + dt.second };
         },
       )
       .sort((a, b) => a.scheduledDeparture - b.scheduledDeparture);

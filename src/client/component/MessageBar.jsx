@@ -17,6 +17,7 @@ import MessageBarMessage from './MessageBarMessage';
 import { getReadMessageIds } from '../utils/localStorage';
 import { mapAlertSource } from '../utils/alertUtils';
 import hashCode from '../utils/hashUtil';
+import SrMessage from './SrMessage';
 
 /* Small version has constant height,
  * big version has max height of half but can be
@@ -218,9 +219,9 @@ export default function MessageBar({ getServiceAlertsAsync = fetchServiceAlerts,
   };
   return (
     <>
-      <span className="sr-only" role="alert">
+      <SrMessage role="alert">
         {currentMessages.map(el => ariaContent(resolveContent(el, locale, intl), el.id))}
-      </span>
+      </SrMessage>
       <section
         key={duplicateMessageCounter}
         id="messageBar"

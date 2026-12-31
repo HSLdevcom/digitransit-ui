@@ -1,6 +1,6 @@
 {
   "name": "@digitransit-search-util/digitransit-search-util-get-json",
-  "version": "1.0.15",
+  "version": "1.0.16",
   "description": "digitransit-search-util get-json module",
   "type": "module",
   "main": "index.js",
@@ -24,6 +24,6 @@
   "license": "(AGPL-3.0 OR EUPL-1.2)",
   "dependencies": {
     "@digitransit-search-util/digitransit-search-util-serialize": "workspace:^",
-    "axios": "1.21.0"
+    "axios": "1.22.0"
   }
 }

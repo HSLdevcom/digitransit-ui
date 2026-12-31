@@ -2,7 +2,6 @@
 export default {
   de: {
     'add-destination': 'Als Ziel festlegen',
-    'add-favourite': 'Füge Favorit hinzu',
     'add-home': 'Setze Zuhause',
     'add-place': 'Setze Ort',
     'add-work': 'Setze Arbeitsort',
@@ -14,7 +13,6 @@ export default {
   },
   en: {
     'add-destination': 'Set as destination',
-    'add-favourite': 'Add favourite',
     'add-home': 'Add home',
     'add-place': 'Add place',
     'add-work': 'Add work',
@@ -26,7 +24,6 @@ export default {
   },
   fi: {
     'add-destination': 'Aseta määränpääksi',
-    'add-favourite': 'Lisää suosikki',
     'add-home': 'Lisää koti',
     'add-place': 'Lisää paikka',
     'add-work': 'Lisää työ',
@@ -38,7 +35,6 @@ export default {
   },
   it: {
     'add-destination': 'Imposta come destinazione',
-    'add-favourite': 'Aggiungi ai preferiti',
     'add-home': 'Aggiungi casa',
     'add-place': 'Aggiungi luogo',
     'add-work': 'Aggiungi lavoro',
@@ -50,7 +46,6 @@ export default {
   },
   pl: {
     'add-destination': 'Wybierz jako punkt docelowy',
-    'add-favourite': 'Dodaj ulubione',
     'add-home': 'Dodaj dom',
     'add-place': 'Dodaj miejsce',
     'add-work': 'Dodaj pracę',
@@ -62,7 +57,6 @@ export default {
   },
   sv: {
     'add-destination': 'Ställa in som destination',
-    'add-favourite': 'Lägg till favorit',
     'add-home': 'Lägg till hem',
     'add-place': 'Lägg till plats',
     'add-work': 'Lägg till arbete',

@@ -1,40 +1,20 @@
 import path from 'path';
-import { createRequire } from 'module';
 import react from '@vitejs/plugin-react';
 import svgr from 'vite-plugin-svgr';
 import relay from '@digitransit-ui/vite-config/relay';
 
-const require = createRequire(import.meta.url);
-
-// A couple of @hsl-fi/* packages ship old-style webpack UMD bundles whose
-// real default export sits one level deeper than a plain require()/import
-// sees (e.g. `require('@hsl-fi/modal')` returns `{ default: Modal, ... }`,
-// not `Modal`). Vite/Vitest's automatic CJS/ESM interop detection is
-// unreliable for these across different module-graph shapes, so unwrap them
-// by hand instead (see the `hsl-fi-cjs-interop` plugin below).
-const hslFiUtilitiesNamedExports = Object.keys(require('@hsl-fi/utilities'));
-
+// `@hsl-fi/modal` ships an old-style webpack UMD bundle whose real default
+// export sits one level deeper than a plain require()/import sees
+// (`require('@hsl-fi/modal')` returns `{ default: Modal, ... }`, not
+// `Modal`). Vite/Vitest's automatic CJS/ESM interop detection is unreliable
+// for it across different module-graph shapes, so unwrap it by hand instead
+// (see the `hsl-fi-cjs-interop` plugin below).
 const hslFiCjsInteropModules = {
   '@hsl-fi/modal': `
     import { createRequire } from 'module';
     const require = createRequire(import.meta.url);
     const raw = require('@hsl-fi/modal');
     export default raw.default;
-  `,
-  '@hsl-fi/shimmer': `
-    import { createRequire } from 'module';
-    const require = createRequire(import.meta.url);
-    const raw = require('@hsl-fi/shimmer');
-    export default raw.default;
-  `,
-  '@hsl-fi/utilities': `
-    import { createRequire } from 'module';
-    const require = createRequire(import.meta.url);
-    const unwrapped = require('@hsl-fi/utilities');
-    export default unwrapped;
-    ${hslFiUtilitiesNamedExports
-      .map(key => `export const ${key} = unwrapped[${JSON.stringify(key)}];`)
-      .join('\n    ')}
   `,
 };
 
@@ -206,7 +186,7 @@ export default {
           // resolver. Forcing these through Vite's own (more lenient)
           // resolver instead avoids that; the hsl-fi-cjs-interop plugin
           // above handles the resulting default-export unwrap for
-          // @hsl-fi/modal, @hsl-fi/shimmer, and @hsl-fi/utilities.
+          // @hsl-fi/modal.
           server: { deps: { inline: [/node_modules\/(@hsl-fi|@radix-ui|@floating-ui)\//] } },
           // Caches transformed modules under node_modules/.vitest-cache to
           // speed up reruns; rides along with CI's whole-node_modules cache.

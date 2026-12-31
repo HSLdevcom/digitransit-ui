@@ -6,6 +6,7 @@ import cx from 'classnames';
 import Icon from './Icon';
 import ScrollableWrapper from './ScrollableWrapper';
 import TabBalls from './TabBalls';
+import SrMessage from './SrMessage';
 
 export function setFocusables() {
   // Set inactive tab focusables to unfocusable and for active tab set previously made unfocusable elements to focusable
@@ -116,9 +117,7 @@ export default function SwipeableTabs({
       <div className={`swipe-header-container ${classname}`}>
         {classname === 'swipe-desktop-view' && <div className="desktop-view-divider" />}
 
-        <div className="sr-only" aria-live="polite">
-          {swipeButtonNavRef.current && announceTabLabel}
-        </div>
+        <SrMessage aria-live="polite">{swipeButtonNavRef.current && announceTabLabel}</SrMessage>
 
         <div className={`swipe-header ${classname}`}>
           {!hideArrows && (

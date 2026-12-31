@@ -94,6 +94,7 @@ export function analyzeLegs({ legs, intermediatePlaces, config, breakpoint, dura
  *
  * items: ordered strip parts, each { type: 'via' | 'street' | 'transit' | 'wait', key, ... }
  * vehicles: untranslated { messageId, routeName } per boarded vehicle, parallel to stopNames
+ * parking: { type: 'car' | 'bike', name } for the park and ride site of the access leg, if any. Name may be empty
  * rental: { network, networkCount, icon } for the rental bike duration warning
  */
 export function getLegStripModel({ itinerary, intermediatePlaces, config, breakpoint, duration }) {
@@ -278,6 +279,14 @@ export function getLegStripModel({ itinerary, intermediatePlaces, config, breakp
     }
   });
 
+  // OTP allows parking only in the access part, so there is at most one parking
+  const parkedLeg = compressedLegs.find(leg => leg.to.vehicleParking);
+  const parkedType = parkedLeg?.mode === 'CAR' ? 'car' : 'bike';
+  const parking =
+    parkedLeg && (parkedType === 'car' || usingOwnBicycle)
+      ? { type: parkedType, name: parkedLeg.to.vehicleParking.name || '' }
+      : null;
+
   const normalLegCount = items.length - onlyIconLegCount;
 
   return {
@@ -287,6 +296,7 @@ export function getLegStripModel({ itinerary, intermediatePlaces, config, breakp
     containsScooterLeg,
     vehicles,
     stopNames,
+    parking,
     rental: { network: bikeNetwork, networkCount: citybikeNetworks.size, icon: citybikeicon },
   };
 }

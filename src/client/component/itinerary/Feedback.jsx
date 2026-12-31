@@ -1,13 +1,14 @@
 import PropTypes from 'prop-types';
 import cx from 'classnames';
 import { useEffect, useRef, useState } from 'react';
-import { FormattedMessage, useIntl } from 'react-intl';
+import { useIntl } from 'react-intl';
 import { useRouter } from 'found';
 import { Text } from '@hsl-fi/layout-primitives';
 import { ArrowLink } from '@hsl-fi/navigation';
 import Icon from '../Icon';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { getLoginPath } from '../../../shared/utils/path';
+import SrMessage from '../SrMessage';
 
 const ANIMATION_MS = 1200;
 
@@ -157,9 +158,7 @@ export default function Feedback({
           animationClass={isAnimating ? 'leave' : ''}
         />
       )}
-      <div className="sr-only" aria-live="polite" aria-atomic="true" role="status">
-        <FormattedMessage id={status} />
-      </div>
+      <SrMessage id={status} aria-live="polite" aria-atomic="true" role="status" />
     </div>
   );
 }

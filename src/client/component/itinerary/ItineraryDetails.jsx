@@ -1,8 +1,8 @@
 import { useRouter } from 'found';
 import PropTypes from 'prop-types';
 import { useFragment } from 'react-relay';
-import { parseLocation } from '../../../shared/utils/path';
 import { getIntermediatePlaces } from '../../../shared/utils/otpStrings';
+import { parseLocation } from '../../../shared/utils/path';
 import { itineraryShape, locationShape } from '../../utils/shapes';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { getItineraryDisplayFlags, getSettings } from '../../utils/planParamUtil';

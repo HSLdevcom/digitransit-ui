@@ -147,6 +147,12 @@ export default {
     'bus-local': '#007ac9',
     speedtram: '#007E79',
   },
+  fonts: {
+    primary: "'Gotham Rounded A', 'Gotham Rounded B', arial, georgia, serif",
+    narrow:
+      "'Gotham XNarrow SSm A', 'Gotham XNarrow SSm B', 'Gotham Rounded A', 'Gotham Rounded B', arial, georgia, serif",
+    id: "'Gotham XNarrow SSm A', 'Gotham XNarrow SSm B', 'Gotham Rounded A', 'Gotham Rounded B', arial, georgia, serif",
+  },
   getAutoSuggestIcons: {
     citybikes: station => {
       if (station.properties.source === 'citybikesvantaa') {
@@ -617,7 +623,12 @@ export default {
   showStopStatusMarkers: true,
 
   flex: {
-    external: { enabled: true, transit: true, direct: false, agencies: ['Uber:agency-mog2skf5-1'] },
+    external: {
+      enabled: false,
+      transit: true,
+      direct: false,
+      agencies: ['Uber:agency-mog2skf5-1'],
+    },
     // TODO: flex call agency buses disabled for now, proper configuration coming in the future
     /* internal: {
       enabled: true,

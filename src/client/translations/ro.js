@@ -210,7 +210,6 @@ export default {
     'stop-virtual-monitor': 'Panou plecări',
     stops: 'Stații',
     'stops-near-you.description': 'Stop timetables and vehicles near your',
-    'stops-near-you.title': 'Near by stops timetables',
     'street-mode-car-aria': 'Mașină',
     'street-mode-walk-aria': 'Mers pe jos',
     subway: 'Metrou',

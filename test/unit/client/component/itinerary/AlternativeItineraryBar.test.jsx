@@ -1,3 +1,4 @@
+import { screen } from '@testing-library/react';
 import { renderWithProviders } from '../../../helpers/mock-providers';
 import { createTestConfig } from '../../../helpers/mock-context';
 import AlternativeItineraryBar from '../../../../../src/client/component/itinerary/AlternativeItineraryBar';
@@ -30,7 +31,7 @@ describe('<AlternativeItineraryBar />', () => {
     expect(container.querySelector('.street-mode-selector-weather-container')).not.toBeNull();
   });
 
-  it('hides the content row and shows the active shimmer while loading', () => {
+  it('hides the content row and shows the skeleton while loading', () => {
     const { container } = renderWithProviders(
       <AlternativeItineraryBar
         {...baseProps}
@@ -39,7 +40,7 @@ describe('<AlternativeItineraryBar />', () => {
       />,
       { config: createTestConfig() },
     );
-    expect(container.querySelector('.street-mode-selector-shimmer-active')).not.toBeNull();
+    expect(screen.queryByTestId('street-mode-skeleton')).not.toBeNull();
     expect(container.querySelector('.street-mode-selector-weather-container')).toBeNull();
   });
 });

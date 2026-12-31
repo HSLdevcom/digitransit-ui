@@ -141,8 +141,8 @@ dependencies (and their own `@radix-ui`/`@floating-ui` dependencies) ship
 extensionless `react/jsx-runtime` imports that Node's own resolver can't
 match; `component`'s project config forces those through Vite's own (more
 lenient) resolver instead (`server.deps.inline`), with a small plugin
-unwrapping the handful of `@hsl-fi/*` packages that need a manual
-CJS/ESM default-export unwrap.
+unwrapping `@hsl-fi/modal`, whose CJS bundle needs a manual default-export
+unwrap.
 
 Run everything from the repository root:
 

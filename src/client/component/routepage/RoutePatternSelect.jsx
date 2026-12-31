@@ -10,6 +10,7 @@ import { routePagePath } from '../../../shared/utils/path';
 import { addAnalyticsEvent } from '../../../shared/utils/analyticsUtils';
 import { patternShape, routeShape } from '../../utils/shapes';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
+import SrMessage from '../SrMessage';
 
 export function patternOptionText(pattern) {
   if (!pattern) {
@@ -38,7 +39,7 @@ export function patternTextWithIcon(pattern) {
         img="icon_arrow-right-long"
         viewBox="0 0 17 10"
       />
-      <span className="sr-only">➔</span>
+      <SrMessage>➔</SrMessage>
       {text.slice(arrowIndex + 1)}
     </>
   );
@@ -302,10 +303,8 @@ export default function RoutePatternSelect({
         style={{ '--mode-color': iconColor, '--mode-color-raw': rawIconColor || iconColor }}
       >
         <label {...getLabelProps()}>
-          <span className="sr-only">
-            <FormattedMessage id="route-page.pattern-select-title" />
-          </span>
-          <span className="sr-only">{patternOptionText(currentPattern)}</span>
+          <SrMessage id="route-page.pattern-select-title" />
+          <SrMessage>{patternOptionText(currentPattern)}</SrMessage>
         </label>
         {isMobile ? (
           <div

@@ -38,7 +38,7 @@ const locationTypes = ['station', 'stop', 'place', 'bikeStation'];
 // Upper bound for validateOtpLocationFavourites()'s backend round-trip: the
 // underlying Relay fetchQuery() calls have no built-in timeout, so without
 // this a stalled/hung request would never resolve or reject, leaving the
-// favourites shimmer (STATUS_FETCHING_OR_UPDATING) stuck forever.
+// favourites skeleton (STATUS_FETCHING_OR_UPDATING) stuck forever.
 const OTP_LOCATION_VALIDATION_TIMEOUT_MS = 15000;
 
 function withTimeout(promise, ms) {

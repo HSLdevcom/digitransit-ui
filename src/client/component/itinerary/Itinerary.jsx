@@ -22,6 +22,7 @@ import useOverflowDetection from './useOverflowDetection';
 import TimeRow from './TimeRow';
 import LegStrip from './LegStrip';
 import RentalDurationWarning from './RentalDurationWarning';
+import SrMessage from '../SrMessage';
 
 export default function Itinerary({
   itinerary: itineraryRef,
@@ -60,6 +61,7 @@ export default function Itinerary({
     containsScooterLeg,
     vehicles,
     stopNames,
+    parking,
     rental,
   } = getLegStripModel({ itinerary, intermediatePlaces, config, breakpoint, duration });
   const vehicleNames = formatVehicleNames(formatMessage, vehicles);
@@ -105,6 +107,7 @@ export default function Itinerary({
     vehicleNames,
     firstDeparture,
     stopNames,
+    parking,
     duration,
   });
 
@@ -118,9 +121,9 @@ export default function Itinerary({
         { passive, 'bp-large': breakpoint === 'large', 'no-border': hideSelectionIndicator },
       ])}
     >
-      <div id={descriptionId} className="sr-only" aria-hidden="true">
+      <SrMessage aria-hidden="true" htmlId={descriptionId}>
         {screenReaderText}
-      </div>
+      </SrMessage>
       <div
         className="itinerary-list-row-content"
         style={{ display: 'flex' }}

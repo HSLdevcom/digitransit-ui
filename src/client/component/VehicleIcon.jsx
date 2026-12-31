@@ -36,8 +36,10 @@ const getTextOffSet = length => {
 
 const getSvgContent = (rotate, useLargeIcon) => {
   const transform = useLargeIcon ? 'translate(24 24) scale(1.3)' : 'translate(10 10) scale(0.7)';
+  // rotate around the center of the drawn icon, so that it stays over the vehicle location
+  const pivot = useLargeIcon ? 40 : 52;
   return rotate ? (
-    <g transform={`rotate(${(rotate || 0) + 180} 40 40)`}>
+    <g transform={`rotate(${(rotate || 0) + 180} ${pivot} ${pivot})`}>
       <use
         xlinkHref={useLargeIcon ? '#icon_vehicle-live-marker' : '#icon_all-vehicles-small'}
         transform={transform}

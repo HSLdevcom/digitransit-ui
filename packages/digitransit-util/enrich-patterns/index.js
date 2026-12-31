@@ -29,12 +29,41 @@ function makeHash(s) {
   }, 0);
 }
 
+function sortPatterns(patterns) {
+  return [false, true].flatMap(inFuture => {
+    const sorted = patterns
+      .filter(pattern => !!pattern.inFuture === inFuture)
+      .sort(
+        (a, b) =>
+          (inFuture ? 0 : (b.countTripsForDate ?? 0) - (a.countTripsForDate ?? 0)) ||
+          (b.countTrips ?? 0) - (a.countTrips ?? 0),
+      );
+    const directions = new Set();
+    const main = [];
+    const remaining = [];
+
+    sorted.forEach(pattern => {
+      const hasValidDirection = pattern.directionId != null && pattern.directionId !== -1;
+      if (hasValidDirection && directions.size < 2 && !directions.has(pattern.directionId)) {
+        directions.add(pattern.directionId);
+        main.push(pattern);
+      } else {
+        remaining.push(pattern);
+      }
+    });
+
+    return [...main, ...remaining];
+  });
+}
+
 export default function enrichPatterns(patterns, onlyInFuture, serviceTimeRange) {
+  const sourcePatterns = Array.isArray(patterns) ? patterns : [];
   const currentDate = DateTime.now();
   const lastRangeDate = DateTime.now().plus({ days: serviceTimeRange });
 
-  let futureTrips = cloneDeep(patterns);
+  let futureTrips = cloneDeep(sourcePatterns);
   futureTrips.forEach(function (x) {
+    x.countTrips = x.activeDates?.length ?? 0;
     if (x.tripsForDate !== undefined) {
       x.tripsForDate = x.tripsForDate.filter(s => s.stoptimes.length > 0);
       x.countTripsForDate = x.tripsForDate.length;
@@ -165,9 +194,9 @@ export default function enrichPatterns(patterns, onlyInFuture, serviceTimeRange)
   futureTrips = futureTrips.filter(f => f.tripsForDate.length > 0 || f.activeDates.length > 0);
 
   // DT-2531: shows main routes (both directions) if there is no futureTrips
-  if (futureTrips.length === 0 && patterns.length > 0) {
-    futureTrips = patterns.filter(p => p.code.endsWith(':01'));
+  if (futureTrips.length === 0 && sourcePatterns.length > 0) {
+    futureTrips = sourcePatterns.filter(p => p.code.endsWith(':01'));
   }
 
-  return futureTrips;
+  return sortPatterns(futureTrips);
 }

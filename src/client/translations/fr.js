@@ -148,7 +148,6 @@ export default {
     'stop-page.title-short': 'Arrêt',
     stops: 'Arrêts',
     'stops-near-you.description': 'Stop timetables and vehicles near your',
-    'stops-near-you.title': 'Near by stops timetables',
     'street-mode-car-aria': 'Voiture',
     'street-mode-walk-aria': 'Marche',
     subway: 'Métro',

@@ -6,7 +6,6 @@ import { useRouter } from 'found';
 import groupBy from 'lodash/groupBy';
 import values from 'lodash/values';
 import cx from 'classnames';
-import { FormattedMessage } from 'react-intl';
 import { fragmentRefShape } from '../../utils/shapes';
 import { useRealTimeInformation } from '../../hooks/RealTimeInformationContext';
 import RouteStop from './RouteStop';
@@ -16,6 +15,7 @@ import { getRouteMode } from '../../utils/modeUtils';
 import { getModeIconColor } from '../../../shared/utils/colorUtils';
 import RouteStopListContainerFragment from './queries/RouteStopListContainerFragment';
 import { useConfigContext } from '../../hooks/ConfigContext';
+import SrMessage from '../SrMessage';
 
 export default function RouteStopListContainer({
   pattern: patternRef,
@@ -66,12 +66,7 @@ export default function RouteStopListContainer({
 
   return (
     <div id="route-stop-panel" role="tabpanel" aria-labelledby="route-stop-tab">
-      <span className="sr-only">
-        <FormattedMessage
-          id="stop-list-update.sr-instructions"
-          default="Departure times for each stop update in real time."
-        />
-      </span>
+      <SrMessage id="stop-list-update.sr-instructions" />
       <ul className={cx('route-stop-list', className)}>
         {stops.map((stop, i) => {
           const nextStop = stops[i + 1];

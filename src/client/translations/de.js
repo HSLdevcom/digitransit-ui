@@ -275,7 +275,6 @@ export default {
     'stop-virtual-monitor': 'Virtueller Monitor',
     stops: 'Haltestellen',
     'stops-near-you.description': 'Stop timetables and vehicles near your',
-    'stops-near-you.title': 'Near by stops timetables',
     'street-mode-bike-aria': 'Zeige Fahrradroute. Dauer {duration}, Strecke {length}',
     'street-mode-bikeandvehicle-aria':
       'Zeige Kombination von Fahrrad und ÖPNV. Dauer {duration}, davon {length} per Rad',

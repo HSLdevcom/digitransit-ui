@@ -180,4 +180,26 @@ describe('planParamUtil', () => {
       ).toStrictEqual({ shouldShowDisclaimer: undefined, shouldShowFeedback: undefined });
     });
   });
+
+  describe('hasCustomizedSettings', () => {
+    const taxiConfig = {
+      ...config,
+      defaultSettings: { ...config.defaultSettings, includeTaxiSuggestions: true },
+      flex: { external: { enabled: false } },
+      taxiZone: { enabled: false },
+    };
+
+    afterEach(() => setCustomizedSettings({}));
+
+    it('ignores taxi setting when its switch is not visible', () => {
+      setCustomizedSettings({ includeTaxiSuggestions: false });
+      expect(utils.hasCustomizedSettings(taxiConfig)).toBe(false);
+    });
+
+    it('detects non-default taxi setting when its switch is visible', () => {
+      setCustomizedSettings({ includeTaxiSuggestions: false });
+      const visible = { ...taxiConfig, flex: { external: { enabled: true } } };
+      expect(utils.hasCustomizedSettings(visible)).toBe(true);
+    });
+  });
 });

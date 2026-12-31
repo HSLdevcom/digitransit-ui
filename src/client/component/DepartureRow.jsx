@@ -15,6 +15,7 @@ import Icon from './Icon';
 import IconBackground from './icon/IconBackground';
 import PlatformNumber from './PlatformNumber';
 import { useConfigContext } from '../hooks/ConfigContext';
+import SrMessage from './SrMessage';
 
 const getMostSevereAlert = route => {
   const alerts = [...getAlertsForObject(route)];
@@ -46,11 +47,7 @@ export default function DepartureRow({
   let sr;
   if (route.alerts?.filter(alert => isAlertValid(alert, currentTime))?.length > 0) {
     const alert = getMostSevereAlert(route);
-    sr = (
-      <span className="sr-only">
-        {intl.formatMessage({ id: 'disruptions-tab.sr-disruptions' })}
-      </span>
-    );
+    sr = <SrMessage id="disruptions-tab.sr-disruptions" />;
     if (alert.alertSeverityLevel === 'INFO') {
       icon = 'icon_info';
       iconColor = '#888';
@@ -92,7 +89,7 @@ export default function DepartureRow({
   const ariaLabel = `${intl.formatMessage(
     { id: 'departure-page-sr' },
     { shortName: lowerCaseShortName, destination: headsign, time },
-  )}${
+  )}${departure.realtime ? ` ${intl.formatMessage({ id: 'realtime' })},` : ''}${
     departure.stop?.platformCode
       ? intl.formatMessage({ id: 'platform-num' }, { platformCode: departure.stop?.platformCode })
       : ''
@@ -137,7 +134,7 @@ export default function DepartureRow({
         <div aria-hidden="true" className="route-number">
           {nameOrIcon}
         </div>
-        {lowerCaseShortName && <span className="sr-only">{lowerCaseShortName}</span>}
+        {lowerCaseShortName && <SrMessage>{lowerCaseShortName}</SrMessage>}
         {icon && (
           <>
             <Icon
@@ -170,16 +167,14 @@ export default function DepartureRow({
         >
           {time}
         </span>
-        <span className="sr-only">
-          {intl.formatMessage(
-            { id: 'departure-time-sr' },
-            {
-              when: shownTime,
-              time,
-              realTime: departure.realtime ? intl.formatMessage({ id: 'realtime' }) : '',
-            },
-          )}
-        </span>
+        <SrMessage
+          id="departure-time-sr"
+          values={{
+            when: shownTime,
+            time,
+            realTime: departure.realtime ? intl.formatMessage({ id: 'realtime' }) : '',
+          }}
+        />
       </td>
       {showPlatformCode && (
         <td className="platform-cell">

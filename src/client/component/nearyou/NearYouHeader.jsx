@@ -8,6 +8,7 @@ import FavouriteStopContainer from '../FavouriteStopContainer';
 import { getZoneLabel } from '../../utils/legUtils';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import { splitGtfsId } from '../../../shared/utils/gtfs';
+import SrMessage from '../SrMessage';
 
 export default function NearYouHeader({ stop, desc, isStation = false, linkAddress, mode }) {
   const config = useConfigContext();
@@ -23,9 +24,9 @@ export default function NearYouHeader({ stop, desc, isStation = false, linkAddre
         >
           <h2 className="stop-near-you-name">
             {stop.name}
-            <span className="sr-only">
+            <SrMessage>
               <PlatformNumber number={stop.platformCode} short={false} mode={mode} />
-            </span>
+            </SrMessage>
           </h2>
         </Link>
         <div className="stop-near-you-info">

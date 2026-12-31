@@ -8,10 +8,14 @@ export default function NearYouPageMeta() {
   const config = useConfigContext();
   const intl = useIntl();
   const { router, match } = useRouter();
-  const title = intl.formatMessage({
-    id: 'stops-near-you.title',
-    defaultMessage: 'Lähipysäkkien aikataulut',
-  });
+  const { mode } = match.params;
+  const title =
+    mode === 'FAVORITE'
+      ? intl.formatMessage({ id: 'nearest-favourites' })
+      : intl.formatMessage(
+          { id: 'nearest', defaultMessage: 'Stops near you' },
+          { mode: intl.formatMessage({ id: `nearest-stops-${mode.toLowerCase()}` }) },
+        );
   const description = intl.formatMessage({
     id: 'stops-near-you.description',
     defaultMessage: 'Lähialueesi pysäkkiaikataulut ja ajoneuvot kartalla.',

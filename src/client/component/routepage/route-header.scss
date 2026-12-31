@@ -9,6 +9,9 @@
 
   // Reset absolute positioning so the back button flows in the flex row.
   .back-button {
+    // the button follows the heading in the DOM, but is shown first
+    order: -1;
+
     button {
       position: static;
       display: flex;

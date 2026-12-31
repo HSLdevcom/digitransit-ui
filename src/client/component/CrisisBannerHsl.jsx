@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { useIntl } from 'react-intl';
-import { classList } from '@hsl-fi/utilities';
+import cx from 'classnames';
 import { AlertTriangleFilled } from '@hsl-fi/icons';
 import { CrisisPriority } from '@hsl-fi/content-delivery-api-types';
 import getJson from '@digitransit-search-util/digitransit-search-util-get-json';
@@ -39,7 +39,7 @@ export default function CrisisBannerHsl({ initialBanners = null }) {
       {banners.map(({ body, priority }) => (
         <div
           key={body}
-          className={classList(
+          className={cx(
             'crisis-banners-banner',
             priority === CrisisPriority.Primary
               ? 'crisis-banners-banner-primary'

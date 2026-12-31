@@ -1,6 +1,6 @@
 {
   "name": "@digitransit-component/digitransit-component-icon",
-  "version": "5.0.7",
+  "version": "6.0.0",
   "description": "digitransit-component icon module",
   "type": "module",
   "main": "lib/index.js",

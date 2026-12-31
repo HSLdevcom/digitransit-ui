@@ -486,7 +486,6 @@ export default {
     'stop-virtual-monitor': 'Tablica przystankowa',
     stops: 'Przystanki',
     'stops-near-you.description': 'Stop timetables and vehicles near your',
-    'stops-near-you.title': 'Rozkłady jazdy na przystankach w okolicy',
     'street-mode-bike-aria': 'Show cycle route. Duration {duration}, distance {length}',
     'street-mode-bikeandvehicle-aria':
       'Show a combination of cycling and public transport. Duration {duration}, distance {length}',

@@ -1,6 +1,6 @@
 {
   "name": "@digitransit-component/digitransit-component-favourite-editing-modal",
-  "version": "10.1.0",
+  "version": "11.0.0",
   "description": "digitransit-component favourite-editing-modal module",
   "type": "module",
   "main": "lib/index.js",
@@ -46,14 +46,14 @@
   "peerDependencies": {
     "@digitransit-component/digitransit-component-dialog-modal": "workspace:^",
     "@digitransit-component/digitransit-component-icon": "workspace:^",
-    "@dnd-kit/react": "^0.5.3",
+    "@dnd-kit/react": "^0.5.4",
     "@hsl-fi/design-tokens": "^1.25.0",
-    "@hsl-fi/dialog": "^3.2.0",
-    "@hsl-fi/layout-primitives": "^4.10.0",
+    "@hsl-fi/dialog": "^3.2.2",
+    "@hsl-fi/layout-primitives": "^4.10.1",
     "@hsl-fi/loading-indicators": "^2.0.0",
     "lodash": "^4.18.1",
     "prop-types": "^15.8.1",
     "react": "^18.3.1",
-    "react-intl": "^12.1.6"
+    "react-intl": "^13.0.0"
   }
 }

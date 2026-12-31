@@ -36,6 +36,7 @@ export default graphql`
       realtime
       realtimeState
       serviceDay
+      stopPositionInPattern
       headsign
       stop {
         platformCode

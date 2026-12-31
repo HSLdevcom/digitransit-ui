@@ -110,4 +110,12 @@ describe('Testing @digitransit-component/digitransit-component-favourite-bar mod
     view.rerender(<FavouriteBar favourites={[]} lang="sv" />);
     expect(screen.getByLabelText('Öppna favoriter')).toBeTruthy();
   });
+
+  it('overlays the favourites with skeletons only while loading', () => {
+    const view = render(<FavouriteBar favourites={favourites} lang="en" isLoading />);
+    expect(view.container.querySelectorAll('[class*="_skeleton_"]').length).toBeGreaterThan(0);
+
+    view.rerender(<FavouriteBar favourites={favourites} lang="en" />);
+    expect(view.container.querySelectorAll('[class*="_skeleton_"]').length).toBe(0);
+  });
 });

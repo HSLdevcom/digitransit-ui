@@ -604,3 +604,33 @@ describe('analyzeLegs', () => {
     expect(summary.fitAllRouteNumbers).toBe(count < 4);
   });
 });
+
+describe('getLegStripModel parking', () => {
+  const model = legs =>
+    getLegStripModel({
+      itinerary: { legs },
+      intermediatePlaces: [],
+      config,
+      breakpoint: 'large',
+      duration: legs.reduce((sum, l) => sum + l.duration * 1000, 0),
+    });
+
+  it('lists a car park with and without a name', () => {
+    expect(
+      model([makeLeg('CAR', 0, 20, { to: { vehicleParking: { name: 'P1' } } })]).parking,
+    ).toEqual({ type: 'car', name: 'P1' });
+    expect(model([makeLeg('CAR', 0, 20, { to: { vehicleParking: {} } })]).parking).toEqual({
+      type: 'car',
+      name: '',
+    });
+  });
+
+  it('lists a bike park only for the own bicycle', () => {
+    const parked = { vehicleParking: { name: 'B1' } };
+    expect(model([makeLeg('BICYCLE', 0, 10, { rentedBike: false, to: parked })]).parking).toEqual({
+      type: 'bike',
+      name: 'B1',
+    });
+    expect(model([makeLeg('WALK', 0, 10, { to: parked })]).parking).toBeNull();
+  });
+});

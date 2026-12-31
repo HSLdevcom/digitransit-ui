@@ -122,8 +122,18 @@ export default function RouteStop({
   const getText = () => {
     let text = intl.formatMessage({ id: 'stop' });
     text += ` ${stop.name},`;
-    text += `${stop.code},`;
-    text += `${stop.desc},`;
+    if (stop.code) {
+      text += `${stop.code},`;
+    }
+    if (stop.desc) {
+      text += `${stop.desc},`;
+    }
+
+    const zoneId =
+      config.zones.stops && stop.zoneId ? getZoneLabel(stop.zoneId, config) : undefined;
+    if (zoneId && !config.unknownZones?.includes(zoneId)) {
+      text += `${intl.formatMessage({ id: 'zone-info' }, { zone: zoneId })},`;
+    }
 
     if (getActiveAlertSeverityLevel(stop.alerts, currentTime)) {
       text += `${intl.formatMessage({ id: 'disruptions-tab.sr-disruptions' })},`;

@@ -1,12 +1,8 @@
 import PropTypes from 'prop-types';
-import { FormattedMessage } from 'react-intl';
 import { Spinner } from '@hsl-fi/loading-indicators';
+import SrMessage from './SrMessage';
 
-const defaultMessage = (
-  <span className="sr-only" aria-busy="true" aria-live="polite">
-    <FormattedMessage id="loading" defaultMessage="Loading" />
-  </span>
-);
+const defaultMessage = <SrMessage id="loading" aria-busy="true" aria-live="polite" />;
 
 export default function Loading({ children }) {
   return (
