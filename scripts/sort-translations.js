@@ -79,7 +79,10 @@ async function main() {
   try {
     console.log('---------- Running sort-translations.js script ----------');
 
-    const files = findTranslationFiles();
+    const requestedFiles = new Set(process.argv.slice(2).map(file => path.resolve(file)));
+    const files = findTranslationFiles().filter(
+      file => requestedFiles.size === 0 || requestedFiles.has(file),
+    );
 
     for (let i = 0; i < files.length; i++) {
       const filePath = files[i];
