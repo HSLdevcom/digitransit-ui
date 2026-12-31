@@ -14,7 +14,7 @@ import {
 import { getMapLayerOptions } from '../../utils/mapLayerUtils';
 import { getDefaultSettings, getSettings } from '../../utils/planParamUtil';
 import { getStartTimeWithColon } from '../../utils/timeUtils';
-import { getVehicleSubscription } from '../../utils/vehicleSubscription';
+import { getVehicleSubscription } from '../../utils/vehiclePositionUtils';
 import { splitGtfsId } from '../../../shared/utils/gtfs';
 
 /**

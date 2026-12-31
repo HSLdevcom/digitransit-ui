@@ -10,7 +10,7 @@ import Icon from './Icon';
 import DepartureRow from './DepartureRow';
 import { useVehiclePositionSelection } from '../hooks/VehiclePositionsContext';
 import { getHeadsignFromRouteLongName, isPlatformChanged } from '../utils/legUtils';
-import { getVehicleSubscription } from '../utils/vehicleSubscription';
+import { getVehicleSubscription } from '../utils/vehiclePositionUtils';
 import { splitGtfsId } from '../../shared/utils/gtfs';
 import SrMessage from './SrMessage';
 

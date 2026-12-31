@@ -16,7 +16,7 @@ import PositionMarker from './PositionMarker';
 import VectorTileLayerContainer from './tile-layer/VectorTileLayerContainer';
 import { boundWithMinimumArea, boundsAtZoom } from '../../../shared/utils/geo-utils';
 import events from '../../utils/events';
-import { getVehicleSubscription } from '../../utils/vehicleSubscription';
+import { getVehicleSubscription } from '../../utils/vehiclePositionUtils';
 import { getLayerBaseUrl } from '../../utils/mapLayerUtils';
 import GeoJSON from './GeoJSON';
 import { useConfigContext } from '../../hooks/ConfigContext';

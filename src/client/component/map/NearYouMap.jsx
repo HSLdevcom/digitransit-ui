@@ -21,7 +21,7 @@ import { sortNearYouRentalStations, sortNearYouStops } from '../../utils/sortUti
 import ItineraryLine from './ItineraryLine';
 import Loading from '../Loading';
 import { getRouteMode } from '../../utils/modeUtils';
-import { getVehicleSubscription } from '../../utils/vehicleSubscription';
+import { getVehicleSubscription } from '../../utils/vehiclePositionUtils';
 import CookieSettingsButton from '../CookieSettingsButton';
 import { streetQuery } from './StreetQuery';
 import LocationMarker from './LocationMarker';

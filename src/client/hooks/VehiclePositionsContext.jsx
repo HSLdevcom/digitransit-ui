@@ -4,7 +4,7 @@ import isEqual from 'lodash/isEqual';
 import { unixTime } from '../utils/timeUtils';
 import { splitGtfsId } from '../../shared/utils/gtfs';
 import { startMqttClient, changeTopics } from '../utils/mqttClient';
-import { filterVehicles } from '../utils/vehicleFilter';
+import { filterVehicles } from '../utils/vehiclePositionUtils';
 import { useConfigContext } from './ConfigContext';
 
 const VehiclePositionsContext = createContext();

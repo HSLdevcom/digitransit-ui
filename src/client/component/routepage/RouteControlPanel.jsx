@@ -28,7 +28,7 @@ import {
 import { addAnalyticsEvent } from '../../../shared/utils/analyticsUtils';
 import { isIOS } from '../../../shared/utils/browser';
 import { getStartTime, unixTime, unixToYYYYMMDD } from '../../utils/timeUtils';
-import { getVehicleSubscription } from '../../utils/vehicleSubscription';
+import { getVehicleSubscription } from '../../utils/vehiclePositionUtils';
 import { saveSearch } from '../../data/SearchHistory';
 import { splitGtfsId } from '../../../shared/utils/gtfs';
 
