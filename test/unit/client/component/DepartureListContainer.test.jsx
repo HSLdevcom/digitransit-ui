@@ -121,7 +121,7 @@ describe('<DepartureListContainer />', () => {
     const config = createTestConfig({
       showVehiclesOnStopPage: true,
       feedIds: ['HSL'],
-      realTime: { HSL: { active: true } },
+      vehiclePositions: { HSL: { active: true } },
     });
     const { unmount } = renderWithProviders(
       <DepartureListContainer

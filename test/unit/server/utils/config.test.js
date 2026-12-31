@@ -34,11 +34,11 @@ describe('config', () => {
       // last coordinate is lat
       expect(parseFloat(boundaryPolygon[boundaryPolygon.length - 1])).toBeLessThanOrEqual(62);
     });
-    it('should return default configuration with empty realTimePatch and unchanged realTime.HSL', () => {
+    it('should return default configuration with empty vehiclePositionsPatch and unchanged vehiclePositions.HSL', () => {
       const request = { headers: {} };
       const config = getConfiguration(request);
-      expect(config.realTimePatch).toEqual({});
-      expect(config.realTime.HSL.mqtt).toBe(defaultConfig.realTime.HSL.mqtt);
+      expect(config.vehiclePositionsPatch).toEqual({});
+      expect(config.vehiclePositions.HSL.mqtt).toBe(defaultConfig.vehiclePositions.HSL.mqtt);
     });
   });
 

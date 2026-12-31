@@ -9,20 +9,20 @@
  * with active real-time data
  */
 export function getVehicleSubscription(config, entries) {
-  const { realTime } = config;
+  const { vehiclePositions } = config;
   const options = (entries || config.feedIds.map(feedId => ({ feedId }))).filter(
-    ({ feedId }) => realTime[feedId]?.active,
+    ({ feedId }) => vehiclePositions[feedId]?.active,
   );
   if (options.length === 0) {
     return null;
   }
   const { feedId } = options[0];
   return {
-    ...realTime[feedId],
+    ...vehiclePositions[feedId],
     feedId,
     options,
     resolvers: Object.fromEntries(
-      options.map(option => [option.feedId, realTime[option.feedId].mqttTopicResolver]),
+      options.map(option => [option.feedId, vehiclePositions[option.feedId].mqttTopicResolver]),
     ),
   };
 }

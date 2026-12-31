@@ -39,7 +39,7 @@ describe('<VehicleMarkerContainer />', () => {
         <LeafletProvider value={{ layerContainer: { addLayer, removeLayer: () => {} } }}>
           <VehicleMarkerContainer />
         </LeafletProvider>,
-        { config: { ...mockContext.config, realTime: { tampere: {} } }, vehicles },
+        { config: { ...mockContext.config, vehiclePositions: { tampere: {} } }, vehicles },
       );
       expect(addLayer.mock.calls.length).toBe(1);
     });
@@ -59,7 +59,7 @@ describe('<VehicleMarkerContainer />', () => {
           <VehicleMarkerContainer />
         </LeafletProvider>,
         {
-          config: { ...mockContext.config, realTime: { tampere: {} } },
+          config: { ...mockContext.config, vehiclePositions: { tampere: {} } },
           vehicles: {
             ...vehicles,
             reverseBus: { ...vehicles.tampereBus, id: 'reverseBus', direction: 1 },

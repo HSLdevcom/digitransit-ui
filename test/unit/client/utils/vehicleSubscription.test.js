@@ -5,7 +5,7 @@ const resolverA = () => 'a';
 const resolverB = () => 'b';
 const config = {
   feedIds: ['A', 'B', 'C'],
-  realTime: {
+  vehiclePositions: {
     A: { active: true, mqtt: 'broker', mqttTopicResolver: resolverA },
     B: { active: true, mqtt: 'broker', mqttTopicResolver: resolverB },
     C: { active: false, mqtt: 'broker' },

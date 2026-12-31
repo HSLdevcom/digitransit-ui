@@ -123,10 +123,10 @@ export function getNamedConfiguration(configName) {
       config.colors.hover = LightenDarkenColor(config.colors.primary, -20);
     }
 
-    Object.keys(config.realTimePatch).forEach(realTimeKey => {
-      config.realTime[realTimeKey] = {
-        ...(config.realTime[realTimeKey] || {}),
-        ...config.realTimePatch[realTimeKey],
+    Object.keys(config.vehiclePositionsPatch).forEach(feedKey => {
+      config.vehiclePositions[feedKey] = {
+        ...(config.vehiclePositions[feedKey] || {}),
+        ...config.vehiclePositionsPatch[feedKey],
       };
     });
 

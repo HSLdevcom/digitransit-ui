@@ -190,7 +190,8 @@ export default function RouteStop({
       const vehicleWithParsedShortname = {
         ...vehicle,
         shortName:
-          vehicle.shortName && config.realTime[feedId].vehicleNumberParser(vehicle.shortName),
+          vehicle.shortName &&
+          config.vehiclePositions[feedId].vehicleNumberParser(vehicle.shortName),
       };
       vehicleTripLink = vehicle.tripId ? (
         <TripLink

@@ -62,7 +62,7 @@ export default function VehicleMarkerContainer({ vehicleRoutes, useLargeIcon = t
     }
     const { feedId } = splitGtfsId(message.route);
     let vehicleNumber = message.shortName
-      ? config.realTime[feedId].vehicleNumberParser(message.shortName)
+      ? config.vehiclePositions[feedId].vehicleNumberParser(message.shortName)
       : routeId;
     // Fallback to a question mark if the vehicle number is too long to fit in the icon
     vehicleNumber = vehicleNumber.length > 5 ? '?' : vehicleNumber;

@@ -110,8 +110,8 @@ export default {
   searchParams: {},
   feedIds: [],
 
-  realTime: realtime,
-  realTimePatch: REALTIME_PATCH,
+  vehiclePositions: realtime,
+  vehiclePositionsPatch: REALTIME_PATCH,
 
   // Google Tag Manager id
   GTMid: process.env.GTM_ID || null,

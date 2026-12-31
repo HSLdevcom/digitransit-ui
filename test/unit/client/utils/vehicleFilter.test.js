@@ -129,7 +129,7 @@ describe('filterVehicles', () => {
   const reverse = { ...bus, id: 'b', direction: 1 };
   const tram = { ...bus, id: 'c', route: 'tampere:3', mode: 'tram' };
   const all = [bus, reverse, tram];
-  const config = { realTime: { tampere: {} } };
+  const config = { vehiclePositions: { tampere: {} } };
 
   it('returns all vehicles without a filter', () => {
     expect(filterVehicles(all, undefined, config)).toEqual(all);
@@ -150,7 +150,9 @@ describe('filterVehicles', () => {
     const withHeadsign = [{ ...bus, headsign: 'Here' }];
     expect(filterVehicles(withHeadsign, filter, config)).toHaveLength(0);
     expect(
-      filterVehicles(withHeadsign, filter, { realTime: { tampere: { ignoreHeadsign: true } } }),
+      filterVehicles(withHeadsign, filter, {
+        vehiclePositions: { tampere: { ignoreHeadsign: true } },
+      }),
     ).toHaveLength(1);
   });
 

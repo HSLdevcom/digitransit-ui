@@ -7,7 +7,7 @@ import { ConfigProvider } from '../../../../src/client/hooks/ConfigContext';
 import { mockContext } from '../../helpers/mock-context';
 import * as mqttClient from '../../../../src/client/utils/mqttClient';
 
-const config = { ...mockContext.config, realTime: { HSL: {} } };
+const config = { ...mockContext.config, vehiclePositions: { HSL: {} } };
 function wrapper({ children }) {
   return (
     <ConfigProvider value={config}>
