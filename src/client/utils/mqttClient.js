@@ -104,26 +104,31 @@ export function parseMessage(topic, message, defaultFeedId) {
   return undefined;
 }
 
+/**
+ * Tells whether a concrete topic matches an MQTT topic filter with + and # wildcards.
+ */
+export function topicMatches(filter, topic) {
+  const f = filter.split('/');
+  const t = topic.split('/');
+  if (f[f.length - 1] !== '#' && f.length !== t.length) {
+    return false;
+  }
+  return f.every((part, i) => {
+    if (part === '#') {
+      return true;
+    }
+    return i < t.length && (part === '+' || part === t[i]);
+  });
+}
+
 export function changeTopics(settings, onTopicsChanged) {
   const { client, oldTopics } = settings;
 
   if (Array.isArray(oldTopics) && oldTopics.length > 0) {
     client.unsubscribe(oldTopics);
   }
-  let topicsByRoute;
-  const topics = [];
-  settings.options.forEach(option => {
-    const topicString = getTopic(option, settings);
-    if (option.route) {
-      if (!topicsByRoute) {
-        topicsByRoute = {};
-      }
-      topicsByRoute[option.route] = topicString;
-    }
-    topics.push(topicString);
-  });
-  // set new topic to store
-  onTopicsChanged({ topics, topicsByRoute });
+  const topics = settings.options.map(option => getTopic(option, settings));
+  onTopicsChanged(topics);
   client.subscribe(topics);
 }
 
@@ -141,7 +146,7 @@ export function startMqttClient(settings, onMessage) {
         client.on('message', (topic, messages) => {
           const parsedMessages = parseFeedMQTT(feedReader, messages, topic);
           parsedMessages.forEach(message => {
-            onMessage(message);
+            onMessage(message, topic);
           });
         });
 
@@ -151,7 +156,7 @@ export function startMqttClient(settings, onMessage) {
     const client = connect(settings.mqtt);
     client.on('connect', () => client.subscribe(topics));
     client.on('message', (topic, message) =>
-      onMessage(parseMessage(topic, message, settings.feedId)),
+      onMessage(parseMessage(topic, message, settings.feedId), topic),
     );
     return { client, topics };
   });

@@ -2,8 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import PropTypes from 'prop-types';
 import isEqual from 'lodash/isEqual';
 import { unixTime } from '../utils/timeUtils';
-import { splitGtfsId } from '../../shared/utils/gtfs';
-import { startMqttClient, changeTopics } from '../utils/mqttClient';
+import { startMqttClient, changeTopics, topicMatches } from '../utils/mqttClient';
 import { filterVehicles } from '../utils/vehiclePositionUtils';
 import { useConfigContext } from './ConfigContext';
 
@@ -44,20 +43,20 @@ export function VehiclePositionsProvider({ children }) {
       current.timer = undefined;
       current.pending = false;
       current.topics = undefined;
-      current.topicsByRoute = undefined;
       current.vehicles = {};
       publish();
     };
-    const handleMessage = message => {
-      if (!message || !current.active) {
+    const isCurrentTopic = topic =>
+      !current.topics || current.topics.some(pattern => topicMatches(pattern, topic));
+    // topic tells which subscription delivered the message; late ones from replaced topics are dropped
+    const handleMessage = (message, topic) => {
+      if (!message || !current.active || !isCurrentTopic(topic)) {
         return;
       }
       const receivedAt = unixTime();
       const messages = Array.isArray(message) ? message : [message];
       messages.forEach(msg => {
-        if (!current.topicsByRoute || current.topicsByRoute[splitGtfsId(msg.route).entityId]) {
-          current.vehicles[msg.id] = { ...msg, receivedAt };
-        }
+        current.vehicles[msg.id] = { ...msg, receivedAt, topic };
       });
       if (current.timer === undefined) {
         publish();
@@ -72,22 +71,10 @@ export function VehiclePositionsProvider({ children }) {
         current.pending = true;
       }
     };
-    const setTopics = ({ topics, topicsByRoute }) => {
+    const setTopics = topics => {
       current.topics = topics;
-      current.topicsByRoute = topicsByRoute;
       current.vehicles = Object.fromEntries(
-        Object.entries(current.vehicles).filter(([, vehicle]) => {
-          const { entityId: routeId } = splitGtfsId(vehicle.route);
-          if (topicsByRoute && Object.keys(topicsByRoute).length > 0) {
-            return routeId && topicsByRoute[routeId];
-          }
-          if (Array.isArray(topics) && topics.length > 0) {
-            const { entityId: tripId } = splitGtfsId(vehicle.tripId);
-            const id = tripId || routeId;
-            return id && topics.some(topic => topic.includes(id));
-          }
-          return true;
-        }),
+        Object.entries(current.vehicles).filter(([, vehicle]) => isCurrentTopic(vehicle.topic)),
       );
       publish();
     };
@@ -101,14 +88,9 @@ export function VehiclePositionsProvider({ children }) {
       current.generation += 1;
       const { generation } = current;
       clear();
-      // the first messages are limited to the selected routes, as after changeTopics
-      const routes = settings.options?.filter(option => option.route);
-      if (routes?.length) {
-        current.topicsByRoute = Object.fromEntries(routes.map(option => [option.route, true]));
-      }
-      const data = await startMqttClient(settings, message => {
+      const data = await startMqttClient(settings, (message, topic) => {
         if (generation === current.generation) {
-          handleMessage(message);
+          handleMessage(message, topic);
         }
       });
       if (!current.active || generation !== current.generation) {

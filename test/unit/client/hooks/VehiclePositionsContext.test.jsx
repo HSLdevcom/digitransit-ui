@@ -40,14 +40,14 @@ function renderHook(hook, { wrapper: Wrapper }) {
 describe('VehiclePositionsProvider', () => {
   let startMqttClient;
   // delivers a message through the latest subscription
-  const emit = message => startMqttClient.mock.lastCall[1](message);
+  const emit = (message, topic = 'topic') => startMqttClient.mock.lastCall[1](message, topic);
   let changeTopics;
 
   beforeEach(() => {
     vi.useFakeTimers();
     startMqttClient = vi
       .spyOn(mqttClient, 'startMqttClient')
-      .mockResolvedValue({ client: { end: vi.fn() }, topics: [] });
+      .mockResolvedValue({ client: { end: vi.fn() }, topics: ['topic'] });
     changeTopics = vi.spyOn(mqttClient, 'changeTopics').mockImplementation(() => {});
   });
 
@@ -71,25 +71,23 @@ describe('VehiclePositionsProvider', () => {
     expect(firstSnapshot[0].lat).toBe(1);
   });
 
-  it('prunes vehicles on selection changes and rejects messages from old routes', async () => {
+  it('prunes vehicles on selection changes and rejects messages from old topics', async () => {
     const client = { end: vi.fn() };
-    startMqttClient.mockResolvedValue({ client, topics: ['all'] });
-    changeTopics.mockImplementation((settings, onTopicsChanged) =>
-      onTopicsChanged({ topics: ['route/1'], topicsByRoute: { 1: 'route/1' } }),
-    );
+    startMqttClient.mockResolvedValue({ client, topics: ['route/+'] });
+    changeTopics.mockImplementation((settings, onTopicsChanged) => onTopicsChanged(['route/1']));
     const { result } = renderHook(useProvider, { wrapper });
     const { actions } = result.current;
     const owner = Symbol('owner');
     await act(() => actions.select({ mqtt: 'url' }, owner));
-    act(() =>
-      emit([
-        { id: 'one', route: 'HSL:1' },
-        { id: 'two', route: 'HSL:2' },
-      ]),
-    );
+    act(() => emit({ id: 'one' }, 'route/1'));
+    act(() => emit({ id: 'two' }, 'route/2'));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(result.current.vehicles.map(v => v.id)).toEqual(['one', 'two']);
     act(() => actions.select({ mqtt: 'url', options: [{ route: '1' }] }, owner));
     expect(result.current.vehicles.map(v => v.id)).toEqual(['one']);
-    act(() => emit({ id: 'two', route: 'HSL:2' }));
+    act(() => emit({ id: 'two' }, 'route/2'));
     act(() => {
       vi.advanceTimersByTime(1000);
     });
@@ -131,7 +129,7 @@ describe('VehiclePositionsProvider', () => {
 
   it('ends the client and its timers when the provider unmounts', async () => {
     const client = { end: vi.fn() };
-    startMqttClient.mockResolvedValue({ client, topics: ['old'] });
+    startMqttClient.mockResolvedValue({ client, topics: ['topic'] });
     const { result, unmount } = renderHook(useProvider, { wrapper });
     const { actions } = result.current;
     await act(() => actions.select({ mqtt: 'url' }, Symbol('owner')));
@@ -152,9 +150,6 @@ describe('VehiclePositionsProvider', () => {
 
     await act(() => actions.select({ mqtt: 'url', options: [{ route: '1' }] }, first));
     expect(startMqttClient).toHaveBeenCalledTimes(1);
-    act(() => emit({ id: 'other', route: 'HSL:2' }));
-    expect(result.current.vehicles).toEqual([]);
-
     act(() => actions.select({ mqtt: 'url', options: [{ route: '3' }] }, second));
     expect(changeTopics).toHaveBeenCalledWith(
       expect.objectContaining({ client, oldTopics: ['a'] }),

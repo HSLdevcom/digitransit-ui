@@ -1,4 +1,4 @@
-import { changeTopics, parseMessage } from '../../../../src/client/utils/mqttClient';
+import { changeTopics, parseMessage, topicMatches } from '../../../../src/client/utils/mqttClient';
 
 describe('mqttClient', () => {
   it('unsubscribes old topics and reports new topics through a callback', () => {
@@ -17,10 +17,7 @@ describe('mqttClient', () => {
       onTopicsChanged,
     );
     expect(client.unsubscribe).toHaveBeenCalledWith(['old']);
-    expect(onTopicsChanged).toHaveBeenCalledWith({
-      topics: ['1/+', '+/trip2'],
-      topicsByRoute: { 1: '1/+' },
-    });
+    expect(onTopicsChanged).toHaveBeenCalledWith(['1/+', '+/trip2']);
     expect(client.subscribe).toHaveBeenCalledWith(['1/+', '+/trip2']);
   });
 
@@ -36,6 +33,14 @@ describe('mqttClient', () => {
       vi.fn(),
     );
     expect(client.subscribe).toHaveBeenCalledWith(['a/1', 'b/2', 'a/3']);
+  });
+
+  it('matches topics against filters with wildcards', () => {
+    expect(topicMatches('/hfp/+/bus/#', '/hfp/v2/bus/1/2')).toBe(true);
+    expect(topicMatches('/hfp/+/bus/1', '/hfp/v2/bus/1')).toBe(true);
+    expect(topicMatches('/hfp/+/bus/1', '/hfp/v2/bus/2')).toBe(false);
+    expect(topicMatches('/hfp/+/bus', '/hfp/v2/bus/1')).toBe(false);
+    expect(topicMatches('/hfp/+/bus/+', '/hfp/v2/bus')).toBe(false);
   });
 
   const testMessage = { VP: { lat: 123.123456, long: 123.123456 } };
