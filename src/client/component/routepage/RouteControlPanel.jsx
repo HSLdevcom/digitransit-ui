@@ -2,7 +2,6 @@ import PropTypes from 'prop-types';
 import { useState, useEffect, useRef } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import cx from 'classnames';
-import sortBy from 'lodash/sortBy';
 import groupBy from 'lodash/groupBy';
 import enrichPatterns from '@digitransit-util/digitransit-util-enrich-patterns';
 import { useRouter } from 'found';
@@ -101,79 +100,64 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
   }, []);
 
   useEffect(() => {
-    if (route?.patterns && params.type !== PREFIX_TIMETABLE) {
-      if (isIOS && location.query?.save) {
-        saveSearch({
-          item: {
-            properties: {
-              mode: route.mode,
-              gtfsId: route.gtfsId,
-              longName: route.longName,
-              shortName: route.shortName,
-              layer: `route-${route.mode}`,
-              link: location.pathname,
-              agency: { name: route.agency.name },
-            },
-            type: 'Route',
+    if (route?.patterns && params.type !== PREFIX_TIMETABLE && isIOS && location.query?.save) {
+      saveSearch({
+        item: {
+          properties: {
+            mode: route.mode,
+            gtfsId: route.gtfsId,
+            longName: route.longName,
+            shortName: route.shortName,
+            layer: `route-${route.mode}`,
+            link: location.pathname,
+            agency: { name: route.agency.name },
           },
-          type: 'search',
-        });
-      }
-
-      // Sort by most trips descending; for equal trip counts, sort by code descending as tiebreak.
-      const sortedPatternsByCountOfTrips =
-        'trips' in route.patterns[0]
-          ? sortBy(sortBy(route.patterns, 'code').reverse(), 'trips.length').reverse()
-          : undefined;
-
-      const selectedPattern =
-        sortedPatternsByCountOfTrips?.find(sorted => sorted.code === patternId) ??
-        route.patterns.find(({ code }) => code === patternId);
-
-      if (selectedPattern) {
-        const { feedId, entityId } = splitGtfsId(route.gtfsId);
-        const source = config.realTime?.[feedId];
-        if (source?.active && isActiveDate(selectedPattern)) {
-          const patternIdSplit = patternId.split(':');
-          const direction = patternIdSplit[patternIdSplit.length - 2];
-          selection.select(
-            getVehicleSubscription(config, [
-              {
-                route: source.routeSelector({ route, match, tripStartTime }),
-                feedId,
-                mode: route.mode.toLowerCase(),
-                gtfsId: entityId,
-                headsign: selectedPattern?.headsign,
-                direction,
-                tripStartTime,
-              },
-            ]),
-          );
-        }
-      }
+          type: 'Route',
+        },
+        type: 'search',
+      });
     }
-
-    return selection.release;
   }, [params.type]);
 
-  // the vehicles of the selected pattern, for the map, the stop lists and the navigator alike
+  // Tab and pattern changes in trip mode navigate to the route page, which mounts a new panel
+  // that selects the vehicles of the whole pattern.
   useEffect(() => {
     const selected = route.patterns?.find(({ code }) => code === patternId);
+    const { feedId, entityId } = splitGtfsId(route.gtfsId);
+    const source = config.realTime?.[feedId];
     if (!selected || !isActiveDate(selected)) {
+      // no vehicles for a pattern in the future or past
+      selection.release();
       return undefined;
     }
-    const direction = Number(patternId.split(':').slice(-2)[0]);
+    const direction = patternId.split(':').slice(-2)[0];
+    if (source?.active && params.type !== PREFIX_TIMETABLE) {
+      selection.select(
+        getVehicleSubscription(config, [
+          {
+            route: source.routeSelector({ route, match, tripStartTime }),
+            feedId,
+            mode: route.mode.toLowerCase(),
+            gtfsId: entityId,
+            headsign: selected.headsign,
+            direction,
+            tripStartTime,
+          },
+        ]),
+      );
+    }
+    // the vehicles of the selected pattern, for the map, the stop lists and the navigator alike
     vehicleActions.setFilter({
-      direction: Number.isInteger(direction) ? direction : undefined,
+      direction: Number.isInteger(Number(direction)) ? Number(direction) : undefined,
       pattern: patternId,
       headsign: selected.headsign,
       // trip mode shows only the vehicle of the trip
-      trips: tripStartTime
-        ? [{ route: splitGtfsId(route.gtfsId).entityId, tripStartTime }]
-        : undefined,
+      trips: tripStartTime ? [{ route: entityId, tripStartTime }] : undefined,
     });
     return () => vehicleActions.setFilter(undefined);
-  }, [patternId, route, tripStartTime]);
+  }, [patternId, route.patterns, tripStartTime, params.type]);
+
+  useEffect(() => selection.release, []);
 
   const onPatternChange = newPattern => {
     addAnalyticsEvent({ category: 'Route', action: 'ToggleDirection', name: null });
@@ -187,28 +171,6 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
             config.itinerary.serviceTimeRange,
           )
         : route.patterns.filter(x => x.code === newPattern);
-    const isActivePattern = isActiveDate(pattern[0]);
-
-    const { feedId, entityId: routeId } = splitGtfsId(route.gtfsId);
-    const source = config.realTime?.[feedId];
-    if (source?.active && isActivePattern) {
-      selection.select(
-        getVehicleSubscription(config, [
-          {
-            route: source.routeSelector({ route, match, tripStartTime }),
-            feedId,
-            mode: route.mode.toLowerCase(),
-            gtfsId: routeId,
-            headsign: pattern[0].headsign,
-            direction: newPattern.split(':').slice(-2)[0],
-            tripStartTime,
-          },
-        ]),
-      );
-    } else {
-      // no vehicles for a pattern in the future or past
-      selection.release();
-    }
 
     let newPath = routePagePath(route.gtfsId, type || PREFIX_STOPS, newPattern);
     if (type === PREFIX_TIMETABLE) {
