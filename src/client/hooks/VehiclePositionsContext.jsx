@@ -20,7 +20,7 @@ export function VehiclePositionsProvider({ children }) {
   const [filter, setFilter] = useState();
   const state = useRef({ vehicles: {}, generation: 0, active: true });
 
-  const actions = useMemo(() => {
+  const [actions] = useState(() => {
     const { current } = state;
     const dropStale = () => {
       const limit = unixTime() - STALE_AFTER_SECONDS;
@@ -156,7 +156,7 @@ export function VehiclePositionsProvider({ children }) {
       // pass undefined to show all vehicles
       setFilter: newFilter => setFilter(prev => (isEqual(prev, newFilter) ? prev : newFilter)),
     };
-  }, []);
+  });
 
   useEffect(() => {
     state.current.active = true;
@@ -164,19 +164,19 @@ export function VehiclePositionsProvider({ children }) {
       state.current.active = false;
       state.current.stop();
     };
-  }, [actions]);
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(actions.sweep, SWEEP_INTERVAL_MS);
     return () => clearInterval(timer);
-  }, [actions]);
+  }, []);
 
   // vehicles selected by the map's filter, or all of them when no map has set one
   const vehicles = useMemo(
     () => filterVehicles(Object.values(allVehicles), filter, config),
     [allVehicles, filter],
   );
-  const value = useMemo(() => ({ vehicles, actions }), [vehicles, actions]);
+  const value = useMemo(() => ({ vehicles, actions }), [vehicles]);
   return (
     <VehiclePositionActionsContext.Provider value={actions}>
       <VehiclePositionsContext.Provider value={value}>{children}</VehiclePositionsContext.Provider>
