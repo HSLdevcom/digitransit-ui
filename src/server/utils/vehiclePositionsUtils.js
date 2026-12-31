@@ -160,6 +160,7 @@ function hslTopicResolver(
 }
 
 const mqttAddress = isDevRunEnv() ? 'wss://dev-mqtt.digitransit.fi' : 'wss://mqtt.digitransit.fi';
+// The client opens one connection, using the mqtt address of the first active feed.
 const baseMqtt = {
   mqtt: mqttAddress,
   routeSelector: defaultRouteSelector,

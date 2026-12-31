@@ -1,4 +1,4 @@
-import { changeTopics, parseMessage } from '../../../../src/client/utils/mqttClient';
+import { changeTopics, parseMessage, topicMatches } from '../../../../src/client/utils/mqttClient';
 
 describe('mqttClient', () => {
   it('unsubscribes old topics and reports new topics through a callback', () => {
@@ -9,17 +9,38 @@ describe('mqttClient', () => {
         client,
         oldTopics: ['old'],
         options: [{ route: '1' }, { tripId: 'trip2' }],
-        mqttTopicResolver: (route, direction, time, headsign, feedId, tripId) =>
-          `${route}/${tripId}`,
+        feedId: 'A',
+        resolvers: {
+          A: (route, direction, time, headsign, feedId, tripId) => `${route}/${tripId}`,
+        },
       },
       onTopicsChanged,
     );
     expect(client.unsubscribe).toHaveBeenCalledWith(['old']);
-    expect(onTopicsChanged).toHaveBeenCalledWith({
-      topics: ['1/+', '+/trip2'],
-      topicsByRoute: { 1: '1/+' },
-    });
+    expect(onTopicsChanged).toHaveBeenCalledWith(['1/+', '+/trip2']);
     expect(client.subscribe).toHaveBeenCalledWith(['1/+', '+/trip2']);
+  });
+
+  it('builds the topic of each option with the resolver of its feed', () => {
+    const client = { subscribe: vi.fn(), unsubscribe: vi.fn() };
+    changeTopics(
+      {
+        client,
+        options: [{ feedId: 'A', route: '1' }, { feedId: 'B', route: '2' }, { route: '3' }],
+        feedId: 'A',
+        resolvers: { A: route => `a/${route}`, B: route => `b/${route}` },
+      },
+      vi.fn(),
+    );
+    expect(client.subscribe).toHaveBeenCalledWith(['a/1', 'b/2', 'a/3']);
+  });
+
+  it('matches topics against filters with wildcards', () => {
+    expect(topicMatches('/hfp/+/bus/#', '/hfp/v2/bus/1/2')).toBe(true);
+    expect(topicMatches('/hfp/+/bus/1', '/hfp/v2/bus/1')).toBe(true);
+    expect(topicMatches('/hfp/+/bus/1', '/hfp/v2/bus/2')).toBe(false);
+    expect(topicMatches('/hfp/+/bus', '/hfp/v2/bus/1')).toBe(false);
+    expect(topicMatches('/hfp/+/bus/+', '/hfp/v2/bus')).toBe(false);
   });
 
   const testMessage = { VP: { lat: 123.123456, long: 123.123456 } };

@@ -15,9 +15,10 @@ import { MapLayerProvider } from '../../../src/client/hooks/MapLayerContext';
 import { PositionProvider } from '../../../src/client/hooks/PositionContext';
 import { TimeProvider, TimeContext } from '../../../src/client/hooks/TimeContext';
 import {
-  RealTimeInformationProvider,
-  useRealTimeActions,
-} from '../../../src/client/hooks/RealTimeInformationContext';
+  VehiclePositionsProvider,
+  useVehiclePositionSelection,
+} from '../../../src/client/hooks/VehiclePositionsContext';
+import * as mqttClient from '../../../src/client/utils/mqttClient';
 import translations from '../../../src/client/translations/en';
 import { mockContext } from './mock-context';
 import { mockRelayEnvironment } from './mock-relay';
@@ -35,16 +36,26 @@ export function createTestIntl({ locale = 'en', messages = defaultMessages } = {
 }
 const mockRelayContext = { environment: mockRelayEnvironment, variables: {} };
 
-function TestRealTimeVehicles({ vehicles }) {
-  const actions = useRealTimeActions();
+// Delivers the vehicles through a subscription to a stubbed MQTT client
+function TestVehiclePositions({ vehicles }) {
+  const selection = useVehiclePositionSelection();
   useEffect(() => {
-    actions.reset();
-    actions.handleMessage(Object.values(vehicles));
-  }, [actions, vehicles]);
+    let deliver;
+    const spy = vi.spyOn(mqttClient, 'startMqttClient').mockImplementation(async (_, onMessage) => {
+      deliver = onMessage;
+      return { client: { end: () => {} }, topics: [] };
+    });
+    selection.select({ mqtt: 'test' });
+    deliver(Object.values(vehicles));
+    return () => {
+      selection.release();
+      spy.mockRestore();
+    };
+  }, [vehicles]);
   return null;
 }
 
-TestRealTimeVehicles.propTypes = { vehicles: PropTypes.objectOf(vehicleShape).isRequired };
+TestVehiclePositions.propTypes = { vehicles: PropTypes.objectOf(vehicleShape).isRequired };
 
 // Wraps the component under test with the intl, config, relay and router
 // context providers used by renderWithProviders below.
@@ -68,10 +79,10 @@ export default function TestProviders({
       <RouterContext.Provider value={routerCtx}>
         <BreakpointContext.Provider value={breakpoint}>
           <PositionProvider>
-            <RealTimeInformationProvider>
-              {vehicles !== undefined && <TestRealTimeVehicles vehicles={vehicles} />}
+            <VehiclePositionsProvider>
+              {vehicles !== undefined && <TestVehiclePositions vehicles={vehicles} />}
               {children}
-            </RealTimeInformationProvider>
+            </VehiclePositionsProvider>
           </PositionProvider>
         </BreakpointContext.Provider>
       </RouterContext.Provider>

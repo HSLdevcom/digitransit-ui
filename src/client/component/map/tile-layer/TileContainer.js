@@ -2,12 +2,10 @@ import flatten from 'lodash/flatten';
 import omit from 'lodash/omit';
 import L from 'leaflet';
 
-import { isEqual } from 'lodash';
 import { isLayerEnabled } from '../../../utils/mapLayerUtils';
 import { getStopIconStyles } from '../../../utils/mapIconUtils';
 
 import { getVehicleMinZoomOnStopsNearYou } from '../../../../shared/utils/vehicleRentalUtils';
-import events from '../../../utils/events';
 
 export default class TileContainer {
   constructor(
@@ -18,7 +16,7 @@ export default class TileContainer {
     mergeStops,
     relayEnvironment,
     highlightedStops,
-    vehicles,
+    getVehicles,
     stopsToShow,
     objectsToHide,
     lang,
@@ -38,25 +36,16 @@ export default class TileContainer {
     this.el = this.createElement();
     this.clickCount = 0;
     this.highlightedStops = highlightedStops;
-    this.vehicles = vehicles;
+    this.getVehicles = getVehicles;
     this.stopsToShow = stopsToShow;
     this.objectsToHide = objectsToHide;
 
-    if (events.listenerCount('vehiclesChanged') === 0) {
-      events.on('vehiclesChanged', this.onVehiclesChange);
-    }
-
     const areaStopIsVisible = this.props.layers.some(layer => layer.getName() === 'areaStop');
-    let ignoreMinZoomLevel =
+    const ignoreMinZoomLevel =
       (highlightedStops &&
         highlightedStops.length > 0 &&
         !highlightedStops.every(stop => stop === '')) ||
       areaStopIsVisible;
-    if (vehicles && vehicles.length > 0) {
-      ignoreMinZoomLevel = vehicles.every(
-        v => v.mode === 'ferry' && v.mode === 'rail' && v.mode === 'subway',
-      );
-    }
 
     if ((!ignoreMinZoomLevel && this.coords.z < markersMinZoom) || !this.el.getContext) {
       setTimeout(() => done(null, this.el), 0);
@@ -118,12 +107,6 @@ export default class TileContainer {
       );
   }
 
-  onVehiclesChange = vehicles => {
-    if (!isEqual(this.vehicles, vehicles)) {
-      this.vehicles = { ...vehicles };
-    }
-  };
-
   project = point => {
     const size = this.extent * 2 ** (this.coords.z + (this.props.zoomOffset || 0));
     const x0 = this.extent * this.coords.x;
@@ -164,10 +147,7 @@ export default class TileContainer {
     let features;
     let localPoint;
 
-    const vehicleKeys = Object.keys(this.vehicles);
-
-    const projectedVehicles = vehicleKeys.map(key => {
-      const vehicle = this.vehicles[key];
+    const projectedVehicles = this.getVehicles().map(vehicle => {
       const pointGeom = this.latLngToPoint(vehicle.lat, vehicle.long);
       return { layer: 'realTimeVehicle', feature: { geom: pointGeom, vehicle, properties: {} } };
     });

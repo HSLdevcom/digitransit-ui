@@ -8,7 +8,10 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { fetchQuery, ReactRelayContext } from 'react-relay';
 import { useRouter } from 'found';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
-import { useRealTimeActions } from '../../hooks/RealTimeInformationContext';
+import {
+  useVehiclePositionActions,
+  useVehiclePositionSelection,
+} from '../../hooks/VehiclePositionsContext';
 import { saveFutureRoute } from '../../utils/storeUtils';
 import { saveSearch } from '../../data/SearchHistory';
 import { TransportMode } from '../../../shared/utils/constants';
@@ -60,7 +63,7 @@ import {
   getRentalStationsToHideOnMap,
   getSelectedItineraryIndex,
   getSortedEdges,
-  getTopics,
+  getItineraryTrips,
   isEqualItineraries,
   isStoredItineraryRelevant,
   mergeBikeTransitPlans,
@@ -76,8 +79,7 @@ import {
   setCurrentTimeToURL,
   settingsLimitRouting,
   sortAndMergeExternalPlans,
-  stopClient,
-  updateClient,
+  selectVehicles,
   rateItineraries,
   applyFeedback,
 } from './ItineraryPageUtils';
@@ -142,7 +144,8 @@ const DEFAULT_LAYER_OPTIONS = getMapLayerOptions({
 });
 
 function ItineraryPageContent(props) {
-  const realTime = useRealTimeActions();
+  const vehicleActions = useVehiclePositionActions();
+  const selection = useVehiclePositionSelection();
   const { match: routerMatch, router } = useRouter();
   const { environment: relayEnvironment } = useContext(ReactRelayContext);
   const breakpoint = useBreakpoint();
@@ -225,7 +228,13 @@ function ItineraryPageContent(props) {
 
   const [settingsState, setSettingsState] = useState({ settingsOpen: false, settingsChanged: 0 });
   const [weatherState, setWeatherState] = useState({ loading: false });
-  const [topicsState, setTopicsState] = useState(null);
+  const [itineraryTrips, setItineraryTrips] = useState(null);
+
+  // only the vehicles of the itinerary's trips are shown
+  useEffect(() => {
+    vehicleActions.setFilter(itineraryTrips?.length ? { trips: itineraryTrips } : undefined);
+    return () => vehicleActions.setFilter(undefined);
+  }, [itineraryTrips]);
   const [mapState, setMapState] = useState({});
   const [naviMode, setNaviMode] = useState(false);
   const [feedback, setFeedback] = useState({}); // boolean map, key = itinerary index
@@ -262,8 +271,8 @@ function ItineraryPageContent(props) {
   }
 
   function stopClientAndUpdateTopics() {
-    stopClient(realTime);
-    setTopicsState(null);
+    selection.release();
+    setItineraryTrips(null);
   }
 
   function shiftFeedback(shift) {
@@ -1129,7 +1138,7 @@ function ItineraryPageContent(props) {
     }
 
     return () => {
-      stopClient(realTime);
+      selection.release();
     };
   }, []);
 
@@ -1203,16 +1212,15 @@ function ItineraryPageContent(props) {
       const { combinedEdges, selectedIndex } = getItinerarySelection();
       const selected = combinedEdges.length ? combinedEdges[selectedIndex] : null;
 
-      const itineraryTopics = getTopics(selected?.node.legs, config);
-      const { client } = realTime;
-      // Client may not be initialized yet if there was an client before ComponentDidMount
-      if (!naviMode && (!isEqual(itineraryTopics, topicsState) || !client)) {
-        updateClient(itineraryTopics, realTime, config);
+      const nextTrips = getItineraryTrips(selected?.node.legs, config);
+      // the selection is gone e.g. after the navigator released it
+      if (!naviMode && (!isEqual(nextTrips, itineraryTrips) || !selection.isSelected())) {
+        selectVehicles(nextTrips, selection, config);
       }
-      if (!isEqual(itineraryTopics, topicsState) && !naviMode) {
-        setTopicsState(itineraryTopics);
+      if (!isEqual(nextTrips, itineraryTrips) && !naviMode) {
+        setItineraryTrips(nextTrips);
       }
-    } else if (!isEmpty(topicsState)) {
+    } else if (!isEmpty(itineraryTrips)) {
       stopClientAndUpdateTopics();
     }
   }, [
@@ -1574,7 +1582,7 @@ function ItineraryPageContent(props) {
         mapLayerRef={mapLayerRef}
         breakpoint={breakpoint}
         planEdges={planEdges}
-        topics={topicsState}
+        vehicleRoutes={itineraryTrips}
         active={activeIndex}
         showActiveOnly={!!detailView}
         showVehicles={showVehicles()}

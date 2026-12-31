@@ -20,7 +20,7 @@ describe('TileContainer', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({});
   });
 
-  function createTileContainer(props) {
+  function createTileContainer(props, getVehicles = () => []) {
     return new TileContainer(
       { x: 1, y: 2, z: 15 },
       () => {},
@@ -29,7 +29,7 @@ describe('TileContainer', () => {
       false,
       undefined,
       [''],
-      [],
+      getVehicles,
       undefined,
       undefined,
       'en',
@@ -45,6 +45,22 @@ describe('TileContainer', () => {
 
     expect(tile.onSelectableTargetClicked).toHaveBeenCalledTimes(1);
     expect(tile.onSelectableTargetClicked.mock.calls[0][0]).toHaveLength(1);
+  });
+
+  it('hit-tests the vehicles current at click time, not those at tile creation', () => {
+    let vehicles = [];
+    const tile = createTileContainer({}, () => vehicles);
+    tile.layers = [];
+    tile.onSelectableTargetClicked = vi.fn();
+    tile.latLngToPoint = () => ({ x: 800, y: 800 });
+
+    vehicles = [{ id: 'bus', lat: 1, long: 1 }];
+    tile.onMapClick({ type: 'click', latlng: {} }, clickPoint);
+
+    expect(tile.onSelectableTargetClicked).toHaveBeenCalledTimes(1);
+    expect(tile.onSelectableTargetClicked.mock.calls[0][0][0]).toMatchObject({
+      layer: 'realTimeVehicle',
+    });
   });
 
   it('ignores map icons on click when disableIconClick is set', () => {

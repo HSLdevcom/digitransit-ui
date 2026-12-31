@@ -70,7 +70,7 @@ describe('<RouteControlPanel />', () => {
     };
     const config = {
       ...baseConfig,
-      realTime: { tampere: { gtfsRt: 'foobar', routeSelector: () => '32', active: false } },
+      vehiclePositions: { tampere: { gtfsRt: 'foobar', routeSelector: () => '32', active: false } },
     };
     renderView(props, config);
   });
@@ -124,7 +124,7 @@ describe('<RouteControlPanel />', () => {
           params: { routeId: 'HSL:1063', patternId: 'HSL:1063:0:02' },
         },
       };
-      const config = { ...baseConfig, realTime: { HSL: { active: true } } };
+      const config = { ...baseConfig, vehiclePositions: { HSL: { active: true } } };
       // Renders without throwing even when patternId does not match any pattern
       renderView(props, config);
     });
@@ -152,7 +152,7 @@ describe('<RouteControlPanel />', () => {
       };
       const config = {
         ...baseConfig,
-        realTime: { HSL: { active: true, routeSelector: () => '63' } },
+        vehiclePositions: { HSL: { active: true, routeSelector: () => '63' } },
       };
       // Renders without throwing even when the pattern change triggers with no match
       renderView(props, config);

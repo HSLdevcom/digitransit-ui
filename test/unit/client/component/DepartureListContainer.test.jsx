@@ -121,7 +121,7 @@ describe('<DepartureListContainer />', () => {
     const config = createTestConfig({
       showVehiclesOnStopPage: true,
       feedIds: ['HSL'],
-      realTime: { HSL: { active: true } },
+      vehiclePositions: { HSL: { active: true } },
     });
     const { unmount } = renderWithProviders(
       <DepartureListContainer
@@ -133,7 +133,7 @@ describe('<DepartureListContainer />', () => {
     );
     await act(async () => {});
     expect(start).toHaveBeenCalledWith(
-      expect.objectContaining({ feedId: 'HSL', options: [{ tripId: 'a' }] }),
+      expect.objectContaining({ feedId: 'HSL', options: [{ feedId: 'HSL', tripId: 'a' }] }),
       expect.any(Function),
     );
 

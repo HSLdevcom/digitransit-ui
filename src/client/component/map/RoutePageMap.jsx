@@ -1,12 +1,11 @@
 import PropTypes from 'prop-types';
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
-import { useRealTimeInformation } from '../../hooks/RealTimeInformationContext';
+import { useVehiclePositions } from '../../hooks/VehiclePositionsContext';
 import { patternShape, errorShape, fragmentRefShape } from '../../utils/shapes';
 import MapWithTracking from './MapWithTracking';
 import RouteLine from './route/RouteLine';
 import VehicleMarkerContainer from './VehicleMarkerContainer';
-import { getStartTime } from '../../utils/timeUtils';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
 import BackButton from '../BackButton';
 import { isActiveDate } from '../../utils/patternUtils';
@@ -59,12 +58,8 @@ const RoutePageMapFragment = {
   `,
   trip: graphql`
     fragment RoutePageMap_trip on Trip {
-      stoptimesForDate {
-        scheduledDeparture
-      }
       isReplacement
       gtfsId
-      directionId
     }
   `,
 };
@@ -178,15 +173,7 @@ function RoutePageMap({ pattern, lat, lon, trip, error, ...rest }) {
     <RouteLine key="line" pattern={pattern} vehiclePosition={tripSelected ? { lat, lon } : null} />,
   ];
   if (isActiveDate(pattern)) {
-    leafletObjs.push(
-      <VehicleMarkerContainer
-        key="vehicles"
-        direction={pattern.directionId}
-        pattern={pattern.code}
-        headsign={pattern.headsign}
-        topics={[pattern.route]}
-      />,
-    );
+    leafletObjs.push(<VehicleMarkerContainer key="vehicles" vehicleRoutes={[pattern.route]} />);
   }
   return (
     <MapWithTracking
@@ -217,21 +204,12 @@ RoutePageMap.propTypes = {
 };
 
 export default function RoutePageMapWithVehicles(props) {
-  const { vehicles } = useRealTimeInformation();
+  const { vehicles } = useVehiclePositions();
   const { trip: tripRef, pattern: patternRef } = props;
   const trip = useFragment(RoutePageMapFragment.trip, tripRef);
   const pattern = useFragment(RoutePageMapFragment.pattern, patternRef);
-  let selectedVehicle;
-
-  if (trip) {
-    const tripStart = getStartTime(trip.stoptimesForDate[0].scheduledDeparture);
-    selectedVehicle = Object.values(vehicles).find(
-      vehicle =>
-        (vehicle.tripStartTime === undefined || vehicle.tripStartTime === tripStart) &&
-        (vehicle.tripId === undefined || vehicle.tripId === trip.gtfsId) &&
-        (vehicle.direction === undefined || vehicle.direction === Number(trip.directionId)),
-    );
-  }
+  // The vehicle filter leaves only the selected trip's vehicle
+  const selectedVehicle = trip ? vehicles[0] : undefined;
 
   return (
     <RoutePageMap

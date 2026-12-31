@@ -2,14 +2,16 @@ import PropTypes from 'prop-types';
 import { useState, useEffect, useRef } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import cx from 'classnames';
-import sortBy from 'lodash/sortBy';
 import groupBy from 'lodash/groupBy';
 import enrichPatterns from '@digitransit-util/digitransit-util-enrich-patterns';
 import { useRouter } from 'found';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import RoutePatternSelectContainer from './RoutePatternSelectContainer';
 import { ExtendedRouteTypes } from '../../../shared/utils/constants';
-import { useRealTimeActions } from '../../hooks/RealTimeInformationContext';
+import {
+  useVehiclePositionActions,
+  useVehiclePositionSelection,
+} from '../../hooks/VehiclePositionsContext';
 import {
   getCancelationsForRoute,
   getAlertsForObject,
@@ -25,7 +27,8 @@ import {
 } from '../../../shared/utils/path';
 import { addAnalyticsEvent } from '../../../shared/utils/analyticsUtils';
 import { isIOS } from '../../../shared/utils/browser';
-import { unixTime, unixToYYYYMMDD } from '../../utils/timeUtils';
+import { getStartTime, unixTime, unixToYYYYMMDD } from '../../utils/timeUtils';
+import { getVehicleSubscription } from '../../utils/vehiclePositionUtils';
 import { saveSearch } from '../../data/SearchHistory';
 import { splitGtfsId } from '../../../shared/utils/gtfs';
 
@@ -60,11 +63,13 @@ const TAB_ANALYTICS_ACTIONS = {
 
 export default function RouteControlPanel({ route, breakpoint, tripStartTime = undefined }) {
   const config = useConfigContext();
-  const realTimeClient = useRealTimeActions();
+  const vehicleActions = useVehiclePositionActions();
+  const selection = useVehiclePositionSelection();
   const intl = useIntl();
   const { router, match } = useRouter();
   const { location, params } = match;
   const { patternId } = params;
+  const { serviceDay } = location.query ?? {};
 
   const [focusedTab, setFocusedTab] = useState(getActiveTab(location.pathname));
 
@@ -96,72 +101,85 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
   }, []);
 
   useEffect(() => {
-    if (route?.patterns && params.type !== PREFIX_TIMETABLE) {
-      if (isIOS && location.query?.save) {
-        saveSearch({
-          item: {
-            properties: {
-              mode: route.mode,
-              gtfsId: route.gtfsId,
-              longName: route.longName,
-              shortName: route.shortName,
-              layer: `route-${route.mode}`,
-              link: location.pathname,
-              agency: { name: route.agency.name },
-            },
-            type: 'Route',
+    if (route?.patterns && params.type !== PREFIX_TIMETABLE && isIOS && location.query?.save) {
+      saveSearch({
+        item: {
+          properties: {
+            mode: route.mode,
+            gtfsId: route.gtfsId,
+            longName: route.longName,
+            shortName: route.shortName,
+            layer: `route-${route.mode}`,
+            link: location.pathname,
+            agency: { name: route.agency.name },
           },
-          type: 'search',
-        });
-      }
-
-      // Sort by most trips descending; for equal trip counts, sort by code descending as tiebreak.
-      const sortedPatternsByCountOfTrips =
-        'trips' in route.patterns[0]
-          ? sortBy(sortBy(route.patterns, 'code').reverse(), 'trips.length').reverse()
-          : undefined;
-
-      const selectedPattern =
-        sortedPatternsByCountOfTrips?.find(sorted => sorted.code === patternId) ??
-        route.patterns.find(({ code }) => code === patternId);
-
-      if (selectedPattern) {
-        const { realTime } = config;
-        if (realTime) {
-          const { feedId, entityId } = splitGtfsId(route.gtfsId);
-          const source = realTime[feedId];
-          if (source?.active && isActiveDate(selectedPattern)) {
-            const id = source.routeSelector({ route, match, tripStartTime });
-            const patternIdSplit = patternId.split(':');
-            const direction = patternIdSplit[patternIdSplit.length - 2];
-            realTimeClient.start({
-              ...source,
-              feedId,
-              options: [
-                {
-                  route: id,
-                  feedId,
-                  mode: route.mode.toLowerCase(),
-                  gtfsId: entityId,
-                  headsign: selectedPattern?.headsign,
-                  direction,
-                  tripStartTime,
-                },
-              ],
-            });
-          }
-        }
-      }
+          type: 'Route',
+        },
+        type: 'search',
+      });
     }
-
-    return () => {
-      realTimeClient.stop();
-    };
   }, [params.type]);
+
+  // Tab and pattern changes in trip mode navigate to the route page, which mounts a new panel
+  // that selects the vehicles of the whole pattern.
+  useEffect(() => {
+    const selected = route.patterns?.find(({ code }) => code === patternId);
+    const { feedId, entityId } = splitGtfsId(route.gtfsId);
+    const source = config.vehiclePositions[feedId];
+    const timetableOfOtherDay =
+      params.type === PREFIX_TIMETABLE &&
+      serviceDay &&
+      serviceDay !== unixToYYYYMMDD(unixTime(), config);
+    if (!selected || !isActiveDate(selected) || timetableOfOtherDay) {
+      // no vehicles for a pattern in the future or past, or for a timetable of another day
+      selection.release();
+      return undefined;
+    }
+    const directionOf = code => code.split(':').slice(-2)[0];
+    const direction = directionOf(patternId);
+    const hasSiblings = route.patterns.some(
+      p => p.code !== patternId && directionOf(p.code) === direction && p.trips?.length,
+    );
+    if (source?.active) {
+      selection.select(
+        getVehicleSubscription(config, [
+          {
+            route: source.routeSelector({ route, match, tripStartTime }),
+            feedId,
+            mode: route.mode.toLowerCase(),
+            gtfsId: entityId,
+            headsign: selected.headsign,
+            direction,
+            tripStartTime,
+          },
+        ]),
+      );
+    }
+    // the vehicles of the selected pattern, for the map, the stop lists and the navigator alike
+    vehicleActions.setFilter({
+      direction: Number.isInteger(Number(direction)) ? Number(direction) : undefined,
+      pattern: patternId,
+      headsign: selected.headsign,
+      // trip mode shows only the vehicle of the trip
+      trips: tripStartTime ? [{ route: entityId, tripStartTime }] : undefined,
+      // tells apart patterns of the same direction, e.g. a special variant that runs early
+      startTimes:
+        tripStartTime || !hasSiblings
+          ? undefined
+          : {
+              day: unixToYYYYMMDD(unixTime(), config),
+              times: (selected.trips || [])
+                .filter(t => t.stoptimes?.length)
+                .map(t => getStartTime(t.stoptimes[0].scheduledDeparture)),
+            },
+    });
+    return () => vehicleActions.setFilter(undefined);
+  }, [patternId, route.patterns, tripStartTime, params.type, serviceDay]);
+
+  useEffect(() => selection.release, []);
 
   const onPatternChange = newPattern => {
     addAnalyticsEvent({ category: 'Route', action: 'ToggleDirection', name: null });
-    const { client, topics } = realTimeClient;
     const { type } = params;
 
     const pattern =
@@ -172,64 +190,6 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
             config.itinerary.serviceTimeRange,
           )
         : route.patterns.filter(x => x.code === newPattern);
-    const isActivePattern = isActiveDate(pattern[0]);
-
-    const { feedId, entityId: routeId } = splitGtfsId(route.gtfsId);
-    // if config contains mqtt feed and old client has not been removed
-    if (client) {
-      const { realTime } = config;
-      const source = realTime[feedId];
-
-      if (isActivePattern) {
-        const id = source.routeSelector({ route, match, tripStartTime });
-        realTimeClient.changeTopics({
-          ...source,
-          feedId,
-          options: [
-            {
-              route: id,
-              feedId,
-              mode: route.mode.toLowerCase(),
-              gtfsId: routeId,
-              headsign: pattern[0].headsign,
-            },
-          ],
-          oldTopics: topics,
-          client,
-        });
-      } else {
-        // Close MQTT — we don't want to show vehicles when pattern is in future / past
-        realTimeClient.stop();
-      }
-    } else if (isActivePattern) {
-      const { realTime } = config;
-      if (realTime) {
-        const source = realTime[feedId];
-        if (source?.active) {
-          const id =
-            pattern[0].code !== patternId
-              ? routeId
-              : source.routeSelector({ route, match, tripStartTime });
-          const patternIdSplit = patternId.split(':');
-          const direction = patternIdSplit[patternIdSplit.length - 2];
-          realTimeClient.start({
-            ...source,
-            feedId,
-            options: [
-              {
-                route: id,
-                feedId,
-                mode: route.mode.toLowerCase(),
-                gtfsId: routeId,
-                headsign: pattern[0].headsign,
-                direction,
-                tripStartTime,
-              },
-            ],
-          });
-        }
-      }
-    }
 
     let newPath = routePagePath(route.gtfsId, type || PREFIX_STOPS, newPattern);
     if (type === PREFIX_TIMETABLE) {

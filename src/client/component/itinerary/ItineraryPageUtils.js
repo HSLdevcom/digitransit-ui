@@ -14,6 +14,7 @@ import {
 import { getMapLayerOptions } from '../../utils/mapLayerUtils';
 import { getDefaultSettings, getSettings } from '../../utils/planParamUtil';
 import { getStartTimeWithColon } from '../../utils/timeUtils';
+import { getVehicleSubscription } from '../../utils/vehiclePositionUtils';
 import { splitGtfsId } from '../../../shared/utils/gtfs';
 
 /**
@@ -71,17 +72,17 @@ export function reportError(error) {
   });
 }
 
-export function getTopics(legs, config) {
-  const itineraryTopics = [];
+export function getItineraryTrips(legs, config) {
+  const itineraryTrips = [];
 
   if (legs) {
-    const { realTime, feedIds } = config;
+    const { feedIds } = config;
 
     legs.forEach(leg => {
       if (leg.transitLeg && leg.trip) {
         const { feedId, entityId: tripId } = splitGtfsId(leg.trip.gtfsId);
-        if (realTime && feedIds.includes(feedId)) {
-          itineraryTopics.push({
+        if (feedIds.includes(feedId)) {
+          itineraryTrips.push({
             route: splitGtfsId(leg.route.gtfsId).entityId,
             shortName: leg.route.shortName,
             type: leg.route.type,
@@ -95,7 +96,7 @@ export function getTopics(legs, config) {
       }
     });
   }
-  return itineraryTopics;
+  return itineraryTrips;
 }
 
 export function getBounds(edges, from, to, viaPoints) {
@@ -232,52 +233,14 @@ export function setCurrentTimeToURL(config, match) {
   }
 }
 
-function configClient(itineraryTopics, config) {
-  const { realTime } = config;
-  const feedIds = Array.from(new Set(itineraryTopics.map(topic => topic.feedId)));
-  let feedId;
-  /* handle multiple feedid case */
-  feedIds.forEach(fId => {
-    if (!feedId && realTime[fId]) {
-      feedId = fId;
-    }
-  });
-  const source = feedId && realTime[feedId];
-  if (source && source.active) {
-    return { ...source, feedId, options: itineraryTopics.length ? itineraryTopics : null };
-  }
-  return null;
-}
-
-export function stopClient(actions) {
-  actions.stop();
-}
-
-export function startClient(itineraryTopics, actions, config) {
-  if (!isEmpty(itineraryTopics)) {
-    const clientConfig = configClient(itineraryTopics, config);
-    if (clientConfig) {
-      actions.start(clientConfig);
-    }
-  }
-}
-
-export function updateClient(itineraryTopics, actions, config) {
-  const { client, topics } = actions;
-
-  if (isEmpty(itineraryTopics)) {
-    stopClient(actions);
-    return;
-  }
-  if (client) {
-    const clientConfig = configClient(itineraryTopics, config);
-    if (clientConfig) {
-      actions.changeTopics({ ...clientConfig, client, oldTopics: topics });
-      return;
-    }
-    stopClient(actions);
-  }
-  startClient(itineraryTopics, actions, config);
+/**
+ * Selects the vehicles of the itinerary's trips, or ends the selection when there are none.
+ * @param {object[]} itineraryTrips from getItineraryTrips
+ * @param {{select: Function}} selection from useVehiclePositionSelection
+ * @param {object} config app config
+ */
+export function selectVehicles(itineraryTrips, selection, config) {
+  selection.select(isEmpty(itineraryTrips) ? null : getVehicleSubscription(config, itineraryTrips));
 }
 
 export function addBikeStationMapForRentalVehicleItineraries() {

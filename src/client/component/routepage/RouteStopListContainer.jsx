@@ -4,10 +4,9 @@ import { DateTime } from 'luxon';
 import { useRefetchableFragment } from 'react-relay';
 import { useRouter } from 'found';
 import groupBy from 'lodash/groupBy';
-import values from 'lodash/values';
 import cx from 'classnames';
 import { fragmentRefShape } from '../../utils/shapes';
-import { useRealTimeInformation } from '../../hooks/RealTimeInformationContext';
+import { useVehiclePositions } from '../../hooks/VehiclePositionsContext';
 import RouteStop from './RouteStop';
 import { useBreakpoint } from '../../hooks/BreakpointContext';
 import { useCurrentTime } from '../../hooks/TimeContext';
@@ -27,7 +26,7 @@ export default function RouteStopListContainer({
   const { match } = useRouter();
   const isMountRef = useRef(true);
   const breakpoint = useBreakpoint();
-  const { vehicles } = useRealTimeInformation();
+  const { vehicles } = useVehiclePositions();
   const [pattern, refetch] = useRefetchableFragment(RouteStopListContainerFragment, patternRef);
 
   useEffect(() => {
@@ -46,10 +45,7 @@ export default function RouteStopListContainer({
 
   const { stops } = pattern;
   const mode = getRouteMode(pattern.route, config);
-  const vehiclesByStop = groupBy(
-    values(vehicles).filter(vehicle => currentTime - vehicle.timestamp < 5 * 60),
-    vehicle => vehicle.next_stop,
-  );
+  const vehiclesByStop = groupBy(vehicles, vehicle => vehicle.next_stop);
   const rowClassName = `bp-${breakpoint}`;
   const loop = stops.length && stops[0].gtfsId === stops[stops.length - 1].gtfsId;
   let singleLoop; // runs only once through the stop chain

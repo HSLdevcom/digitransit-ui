@@ -13,11 +13,15 @@ import VehicleMarkerContainer from './VehicleMarkerContainer';
 import Line from './Line';
 import MapWithTracking from './MapWithTracking';
 import { getSettings } from '../../utils/planParamUtil';
-import { useRealTimeActions } from '../../hooks/RealTimeInformationContext';
+import {
+  useVehiclePositionActions,
+  useVehiclePositionSelection,
+} from '../../hooks/VehiclePositionsContext';
 import { sortNearYouRentalStations, sortNearYouStops } from '../../utils/sortUtils';
 import ItineraryLine from './ItineraryLine';
 import Loading from '../Loading';
 import { getRouteMode } from '../../utils/modeUtils';
+import { getVehicleSubscription } from '../../utils/vehiclePositionUtils';
 import CookieSettingsButton from '../CookieSettingsButton';
 import { streetQuery } from './StreetQuery';
 import LocationMarker from './LocationMarker';
@@ -27,56 +31,6 @@ function getId(edge) {
   const { place } = edge.node;
   return place.gtfsId || place.stationId || place.id;
 }
-
-const getRealTimeSettings = (routes, config) => {
-  const { realTime } = config;
-
-  /* handle multiple feedid case by taking most popular feedid */
-  const feeds = {};
-  routes.forEach(r => {
-    if (realTime[r.feedId]) {
-      feeds[r.feedId] = feeds[r.feedId] ? feeds[r.feedId] + 1 : 1;
-    }
-  });
-  let best = 0;
-  let feedId;
-  Object.keys(feeds).forEach(key => {
-    const value = feeds[key];
-    if (value > best) {
-      best = value;
-      feedId = key;
-    }
-  });
-
-  const source = feedId && realTime[feedId];
-  if (source?.active) {
-    return { ...source, feedId, options: routes };
-  }
-  return null;
-};
-
-const startClient = (actions, config, routes) => {
-  const rtConfig = getRealTimeSettings(routes, config);
-  if (rtConfig) {
-    actions.start(rtConfig);
-  }
-};
-
-const stopClient = actions => {
-  actions.stop();
-};
-
-const updateClient = (actions, config, topics) => {
-  const { client, topics: oldTopics } = actions;
-  const rtConfig = getRealTimeSettings(topics, config);
-  if (rtConfig) {
-    if (client) {
-      rtConfig.client = client;
-      rtConfig.oldTopics = oldTopics;
-      actions.changeTopics(rtConfig);
-    }
-  }
-};
 
 const handleBounds = (location, edges) => {
   if (edges.length === 0) {
@@ -108,13 +62,13 @@ export default function NearYouMap({
   prioritizedStops = EMPTY_ARRAY,
   ...rest
 }) {
-  const realTime = useRealTimeActions();
+  const vehicleActions = useVehiclePositionActions();
+  const selection = useVehiclePositionSelection();
   const [sortedStopEdges, setSortedStopEdges] = useState([]);
-  const [uniqueRealtimeTopics, setUniqueRealtimeTopics] = useState([]);
+  const [nearbyRoutes, setNearbyRoutes] = useState([]);
   const [routeLines, setRouteLines] = useState([]);
   const [bounds, setBounds] = useState([]);
   const [walk, setWalk] = useState({ itinerary: null, stop: null });
-  const clientOn = useRef(false);
   const mwtRef = useRef();
   const match = useMatch();
   const { mode } = match.params;
@@ -190,11 +144,7 @@ export default function NearYouMap({
     mwtRef.current = ref;
   };
 
-  useEffect(() => {
-    return function cleanup() {
-      stopClient(realTime);
-    };
-  }, []);
+  useEffect(() => selection.release, []);
 
   useEffect(() => {
     const newBounds = handleBounds(position, sortedStopEdges);
@@ -206,14 +156,14 @@ export default function NearYouMap({
 
   const updateRoutes = edges => {
     let patterns = [];
-    const realtimeTopics = [];
+    const allRoutes = [];
     edges.forEach(item => {
       const { place } = item.node;
       const stopArray = place.stops || [place]; // station stops, single stop or other place
       stopArray.forEach(stop => {
         stop.patterns?.forEach(pattern => {
           const { feedId, entityId: route } = splitGtfsId(pattern.route.gtfsId);
-          realtimeTopics.push({
+          allRoutes.push({
             feedId,
             route,
             shortName: pattern.route.shortName,
@@ -236,19 +186,20 @@ export default function NearYouMap({
         />
       ));
     setRouteLines(lines);
-    setUniqueRealtimeTopics(uniqBy(realtimeTopics, topic => topic.route));
+    setNearbyRoutes(uniqBy(allRoutes, r => r.route));
   };
 
   useEffect(() => {
-    if (uniqueRealtimeTopics.length > 0) {
-      if (!clientOn.current) {
-        startClient(realTime, config, uniqueRealtimeTopics);
-        clientOn.current = true;
-      } else {
-        updateClient(realTime, config, uniqueRealtimeTopics);
-      }
+    if (nearbyRoutes.length > 0) {
+      selection.select(getVehicleSubscription(config, nearbyRoutes));
     }
-  }, [uniqueRealtimeTopics]);
+  }, [nearbyRoutes]);
+
+  // the vehicles of the selected mode; the subscription limits them to the nearby routes
+  useEffect(() => {
+    vehicleActions.setFilter(mode === 'FAVORITE' ? undefined : { mode });
+    return () => vehicleActions.setFilter(undefined);
+  }, [mode]);
 
   useEffect(() => {
     if (!stops) {
@@ -284,14 +235,9 @@ export default function NearYouMap({
   }
 
   const leafletObjs = isTransitMode ? [...routeLines] : [];
-  if (uniqueRealtimeTopics.length > 0) {
+  if (nearbyRoutes.length > 0) {
     leafletObjs.push(
-      <VehicleMarkerContainer
-        key="vehicles"
-        useLargeIcon
-        mode={mode === 'FAVORITE' ? undefined : mode}
-        topics={uniqueRealtimeTopics}
-      />,
+      <VehicleMarkerContainer key="vehicles" useLargeIcon vehicleRoutes={nearbyRoutes} />,
     );
   }
   if (walk.itinerary) {

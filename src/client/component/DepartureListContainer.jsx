@@ -8,8 +8,9 @@ import { fragmentRefShape } from '../utils/shapes';
 import { useConfigContext } from '../hooks/ConfigContext';
 import Icon from './Icon';
 import DepartureRow from './DepartureRow';
-import { useRealTimeActions } from '../hooks/RealTimeInformationContext';
+import { useVehiclePositionSelection } from '../hooks/VehiclePositionsContext';
 import { getHeadsignFromRouteLongName, isPlatformChanged } from '../utils/legUtils';
+import { getVehicleSubscription } from '../utils/vehiclePositionUtils';
 import { splitGtfsId } from '../../shared/utils/gtfs';
 import SrMessage from './SrMessage';
 
@@ -103,28 +104,17 @@ const getHeadsign = (departure, intl) => {
   return headsign;
 };
 
-const getRealtimeClientConfig = (departures, config) => {
+const getVehicleSubscriptionForDepartures = (departures, config) => {
   const trips = departures
     .filter(departure => departure.realtime)
     .filter(
       departure => departure.pattern.stops.map(stop => stop.code).indexOf(departure.stop.code) >= 0,
     )
-    .map(departure => ({ tripId: splitGtfsId(departure.trip.gtfsId).entityId }));
-
-  const { realTime } = config;
-  let feedId;
-
-  /* handle multiple feedid case */
-  config.feedIds.forEach(f => {
-    if (!feedId && realTime[f]) {
-      feedId = f;
-    }
-  });
-  const source = feedId && realTime[feedId];
-  if (source && source.active) {
-    return { ...source, feedId, options: trips };
-  }
-  return null;
+    .map(departure => {
+      const { feedId, entityId } = splitGtfsId(departure.trip.gtfsId);
+      return { feedId, tripId: entityId };
+    });
+  return getVehicleSubscription(config, trips);
 };
 
 const DepartureListContainerFragment = graphql`
@@ -205,9 +195,8 @@ export default function DepartureListContainer({
 }) {
   const intl = useIntl();
   const config = useConfigContext();
-  const realTime = useRealTimeActions();
+  const selection = useVehiclePositionSelection();
   const pageLoadedAlertRef = useRef(null);
-  const isMounted = useRef(false);
   const stoptimes = useFragment(DepartureListContainerFragment, stoptimesRef);
   const vehiclesEnabled = config.showVehiclesOnStopPage && showVehicles;
 
@@ -224,41 +213,22 @@ export default function DepartureListContainer({
         }
       }, 100);
     }
-    if (vehiclesEnabled) {
-      const clientConfig = getRealtimeClientConfig(
-        getUpcomingDepartures(stoptimes, isTerminal, currentTime),
-        config,
-      );
-      if (clientConfig) {
-        realTime.start(clientConfig);
-      }
-    }
     return () => {
       clearTimeout(alertTimeout);
-      if (vehiclesEnabled) {
-        realTime.stop();
-      }
+      selection.release();
     };
   }, []);
 
   useEffect(() => {
-    // the mount effect above already started the client
-    if (!isMounted.current) {
-      isMounted.current = true;
-      return;
-    }
-    if (!vehiclesEnabled) {
-      return;
-    }
-    const { client, topics } = realTime;
-    if (client) {
-      const clientConfig = getRealtimeClientConfig(
-        getUpcomingDepartures(stoptimes, isTerminal, currentTime),
-        config,
+    if (vehiclesEnabled) {
+      selection.select(
+        getVehicleSubscriptionForDepartures(
+          getUpcomingDepartures(stoptimes, isTerminal, currentTime),
+          config,
+        ),
       );
-      if (clientConfig) {
-        realTime.changeTopics({ ...clientConfig, client, oldTopics: topics });
-      }
+    } else {
+      selection.release();
     }
   }, [stoptimes, currentTime, isTerminal, vehiclesEnabled]);
 

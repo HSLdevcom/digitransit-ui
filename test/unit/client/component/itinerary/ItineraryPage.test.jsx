@@ -6,6 +6,7 @@ import TestProviders from '../../../helpers/mock-providers';
 import { createTestConfig } from '../../../helpers/mock-context';
 import { mockMatch, mockRouter } from '../../../helpers/mock-router';
 import * as planParamUtil from '../../../../../src/client/utils/planParamUtil';
+import * as VehiclePositionsModule from '../../../../../src/client/hooks/VehiclePositionsContext';
 import * as ItineraryPageUtils from '../../../../../src/client/component/itinerary/ItineraryPageUtils';
 import * as DesktopViewModule from '../../../../../src/client/component/DesktopView';
 import * as ItineraryPageMapModule from '../../../../../src/client/component/map/ItineraryPageMap';
@@ -80,7 +81,7 @@ function plan(id) {
 describe('ItineraryPage lifecycle', () => {
   let requests;
   let quitIteration;
-  let stopClient;
+  let release;
 
   beforeEach(() => {
     requests = [];
@@ -96,7 +97,11 @@ describe('ItineraryPage lifecycle', () => {
       numItineraries: 5,
     }));
     quitIteration = vi.spyOn(ItineraryPageUtils, 'quitIteration').mockReturnValue(true);
-    stopClient = vi.spyOn(ItineraryPageUtils, 'stopClient').mockImplementation(() => {});
+    release = vi.fn();
+    vi.spyOn(VehiclePositionsModule, 'useVehiclePositionSelection').mockReturnValue({
+      select: vi.fn(),
+      release,
+    });
     vi.spyOn(ItineraryPageUtils, 'settingsLimitRouting').mockReturnValue(false);
     vi.spyOn(DesktopViewModule, 'default', 'get').mockReturnValue(DesktopViewStub);
     vi.spyOn(ItineraryPageMapModule, 'default', 'get').mockReturnValue(EmptyStub);
@@ -144,10 +149,10 @@ describe('ItineraryPage lifecycle', () => {
   it('stops MQTT on unmount even when itinerary vehicle display is disabled', () => {
     const { unmount } = render(page('Savukoski'));
 
-    expect(stopClient).not.toHaveBeenCalled();
+    expect(release).not.toHaveBeenCalled();
     unmount();
 
-    expect(stopClient).toHaveBeenCalledTimes(1);
+    expect(release).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the latest main and alternative plans when older results arrive', async () => {

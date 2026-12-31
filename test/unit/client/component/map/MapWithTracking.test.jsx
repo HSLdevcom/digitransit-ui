@@ -45,7 +45,7 @@ describe('<MapWithTracking />', () => {
     const { container } = renderWithProviders(<MapWithTracking {...defaultProps} />, {
       config: {
         ...mockContext.config,
-        realTime: {},
+        vehiclePositions: {},
         vehicles: false,
         feedIds: [],
         map: { ...mockContext.config.map, showZoomControl: true },

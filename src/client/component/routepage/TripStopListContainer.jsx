@@ -2,9 +2,8 @@ import PropTypes from 'prop-types';
 import { useFragment } from 'react-relay';
 import cx from 'classnames';
 import groupBy from 'lodash/groupBy';
-import values from 'lodash/values';
 import { fragmentRefShape } from '../../utils/shapes';
-import { useRealTimeInformation } from '../../hooks/RealTimeInformationContext';
+import { useVehiclePositions } from '../../hooks/VehiclePositionsContext';
 import { getTripOrRouteMode } from '../../utils/modeUtils';
 import { getModeIconColor } from '../../../shared/utils/colorUtils';
 import TripRouteStop from './TripRouteStop';
@@ -16,37 +15,21 @@ import { useConfigContext } from '../../hooks/ConfigContext';
 export default function TripStopListContainer({
   trip: tripRef,
   className = undefined,
-  tripStart,
   keepTracking = false,
   setHumanScrolling = () => {},
 }) {
   const config = useConfigContext();
   const currentTime = useCurrentTime();
   const breakpoint = useBreakpoint();
-  const { vehicles } = useRealTimeInformation();
+  const { vehicles } = useVehiclePositions();
   const trip = useFragment(TripStopListContainerFragment, tripRef);
 
   const mode = getTripOrRouteMode(trip, trip.route, config);
 
-  const vehiclesByStop = groupBy(
-    values(vehicles).filter(vehicle => currentTime - vehicle.timestamp < 5 * 60),
-    vehicle => vehicle.next_stop,
-  );
+  const vehiclesByStop = groupBy(vehicles, vehicle => vehicle.next_stop);
 
-  const matchingVehicles = Object.keys(vehicles)
-    .map(key => vehicles[key])
-    .filter(
-      vehicle =>
-        vehicle.direction === undefined ||
-        trip.pattern.directionId === undefined ||
-        trip.pattern.directionId === -1 ||
-        vehicle.direction === trip.pattern.directionId,
-    )
-    .filter(vehicle => vehicle.tripStartTime === undefined || vehicle.tripStartTime === tripStart)
-    .filter(vehicle => vehicle.tripId === undefined || vehicle.tripId === trip.gtfsId);
-
-  // selected vehicle
-  const vehicle = matchingVehicles.length > 0 ? matchingVehicles[0] : undefined;
+  // the vehicle filter leaves only the trip's vehicle
+  const vehicle = vehicles[0];
   const nextStop = vehicle?.next_stop;
   let stopPassed = true;
 
@@ -112,7 +95,6 @@ export default function TripStopListContainer({
 TripStopListContainer.propTypes = {
   trip: fragmentRefShape.isRequired,
   className: PropTypes.string,
-  tripStart: PropTypes.string.isRequired,
   keepTracking: PropTypes.bool,
   setHumanScrolling: PropTypes.func,
 };

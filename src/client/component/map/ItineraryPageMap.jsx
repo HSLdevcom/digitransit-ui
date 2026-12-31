@@ -29,7 +29,7 @@ export default function ItineraryPageMap({
   viaPoints,
   breakpoint,
   showVehicles = false,
-  topics,
+  vehicleRoutes,
   showDurationBubble = false,
   itinerary,
   showBackButton = true,
@@ -46,7 +46,9 @@ export default function ItineraryPageMap({
   const leafletObjs = [];
 
   if (showVehicles) {
-    leafletObjs.push(<VehicleMarkerContainer key="vehicles" useLargeIcon topics={topics} />);
+    leafletObjs.push(
+      <VehicleMarkerContainer key="vehicles" useLargeIcon vehicleRoutes={vehicleRoutes} />,
+    );
   }
 
   if (itinerary) {
@@ -143,11 +145,12 @@ export default function ItineraryPageMap({
 
 ItineraryPageMap.propTypes = {
   planEdges: PropTypes.arrayOf(planEdgeShape).isRequired,
-  topics: PropTypes.arrayOf(
+  // routes of the itinerary legs; their type selects the vehicle marker look
+  vehicleRoutes: PropTypes.arrayOf(
     PropTypes.shape({
-      feedId: PropTypes.string.isRequired,
-      mode: PropTypes.string,
-      direction: PropTypes.number,
+      route: PropTypes.string,
+      shortName: PropTypes.string,
+      type: PropTypes.number,
     }),
   ),
   active: PropTypes.number.isRequired,

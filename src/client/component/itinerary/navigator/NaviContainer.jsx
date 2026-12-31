@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter } from 'found';
 import { relayShape } from '../../../utils/shapes';
 import { useMessages } from '../../../hooks/MessageContext';
-import { useRealTimeInformation } from '../../../hooks/RealTimeInformationContext';
+import { useVehiclePositions } from '../../../hooks/VehiclePositionsContext';
 import { usePosition, usePositionActions } from '../../../hooks/PositionContext';
 import { addAnalyticsEvent } from '../../../../shared/utils/analyticsUtils';
 import { legTime, legTimeStr } from '../../../utils/legUtils';
@@ -46,7 +46,7 @@ export default function NaviContainer({
   } else {
     hasPosition.current = true;
   }
-  const { vehicles } = useRealTimeInformation();
+  const { vehicles } = useVehiclePositions();
 
   const { itinerary, params } = useItineraryContext();
 

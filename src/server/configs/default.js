@@ -1,6 +1,6 @@
 import safeJsonParse from '../utils/safeJsonParser.js';
 import { BIKEAVL_WITHMAX } from '../../shared/utils/vehicleRentalUtils.js';
-import realtime from '../utils/realtimeUtils.js';
+import vehiclePositionFeeds from '../utils/vehiclePositionsUtils.js';
 import prUtils from '../utils/ParkAndRideUtils.js';
 
 const CONFIG = process.env.CONFIG || 'default';
@@ -24,7 +24,7 @@ const APP_DESCRIPTION = 'Digitransit journey planning UI';
 const OTP_TIMEOUT = process.env.OTP_TIMEOUT || 12000;
 const YEAR = 1900 + new Date().getYear();
 
-const REALTIME_PATCH = safeJsonParse(process.env.REALTIME_PATCH) || {};
+const VEHICLE_POSITIONS_PATCH = safeJsonParse(process.env.REALTIME_PATCH) || {};
 // Deployment run environment (unknown ⇒ production, see src/server/utils/envUtils.js).
 const { RUN_ENV } = process.env;
 // CrazyEgg survey sampling divisor.
@@ -110,8 +110,8 @@ export default {
   searchParams: {},
   feedIds: [],
 
-  realTime: realtime,
-  realTimePatch: REALTIME_PATCH,
+  vehiclePositions: vehiclePositionFeeds,
+  vehiclePositionsPatch: VEHICLE_POSITIONS_PATCH,
 
   // Google Tag Manager id
   GTMid: process.env.GTM_ID || null,

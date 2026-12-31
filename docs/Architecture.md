@@ -30,9 +30,9 @@ Configuration is exposed by `ConfigProvider` and `useConfigContext` in
 `src/client/hooks/ConfigContext.jsx`. The provider wraps the other app providers in
 `src/client/client.jsx` so they can also access configuration.
 
-Realtime vehicle information is owned by `RealTimeInformationProvider` in
-`src/client/hooks/RealTimeInformationContext.jsx`. `useRealTimeInformation` subscribes
-to vehicle snapshots, published at most once per second. `useRealTimeActions`
+Vehicle positions are owned by `VehiclePositionsProvider` in
+`src/client/hooks/VehiclePositionsContext.jsx`. `useVehiclePositions` subscribes
+to vehicle snapshots, published at most once per second. `useVehiclePositionActions`
 provides stable connection and subscription controls without subscribing to
 vehicle updates. The provider closes MQTT clients and cancels pending updates
 on unmount; MQTT helpers deliver messages through callbacks rather than

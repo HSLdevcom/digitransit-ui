@@ -162,7 +162,9 @@
 
   .suggestions-container {
     background: $white;
-    z-index: list.index($zindex, 'autosuggest-suggestion-container');
+
+    // above the transparent strip that starts the scrollable page content
+    z-index: list.index($zindex, 'before-scrollable-area') + 1;
     position: absolute;
 
     // below the control with a gap that clears its focus shadow

@@ -42,7 +42,7 @@ import { MapLayerProvider } from './hooks/MapLayerContext';
 import { PositionProvider } from './hooks/PositionContext';
 import { MessageProvider } from './hooks/MessageContext';
 import { TimeProvider } from './hooks/TimeContext';
-import { RealTimeInformationProvider } from './hooks/RealTimeInformationContext';
+import { VehiclePositionsProvider } from './hooks/VehiclePositionsContext';
 import { ItineraryLocationProvider } from './hooks/ItineraryLocationContext';
 import { isPersonalizationEnabled } from './utils/modeUtils';
 import { getSettings } from './utils/planParamUtil';
@@ -64,7 +64,7 @@ const AppProviders = props => {
     [MapLayerProvider],
     [PositionProvider],
     [TimeProvider],
-    [RealTimeInformationProvider],
+    [VehiclePositionsProvider],
     [ItineraryLocationProvider],
   ];
   return providers.reduceRight(

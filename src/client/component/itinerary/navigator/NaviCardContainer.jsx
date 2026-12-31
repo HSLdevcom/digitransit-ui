@@ -10,7 +10,7 @@ import {
   PLATFORM_STATUS,
 } from '../../../utils/legUtils';
 import { legShape } from '../../../utils/shapes';
-import { getTopics, updateClient } from '../ItineraryPageUtils';
+import { getItineraryTrips, selectVehicles } from '../ItineraryPageUtils';
 import NaviCard from './NaviCard';
 import NaviStack from './NaviStack';
 import {
@@ -22,7 +22,7 @@ import {
 } from './NaviUtils';
 import usePrevious from './hooks/usePrevious';
 import { useConfigContext } from '../../../hooks/ConfigContext';
-import { useRealTimeActions } from '../../../hooks/RealTimeInformationContext';
+import { useVehiclePositionSelection } from '../../../hooks/VehiclePositionsContext';
 
 const HIDE_TOPCARD_DURATION = 2000; // milliseconds
 
@@ -58,7 +58,7 @@ export default function NaviCardContainer({
   containerTopPosition,
   settings,
 }) {
-  const realTime = useRealTimeActions();
+  const selection = useVehiclePositionSelection();
   // All notifications including those user has dismissed.
   const [messages, setMessages] = useState(new Map());
   // notifications that are shown to the user.
@@ -107,8 +107,8 @@ export default function NaviCardContainer({
   // track only relevant vehicles for the journey.
   // add 20 s buffer so that vehicle location is available
   // for leg validation long enough
-  const getNaviTopics = () =>
-    getTopics(
+  const getNaviTrips = () =>
+    getItineraryTrips(
       legs.filter(leg => legTime(leg.end) >= time - 20000),
       config,
     );
@@ -120,7 +120,8 @@ export default function NaviCardContainer({
 
   useEffect(() => {
     addAnalyticsEvent({ category: 'Itinerary', event: 'navigator', action: 'start_navigation' });
-    updateClient(getNaviTopics(), realTime, config);
+    selectVehicles(getNaviTrips(), selection, config);
+    return selection.release;
   }, []);
 
   useEffect(() => {
@@ -152,7 +153,7 @@ export default function NaviCardContainer({
       ]);
     }
     if (legChanged) {
-      updateClient(getNaviTopics(), realTime, config);
+      selectVehicles(getNaviTrips(), selection, config);
       setLegChanging(true);
       clearTimeout(legChangeTimeoutRef.current);
       legChangeTimeoutRef.current = setTimeout(() => {
