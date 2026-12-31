@@ -16,8 +16,9 @@ import { PositionProvider } from '../../../src/client/hooks/PositionContext';
 import { TimeProvider, TimeContext } from '../../../src/client/hooks/TimeContext';
 import {
   VehiclePositionsProvider,
-  useVehiclePositionActions,
+  useVehiclePositionSelection,
 } from '../../../src/client/hooks/VehiclePositionsContext';
+import * as mqttClient from '../../../src/client/utils/mqttClient';
 import translations from '../../../src/client/translations/en';
 import { mockContext } from './mock-context';
 import { mockRelayEnvironment } from './mock-relay';
@@ -35,12 +36,22 @@ export function createTestIntl({ locale = 'en', messages = defaultMessages } = {
 }
 const mockRelayContext = { environment: mockRelayEnvironment, variables: {} };
 
+// Delivers the vehicles through a subscription to a stubbed MQTT client
 function TestVehiclePositions({ vehicles }) {
-  const actions = useVehiclePositionActions();
+  const selection = useVehiclePositionSelection();
   useEffect(() => {
-    actions.reset();
-    actions.handleMessage(Object.values(vehicles));
-  }, [actions, vehicles]);
+    let deliver;
+    const spy = vi.spyOn(mqttClient, 'startMqttClient').mockImplementation(async (_, onMessage) => {
+      deliver = onMessage;
+      return { client: { end: () => {} }, topics: [] };
+    });
+    selection.select({ mqtt: 'test' });
+    deliver(Object.values(vehicles));
+    return () => {
+      selection.release();
+      spy.mockRestore();
+    };
+  }, [vehicles]);
   return null;
 }
 

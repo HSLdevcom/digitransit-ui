@@ -141,18 +141,15 @@ export function VehiclePositionsProvider({ children }) {
       return start(settings);
     };
     current.stop = stop;
+    current.sweep = () => {
+      if (current.active && dropStale()) {
+        publish();
+      }
+    };
     return {
       select,
       release,
       isSelected: owner => current.owner === owner,
-      getVehicle: id => current.vehicles[id],
-      handleMessage,
-      reset: clear,
-      sweep: () => {
-        if (current.active && dropStale()) {
-          publish();
-        }
-      },
       // pass undefined to show all vehicles
       setFilter: newFilter => setFilter(prev => (isEqual(prev, newFilter) ? prev : newFilter)),
     };
@@ -167,7 +164,7 @@ export function VehiclePositionsProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    const timer = setInterval(actions.sweep, SWEEP_INTERVAL_MS);
+    const timer = setInterval(() => state.current.sweep(), SWEEP_INTERVAL_MS);
     return () => clearInterval(timer);
   }, []);
 
@@ -176,7 +173,7 @@ export function VehiclePositionsProvider({ children }) {
     () => filterVehicles(Object.values(allVehicles), filter, config),
     [allVehicles, filter],
   );
-  const value = useMemo(() => ({ vehicles, actions }), [vehicles]);
+  const value = useMemo(() => ({ vehicles }), [vehicles]);
   return (
     <VehiclePositionActionsContext.Provider value={actions}>
       <VehiclePositionsContext.Provider value={value}>{children}</VehiclePositionsContext.Provider>
