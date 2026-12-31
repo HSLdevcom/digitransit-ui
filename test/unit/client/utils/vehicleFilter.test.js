@@ -1,8 +1,4 @@
-import {
-  filterVehicles,
-  matchesTrip,
-  shouldShowVehicle,
-} from '../../../../src/client/utils/vehicleFilter';
+import { filterVehicles, shouldShowVehicle } from '../../../../src/client/utils/vehicleFilter';
 
 describe('shouldShowVehicle', () => {
   it('should return false when lat is missing', () => {
@@ -156,23 +152,5 @@ describe('filterVehicles', () => {
     expect(
       filterVehicles(withHeadsign, filter, { realTime: { tampere: { ignoreHeadsign: true } } }),
     ).toHaveLength(1);
-  });
-});
-
-describe('matchesTrip', () => {
-  const trip = { gtfsId: 'tampere:t1', directionId: 1, startTime: '0830' };
-
-  it('should match by direction, start time and trip id', () => {
-    expect(matchesTrip({ direction: 1, tripStartTime: '0830', tripId: 'tampere:t1' }, trip)).toBe(
-      true,
-    );
-    expect(matchesTrip({ direction: 0 }, trip)).toBe(false);
-    expect(matchesTrip({ tripStartTime: '0900' }, trip)).toBe(false);
-    expect(matchesTrip({ tripId: 'tampere:t2' }, trip)).toBe(false);
-  });
-
-  it('should ignore direction when the trip has none', () => {
-    expect(matchesTrip({ direction: 0 }, { ...trip, directionId: -1 })).toBe(true);
-    expect(matchesTrip({ direction: 0 }, { ...trip, directionId: undefined })).toBe(true);
   });
 });

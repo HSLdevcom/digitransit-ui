@@ -4,7 +4,6 @@ import cx from 'classnames';
 import groupBy from 'lodash/groupBy';
 import { fragmentRefShape } from '../../utils/shapes';
 import { useVehiclePositions } from '../../hooks/VehiclePositionsContext';
-import { matchesTrip } from '../../utils/vehicleFilter';
 import { getTripOrRouteMode } from '../../utils/modeUtils';
 import { getModeIconColor } from '../../../shared/utils/colorUtils';
 import TripRouteStop from './TripRouteStop';
@@ -16,7 +15,6 @@ import { useConfigContext } from '../../hooks/ConfigContext';
 export default function TripStopListContainer({
   trip: tripRef,
   className = undefined,
-  tripStart,
   keepTracking = false,
   setHumanScrolling = () => {},
 }) {
@@ -28,21 +26,10 @@ export default function TripStopListContainer({
 
   const mode = getTripOrRouteMode(trip, trip.route, config);
 
-  const vehiclesByStop = groupBy(
-    vehicles.filter(vehicle => currentTime - vehicle.timestamp < 5 * 60),
-    vehicle => vehicle.next_stop,
-  );
+  const vehiclesByStop = groupBy(vehicles, vehicle => vehicle.next_stop);
 
-  const matchingVehicles = vehicles.filter(v =>
-    matchesTrip(v, {
-      gtfsId: trip.gtfsId,
-      directionId: trip.pattern.directionId,
-      startTime: tripStart,
-    }),
-  );
-
-  // selected vehicle
-  const vehicle = matchingVehicles.length > 0 ? matchingVehicles[0] : undefined;
+  // the vehicle filter leaves only the trip's vehicle
+  const vehicle = vehicles[0];
   const nextStop = vehicle?.next_stop;
   let stopPassed = true;
 
@@ -108,7 +95,6 @@ export default function TripStopListContainer({
 TripStopListContainer.propTypes = {
   trip: fragmentRefShape.isRequired,
   className: PropTypes.string,
-  tripStart: PropTypes.string.isRequired,
   keepTracking: PropTypes.bool,
   setHumanScrolling: PropTypes.func,
 };

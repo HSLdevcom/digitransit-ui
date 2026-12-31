@@ -17,7 +17,6 @@ describe('<TripStopListContainer />', () => {
           { pattern: {}, realtimeDeparture: 3000, serviceDay, stop: { gtfsId: 'stop:2' } },
         ],
       },
-      tripStart: '',
     };
     const { container } = renderWithProviders(<TripStopListContainer {...props} />, {
       config: { ...mockContext.config, colors: { primary: '#007AC9' } },
@@ -55,7 +54,6 @@ describe('<TripStopListContainer />', () => {
           },
         ],
       },
-      tripStart: '1005',
     };
     const vehicles = {
       HSL_00875: {

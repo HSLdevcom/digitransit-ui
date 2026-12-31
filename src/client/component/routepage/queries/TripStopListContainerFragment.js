@@ -15,7 +15,6 @@ const TripStopListContainerFragment = graphql`
     }
     pattern {
       code
-      directionId
     }
     stoptimesForDate {
       stop {

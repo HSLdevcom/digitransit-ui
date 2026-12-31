@@ -45,7 +45,6 @@ const TripStopsContainer = memo(function TripStopsContainer({ trip: tripRef, rou
       <TripStopListContainer
         key="list"
         trip={trip}
-        tripStart={tripStartTime}
         keepTracking={keepTracking}
         setHumanScrolling={setHumanScrolling}
       />

@@ -56,18 +56,3 @@ export function filterVehicles(vehicles, filter, config) {
     );
   });
 }
-
-/**
- * Tells whether a vehicle message may be serving the given trip. Fields missing from
- * either side are not compared.
- * @param {object} vehicle vehicle message
- * @param {{gtfsId: string, directionId?: number, startTime: string}} trip startTime is HHmm
- */
-export function matchesTrip(vehicle, { gtfsId, directionId, startTime }) {
-  const direction = directionId === undefined || directionId === null ? -1 : Number(directionId);
-  return (
-    (vehicle.direction === undefined || direction === -1 || vehicle.direction === direction) &&
-    (vehicle.tripStartTime === undefined || vehicle.tripStartTime === startTime) &&
-    (vehicle.tripId === undefined || vehicle.tripId === gtfsId)
-  );
-}
