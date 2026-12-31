@@ -187,7 +187,6 @@ export default function createApp(assetsMiddleware) {
   if (isItinerarySharingEnabled) {
     sharingRedisClient = createRedisClient({ enable_offline_queue: false }, sharingRedisSettings);
     redisClients.push(sharingRedisClient);
-    redisClient ||= sharingRedisClient;
     app.use(
       '/api/shared-itineraries',
       createSharedItineraryRouter({ store: createSharedItineraryStore(sharingRedisClient) }),

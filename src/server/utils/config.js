@@ -138,6 +138,9 @@ export function getNamedConfiguration(configName) {
         layer.url = mapGeoJsonPaths(layer.url, config);
       }
     }
+    config.allowLogin = config.allowLogin && Boolean(process.env.OIDC_CLIENT_ID);
+    config.itinerarySharingEnabled =
+      config.itinerarySharingEnabled && process.env.ITINERARY_SHARING === 'true';
     configs[configName] = config;
   }
   // inject zone geoJson if necessary
@@ -184,14 +187,7 @@ export function getNamedConfiguration(configName) {
       });
     }
   }
-  const runtimeConfig = {
-    ...conf,
-    itinerarySharingEnabled: process.env.ITINERARY_SHARING === 'true',
-  };
-  if (!process.env.OIDC_CLIENT_ID && conf.allowLogin) {
-    return { ...runtimeConfig, allowLogin: false };
-  }
-  return runtimeConfig;
+  return conf;
 }
 
 export function getConfiguration(req) {

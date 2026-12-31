@@ -369,7 +369,8 @@ describe('OIDC routes', () => {
       { enable_offline_queue: false },
       { host: 'sharing.redis.example.com', port: 6379, key: undefined },
     );
-    expect(redisClient).toBe(sharingRedisClient);
+    expect(redisClient).toBeUndefined();
+    expect(sharingRedisClient).toBe(createRedisClient.mock.results[0].value);
     expect(redisClients).toEqual([sharingRedisClient]);
     expect(setUpOIDC).not.toHaveBeenCalled();
   });

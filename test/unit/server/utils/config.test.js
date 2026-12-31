@@ -7,11 +7,28 @@ describe('config', () => {
       vi.unstubAllEnvs();
     });
 
-    it('exposes sharing only when the API is enabled', () => {
+    it('caches sharing availability from the API enable setting', async () => {
       vi.stubEnv('ITINERARY_SHARING', 'false');
-      expect(getConfiguration({ headers: {} }).itinerarySharingEnabled).toBe(false);
+      vi.resetModules();
+      let configModule = await import('../../../../src/server/utils/config');
+      expect(configModule.getConfiguration({ headers: {} }).itinerarySharingEnabled).toBe(false);
+
       vi.stubEnv('ITINERARY_SHARING', 'true');
-      expect(getConfiguration({ headers: {} }).itinerarySharingEnabled).toBe(true);
+      vi.resetModules();
+      configModule = await import('../../../../src/server/utils/config');
+      expect(configModule.getConfiguration({ headers: {} }).itinerarySharingEnabled).toBe(true);
+    });
+
+    it('caches login availability from the OIDC client setting', async () => {
+      vi.stubEnv('OIDC_CLIENT_ID', undefined);
+      vi.resetModules();
+      let configModule = await import('../../../../src/server/utils/config');
+      expect(configModule.getNamedConfiguration('hsl').allowLogin).toBe(false);
+
+      vi.stubEnv('OIDC_CLIENT_ID', 'test-client');
+      vi.resetModules();
+      configModule = await import('../../../../src/server/utils/config');
+      expect(configModule.getNamedConfiguration('hsl').allowLogin).toBe(true);
     });
 
     it('should return default configuration without searchParams.boundary.polygon when using no headers', () => {
