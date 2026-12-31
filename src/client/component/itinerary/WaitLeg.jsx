@@ -7,7 +7,7 @@ import PlaceWithStopCode from './PlaceWithStopCode';
 import LegDetails from './LegDetails';
 import AddressPlace from './AddressPlace';
 import LegCircleLineWithIcon from './LegCircleLineWithIcon';
-import { PREFIX_STOPS } from '../../../shared/utils/path';
+import { stopPagePath } from '../../../shared/utils/path';
 import { legTimeStr, getValidatedLegName, isCallAgencyLeg } from '../../utils/legUtils';
 import { splitStringToAddressAndPlace } from '../../../shared/utils/otpStrings';
 import { ViaLocationType } from '../../../shared/utils/constants';
@@ -51,7 +51,7 @@ export default function WaitLeg({
             <AddressPlace address={address} place={place} />
           ) : (
             <LegPlaceLink
-              to={`/${PREFIX_STOPS}/${leg.to.stop.gtfsId}`}
+              to={stopPagePath(false, leg.to.stop.gtfsId)}
               isViaPoint={leg.from.viaLocationType === ViaLocationType.PassThrough}
             >
               {legName}

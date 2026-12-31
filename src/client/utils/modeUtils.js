@@ -11,6 +11,7 @@ import {
 import { isDevRunEnv } from './envUtils';
 import { isExternalFeed } from '../../shared/utils/feedScopedIdUtils';
 import { splitGtfsId } from '../../shared/utils/gtfs';
+import { isDotPathSegment } from '../../shared/utils/path';
 
 export function isCitybikePreSeasonActive(season) {
   if (!season.start || !season.preSeasonStart) {
@@ -116,7 +117,10 @@ export function getRouteMode(route, config) {
     case ExtendedRouteTypes.ReplacementBus:
       return 'replacement-bus';
     default:
-      return isExternalFeed(splitGtfsId(route?.gtfsId).feedId, config)
+      return isExternalFeed(
+        splitGtfsId(isDotPathSegment(route?.gtfsId) ? undefined : route?.gtfsId).feedId,
+        config,
+      )
         ? `${route.mode?.toLowerCase()}-external`
         : route.mode?.toLowerCase();
   }

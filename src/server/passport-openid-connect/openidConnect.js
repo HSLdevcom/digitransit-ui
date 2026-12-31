@@ -1,7 +1,6 @@
 /* eslint-disable func-names */
 import passport from 'passport';
 import session from 'express-session';
-import redis from 'redis';
 import axios from 'axios';
 import connectRedis from 'connect-redis';
 import { Strategy as LoginStrategy } from './Strategy.js';
@@ -55,7 +54,7 @@ export function isSsoLoginPage(config, indexPath, path) {
   );
 }
 
-export default function setUpOIDC(app, port, indexPath, hostnames) {
+export default function setUpOIDC(app, port, indexPath, hostnames, redisClient) {
   /* ********* Setup OpenID Connect ********* */
   const callbackPath = '/oid_callback'; // connect callback path
   const logoutCallbackPath = '/logout/callback';
@@ -65,16 +64,6 @@ export default function setUpOIDC(app, port, indexPath, hostnames) {
 
   const NotificationHost =
     process.env.NOTIFICATION_HOST || 'https://cms-test.hslfi.hsldev.com/user/api/v1/notifications';
-
-  const RedisHost = process.env.REDIS_HOST || 'localhost';
-  const RedisPort = process.env.REDIS_PORT || 6379;
-  const RedisKey = process.env.REDIS_KEY;
-  const RedisClient = RedisKey
-    ? redis.createClient(RedisPort, RedisHost, {
-        auth_pass: RedisKey,
-        tls: { servername: RedisHost },
-      })
-    : redis.createClient(RedisPort, RedisHost);
 
   const redirectUris = hostnames.map(host => `${host}${callbackPath}`);
   const postLogoutRedirectUris = hostnames.map(host => `${host}${logoutCallbackPath}`);
@@ -96,7 +85,7 @@ export default function setUpOIDC(app, port, indexPath, hostnames) {
         console.log(`adding session for used ${userId} id ${sessionId}`);
       }
       if (clearAllUserSessions) {
-        RedisClient.sadd(`sessions-${userId}`, sessionId);
+        redisClient.sadd(`sessions-${userId}`, sessionId);
       }
     },
   });
@@ -146,12 +135,7 @@ export default function setUpOIDC(app, port, indexPath, hostnames) {
   app.use(
     session({
       secret: process.env.SESSION_SECRET || 'reittiopas_secret',
-      store: new RedisStore({
-        host: RedisHost,
-        port: RedisPort,
-        client: RedisClient,
-        ttl: 60 * 60 * 24 * 60,
-      }),
+      store: new RedisStore({ client: redisClient, ttl: 60 * 60 * 24 * 60 }),
       resave: false,
       saveUninitialized: false,
       cookie: {
@@ -242,15 +226,15 @@ export default function setUpOIDC(app, port, indexPath, hostnames) {
     const config = getConfiguration(req);
     const prefix = getLanguagePrefix(config, req.session.logoutLanguage ?? config.defaultLanguage);
     req.logout({}, () => {
-      RedisClient.smembers(sessions, function (err, sessionIds) {
+      redisClient.smembers(sessions, function (err, sessionIds) {
         req.session.destroy(function () {
           res.clearCookie('connect.sid');
           if (sessionIds && sessionIds.length > 0) {
             if (debugLogging) {
               console.log(`Deleting ${sessionIds.length} sessions`);
             }
-            RedisClient.del(...sessionIds);
-            RedisClient.del(sessions);
+            redisClient.del(...sessionIds);
+            redisClient.del(sessions);
           }
           res.redirect(`${prefix}/${indexPath}`);
         });
@@ -400,6 +384,4 @@ export default function setUpOIDC(app, port, indexPath, hostnames) {
         errorHandler(res, err);
       });
   });
-
-  return RedisClient;
 }

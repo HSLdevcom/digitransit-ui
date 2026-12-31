@@ -39,6 +39,11 @@ export const LEGTYPE = {
   WAIT_IN_VEHICLE: 'WAIT_IN_VEHICLE',
 };
 
+/** Resolves a navigator transit mode when a route omits its mode. */
+export function getNaviTransitMode(leg, config) {
+  return getTripOrRouteMode(leg.trip, { ...leg.route, mode: leg.route.mode || leg.mode }, config);
+}
+
 export function summaryString(legs, time, previousLeg, currentLeg, nextLeg) {
   const parts = epochToIso(time).split('T')[1].split('+');
   let msg = `${parts[0]} `;
@@ -309,8 +314,10 @@ export const getTransitLegState = (leg, intl, messages, time, settings, config) 
     title = intl.formatMessage({ id: translationId }, { name: routeName });
     severity = 'WARNING';
   } else if (!isRealTime) {
-    const departure = leg.trip.stoptimesForDate[0];
-    const departed = 1000 * (departure.serviceDay + departure.scheduledDeparture);
+    const departure = leg.trip?.stoptimesForDate?.[0];
+    const departed = departure
+      ? 1000 * (departure.serviceDay + departure.scheduledDeparture)
+      : Date.parse(scheduledTime);
     if (time + DISPLAY_MESSAGE_THRESHOLD < departed) {
       // vehicle just departed, maybe no realtime yet
       severity = 'INFO';
@@ -462,11 +469,11 @@ export const getItineraryAlerts = (
     if (leg.transitLeg && legTime(leg.end) > time) {
       const id = `alert-${leg.legId}`; // allow only one alert per leg
       if (!messages.get(id)?.closed) {
-        const alert = leg.alerts.find(al => {
+        const alert = leg.alerts?.find(al => {
           return (
             // show only alerts that are active during the leg
-            legTime(leg.end) / 1000 > al.effectiveStartDate &&
-            legTime(leg.start) / 1000 < al.effectiveEndDate &&
+            (al.effectiveStartDate == null || legTime(leg.end) / 1000 > al.effectiveStartDate) &&
+            (al.effectiveEndDate == null || legTime(leg.start) / 1000 < al.effectiveEndDate) &&
             NOTED_SEVERITY.includes(al.alertSeverityLevel)
           );
         });
@@ -649,10 +656,10 @@ export const getDestinationProperties = (
   vehicleRentalStation,
   stop,
   config,
+  fallbackMode,
 ) => {
   const { routes, vehicleMode, code } = stop;
   let destination = {};
-  const mode = getStopMode(vehicleMode, routes, code, config);
   // todo: scooter and citybike icons etc.
   if (rentalVehicle) {
     destination.name = rentalVehicle.rentalNetwork.networkId;
@@ -661,12 +668,18 @@ export const getDestinationProperties = (
   } else if (vehicleRentalStation) {
     destination.name = vehicleRentalStation.name;
   } else {
-    destination = {
-      className: mode,
-      iconId: transitIconName(mode, mode !== 'ferry'),
-      iconColor: getModeIconColor(config, mode),
-      name: stop.name,
-    };
+    const stopMode = vehicleMode || fallbackMode;
+    if (stopMode) {
+      const mode = getStopMode(stopMode, routes, code, config);
+      destination = {
+        className: mode,
+        iconId: transitIconName(mode, mode !== 'ferry'),
+        iconColor: getModeIconColor(config, mode),
+        name: stop.name,
+      };
+    } else {
+      destination = { className: 'place', iconId: 'icon_mapMarker', name: stop.name };
+    }
   }
 
   return destination;

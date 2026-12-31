@@ -53,6 +53,11 @@ jobs:
       # before linting.
       - name: Build packages
         run: yarn packages-build
+        
+      # sharedItinerary.js and its tests import the generated itineraryFields.json,
+      # which import/no-unresolved needs on disk.
+      - name: Generate itinerary fields
+        run: yarn itinerary-fields
 
       - name: Run linters
         run: yarn lint

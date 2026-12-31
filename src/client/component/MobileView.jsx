@@ -6,7 +6,8 @@ import {
   useState,
   forwardRef,
   useImperativeHandle,
-  useEffect,
+  useCallback,
+  useMemo,
 } from 'react';
 import { useMatch } from 'found';
 import MapBottomsheetContext from './map/MapBottomsheetContext';
@@ -21,6 +22,7 @@ import {
   PREFIX_CARPARK,
   PREFIX_STOPS,
   PREFIX_TERMINALS,
+  SHARED_ITINERARY_PATH,
 } from '../../shared/utils/path';
 
 const noBottomSheetResetAtContentChange = [
@@ -29,6 +31,7 @@ const noBottomSheetResetAtContentChange = [
   PREFIX_ITINERARY_SUMMARY,
   PREFIX_STOPS,
   PREFIX_TERMINALS,
+  SHARED_ITINERARY_PATH.slice(1),
 ];
 
 // short content: sheet height fits the content instead of the default minimum
@@ -80,36 +83,48 @@ const MobileView = forwardRef(
   ({ header, map, content, searchBox, enableBottomScroll = true }, ref) => {
     const contentRef = useRef();
     const scrollRef = useRef();
+    const [mapElement, setMapElement] = useState(null);
     const match = useMatch();
     const pathParts = match.location.pathname.split('/');
     const pagePrefix = pathParts?.length > 1 ? pathParts[1] : undefined;
 
-    // pass these to map according to bottom sheet placement
-    const [bottomPadding, setBottomPadding] = useState(getMiddlePosition());
+    const [bottomPadding, setBottomPadding] = useState(0);
+    const mapBottomsheet = useMemo(() => ({ bottomPadding, setMapElement }), [bottomPadding]);
+
+    const updateBottomPadding = useCallback(() => {
+      if (mapElement && contentRef.current) {
+        setBottomPadding(
+          Math.max(
+            0,
+            mapElement.getBoundingClientRect().bottom -
+              contentRef.current.getBoundingClientRect().top,
+          ),
+        );
+      }
+    }, [mapElement]);
 
     const onScroll = e => {
-      if (e.target.className === 'drawer-container') {
-        setBottomPadding(e.target.scrollTop);
+      if (enableBottomScroll && e.target === e.currentTarget) {
+        updateBottomPadding();
       }
     };
 
-    const changeBottomPadding = (padding, slowly) => {
+    const changeBottomSheetPosition = (position, slowly) => {
+      if (!enableBottomScroll || !scrollRef.current) {
+        return;
+      }
       if (slowly) {
-        slowlyScrollTo(scrollRef.current, padding, () => {
-          setBottomPadding(padding);
-        });
+        slowlyScrollTo(scrollRef.current, position, updateBottomPadding);
       } else {
-        if (scrollRef.current) {
-          scrollRef.current.scrollTop = padding;
-        }
-        setBottomPadding(padding);
+        scrollRef.current.scrollTop = position;
+        updateBottomPadding();
       }
     };
 
     useImperativeHandle(ref, () => ({
       setBottomSheet: (pos, slowly) => {
         const pad = pos === 'middle' ? getMiddlePosition() : BOTTOM_SHEET_OFFSET;
-        changeBottomPadding(pad, slowly);
+        changeBottomSheetPosition(pad, slowly);
       },
     }));
 
@@ -124,50 +139,79 @@ const MobileView = forwardRef(
     // effect below triggers when itinerary detail view opens
     useLayoutEffect(() => {
       if (pagePrefix === PREFIX_ITINERARY_SUMMARY) {
-        changeBottomPadding(getMiddlePosition());
+        changeBottomSheetPosition(getMiddlePosition());
       }
     }, [header]);
 
-    // set bottom sheet when the map (and thus the drawer) appears, e.g. when
-    // navigating from a mapless page without remounting this component
+    // Restore the scrollable sheet when the map appears or navigation ends.
     const hasMap = !!map;
     useLayoutEffect(() => {
       if (hasMap) {
-        changeBottomPadding(getMiddlePosition());
+        if (enableBottomScroll) {
+          changeBottomSheetPosition(getMiddlePosition());
+        } else {
+          scrollRef.current.scrollTop = 0;
+        }
       }
-    }, [hasMap]);
+    }, [hasMap, enableBottomScroll]);
 
     // set bottom sheet for most views at content change
     useLayoutEffect(() => {
-      if (map && !noBottomSheetResetAtContentChange.includes(pagePrefix)) {
-        changeBottomPadding(getMiddlePosition());
+      if (map && enableBottomScroll && !noBottomSheetResetAtContentChange.includes(pagePrefix)) {
+        changeBottomSheetPosition(getMiddlePosition());
       }
-    }, [content]);
+    }, [content, enableBottomScroll]);
 
-    useEffect(() => {
-      if (!enableBottomScroll && contentRef.current) {
-        contentRef.current.scrollIntoView();
+    useLayoutEffect(() => {
+      if (!mapElement || !contentRef.current || !scrollRef.current) {
+        return undefined;
       }
-    });
+      updateBottomPadding();
+      const observer =
+        typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updateBottomPadding);
+      observer?.observe(mapElement);
+      observer?.observe(contentRef.current);
+      observer?.observe(scrollRef.current);
+      window.addEventListener('resize', updateBottomPadding);
+      return () => {
+        observer?.disconnect();
+        window.removeEventListener('resize', updateBottomPadding);
+      };
+    }, [mapElement, enableBottomScroll, updateBottomPadding]);
 
     return (
       <div className="mobile">
         {searchBox}
         {map ? (
           <>
-            <MapBottomsheetContext.Provider value={bottomPadding}>
+            <MapBottomsheetContext.Provider value={mapBottomsheet}>
               {map}
             </MapBottomsheetContext.Provider>
-            <div className="drawer-container" onScroll={onScroll} ref={scrollRef} role="main">
-              <div className="drawer-padding" />
+            <div
+              className={cx('drawer-container', {
+                'drawer-container--stationary': !enableBottomScroll,
+              })}
+              onScroll={onScroll}
+              ref={scrollRef}
+              role="main"
+            >
+              {enableBottomScroll && <div className="drawer-padding" />}
               <div
                 className={cx('drawer-content', {
                   'fit-content': !enableBottomScroll || fitContentPages.includes(pagePrefix),
                 })}
-                ref={contentRef}
               >
-                {enableBottomScroll && <div className="drag-line" />}
-                <div className="content-container" id="content-container">
+                <div className="content-container" id="content-container" ref={contentRef}>
+                  {enableBottomScroll && (
+                    <div
+                      className={cx('drawer-handle', {
+                        'drawer-handle--bordered':
+                          match.location.pathname === SHARED_ITINERARY_PATH,
+                      })}
+                    >
+                      <div className="drag-line" />
+                    </div>
+                  )}
                   {header}
                   {content}
                 </div>

@@ -109,18 +109,20 @@ export const dateOrEmpty = (time, refTime) => {
  * Returns a localized date string if start time is not today
  * @param {string} itineraryStart ISO date time
  * @param {object} intl
+ * @param {string} [timeZone] time zone for calendar dates
+ * @param {string} [datePattern] Luxon format for other dates
  * @returns {string} localized date
  */
-export function getFutureText(itineraryStart, intl) {
-  const startTime = Date.parse(itineraryStart);
-  const refTime = Date.now();
-  if (isToday(startTime, refTime)) {
+export function getFutureText(itineraryStart, intl, timeZone, datePattern = 'ccc d.L.') {
+  const start = DateTime.fromMillis(Date.parse(itineraryStart), { zone: timeZone });
+  const now = DateTime.fromMillis(Date.now(), { zone: timeZone });
+  if (start.hasSame(now, 'day')) {
     return '';
   }
-  if (isTomorrow(startTime, refTime)) {
+  if (start.hasSame(now.plus({ days: 1 }), 'day')) {
     return intl.formatMessage({ id: 'tomorrow' });
   }
-  return getFormattedTimeDate(startTime, 'ccc d.L.', intl.locale);
+  return start.setLocale(intl.locale).toFormat(datePattern);
 }
 
 /**

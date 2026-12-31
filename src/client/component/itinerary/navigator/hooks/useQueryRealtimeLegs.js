@@ -23,7 +23,7 @@ export default function useQueryRealtimeLegs(relayEnvironment) {
 
       const responses = await Promise.all(legQueries);
       return responses.reduce(
-        (map, response) => ({ ...map, [response.leg.legId]: response.leg }),
+        (map, response) => (response?.leg ? { ...map, [response.leg.legId]: response.leg } : map),
         {},
       );
     },

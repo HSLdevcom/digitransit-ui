@@ -1,26 +1,4 @@
-import {
-  hasAirplaneLegs,
-  hasScooterLegs,
-  hasTaxiLegs,
-  isBikeParkLeg,
-  isBikeRentalLeg,
-} from '../../utils/legUtils';
-
-export function shouldShowStartNavigation({ startNavigation, legs, drivingDistance }) {
-  const onlyWalking = legs.every(leg => leg.mode === 'WALK');
-  const onlyBiking = legs.every(leg => leg.mode === 'BICYCLE');
-
-  return (
-    startNavigation &&
-    !onlyWalking &&
-    !onlyBiking &&
-    !hasTaxiLegs({ legs }) &&
-    !hasScooterLegs({ legs }) &&
-    !hasAirplaneLegs({ legs }) &&
-    !legs.some(isBikeRentalLeg) &&
-    drivingDistance === 0
-  );
-}
+import { isBikeParkLeg } from '../../utils/legUtils';
 
 export function getBoardingInformationFlags({
   legs,

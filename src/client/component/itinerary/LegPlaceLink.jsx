@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import Link from 'found/Link';
+import { isDotPathSegment } from '../../../shared/utils/path';
 import Icon from '../Icon';
 import LegArrowIcon from './LegArrowIcon';
 import SrMessage from '../SrMessage';
@@ -19,6 +20,7 @@ export default function LegPlaceLink({
   trailing,
   children,
 }) {
+  const canLink = !to.split('/').some(isDotPathSegment);
   const content = (
     <>
       {children}
@@ -28,9 +30,17 @@ export default function LegPlaceLink({
           <SrMessage id="via-point" />
         </>
       )}
-      <LegArrowIcon />
+      {canLink && <LegArrowIcon />}
     </>
   );
+  if (!canLink) {
+    return (
+      <>
+        {asAddress ? <div className="address">{content}</div> : content}
+        {trailing}
+      </>
+    );
+  }
   return (
     <Link
       aria-label={ariaLabel}

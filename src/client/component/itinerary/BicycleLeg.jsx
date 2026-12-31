@@ -1,7 +1,9 @@
 import PropTypes from 'prop-types';
+import { useContext } from 'react';
+import { ReactRelayContext } from 'react-relay';
 import { FormattedMessage, useIntl } from 'react-intl';
 import cx from 'classnames';
-import { legShape, relayShape } from '../../utils/shapes';
+import { legShape } from '../../utils/shapes';
 import {
   legTimeStr,
   legDestination,
@@ -29,6 +31,7 @@ import StopCode from '../StopCode';
 import PlatformNumber from '../PlatformNumber';
 import useNearestScooters from './useNearestScooters';
 import { useConfigContext } from '../../hooks/ConfigContext';
+import { useItineraryLiveData } from './ItineraryLiveDataContext';
 import LegPlaceLink from './LegPlaceLink';
 import AddressPlace from './AddressPlace';
 import TransitConnectionNote, { TransitConnectionMessage } from './TransitConnectionNote';
@@ -66,13 +69,14 @@ export default function BicycleLeg({
   openSettings,
   nextLegMode,
   nextLeg,
-  relayEnvironment,
 }) {
   const config = useConfigContext();
+  const liveData = useItineraryLiveData();
   const intl = useIntl();
+  const relayEnvironment = useContext(ReactRelayContext)?.environment;
   const distance = displayDistance(leg.distance, config, intl.formatNumber);
   const duration = durationToString(intl, leg.duration * 1000);
-  const time = legTimeStr(leg.start); // hh:mm
+  const time = legTimeStr(leg.start);
   const { isWalking, mode, modeClassName } = getLegModeInfo(leg);
   const [address, place] = legPlaceAddress(intl, leg);
   const rentalVehicleNetwork = rentalNetworkId(leg.from);
@@ -85,7 +89,7 @@ export default function BicycleLeg({
     relayEnvironment,
     leg.from,
     rentalVehicleNetwork,
-    isScooter,
+    isScooter && liveData && Boolean(relayEnvironment),
   );
 
   const stopsDescription = (
@@ -131,9 +135,6 @@ export default function BicycleLeg({
   const origin =
     boardingStop && !bicycleWalkLeg.from.viaLocationType ? bicycleWalkLeg.from.name : address;
   const destination = alightingStop ? bicycleWalkLeg.to.name : leg.to.name;
-
-  // The leg starts from a known place: the itinerary origin, a via point or a stop that the
-  // bicycle is walked from after transit. Otherwise it starts from a rental station or vehicle.
   const startsFromPlace = index === 0 || !!boardingStop || !!leg.from.viaLocationType;
 
   const srDescription = (
@@ -237,7 +238,7 @@ export default function BicycleLeg({
           focusAction={focusAction}
         />
       )}
-      {isScooter && !scooterSettingsOn && (
+      {isScooter && !scooterSettingsOn && liveData && (
         <ScooterSettingsPrompt focusToLeg={focusToLeg} openSettings={openSettings} />
       )}
       <LegDetails
@@ -280,5 +281,4 @@ BicycleLeg.propTypes = {
   openSettings: PropTypes.func.isRequired,
   nextLegMode: PropTypes.string,
   nextLeg: legShape,
-  relayEnvironment: relayShape,
 };

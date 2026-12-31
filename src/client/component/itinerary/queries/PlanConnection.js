@@ -61,6 +61,7 @@ export const planConnection = graphql`
         ...ItineraryListContainerPlanEdges
         node {
           ...ItineraryDetailsFragment
+          ...SharedItineraryFragment
           duration
           walkDistance
           emissionsPerPerson {
@@ -285,6 +286,7 @@ export const planConnection = graphql`
               viaLocationType
             }
             fareProducts {
+              id
               product {
                 name
                 id

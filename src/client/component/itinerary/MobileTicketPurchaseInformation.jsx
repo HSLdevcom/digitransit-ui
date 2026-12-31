@@ -13,6 +13,8 @@ const EMPTY_ZONES = [];
 export default function MobileTicketPurchaseInformation({
   fares = EMPTY_FARES,
   zones = EMPTY_ZONES,
+  fallbackLink,
+  fallbackLinkLabel,
 }) {
   const config = useConfigContext();
   const intl = useIntl();
@@ -31,10 +33,12 @@ export default function MobileTicketPurchaseInformation({
     })}:`;
     return (
       <div className="ticket-container">
-        <SrMessage
-          id="mobile-ticket-purchase-aria"
-          values={{ ticketName: fare.ticketName, price }}
-        />
+        {!fallbackLink && (
+          <SrMessage
+            id="mobile-ticket-purchase-aria"
+            values={{ ticketName: fare.ticketName, price }}
+          />
+        )}
         <div>{header}</div>
         <div className="ticket-type-zone">
           <div className="ticket-identifier">
@@ -54,13 +58,17 @@ export default function MobileTicketPurchaseInformation({
       {faresInfo()}
       <div className="app-link">
         <a
-          className={config.analyticsClass}
-          onClick={() => addAnalyticsEvent({ event: 'journey_planner_open_app' })}
-          href={config.ticketPurchaseLink(fare, config.availableTickets)}
+          className={fallbackLink ? undefined : config.analyticsClass}
+          onClick={
+            fallbackLink
+              ? undefined
+              : () => addAnalyticsEvent({ event: 'journey_planner_open_app' })
+          }
+          href={fallbackLink || config.ticketPurchaseLink(fare, config.availableTickets)}
           target="_blank"
           rel="noopener noreferrer"
         >
-          <FormattedMessage id={config.ticketButtonTextId} />
+          <FormattedMessage id={fallbackLink ? fallbackLinkLabel : config.ticketButtonTextId} />
         </a>
       </div>
     </div>
@@ -69,4 +77,6 @@ export default function MobileTicketPurchaseInformation({
 MobileTicketPurchaseInformation.propTypes = {
   fares: PropTypes.arrayOf(fareShape),
   zones: PropTypes.arrayOf(PropTypes.string),
+  fallbackLink: PropTypes.string,
+  fallbackLinkLabel: PropTypes.string,
 };

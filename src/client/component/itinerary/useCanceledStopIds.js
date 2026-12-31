@@ -40,7 +40,7 @@ const hasStoptimesForServiceDate = (leg, timeZone) => {
  * @returns {Set<string>} gtfsIds of stops with a canceled call.
  */
 export default function useCanceledStopIds(legs, enabled = true) {
-  const { environment } = useContext(ReactRelayContext);
+  const environment = useContext(ReactRelayContext)?.environment;
   const { timeZone } = useConfigContext();
   const [fetched, setFetched] = useState({ key: '', ids: NO_CANCELATIONS });
 

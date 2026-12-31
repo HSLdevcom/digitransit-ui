@@ -12,6 +12,61 @@ requests, and pending results are ignored when the itinerary page unmounts.
 Unmounting the itinerary page always stops its MQTT client, including subscriptions
 started by the navigator, regardless of whether itinerary vehicles are displayed.
 
+## Mobile map and bottom sheet
+
+`MobileView` keeps the bottom sheet stationary while `enableBottomScroll` is false
+in Navigator. The drawer has no spacer or user scrolling in this mode, and pointer
+events above the sheet pass through to the map. Leaving Navigator restores the
+ordinary scrollable drawer at its middle position.
+
+`MapBottomsheetContext` supplies the measured overlap between the map's bottom and
+the visible `.content-container` top, plus a `setMapElement` ref for `MapContainer`.
+Drawer scrolling, resize observation and window resizing update this measurement.
+`MapContainer` exposes it as `--bottom-sheet-overlap` for map controls and passes it
+to `Map` for bounds padding. Control spacing accounts for the sheet's raised edge;
+it must not depend on drawer `scrollTop` or a percentage of the viewport.
+The positioning rules apply only to maps with a bottom sheet.
+
+For these maps, `Map` also observes the Leaflet container size and rebuilds bounds
+options when its dimensions or requested focus change, using the latest sheet
+overlap. This refits the current itinerary or point focus into the visible map area
+after resizing, even when the sheet height stays unchanged. Scrolling the sheet
+alone moves the controls without recentering the map.
+
+## Shared itinerary viewer
+
+`/share?journey=<uuid>` loads a server-stored snapshot in a read-only viewer
+without mounting the planner or saving the recipient's preferences. The position
+provider is available but does not request geolocation until the user acts.
+Share links use the same language prefixes as other pages. Older links with a
+`locale` query parameter redirect to the corresponding language path.
+Shares expire 7 days after creation or the latest identical submission. Reads
+do not extend expiry, and eviction may make shares unavailable earlier.
+Share pages use `noindex` and `no-referrer`
+because the UUID grants access to the snapshot.
+Invalid links and unavailable or expired shares have distinct messages.
+Retrieval and rendering failures offer a return to the configured front page;
+retry is available except when the link itself is invalid.
+When the saved journey has started, an information note offers a new search at the
+current time with the same origin and destination. Journeys that have not yet
+started do not show this note unless their snapshot lacks the data needed for
+navigation.
+The viewer tries to confirm fares by matching a new planner result against the
+saved journey. If no unique match with usable fares is found, saved fares are
+shown and only a general ticket or app link is provided. Saved fares may be
+outdated.
+The navigator likewise avoids treating saved fares as current. Ended journeys
+do not trigger a fare-refresh request.
+
+On mobile, supported journeys ending in the future and starting less than 24 hours
+ahead offer the ordinary navigator when navigation is enabled and transit leg IDs,
+geometry and stops are available. Starting it explicitly opens the introduction and
+geolocation permission flow. Live leg refreshes and vehicle subscriptions run only
+in the navigator; exiting or finishing returns to the saved shared view.
+Reloading the same share resumes its session using the stored `sharedItineraryId`.
+Opening a different share does not resume or overwrite that session. Desktop does
+not offer or resume navigation.
+
 ## Language in URLs
 
 The URL path is the only source of the page language; there is no language cookie and no

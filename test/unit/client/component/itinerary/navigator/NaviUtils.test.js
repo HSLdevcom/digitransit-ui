@@ -1,5 +1,9 @@
 import { expect } from 'chai';
-import { getItineraryAlerts } from '../../../../../../src/client/component/itinerary/navigator/NaviUtils';
+import {
+  getAdditionalMessages,
+  getItineraryAlerts,
+  getTransitLegState,
+} from '../../../../../../src/client/component/itinerary/navigator/NaviUtils';
 import { legTime, PLATFORM_STATUS } from '../../../../../../src/client/utils/legUtils';
 import { epochToIso } from '../../../../../../src/client/utils/timeUtils';
 import config from '../../../../../../src/server/configs/default';
@@ -36,7 +40,81 @@ function buildTransitLegWithAlert(legId, startMs, endMs, alert) {
   };
 }
 
+describe('getAdditionalMessages', () => {
+  it('does not request a ticket reminder when the shared transit leg has no fare data', () => {
+    const firstLeg = { mode: 'WALK', end: { scheduledTime: epochToIso(NOW + 60000) } };
+    const nextLeg = buildTransitLegWithAlert('shared-leg', NOW + 60000, NOW + 600000);
+    nextLeg.route = {
+      gtfsId: 'HSL:55',
+      shortName: '55',
+      agency: { gtfsId: 'HSL:HSL', name: 'HSL' },
+    };
+    const ticketConfig = {
+      ...config,
+      showTicketInformation: true,
+      showTicketLinkOnlyWhenTesting: false,
+      hideNaviTickets: false,
+      feedIds: ['HSL'],
+      availableTickets: { HSL: { 'HSL:AB': { price: 3.1, zones: ['A', 'B'] } } },
+    };
+
+    const messages = getAdditionalMessages(
+      firstLeg,
+      nextLeg,
+      firstLeg,
+      NOW,
+      ticketConfig,
+      new Map(),
+      mockIntl,
+      [firstLeg, nextLeg],
+    );
+    expect(messages).to.deep.equal([]);
+  });
+});
+
 describe('getItineraryAlerts', () => {
+  it('accepts scheduled shared legs without alerts before the first live refresh', () => {
+    const leg = buildTransitLegWithAlert('shared-leg', NOW + 60000, NOW + 600000);
+    delete leg.alerts;
+    const alerts = getItineraryAlerts(
+      [leg],
+      NOW,
+      null,
+      0,
+      mockIntl,
+      new Map(),
+      () => {},
+      config,
+      { minTransferTime: 180 },
+      undefined,
+      PLATFORM_STATUS.NORMAL,
+    );
+    expect(alerts).to.deep.equal([]);
+  });
+
+  it('shows refreshed alerts without an effective end date', () => {
+    const leg = buildTransitLegWithAlert('shared-leg', NOW + 60000, NOW + 600000, {
+      id: 'ongoing-disruption',
+      alertSeverityLevel: 'ALERT',
+      alertHeaderText: 'Ongoing disruption',
+      effectiveStartDate: (NOW - 60000) / 1000,
+    });
+    const alerts = getItineraryAlerts(
+      [leg],
+      NOW,
+      null,
+      0,
+      mockIntl,
+      new Map(),
+      () => {},
+      config,
+      { minTransferTime: 180 },
+      undefined,
+      PLATFORM_STATUS.NORMAL,
+    );
+    expect(alerts.map(alert => alert.title)).to.deep.equal(['Ongoing disruption']);
+  });
+
   it('gives canceled-trip alerts a real expiry time so they eventually disappear', () => {
     const leg = buildCanceledLeg();
 
@@ -58,6 +136,23 @@ describe('getItineraryAlerts', () => {
     expect(canceledAlert).to.exist; // eslint-disable-line no-unused-expressions
     expect(canceledAlert.expiresOn).to.be.a('number');
     expect(canceledAlert.expiresOn).to.equal(legTime(leg.start));
+  });
+
+  describe('getTransitLegState', () => {
+    it('uses the saved scheduled departure when trip data is unavailable', () => {
+      const leg = buildTransitLegWithAlert('shared-leg', NOW + 60000, NOW + 600000);
+      leg.trip = null;
+      const messages = getTransitLegState(
+        leg,
+        mockIntl,
+        new Map(),
+        NOW,
+        { minTransferTime: 180 },
+        config,
+      );
+      expect(messages[0].title).to.equal('navileg-mode-schedule');
+      expect(messages[0].expiresOn).to.equal(legTime(leg.start));
+    });
   });
 
   it('shows the same alert only once even when it affects several upcoming transit legs', () => {

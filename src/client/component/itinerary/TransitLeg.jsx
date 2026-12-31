@@ -40,6 +40,7 @@ import {
 } from '../../utils/localeUtils';
 import { useConfigContext } from '../../hooks/ConfigContext';
 import useCanceledStopIds from './useCanceledStopIds';
+import { useItineraryLiveData } from './ItineraryLiveDataContext';
 import LegNotification from './LegNotification';
 import LegOrigin from './LegOrigin';
 import LegTimeColumn from './LegTimeColumn';
@@ -51,6 +52,7 @@ import LegFareDisclaimer from './LegFareDisclaimer';
 import IntermediateStops from './IntermediateStops';
 
 const stopCode = code => code && <StopCode code={code} />;
+const NO_LEGS = [];
 
 /**
  * Some next legs might be for example 24h in the future which seems confusing.
@@ -78,6 +80,7 @@ export default function TransitLeg({
 }) {
   const intl = useIntl();
   const config = useConfigContext();
+  const liveData = useItineraryLiveData();
 
   const intermediateStopCount = interliningLegs.reduce(
     (prev, curr) => prev + curr.intermediatePlaces.length + 1,
@@ -87,7 +90,10 @@ export default function TransitLeg({
   const [showIntermediateStops, setShowIntermediateStops] = useState(intermediateStopCount < 2);
   const [showAlternativeLegs, setShowAlternativeLegs] = useState(false);
 
-  const canceledStopIds = useCanceledStopIds([leg, ...interliningLegs], showIntermediateStops);
+  const canceledStopIds = useCanceledStopIds(
+    liveData ? [leg, ...interliningLegs] : NO_LEGS,
+    liveData && showIntermediateStops,
+  );
   const isRouteConstantOperation = config.constantOperationRoutes?.[leg.route.gtfsId];
   const isCallAgency = mode === 'call';
   const routeColor = leg.route.color ? `#${leg.route.color}` : undefined;
@@ -103,7 +109,7 @@ export default function TransitLeg({
   const alerts = getActiveLegAlerts(leg, startMs / 1000);
   const alert = [...alerts].sort(alertSeverityCompare)[0];
   const alertSeverityLevel = getMaximumAlertSeverityLevel(alerts);
-  const headsign = getLegHeadsign(leg);
+  const headsign = getLegHeadsign(leg) || '';
   const notifications = getLegNotifications(leg, config);
 
   const toggleShowIntermediateStops = () => {
@@ -218,7 +224,8 @@ export default function TransitLeg({
           isTransitLeg
         />
 
-        {showAlternativeLegs &&
+        {displayAlternativeLegs &&
+          showAlternativeLegs &&
           nextLegs.map(l => (
             <LegInfo
               key={`${l.trip.gtfsId}-${legTime(l.start)}`}
@@ -272,7 +279,7 @@ export default function TransitLeg({
             />
           </div>
         )}
-        <LegFareDisclaimer leg={leg} mode={mode} />
+        {liveData && <LegFareDisclaimer leg={leg} mode={mode} />}
       </LegRow>
 
       {showIntermediateStops && (

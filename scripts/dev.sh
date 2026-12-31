@@ -101,6 +101,8 @@ yarn static
 
 yarn sprites
 
+yarn itinerary-fields
+
 # Build the digitransit-* packages once, synchronously, before starting the
 # server (which compiles the client bundle) and the package watchers below. On
 # a fresh clone (or after `lib/` is removed/out of date) the packages' `lib/`
@@ -110,6 +112,9 @@ yarn sprites
 yarn packages-build
 
 yarn relay-watch &
+pids+=("$!")
+
+node scripts/build/generateItineraryFields.js --watch &
 pids+=("$!")
 
 # digitransit-search-util-query-utils has its own relay-compiler config

@@ -167,7 +167,7 @@ export function getTripOrRouteText(trip, route, config, interliningWithRoute) {
   const showAgency = config.agency?.show;
   const shortName = route.shortName || trip?.tripShortName;
   if (interliningWithRoute && interliningWithRoute !== shortName) {
-    return `${shortName} / ${interliningWithRoute}`;
+    return shortName ? `${shortName} / ${interliningWithRoute}` : interliningWithRoute;
   }
   if (shortName) {
     return shortName;
@@ -190,7 +190,9 @@ export function getInterliningLegs(legs, index) {
   let i = index;
   while (legs[i + 1] && legs[i + 1].interlineWithPreviousLeg) {
     interliningLegs.push(legs[i + 1]);
-    interliningLines.push(legs[i + 1].route.shortName);
+    if (legs[i + 1].route?.shortName) {
+      interliningLines.push(legs[i + 1].route.shortName);
+    }
     i += 1;
   }
   const uniqueLines = Array.from(new Set(interliningLines));

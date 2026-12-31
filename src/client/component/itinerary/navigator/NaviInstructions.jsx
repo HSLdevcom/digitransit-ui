@@ -3,9 +3,15 @@ import PropTypes from 'prop-types';
 import cx from 'classnames';
 import { displayDistance } from '../../../../shared/utils/geo-utils';
 import { legShape } from '../../../utils/shapes';
-import { legDestination, legTimeStr, legTime, isLocalCallAgency } from '../../../utils/legUtils';
-import { LEGTYPE, withRealTime } from './NaviUtils';
-import { getLocalizedMode, getToLocalizedMode, getTripOrRouteMode } from '../../../utils/modeUtils';
+import {
+  getLegHeadsign,
+  legDestination,
+  legTimeStr,
+  legTime,
+  isLocalCallAgency,
+} from '../../../utils/legUtils';
+import { getNaviTransitMode, LEGTYPE, withRealTime } from './NaviUtils';
+import { getLocalizedMode, getToLocalizedMode } from '../../../utils/modeUtils';
 import BoardingInfo from './BoardingInfo';
 import { durationToString } from '../../../utils/timeUtils';
 import { useConfigContext } from '../../../hooks/ConfigContext';
@@ -14,8 +20,8 @@ function getBoardingParams(intl, leg, time, config) {
   if (!leg?.transitLeg) {
     return {};
   }
-  const { headsign, trip, route, start } = leg;
-  const hs = headsign || leg.trip?.tripHeadsign;
+  const { route, start } = leg;
+  const hs = getLegHeadsign(leg);
 
   const remainingDuration = durationToString(intl, legTime(start) - time);
   const rt = leg.realtimeState === 'UPDATED';
@@ -23,7 +29,7 @@ function getBoardingParams(intl, leg, time, config) {
     duration: withRealTime(rt, remainingDuration),
     legTime: withRealTime(rt, legTimeStr(start)),
   };
-  const routeMode = getTripOrRouteMode(trip, route, config);
+  const routeMode = getNaviTransitMode(leg, config);
   return { routeMode, route, hs, values };
 }
 

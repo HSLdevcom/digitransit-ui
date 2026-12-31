@@ -42,7 +42,7 @@ export default function ParkLeg({ leg, index, focusAction, park, type }) {
       <LegPlaceHeader noSeparator={index === 0} target={leg.from.name} focusAction={focusAction}>
         <div className="address-container">
           <LegPlaceLink
-            to={`/${prefix}/${park.vehicleParkingId}`}
+            to={`/${prefix}/${encodeURIComponent(park.vehicleParkingId)}`}
             isViaPoint={leg.isViaPoint}
             asAddress
           >

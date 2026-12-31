@@ -1,20 +1,17 @@
-import { useFragment } from 'react-relay';
 import get from 'lodash/get';
 import { legShape } from '../../utils/shapes';
 import AgencyInfo from '../AgencyInfo';
-import { LegAgencyInfoFragment } from './queries/LegAgencyInfoFragment';
 import { useConfigContext } from '../../hooks/ConfigContext';
 
-export default function LegAgencyInfo({ leg: legRef }) {
+export default function LegAgencyInfo({ leg }) {
   const config = useConfigContext();
-  const leg = useFragment(LegAgencyInfoFragment, legRef);
   const agencyName = get(leg, 'agency.name');
   const url = get(leg, 'agency.fareUrl') || get(leg, 'agency.url');
   const show = get(config, 'agency.show', false);
-  if (show) {
+  if (show && agencyName) {
     return (
       <div className="itinerary-leg-agency">
-        <AgencyInfo url={url} agencyName={agencyName} />
+        {url ? <AgencyInfo url={url} agencyName={agencyName} /> : agencyName}
       </div>
     );
   }

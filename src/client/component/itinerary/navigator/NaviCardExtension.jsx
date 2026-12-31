@@ -7,6 +7,7 @@ import PlatformNumber from '../../PlatformNumber';
 import {
   getZoneLabel,
   getHeadsignFromRouteLongName,
+  getLegHeadsign,
   legTime,
   legTimeStr,
   isLocalCallAgency,
@@ -14,8 +15,7 @@ import {
 } from '../../../utils/legUtils';
 import ZoneIcon from '../../ZoneIcon';
 import { legShape } from '../../../utils/shapes';
-import { getDestinationProperties, LEGTYPE, withRealTime } from './NaviUtils';
-import { getTripOrRouteMode } from '../../../utils/modeUtils';
+import { getDestinationProperties, getNaviTransitMode, LEGTYPE, withRealTime } from './NaviUtils';
 import { durationToString } from '../../../utils/timeUtils';
 import RouteNumberContainer from '../../RouteNumberContainer';
 import BoardingInfo from './BoardingInfo';
@@ -44,6 +44,9 @@ export default function NaviCardExtension({
     : nextLeg.from;
   const { code, platformCode, zoneId, vehicleMode } = stop || {};
   const [place, address] = name?.split(/, (.+)/) || [];
+  const currentTransitLeg = legType === LEGTYPE.TRANSIT || leg?.transitLeg ? leg : null;
+  const transitLeg = currentTransitLeg || (nextLeg?.transitLeg ? nextLeg : null);
+  const stopVehicleMode = vehicleMode || transitLeg?.route?.mode || transitLeg?.mode;
 
   const isLocalCall = isLocalCallAgency(nextLeg, config);
   const appendClass = isLocalCall ? 'call-local' : '';
@@ -57,6 +60,7 @@ export default function NaviCardExtension({
       vehicleRentalStation,
       stop,
       config,
+      stopVehicleMode,
     );
   } else {
     destination.iconId = 'icon_mapMarker';
@@ -77,13 +81,13 @@ export default function NaviCardExtension({
   }
 
   if (legType === LEGTYPE.TRANSIT) {
-    const { headsign, trip, route } = leg;
+    const { route } = leg;
     const intermediateCount = leg.stopCalls ? leg.stopCalls.length - 2 : 0;
-    const hs = headsign || trip.tripHeadsign;
+    const hs = getLegHeadsign(leg);
     const stopCount = <span className="bold">{intermediateCount}</span>;
     const translationId =
       intermediateCount === 1 ? 'navileg-one-intermediate-stop' : 'navileg-intermediate-stops';
-    const mode = getTripOrRouteMode(trip, route, config);
+    const mode = getNaviTransitMode(leg, config);
     const iconColor = getModeIconColor(config, mode) || leg.route.color;
     return (
       <div className="extension">
@@ -133,7 +137,7 @@ export default function NaviCardExtension({
                 <PlatformNumber
                   number={platformCode}
                   short
-                  mode={vehicleMode}
+                  mode={stopVehicleMode || ''}
                   updated={platformUpdated}
                 />
               )}
@@ -162,7 +166,7 @@ export default function NaviCardExtension({
               line: <span className="bold">{route.shortName}</span>,
               destination: (
                 <span className="bold">
-                  {trip.tripHeadsign || getHeadsignFromRouteLongName(route)}
+                  {trip?.tripHeadsign || getHeadsignFromRouteLongName(route)}
                 </span>
               ),
             }}
@@ -174,15 +178,15 @@ export default function NaviCardExtension({
   }
 
   if (legType === LEGTYPE.MOVE && nextLeg?.transitLeg) {
-    const { headsign, trip, route, start } = nextLeg;
-    const hs = headsign || nextLeg.trip?.tripHeadsign;
+    const { route, start } = nextLeg;
+    const hs = getLegHeadsign(nextLeg);
     const remainingDuration = durationToString(intl, legTime(start) - time);
     const rt = nextLeg.realtimeState === 'UPDATED';
     const values = {
       duration: withRealTime(rt, remainingDuration),
       legTime: withRealTime(rt, legTimeStr(start)),
     };
-    const routeMode = getTripOrRouteMode(trip, route, config);
+    const routeMode = getNaviTransitMode(nextLeg, config);
     return (
       <div className={cx('extension', 'no-vertical-margin')}>
         <div className="extension-divider" />

@@ -1,5 +1,8 @@
 import normalizePath, { pathSegments } from './normalizePath.js';
 
+/** Reittiopas-era language prefixes. */
+export const LEGACY_LANGUAGE_PATH_SEGMENTS = Object.freeze(['fi', 'en', 'sv', 'ru', 'slangi']);
+
 /**
  * Resolves a path's language: an available language as the first segment,
  * else the default language (served without a prefix).

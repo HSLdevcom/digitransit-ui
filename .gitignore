@@ -10,6 +10,7 @@ node_modules
 
 # Relay-compiler generated GraphQL artifacts (client and query-utils)
 src/client/**/__generated__
+src/shared/**/__generated__
 packages/*/*/**/__generated__
 
 # Package build output (see packages/private/vite-config).

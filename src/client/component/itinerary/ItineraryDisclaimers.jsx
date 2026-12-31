@@ -42,6 +42,7 @@ export default function ItineraryDisclaimers({ legs, compressedLegs, fares }) {
 
   if (
     shouldShowFareInfo(config, legs, fares) &&
+    fares &&
     (fares.some(fare => fare.isUnknown) || externalOperatorJourneys)
   ) {
     const found = {};

@@ -57,6 +57,7 @@ export default function NaviCardContainer({
   isJourneyCompleted,
   containerTopPosition,
   settings,
+  destination,
 }) {
   const realTime = useRealTimeActions();
   // All notifications including those user has dismissed.
@@ -114,7 +115,13 @@ export default function NaviCardContainer({
     );
 
   const makeNewItinerarySearch = () => {
-    const path = itinerarySearchPath(time, currentLeg, nextLeg, position, match.params.to);
+    const path = itinerarySearchPath(
+      time,
+      currentLeg,
+      nextLeg,
+      position,
+      destination ?? match.params.to,
+    );
     router.push(path);
   };
 
@@ -263,6 +270,6 @@ NaviCardContainer.propTypes = {
   lastLeg: legShape,
   previousLeg: legShape,
   isJourneyCompleted: PropTypes.bool,
-  // eslint-disable-next-line react/forbid-prop-types
-  settings: PropTypes.object.isRequired,
+  settings: PropTypes.shape({ minTransferTime: PropTypes.number }).isRequired,
+  destination: PropTypes.string,
 };

@@ -1,0 +1,47 @@
+@use '../../../styles/abstracts' as *;
+@use '@hsl-fi/design-tokens/css/breakpoints' as bp;
+
+.actions {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-fixed-s);
+  padding: var(--space-fixed-s) 0;
+
+  @media print {
+    display: none;
+  }
+}
+
+:global(.mobile) .actions {
+  padding-inline: var(--space-m);
+}
+
+.action {
+  flex: 1;
+  min-width: 0;
+}
+
+.manual-copy {
+  display: block;
+
+  input {
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
+:global(.mobile) .manual-copy {
+  padding-inline: var(--space-m);
+}
+
+.print-button {
+  display: none;
+
+  @media screen and (min-width: bp.$tablet-min) {
+    display: flex;
+  }
+}

@@ -1,0 +1,14 @@
+@use '../../../styles/abstracts' as *;
+
+.header {
+  padding: var(--space-xl) var(--space-xl) var(--space-s);
+}
+
+.timingNote {
+  margin: 0 16px 16px;
+}
+
+.timingNoteDesktop {
+  margin: 0 60px 16px;
+  max-width: 400px;
+}

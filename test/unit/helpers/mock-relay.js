@@ -15,11 +15,15 @@
 // useLazyLoadQuery returns {} and fetchQuery never resolves.
 // useFragment and useRefetchableFragment return the data given to them.
 
+import { Observable } from 'relay-runtime';
+
 const queryHandlers = [];
 const fetchHandlers = [];
 const fetchCalls = [];
 
 const pending = Symbol('pending');
+const empty = Symbol('empty');
+const synchronous = Symbol('synchronous');
 
 const refetch = vi.fn();
 
@@ -51,7 +55,8 @@ const stubs = {
   },
 
   fetchQuery: (_environment, query, variables, options) => {
-    fetchCalls.push({ query, variables, options });
+    const call = { query, variables, options, unsubscribe: vi.fn() };
+    fetchCalls.push(call);
     const handler = findHandler(fetchHandlers, query);
     return {
       toPromise: () => {
@@ -64,16 +69,43 @@ const stubs = {
           return Promise.reject(error);
         }
       },
+      subscribe: observer =>
+        Observable.create(sink => {
+          const deliver = value => {
+            if (value === pending) {
+              return;
+            }
+            if (value !== empty) {
+              sink.next(value);
+            }
+            sink.complete();
+          };
+          if (handler && handler.result !== pending) {
+            try {
+              const result = resolveResult(handler.result, variables, query);
+              if (result?.[synchronous]) {
+                deliver(result.value);
+              } else {
+                Promise.resolve(result).then(deliver, error => sink.error(error));
+              }
+            } catch (error) {
+              sink.error(error);
+            }
+          }
+          return call.unsubscribe;
+        }).subscribe(observer),
     };
   },
 };
 
 export const relayMock = {
   pending,
+  empty,
+  synchronous: value => ({ [synchronous]: true, value }),
   refetch,
   query: (match, result) => queryHandlers.push({ match, result }),
   fetch: (match, result) => fetchHandlers.push({ match, result }),
-  // fetchQuery calls of the current test: { query, variables, options }
+  // fetchQuery calls of the current test: { query, variables, options, unsubscribe }
   fetchCalls,
   reset: () => {
     queryHandlers.length = 0;

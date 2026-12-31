@@ -11,6 +11,12 @@ function locationReducer(state, action) {
       return { ...state, destination: action.destination };
     case 'SET_VIA_POINTS':
       return { ...state, viaPoints: [...action.viaPoints] };
+    case 'SET_LOCATIONS':
+      return {
+        origin: action.locations.origin,
+        destination: action.locations.destination,
+        viaPoints: [...action.locations.viaPoints],
+      };
     case 'ADD_VIA_POINT':
       return { ...state, viaPoints: [...state.viaPoints, action.point] };
     case 'DELETE_VIA_POINT':
@@ -33,6 +39,7 @@ const ItineraryLocationContext = createContext({
     setOrigin: () => {},
     setDestination: () => {},
     setViaPoints: () => {},
+    setLocations: () => {},
     addViaPoint: () => {},
     deleteViaPoint: () => {},
   },
@@ -67,13 +74,15 @@ export function ItineraryLocationProvider({ children = null }) {
     [],
   );
 
+  const setLocations = useCallback(locations => dispatch({ type: 'SET_LOCATIONS', locations }), []);
+
   const addViaPoint = useCallback(point => dispatch({ type: 'ADD_VIA_POINT', point }), []);
 
   const deleteViaPoint = useCallback(point => dispatch({ type: 'DELETE_VIA_POINT', point }), []);
 
   const actions = useMemo(
-    () => ({ setOrigin, setDestination, setViaPoints, addViaPoint, deleteViaPoint }),
-    [setOrigin, setDestination, setViaPoints, addViaPoint, deleteViaPoint],
+    () => ({ setOrigin, setDestination, setViaPoints, setLocations, addViaPoint, deleteViaPoint }),
+    [setOrigin, setDestination, setViaPoints, setLocations, addViaPoint, deleteViaPoint],
   );
 
   const value = useMemo(() => ({ ...state, actions }), [state, actions]);

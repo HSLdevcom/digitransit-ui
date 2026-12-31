@@ -199,6 +199,7 @@ export default {
   defaultLanguage: 'fi',
   timeZone: 'Europe/Helsinki',
   allowLogin: false,
+  itinerarySharingEnabled: true,
   allowFavouritesFromLocalstorage: true,
   useExtendedRouteTypes: false,
   mainMenu: {
