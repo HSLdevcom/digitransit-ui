@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import Modal from 'react-modal';
 
 import { renderWithProviders } from '../../helpers/mock-providers';
@@ -6,6 +6,11 @@ import MenuDrawer from '../../../../src/client/component/MenuDrawer';
 
 describe('<MenuDrawer />', () => {
   beforeAll(() => Modal.setAppElement(document.createElement('div')));
+
+  afterAll(async () => {
+    // Unmounting an open drawer delays portal removal by closeTimeoutMS.
+    await waitFor(() => expect(document.querySelector('.ReactModalPortal')).toBeNull());
+  });
 
   it('should request closing from the close button', () => {
     const onRequestChange = vi.fn();
