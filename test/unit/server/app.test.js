@@ -240,25 +240,18 @@ describe('server app', () => {
       expect(response.headers['set-cookie']).toBeUndefined();
     });
 
-    it('redirects an old share locale to the language path without cookies', async () => {
+    it('does not redirect share URLs based on legacy locale parameters', async () => {
       const id = '123e4567-e89b-42d3-a456-426614174000';
-      const redirect = await request(app)
-        .get(`/share?journey=${id}&locale=en`)
-        .set('Cookie', 'lang=sv');
+      const response = await request(app).get(`/share?journey=${id}&locale=en`);
 
-      expect(redirect.status).toBe(302);
-      expect(redirect.headers.location).toBe(`/en/share?journey=${id}`);
-      expect(redirect.headers['cache-control']).toBe('no-store');
-      expect(redirect.headers['referrer-policy']).toBe('no-referrer');
-      expect(redirect.headers['x-robots-tag']).toBe('noindex, nofollow');
-      expect(redirect.headers['set-cookie']).toBeUndefined();
-
-      const response = await request(app).get(redirect.headers.location).set('Cookie', 'lang=sv');
       expect(response.status).toBe(200);
-      expect(response.headers['set-cookie']).toBeUndefined();
-      expect(response.text).toContain('<html lang="en">');
-      expect(response.text).not.toContain(id);
+      expect(response.headers.location).toBeUndefined();
+      expect(response.headers['cache-control']).toBe('no-store');
       expect(response.headers['referrer-policy']).toBe('no-referrer');
+      expect(response.headers['x-robots-tag']).toBe('noindex, nofollow');
+      expect(response.headers['set-cookie']).toBeUndefined();
+      expect(response.text).toContain('<html lang="fi">');
+      expect(response.text).not.toContain(id);
     });
 
     it.each([

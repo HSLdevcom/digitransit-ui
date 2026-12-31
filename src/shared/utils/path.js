@@ -2,7 +2,6 @@ import get from 'lodash/get.js';
 import trimEnd from 'lodash/trimEnd.js';
 import trimStart from 'lodash/trimStart.js';
 import toPairs from 'lodash/toPairs.js';
-import { LEGACY_LANGUAGE_PATH_SEGMENTS } from './languageUtils.js';
 import { otpToLocation, locationToOTP, locationToUri } from './otpStrings.js';
 
 export const TAB_NEARBY = 'lahellasi';
@@ -26,11 +25,9 @@ export const isDotPathSegment = value => value === '.' || value === '..';
 
 export const isSharedItineraryPath = (pathname, config) => {
   const [language] = pathname.slice(1).split('/');
-  const path =
-    config?.availableLanguages?.includes(language) ||
-    LEGACY_LANGUAGE_PATH_SEGMENTS.includes(language)
-      ? pathname.slice(language.length + 1)
-      : pathname;
+  const path = config?.availableLanguages?.includes(language)
+    ? pathname.slice(language.length + 1)
+    : pathname;
   return path === SHARED_ITINERARY_PATH || path === `${SHARED_ITINERARY_PATH}/`;
 };
 

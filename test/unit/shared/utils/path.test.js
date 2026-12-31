@@ -9,12 +9,13 @@ import {
 
 describe('path', () => {
   describe('isSharedItineraryPath()', () => {
-    it('recognizes share paths in configured and legacy languages', () => {
+    it('recognizes share paths in configured languages only', () => {
       const config = { availableLanguages: ['fi', 'en', 'de'] };
       expect(isSharedItineraryPath('/share', config)).toBe(true);
       expect(isSharedItineraryPath('/en/share/', config)).toBe(true);
       expect(isSharedItineraryPath('/de/share', config)).toBe(true);
-      expect(isSharedItineraryPath('/slangi/share', config)).toBe(true);
+      expect(isSharedItineraryPath('/slangi/share', config)).toBe(false);
+      expect(isSharedItineraryPath('/ru/share', config)).toBe(false);
       expect(isSharedItineraryPath('/other', config)).toBe(false);
       expect(isSharedItineraryPath('/share/other', config)).toBe(false);
       expect(isSharedItineraryPath('/other')).toBe(false);
