@@ -85,7 +85,8 @@ export default function VehicleMarkerContainer({ vehicleRoutes, useLargeIcon = t
 }
 
 VehicleMarkerContainer.propTypes = {
-  // routes whose type selects the vehicle icon
+  // routes whose type selects the vehicle icon. Without it only standard mode icons are shown, so
+  // extended types (express bus, speedtram) are missing in views that have no route data.
   vehicleRoutes: PropTypes.arrayOf(PropTypes.shape({})),
   useLargeIcon: PropTypes.bool,
 };
