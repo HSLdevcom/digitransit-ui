@@ -49,7 +49,7 @@ export function filterVehicles(vehicles, filter, config) {
       return false;
     }
     const { feedId, entityId: routeId } = splitGtfsId(message.route);
-    const ignoreHeadsign = config.vehiclePositions?.[feedId]?.ignoreHeadsign;
+    const ignoreHeadsign = config.vehiclePositions[feedId]?.ignoreHeadsign;
     const routeTrips = trips?.filter(t => t.route === routeId) ?? [];
     // without a matching trip, decide by the message alone
     const candidates = routeTrips.length ? routeTrips : [undefined];

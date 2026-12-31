@@ -125,7 +125,7 @@ export default function RouteControlPanel({ route, breakpoint, tripStartTime = u
   useEffect(() => {
     const selected = route.patterns?.find(({ code }) => code === patternId);
     const { feedId, entityId } = splitGtfsId(route.gtfsId);
-    const source = config.vehiclePositions?.[feedId];
+    const source = config.vehiclePositions[feedId];
     const timetableOfOtherDay =
       params.type === PREFIX_TIMETABLE &&
       serviceDay &&

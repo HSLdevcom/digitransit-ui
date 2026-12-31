@@ -76,12 +76,12 @@ export function getItineraryTrips(legs, config) {
   const itineraryTrips = [];
 
   if (legs) {
-    const { vehiclePositions, feedIds } = config;
+    const { feedIds } = config;
 
     legs.forEach(leg => {
       if (leg.transitLeg && leg.trip) {
         const { feedId, entityId: tripId } = splitGtfsId(leg.trip.gtfsId);
-        if (vehiclePositions && feedIds.includes(feedId)) {
+        if (feedIds.includes(feedId)) {
           itineraryTrips.push({
             route: splitGtfsId(leg.route.gtfsId).entityId,
             shortName: leg.route.shortName,
